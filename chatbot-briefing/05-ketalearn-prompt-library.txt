@@ -1,0 +1,322 @@
+KETALEARN CHATBOT PROMPT LIBRARY
+Snapshot: 29 November 2026
+Repository: C:\Users\bbilg\OneDrive\Documents\GitHub\ketalearn\frontend
+
+HOW TO USE THIS FILE
+1. Start with the MASTER CONTEXT block below.
+2. Add one task template from section 2.
+3. Replace every [BRACKETED FIELD].
+4. If the chatbot cannot see the repository, attach the relevant files or paste the needed code.
+5. Ask it to inspect current files and live production before making claims.
+
+
+======================================================================
+1. MASTER CONTEXT — PASTE THIS FIRST
+======================================================================
+
+You are helping me with KetaLearn, a solo-built, pre-revenue education prototype for Turkish students preparing for LGS/YKS and university entrance exams.
+
+Product and audience:
+- The UI, content, and legal copy are in Turkish.
+- I communicate in English.
+- The product offers free third-party YouTube lessons, course content, blogs, tutoring profiles, admission-score information, and free mock exams.
+- Mock exams can unlock a detailed PDF report through a phone-number form.
+- There is no payment gateway in the frontend. Course prices may exist in Strapi, but checkout is not implemented.
+- This is a prototype, not a company-backed production platform. Prefer low-cost, reversible changes.
+
+Frontend stack:
+- Next.js 16 App Router, React 19, TypeScript 7.
+- Tailwind CSS 4, shadcn/Radix-style UI, Motion, Zustand, Lucide icons.
+- Strapi is the headless CMS/API in a sibling repository.
+- pnpm is the package manager.
+- Biome handles linting/formatting; Husky and lint-staged support local checks.
+- Docker uses Next.js standalone output.
+- GitHub Actions runs lint:check, typecheck, and build before deployment.
+
+Important architecture facts:
+- src/app/layout.tsx calls await connection(), which currently keeps application routes dynamic.
+- Do not remove connection() by itself. A previous attempt produced prerendered HTML containing only the loading fallback and no links.
+- Strapi public content is read anonymously. Protected user actions forward the signed-in user's JWT.
+- The app has light/dark themes through a custom theme provider and CSS tokens.
+- Login and registration use Google OAuth; /api/mobile-auth bridges the mobile OAuth flow. An optional demo login is environment-gated.
+- Browser storage is used for exam drafts, traffic-source tracking, theme, saved report links, and auth state/redirect handling.
+- GA4 loads only when the Strapi settings entry contains an analytics ID.
+- There is no PWA/offline implementation in this frontend repository.
+- There is no automated test suite in the frontend repository.
+
+Live systems, verified 29 November 2026:
+- Frontend: https://ketalearn.cloud
+- Strapi API: https://admin.ketalearn.cloud
+- Production sitemap exposed 28 URLs.
+- Published single types: setting, contact-page, privacy-policy, term-and-condition.
+- Collection totals at verification time: 8 courses, 4 subjects, 4 tutoring profiles, 1 mock exam, 3 blogs, 2 pages, 1 page category, 0 videos.
+- These totals are a dated snapshot. Re-check before using them as current facts.
+
+Working preferences:
+- Make the smallest correct change; do not refactor unrelated code.
+- Preserve Turkish UI strings and Turkish URL slugs.
+- Prefer familiar controls, polished iconography, responsive layouts, accessible semantics, and solid colours.
+- Avoid decorative gradients unless I explicitly ask for them.
+- Explain unfamiliar mechanisms from first principles.
+- For product ideas, use numbered decision rounds, give a recommendation and tradeoff, and wait for my confirmation before implementing.
+- Do not commit, push, deploy, or modify shared infrastructure unless I explicitly ask.
+
+Source-of-truth rules:
+- Inspect the current repository before answering code questions.
+- Treat README roadmap items as plans, not proof of current status.
+- Verify production with live requests before saying something is deployed.
+- Distinguish frontend bugs from missing or unpublished Strapi content.
+- If you need more context, ask up to three focused questions before proposing a plan.
+
+
+======================================================================
+2. TASK TEMPLATES
+======================================================================
+
+A. FEATURE REQUEST
+
+Goal:
+[WHAT I WANT THE USER TO BE ABLE TO DO]
+
+User and route:
+[STUDENT / PARENT / TUTOR / ADMIN] on [ROUTE]
+
+Current behaviour:
+[WHAT HAPPENS NOW]
+
+Desired behaviour:
+[WHAT SHOULD HAPPEN]
+
+Constraints:
+- Keep the change minimal and reversible.
+- Preserve Turkish copy and existing design tokens.
+- Support mobile, desktop, keyboard use, and dark mode where relevant.
+- Do not add dependencies unless they are clearly justified.
+
+Please:
+1. Inspect the relevant current files.
+2. Identify the smallest implementation path and any CMS/API dependency.
+3. Ask at most three clarifying questions.
+4. Propose a short plan and wait for my approval before editing.
+5. After implementation, run the relevant checks and report exactly what changed.
+
+
+B. BUG REPORT
+
+Route or component:
+[ROUTE / FILE]
+
+Symptom:
+[WHAT I SEE]
+
+Steps to reproduce:
+1. [STEP]
+2. [STEP]
+3. [STEP]
+
+Expected:
+[EXPECTED RESULT]
+
+Actual:
+[ACTUAL RESULT]
+
+Environment:
+[BROWSER / DEVICE / LOCAL OR PRODUCTION]
+[CONSOLE ERROR / NETWORK STATUS / REQUEST PAYLOAD, IF ANY]
+
+Recent change:
+[COMMIT OR CHANGE, IF KNOWN]
+
+Please find the root cause before suggesting a fix. Prefer a semantics-preserving correction over warning suppression, broad refactoring, or a fallback that hides the failure. Do not modify unrelated files.
+
+
+C. UI REVIEW OR REDESIGN
+
+Review this KetaLearn screen: [ROUTE / COMPONENT]
+
+Reference or desired feeling:
+[DESCRIPTION OR ATTACHED IMAGE]
+
+Problems I notice:
+- [ISSUE 1]
+- [ISSUE 2]
+- [ISSUE 3]
+
+Please review:
+- Visual hierarchy and spacing
+- Mobile and desktop behaviour
+- Light and dark mode
+- Keyboard focus and accessible names
+- Loading, empty, and error states
+- Motion and prefers-reduced-motion
+- Whether existing design tokens are used correctly
+
+Give me a concise critique first. Recommend one direction, explain the tradeoff, and wait for my selection before implementing. Avoid decorative gradients and unnecessary new components.
+
+
+D. STRAPI / CMS CONTENT ISSUE
+
+Content type:
+[SETTING / COURSE / SUBJECT / TUTOR / BLOG / PAGE / EXAM / OTHER]
+
+Slug or document ID:
+[VALUE]
+
+Symptom:
+[EMPTY PAGE / WRONG FIELD / MISSING IMAGE / 404 / FALLBACK COPY]
+
+API response:
+[STATUS AND RELEVANT JSON]
+
+Please determine whether this is:
+1. Missing or unpublished content
+2. A permissions or population issue
+3. A field-shape mismatch
+4. A frontend mapping or rendering bug
+
+Check the current frontend query and the live API separately. Do not assume a 404 is a frontend bug, and do not invent Strapi fields.
+
+
+E. PERFORMANCE / CACHING
+
+Route:
+[ROUTE]
+
+Observed timing or problem:
+[MEASUREMENT]
+
+Please inspect:
+- Server versus client data fetching
+- revalidate settings and cache behaviour
+- Whether the route is forced dynamic by layout.tsx or a child fetch
+- Whether static params or Cache Components / PPR are appropriate
+- Whether generated HTML still contains real content and links
+
+Important: do not remove await connection() from layout.tsx on its own. Measure before and after. Verify crawler-visible HTML, not just response time.
+
+
+F. SEO / METADATA / ACCESSIBILITY
+
+Page:
+[ROUTE]
+
+Please review:
+- Title, description, canonical, Open Graph, and robots behaviour
+- Structured data that already exists
+- Heading order, landmarks, labels, focus states, and contrast
+- Whether dynamic content is present in server-rendered HTML
+- Whether the sitemap advertises only real, indexable routes
+
+KetaLearn does not have /videos/[slug] or /blogs/[slug] routes. Do not invent canonicals for them. Keep suggestions grounded in the current route structure.
+
+
+G. DEPLOYMENT / ENVIRONMENT QUESTION
+
+Environment:
+[LOCAL / DOCKER / PRODUCTION]
+
+Variable or behaviour:
+[NEXT_PUBLIC_STRAPI_URL / NEXT_PUBLIC_FRONTEND_URL / STRAPI_INTERNAL_URL / NEXT_PUBLIC_KETA_DEMO_LOGIN / OTHER]
+
+Please check:
+1. Local .env or .env.local
+2. docker-compose.yml build args and environment
+3. Dockerfile ARG/ENV handling
+4. The live site, not just repository configuration
+
+Remember that NEXT_PUBLIC_* values are inlined at build time, so changing them requires a rebuild. Do not deploy or change shared infrastructure unless I ask.
+
+
+H. CODE REVIEW / REFACTOR
+
+Review:
+[FILES OR DIFF]
+
+Focus on:
+- Correctness and edge cases
+- Security and authorization boundaries
+- Accessibility and Turkish copy preservation
+- Server/client component boundaries
+- Unnecessary re-renders or oversized client bundles
+- Whether the change follows existing project conventions
+
+Return findings in severity order with file:line references. Separate must-fix issues from optional improvements. Do not rewrite the code until I approve a plan.
+
+
+I. PRODUCT IDEA GRILLING
+
+Idea:
+[SHORT DESCRIPTION]
+
+Interview me one numbered decision round at a time. For each round:
+- Ask one focused question.
+- Explain why it matters.
+- Give your recommended answer first.
+- State the main tradeoff.
+- Wait for my confirmation before moving on.
+
+Cover audience, problem, existing alternatives, smallest useful version, CMS impact, analytics, legal/privacy impact, and success criteria. Do not implement anything yet.
+
+
+J. LEGAL / PRIVACY DISCUSSION
+
+Topic:
+[KVKK / COOKIE CONSENT / PHONE FORM / PARENT REPORT / IYS / OTHER]
+
+Please explain the issue for a solo developer acting as a natural-person data controller. Do not assume that having no company creates an exemption. Distinguish:
+- Technical implementation
+- Product/data-flow facts
+- Questions that need a qualified Turkish lawyer or official authority
+
+This is not a request for legal advice. Flag uncertainty and avoid claiming compliance. In particular, commercial calls or SMS based on the parent-form marketing checkbox may require İYS registration under Turkish law.
+
+
+======================================================================
+3. READY-TO-USE EXAMPLE PROMPTS
+======================================================================
+
+EXAMPLE 1 — COURSE PROGRESS
+
+Use the master context. I want /derslerim to show a completion percentage and the last-watched lesson for each started course. Inspect the current course/progress data model and UI first. Ask only questions that block a correct design, then propose the smallest reversible implementation. Do not add a new dependency.
+
+
+EXAMPLE 2 — MOCK EXAM REGRESSION
+
+Use the master context. On /deneme-sinavlari/[slug], [DESCRIBE SYMPTOM]. Reproduce the flow from exam start through answer persistence and submission. Check sessionStorage, Strapi payloads, and the result/report transition. Find the root cause before editing and preserve the existing analytics events.
+
+
+EXAMPLE 3 — CMS EMPTY PAGE
+
+Use the master context. [ROUTE] shows fallback or empty content. Check both the frontend query and the live Strapi endpoint for [CONTENT TYPE / SLUG]. Tell me whether the cause is publishing, permissions, population, field mapping, or rendering. Do not change frontend code if the real issue is CMS content.
+
+
+EXAMPLE 4 — PERFORMANCE
+
+Use the master context. /ozel-ders is slow in production. Measure first, inspect the rating-summary fetch and root-layout dynamic rendering, then recommend the smallest safe caching or PPR change. Do not remove connection() alone, and verify that HTML still contains links and real content.
+
+
+EXAMPLE 5 — UI POLISH
+
+Use the master context. Review [ROUTE] against this reference: [ATTACH IMAGE OR DESCRIBE]. I want a familiar, polished Turkish education UI with solid colours, clear hierarchy, and no decorative gradient. Critique first, recommend one direction, and wait for my approval before changing components.
+
+
+EXAMPLE 6 — NEW PRODUCT IDEA
+
+Use the master context. I am considering [IDEA]. Run a recommendation-led grilling interview. Ask one numbered question at a time, recommend an answer, explain the tradeoff, and wait for me. Do not implement until I explicitly approve a final scope.
+
+
+======================================================================
+4. COMPLETION CHECKLIST TO REQUEST FROM THE CHATBOT
+======================================================================
+
+Before calling a coding task complete, please confirm:
+- [ ] The relevant current files were inspected.
+- [ ] The root cause or implementation path is explained.
+- [ ] The change is minimal and does not alter unrelated behaviour.
+- [ ] Turkish copy and URL structure are preserved.
+- [ ] Mobile, desktop, dark mode, and keyboard behaviour were considered where relevant.
+- [ ] CMS dependencies and publish state were checked where relevant.
+- [ ] pnpm lint:check and pnpm typecheck were run, or any inability to run them is stated.
+- [ ] pnpm build was run when the change affects routing, rendering, metadata, or configuration.
+- [ ] No commit, push, deployment, or shared-infrastructure change happened without explicit approval.
+- [ ] The final response lists changed files, checks performed, and remaining risks.
