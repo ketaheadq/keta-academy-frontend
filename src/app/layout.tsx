@@ -40,6 +40,7 @@ const ICONS: Metadata["icons"] = {
 			type: "image/png",
 		},
 	],
+	shortcut: "/favicon/favicon.ico",
 	apple: [
 		{
 			url: "/favicon/apple-touch-icon.png",
