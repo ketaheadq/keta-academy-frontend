@@ -3,7 +3,7 @@ import { RedirectType, redirect } from "next/navigation";
 import CoursePage from "@/components/features/course/course";
 import { getLessonExams } from "@/lib/deneme";
 import { generateSEOMetadata } from "@/lib/seo";
-import { getCourse, getLessonsByCourseId } from "@/lib/strapi";
+import { getCourse, getLessonsByCourseSlug } from "@/lib/strapi";
 
 const FRONTEND_URL = process.env.NEXT_PUBLIC_FRONTEND_URL || "https://ketalearn.cloud";
 
@@ -29,7 +29,7 @@ export async function generateMetadata({
 
 	// A single lesson is open: use the lesson's own SEO.
 	if (ders_ismi) {
-		const courseLessons = await getLessonsByCourseId(course.id);
+		const courseLessons = await getLessonsByCourseSlug(slug);
 		const lesson = courseLessons.find((item) => item.lesson?.slug === ders_ismi)?.lesson;
 		if (lesson) {
 			const metadata = generateSEOMetadata(lesson, {
@@ -68,11 +68,14 @@ export default async function DerslerPage({
 	const { slug } = await params;
 	const { ders_ismi } = await searchParams;
 
-	const course = await getCourse(slug);
+	// Course and lessons load in parallel; both are keyed by the slug.
+	const [course, courseLessons] = await Promise.all([
+		getCourse(slug),
+		getLessonsByCourseSlug(slug),
+	]);
 	if (!course) {
 		redirect("/?error_message=courseNotFound", RedirectType.replace);
 	}
-	const courseLessons = await getLessonsByCourseId(course.id);
 	// Extract lessons from course-lessons (they're already sorted by order)
 	const lessons = courseLessons.map((courseLesson) => courseLesson.lesson);
 

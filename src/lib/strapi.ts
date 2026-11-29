@@ -567,6 +567,18 @@ const COURSE_POPULATE = ["thumbnail", "image", "icon", "subject", "grades", "cou
 	.concat("populate[SEO][populate]=metaImage")
 	.join("&");
 
+/**
+ * Course cards only count the lessons, so each lesson link comes back as its documentId alone
+ * instead of the full row `populate=*` would send. Keeps list responses (and the page payload) small.
+ */
+const COURSE_LIST_POPULATE = ["thumbnail", "image", "icon", "subject", "grades"]
+	.map((field) => `populate[${field}]=true`)
+	.concat("populate[course_lessons][fields][0]=documentId")
+	.join("&");
+
+/** Course lists change rarely; a minute keeps them fresh without a Strapi call per visit. */
+const COURSE_LIST_REVALIDATE = 60;
+
 export async function getCourse(slug: string) {
 	const response = await fetchStrapiData<StrapiResponse<StrapiCourse[]>>(
 		`courses?${COURSE_POPULATE}&filters[slug][$eq]=${encodeURIComponent(slug)}`,
@@ -586,11 +598,15 @@ async function fetchAllStrapiPages<T>(
 	return [firstPage, ...remainingPages].flatMap((response) => response.data);
 }
 
-export async function getLessonsByCourseId(courseId: number) {
+/**
+ * Lessons of the course with this slug. Filtering by slug (not id) lets the course page load
+ * the course and its lessons at the same time instead of one after the other.
+ */
+export async function getLessonsByCourseSlug(courseSlug: string) {
 	// Strapi returns 25 rows per page by default (100 is the max page size).
 	const courseLessons = await fetchAllStrapiPages((page) =>
 		fetchStrapiData<StrapiCollectionResponse<StrapiCourseLesson>>(
-			`course-lessons?populate[lesson][populate][quiz][populate][questions][populate][options]=true&populate[lesson][populate][attachments]=true&populate[lesson][populate][SEO][populate]=metaImage&filters[course][id][$eq]=${courseId}&sort=order:asc&pagination[page]=${page}&pagination[pageSize]=100`,
+			`course-lessons?populate[lesson][populate][quiz][populate][questions][populate][options]=true&populate[lesson][populate][attachments]=true&populate[lesson][populate][SEO][populate]=metaImage&filters[course][slug][$eq]=${encodeURIComponent(courseSlug)}&sort=order:asc&pagination[page]=${page}&pagination[pageSize]=100`,
 		),
 	);
 	// Unpublished (or deleted) lessons come back as `lesson: null`; skip those links.
@@ -633,8 +649,8 @@ export async function getCoursesByDocumentIds(documentIds: string[]): Promise<St
 				)
 				.join("&");
 			return fetchStrapiData<StrapiResponse<StrapiCourse[]>>(
-				`courses?${filters}&populate=*&pagination[pageSize]=100`,
-				{ revalidate: 0 },
+				`courses?${filters}&${COURSE_LIST_POPULATE}&pagination[pageSize]=100`,
+				{ revalidate: COURSE_LIST_REVALIDATE },
 			);
 		}),
 	);
@@ -646,14 +662,19 @@ export async function getCoursesByDocumentIds(documentIds: string[]): Promise<St
 }
 
 export async function getCourses() {
-	const response = await fetchStrapiData<StrapiResponse<StrapiCourse[]>>("courses?populate=*");
+	const response = await fetchStrapiData<StrapiResponse<StrapiCourse[]>>(
+		`courses?${COURSE_LIST_POPULATE}`,
+	);
 	return response.data;
 }
 
-export async function getPublishedCourses(limit?: number, revalidate = 0): Promise<StrapiCourse[]> {
+export async function getPublishedCourses(
+	limit?: number,
+	revalidate = COURSE_LIST_REVALIDATE,
+): Promise<StrapiCourse[]> {
 	const fetchCourses = (page: number) =>
 		fetchStrapiData<StrapiCollectionResponse<StrapiCourse>>(
-			`courses?status=published&populate=*&sort=title:asc&pagination[page]=${page}&pagination[pageSize]=${limit ?? 50}`,
+			`courses?status=published&${COURSE_LIST_POPULATE}&sort=title:asc&pagination[page]=${page}&pagination[pageSize]=${limit ?? 50}`,
 			{ revalidate, allowForbidden: false },
 		);
 	if (limit) {
@@ -665,7 +686,7 @@ export async function getPublishedCourses(limit?: number, revalidate = 0): Promi
 
 export async function getCoursesBySubject(subjectSlug: string) {
 	const response = await fetchStrapiData<StrapiResponse<StrapiCourse[]>>(
-		`courses?filters[subject][slug][$eq]=${encodeURIComponent(subjectSlug)}&populate=*`,
+		`courses?filters[subject][slug][$eq]=${encodeURIComponent(subjectSlug)}&${COURSE_LIST_POPULATE}`,
 	);
 	return response.data;
 }
