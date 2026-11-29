@@ -24,13 +24,13 @@ const config: Config = {
 				},
 			},
 			colors: {
-				background: "#ffffff",
-				primary: "#2563eb", // blue-600
-				accent: "#ea580c", // orange-600
-				text: "#0f172a", // slate-900
-				secondary: "#64748b", // slate-500
-				success: "#10b981", // emerald-500
-				danger: "#dc2626", // red-600
+				background: "var(--color-background)",
+				primary: "var(--color-primary)",
+				accent: "var(--color-accent)",
+				text: "var(--color-foreground)",
+				secondary: "var(--color-muted-foreground)",
+				success: "#4f7c3a",
+				danger: "var(--color-destructive)",
 			},
 			animation: {
 				gradient: "gradient 8s linear infinite",

@@ -28,9 +28,7 @@ const MODIFIERS = {
 };
 
 const ParagraphBlock = ({ children }: { children?: React.ReactNode }) => (
-	<p className="text-foreground mb-6 text-lg leading-relaxed font-light tracking-wide">
-		{children}
-	</p>
+	<p className="text-foreground mb-6 text-[1.05rem] leading-[1.85]">{children}</p>
 );
 
 const HeadingBlock = ({
@@ -41,9 +39,9 @@ const HeadingBlock = ({
 	level: 1 | 2 | 3 | 4 | 5 | 6;
 }) => {
 	const headingStyles = {
-		1: "text-5xl font-black text-foreground mb-8 mt-12 leading-tight bg-linear-to-r from-primary to-primary bg-clip-text text-transparent",
-		2: "text-4xl font-bold text-foreground mb-6 mt-10 leading-tight relative before:content-[''] before:absolute before:left-0 before:-bottom-2 before:w-16 before:h-1 before:bg-linear-to-r before:from-primary before:to-primary before:rounded-full",
-		3: "text-3xl font-bold text-foreground mb-5 mt-8 leading-tight",
+		1: "text-4xl font-semibold text-foreground mb-8 mt-12 leading-[1.08] tracking-[-0.045em]",
+		2: "text-3xl font-semibold text-foreground mb-5 mt-10 leading-[1.12] tracking-[-0.04em]",
+		3: "text-2xl font-semibold text-foreground mb-4 mt-8 leading-tight tracking-[-0.03em]",
 		4: "text-2xl font-semibold text-foreground mb-4 mt-6 leading-tight",
 		5: "text-xl font-semibold text-muted-foreground mb-3 mt-5 leading-tight",
 		6: "text-lg font-semibold text-muted-foreground mb-2 mt-4 leading-tight",
@@ -69,13 +67,13 @@ const ListBlock = ({
 };
 
 const ListItemBlock = ({ children }: { children?: React.ReactNode }) => (
-	<li className="text-foreground before:text-primary relative pl-8 text-lg leading-relaxed font-light before:absolute before:left-0 before:font-bold before:content-['▶']">
+	<li className="text-foreground before:bg-accent relative pl-6 text-[1.05rem] leading-relaxed before:absolute before:top-[0.7em] before:left-0 before:size-1.5 before:content-['']">
 		{children}
 	</li>
 );
 
 const QuoteBlock = ({ children }: { children?: React.ReactNode }) => (
-	<div className="border-primary from-primary/20 to-primary/20 relative my-10 rounded-2xl border-l-4 bg-linear-to-r p-8 shadow-lg">
+	<div className="border-primary bg-muted relative my-10 rounded-2xl border-l-4 p-8">
 		<Quote className="text-primary absolute top-4 left-4 h-6 w-6 opacity-60" />
 		<blockquote className="text-muted-foreground pl-8 text-xl leading-relaxed font-medium italic">
 			{children}
@@ -94,7 +92,7 @@ const CodeBlock = ({ children }: { children?: React.ReactNode }) => (
 				<div className="bg-primary h-3 w-3 rounded-full" />
 			</div>
 		</div>
-		<pre className="bg-foreground text-primary overflow-x-auto p-6">
+		<pre className="overflow-x-auto bg-[#171a15] p-6 text-[#c9f66f]">
 			<code className="font-mono text-sm leading-relaxed">{children}</code>
 		</pre>
 	</div>

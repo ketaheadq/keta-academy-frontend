@@ -53,8 +53,8 @@ export default function AuthSection({ mobile = false, onNavigate }: Readonly<Aut
 			className="h-8 w-8 shrink-0 rounded-full border-2 object-cover"
 		/>
 	) : (
-		<div className="bg-primary flex h-8 w-8 shrink-0 items-center justify-center rounded-full">
-			<User className="text-background h-4 w-4" aria-hidden="true" />
+		<div className="bg-primary text-primary-foreground flex h-8 w-8 shrink-0 items-center justify-center rounded-full">
+			<User className="h-4 w-4" aria-hidden="true" />
 		</div>
 	);
 
@@ -175,9 +175,7 @@ export default function AuthSection({ mobile = false, onNavigate }: Readonly<Aut
 						</Button>
 					</Link>
 					<Link href="/kayit-ol" onClick={handleLinkClick}>
-						<Button className="bg-primary text-primary-foreground hover:bg-primary rounded-lg px-4 py-2 transition-all hover:scale-[1.03] active:scale-[0.97]">
-							Üye Ol
-						</Button>
+						<Button>Üye Ol</Button>
 					</Link>
 				</>
 			)}

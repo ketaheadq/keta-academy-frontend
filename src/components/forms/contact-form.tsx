@@ -65,7 +65,7 @@ export default function ContactForm() {
 	};
 
 	return (
-		<Card className="bg-card/90 border-0 shadow-xl backdrop-blur-sm">
+		<Card className="bg-card border">
 			<CardHeader className="pb-6">
 				<CardTitle className="text-foreground text-2xl">Bize Mesaj Gönderin</CardTitle>
 				<CardDescription className="text-base">
@@ -101,7 +101,7 @@ export default function ContactForm() {
 								name="category"
 								value={formData.category}
 								onChange={handleInputChange}
-								className="border-border focus:ring-primary w-full rounded-lg border px-4 py-3 transition-all focus:border-transparent focus:ring-2"
+								className="border-input bg-card focus:ring-ring/50 h-11 w-full rounded-lg border px-3.5 transition-all focus:ring-[3px] focus:outline-none"
 								required
 							>
 								<option value="general">Genel Bilgi</option>
@@ -217,11 +217,7 @@ export default function ContactForm() {
 
 						{/* Submit Button */}
 						<div className="pt-4">
-							<Button
-								type="submit"
-								disabled={isSubmitting}
-								className="from-primary to-primary text-background hover:from-primary hover:to-primary h-12 w-full transform bg-linear-to-r text-lg font-semibold transition-all hover:scale-[1.02] disabled:transform-none"
-							>
+							<Button type="submit" disabled={isSubmitting} className="h-12 w-full text-base">
 								{isSubmitting ? (
 									<div className="flex items-center gap-2">
 										<div className="h-5 w-5 animate-spin rounded-full border-2 border-white border-t-transparent" />
@@ -238,7 +234,7 @@ export default function ContactForm() {
 
 						<p className="text-muted-foreground text-center text-sm">
 							Mesajınızı göndererek{" "}
-							<a href="/privacy" className="accent-link text-primary inline-block">
+							<a href="/gizlilik-politikasi" className="accent-link text-primary inline-block">
 								gizlilik politikamızı
 							</a>{" "}
 							kabul etmiş olursunuz.

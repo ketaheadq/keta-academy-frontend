@@ -12,7 +12,25 @@
 		"prepare": "husky"
 	},
 	"lint-staged": {
-		"*.{js,ts,cjs,mjs,d.cts,d.mts,jsx,tsx,json,jsonc}": [
+		"src/app/**/*.{js,ts,cjs,mjs,d.cts,d.mts,jsx,tsx,json,jsonc}": [
+			"biome check --write --no-errors-on-unmatched --css-parse-tailwind-directives=true"
+		],
+		"src/components/features/**/*.{js,ts,cjs,mjs,d.cts,d.mts,jsx,tsx,json,jsonc}": [
+			"biome check --write --no-errors-on-unmatched --css-parse-tailwind-directives=true"
+		],
+		"src/components/{layout,shared,ui}/**/*.{js,ts,cjs,mjs,d.cts,d.mts,jsx,tsx,json,jsonc}": [
+			"biome check --write --no-errors-on-unmatched --css-parse-tailwind-directives=true"
+		],
+		"src/components/{forms,theme}/**/*.{js,ts,cjs,mjs,d.cts,d.mts,jsx,tsx,json,jsonc}": [
+			"biome check --write --no-errors-on-unmatched --css-parse-tailwind-directives=true"
+		],
+		"src/sections/**/*.{js,ts,cjs,mjs,d.cts,d.mts,jsx,tsx,json,jsonc}": [
+			"biome check --write --no-errors-on-unmatched --css-parse-tailwind-directives=true"
+		],
+		"public/favicon/*.json": [
+			"biome check --write --no-errors-on-unmatched --css-parse-tailwind-directives=true"
+		],
+		"*.{js,ts,cjs,mjs,d.cts,d.mts,json,jsonc}": [
 			"biome check --write --no-errors-on-unmatched --css-parse-tailwind-directives=true"
 		]
 	},

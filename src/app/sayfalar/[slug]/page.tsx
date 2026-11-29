@@ -5,6 +5,8 @@ import PermissionWarning from "@/components/shared/feedback/permission-warning";
 import AdmissionGrid from "@/components/shared/grids/admission-grid";
 import BlogGrid from "@/components/shared/grids/blog-grid";
 import VideoGrid from "@/components/shared/grids/video-grid";
+import { PageHeader } from "@/components/shared/page-header";
+import { Badge } from "@/components/ui/badge";
 import { generateSEOMetadata, generateStructuredData } from "@/lib/seo";
 import {
 	getAdmissionScoresByPage,
@@ -82,7 +84,7 @@ export default async function Page({ params }: Readonly<PageProps>) {
 						popularContent = (
 							<AdmissionListing
 								admissionScores={popularAdmissionScores}
-								title={`🔥 Popüler ${page.title} Taban Puanları`}
+								title={`Popüler ${page.title} taban puanları`}
 							/>
 						);
 					}
@@ -90,7 +92,7 @@ export default async function Page({ params }: Readonly<PageProps>) {
 					content = (
 						<AdmissionGrid
 							items={admissionScores}
-							title={`🎓 Tüm ${page.title} Taban Puanları`}
+							title={`Tüm ${page.title} taban puanları`}
 							showRelatedData={true}
 						/>
 					);
@@ -114,7 +116,7 @@ export default async function Page({ params }: Readonly<PageProps>) {
 					const popularVideos = videos.filter((item) => item.isPopular);
 					if (popularVideos.length > 0) {
 						popularContent = (
-							<VideoListing videos={popularVideos} title={`🔥 Popüler ${page.title} Videolar`} />
+							<VideoListing videos={popularVideos} title={`Popüler ${page.title} videolar`} />
 						);
 					}
 
@@ -141,7 +143,7 @@ export default async function Page({ params }: Readonly<PageProps>) {
 					const popularBlogs = blogs.filter((item) => item.isPopular);
 					if (popularBlogs.length > 0) {
 						popularContent = (
-							<BlogListing blogs={popularBlogs} title={`🔥 Popüler ${page.title} Blog Yazıları`} />
+							<BlogListing blogs={popularBlogs} title={`Popüler ${page.title} yazıları`} />
 						);
 					}
 
@@ -199,22 +201,25 @@ export default async function Page({ params }: Readonly<PageProps>) {
 					}}
 				/>
 
-				<div className="min-h-screen">
+				<div>
 					<BreadcrumbNav breadcrumbs={[{ label: page.title, href: `/sayfalar/${slug}` }]} />
-					<main className="mx-auto px-4 py-8 sm:px-6 lg:px-8">
-						<header className="mb-12 text-center">
-							{page.pageType !== "Üniversite Taban Puanları" &&
-								page.pageType !== "Bölüm Taban Puanları" &&
-								page.pageType !== "Videolar" &&
-								page.pageType !== "Bloglar"}
-						</header>
+					<PageHeader
+						eyebrow={page.pageType}
+						title={page.title}
+						description={
+							page.SEO?.metaDescription ||
+							"Güncel içerikleri keşfet, filtrele ve aradığın bilgiye hızlıca ulaş."
+						}
+						actions={
+							itemCount > 0 ? <Badge variant="secondary">{itemCount} içerik</Badge> : undefined
+						}
+					/>
 
-						{/* Popular Items Section */}
-						{popularContent}
+					{/* Popular Items Section */}
+					{popularContent}
 
-						{/* Main Content */}
-						{content}
-					</main>
+					{/* Main Content */}
+					{content}
 				</div>
 			</>
 		);

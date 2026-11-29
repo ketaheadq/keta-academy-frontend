@@ -125,13 +125,13 @@ export function PageLoadingSkeleton() {
 export function HomeLoadingSkeleton() {
 	return (
 		<LoadingRegion label="Ana sayfa yükleniyor" className="space-y-10">
-			<div className="relative overflow-hidden rounded-3xl border p-6 sm:p-10">
+			<div className="relative overflow-hidden rounded-[1.75rem] border bg-[#171a15] p-6 sm:p-10">
 				<div className="max-w-xl space-y-5">
-					<Skeleton className="h-4 w-32" />
-					<Skeleton className="h-10 w-4/5 sm:h-14" />
-					<Skeleton className="h-10 w-3/5 sm:h-14" />
-					<Skeleton className="h-5 w-full max-w-md" />
-					<Skeleton className="h-11 w-40 rounded-lg" />
+					<Skeleton className="h-4 w-32 bg-white/15" />
+					<Skeleton className="h-10 w-4/5 bg-white/15 sm:h-14" />
+					<Skeleton className="h-10 w-3/5 bg-white/15 sm:h-14" />
+					<Skeleton className="h-5 w-full max-w-md bg-white/10" />
+					<Skeleton className="h-11 w-40 rounded-lg bg-[#c9f66f]/40" />
 				</div>
 				<Skeleton className="absolute right-0 bottom-0 h-3/4 w-1/2 rounded-none opacity-60" />
 			</div>

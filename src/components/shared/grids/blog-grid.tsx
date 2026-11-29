@@ -16,7 +16,6 @@ interface BlogGridProps {
 export default function BlogGrid({
 	items,
 	title = "Blog Yazıları",
-	showRelatedData = false,
 	itemsPerPage = 9,
 	enablePagination,
 }: Readonly<BlogGridProps>) {
@@ -25,9 +24,7 @@ export default function BlogGrid({
 			items={items}
 			searchFields={["title"]}
 			filterConfigs={[]}
-			renderItem={(blog: StrapiBlog) => (
-				<BlogCard key={blog.id} blog={blog} showRelatedData={showRelatedData} />
-			)}
+			renderItem={(blog: StrapiBlog) => <BlogCard key={blog.id} blog={blog} />}
 			title={title}
 			itemsPerPage={itemsPerPage}
 			enablePagination={enablePagination}

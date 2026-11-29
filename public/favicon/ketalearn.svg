@@ -1,22 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" role="img" aria-labelledby="title">
-  <title id="title">KetaLearn robot studying</title>
-  <rect width="512" height="512" fill="#0B1120"/>
-  <path d="M256 110v42" fill="none" stroke="#CBD5E1" stroke-width="22" stroke-linecap="round"/>
-  <circle cx="256" cy="88" r="28" fill="#22D3EE" stroke="#0B1120" stroke-width="14"/>
-  <rect x="66" y="202" width="56" height="100" rx="28" fill="#0EA5E9" stroke="#0B1120" stroke-width="14"/>
-  <rect x="390" y="202" width="56" height="100" rx="28" fill="#0EA5E9" stroke="#0B1120" stroke-width="14"/>
-  <rect x="110" y="132" width="292" height="212" rx="96" fill="#F8FAFC" stroke="#0B1120" stroke-width="16"/>
-  <rect x="146" y="172" width="220" height="130" rx="58" fill="#10243D"/>
-  <path d="M187 220q23-28 46 0M279 220q23-28 46 0" fill="none" stroke="#22D3EE" stroke-width="17" stroke-linecap="round"/>
-  <path d="M235 264q21 19 42 0" fill="none" stroke="#22D3EE" stroke-width="15" stroke-linecap="round"/>
-  <path d="M127 315q-26 31 3 60M385 315q26 31-3 60" fill="none" stroke="#0B1120" stroke-width="36" stroke-linecap="round"/>
-  <path d="M127 315q-26 31 3 60M385 315q26 31-3 60" fill="none" stroke="#CBD5E1" stroke-width="22" stroke-linecap="round"/>
-  <circle cx="137" cy="372" r="18" fill="#22D3EE" stroke="#0B1120" stroke-width="10"/>
-  <circle cx="375" cy="372" r="18" fill="#22D3EE" stroke="#0B1120" stroke-width="10"/>
-  <path d="M52 350q90-34 204 16v86q-114-52-204-16Z" fill="#0E7490" stroke="#0B1120" stroke-width="14" stroke-linejoin="round"/>
-  <path d="M460 350q-90-34-204 16v86q114-52 204-16Z" fill="#0E7490" stroke="#0B1120" stroke-width="14" stroke-linejoin="round"/>
-  <path d="M70 340q78-30 186 18v72q-108-46-186-18Z" fill="#F8FAFC" stroke="#0B1120" stroke-width="12" stroke-linejoin="round"/>
-  <path d="M442 340q-78-30-186 18v72q108-46 186-18Z" fill="#F8FAFC" stroke="#0B1120" stroke-width="12" stroke-linejoin="round"/>
-  <path d="M256 358v72" fill="none" stroke="#0B1120" stroke-width="12"/>
-  <path d="M101 363q54-16 122 8M101 386q54-16 122 8M289 371q68-24 122-8M289 394q68-24 122-8" fill="none" stroke="#94A3B8" stroke-width="8" stroke-linecap="round"/>
+  <title id="title">KetaLearn</title>
+  <rect width="512" height="512" rx="132" fill="#c9f66f"/>
+  <path d="M128 112h80v116l112-116h104L296 244l136 156H320L208 272v128h-80V112Z" fill="#171a15"/>
+  <circle cx="400" cy="112" r="30" fill="#171a15"/>
 </svg>

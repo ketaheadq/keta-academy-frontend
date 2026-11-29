@@ -7,6 +7,7 @@ import { useCallback, useEffect, useState } from "react";
 import { ReviewListSkeleton } from "@/components/shared/loading-skeletons";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
+import { Textarea } from "@/components/ui/textarea";
 import {
 	deleteTutorReview,
 	EMPTY_RATING,
@@ -135,11 +136,14 @@ export function TutorReviews({
 	return (
 		<section
 			aria-labelledby="reviews-title"
-			className="bg-card rounded-2xl border p-4 shadow-sm sm:p-6"
+			className="bg-card scroll-mt-28 rounded-2xl border p-5 sm:p-7"
 		>
 			<div className="mb-6 flex flex-wrap items-end justify-between gap-4">
 				<div>
-					<h2 id="reviews-title" className="text-foreground text-xl font-bold">
+					<h2
+						id="reviews-title"
+						className="text-foreground scroll-mt-28 text-2xl font-semibold tracking-[-0.04em]"
+					>
 						Öğrenci Değerlendirmeleri
 					</h2>
 					{isLoading ? (
@@ -160,7 +164,7 @@ export function TutorReviews({
 					)}
 				</div>
 				{!isLoading && summary.satisfaction !== null && (
-					<div className="bg-primary/10 rounded-xl px-4 py-2 text-center">
+					<div className="bg-accent/20 rounded-xl px-4 py-3 text-center">
 						<div className="text-primary text-xl font-bold">%{summary.satisfaction}</div>
 						<div className="text-muted-foreground text-xs">Memnuniyet</div>
 					</div>
@@ -169,7 +173,7 @@ export function TutorReviews({
 
 			{/* Form */}
 			{isAuthenticated && jwt ? (
-				<form onSubmit={submit} className="bg-secondary/50 mb-8 rounded-xl border p-4">
+				<form onSubmit={submit} className="bg-muted/50 mb-8 rounded-2xl border p-4 sm:p-5">
 					<h3 className="text-foreground mb-3 font-semibold">
 						{hasReview
 							? "Değerlendirmenizi güncelleyin"
@@ -185,7 +189,7 @@ export function TutorReviews({
 					<label htmlFor="review-comment" className="sr-only">
 						Yorumunuz
 					</label>
-					<textarea
+					<Textarea
 						id="review-comment"
 						value={comment}
 						onChange={(e) => {
@@ -195,7 +199,7 @@ export function TutorReviews({
 						maxLength={1000}
 						rows={3}
 						placeholder="Deneyiminizi diğer öğrenci ve velilerle paylaşın (isteğe bağlı)"
-						className="border-border focus:ring-primary bg-card mt-3 w-full rounded-lg border p-3 text-sm focus:ring-2 focus:outline-none"
+						className="bg-card mt-3"
 					/>
 					<div className="mt-3 flex flex-wrap items-center gap-3">
 						<Button type="submit" disabled={!rating || status === "saving"}>
@@ -207,7 +211,7 @@ export function TutorReviews({
 							</Button>
 						)}
 						{status === "saved" && (
-							<output className="text-sm text-green-700">
+							<output className="text-primary text-sm font-medium">
 								Teşekkürler, değerlendirmeniz kaydedildi.
 							</output>
 						)}
@@ -219,7 +223,7 @@ export function TutorReviews({
 					</div>
 				</form>
 			) : (
-				<div className="bg-secondary/50 mb-8 rounded-xl border p-4 text-sm">
+				<div className="bg-accent/10 mb-8 rounded-xl border p-4 text-sm">
 					Değerlendirme yapmak için{" "}
 					<Link href="/giris" className="text-primary font-medium underline">
 						giriş yapın
@@ -236,9 +240,9 @@ export function TutorReviews({
 			{isLoading ? (
 				<ReviewListSkeleton />
 			) : reviews.length > 0 ? (
-				<ul className="divide-y">
+				<ul className="space-y-3">
 					{reviews.map((review) => (
-						<li key={`${review.author}-${review.updatedAt}`} className="py-4">
+						<li key={`${review.author}-${review.updatedAt}`} className="rounded-xl border p-4">
 							<div className="mb-1 flex flex-wrap items-center gap-2">
 								<RatingStars value={review.rating} />
 								<span className="text-foreground text-sm font-medium">{review.author}</span>

@@ -1,11 +1,11 @@
 "use client";
 
-import { BookOpen, Loader2, Shield, Target, Trophy, Users } from "lucide-react";
+import { BookOpen, Loader2, Shield, Trophy, Users } from "lucide-react";
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { Alert, AlertDescription } from "@/components/ui/alert";
-import { Badge } from "@/components/ui/badge";
 import { GoogleIcon } from "@/components/ui/brand-icons";
+import { BrandMark } from "@/components/ui/brand-mark";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { useAuthError, useAuthLoading, useAuthStore } from "@/stores/auth-store";
@@ -16,28 +16,34 @@ const features = [
 		icon: BookOpen,
 		title: "1000+ Kursa Erişim",
 		description: "YKS, AYT, LGS, KPSS, DGS ve daha fazlası için hazırlanmış kurslar",
-		color: "text-primary",
 	},
 	{
 		id: 2,
 		icon: Trophy,
 		title: "İlerlemenizi Takip Edin",
-		description: "Başarılar kazanın ve sertifikalar alın",
-		color: "text-accent",
+		description:
+			"Başarılar kazanın, etkileşimli quizlerle bilginizi test edin ve sertifikalar alın",
 	},
 	{
 		id: 3,
-		icon: Target,
-		title: "Etkileşimli Quizler",
-		description: "Bilginizi ilgi çekici değerlendirmelerle test edin",
-		color: "text-primary",
-	},
-	{
-		id: 4,
 		icon: Users,
 		title: "Topluluk Oluşturun",
 		description: "Diğer öğrencilerle birlikte öğrenme deneyimi yaşayın",
-		color: "text-primary",
+	},
+];
+
+const membershipBenefits = [
+	{
+		icon: Shield,
+		text: "Tüm kurslara ücretsiz erişim",
+	},
+	{
+		icon: BookOpen,
+		text: "İlerleme takibi",
+	},
+	{
+		icon: Users,
+		text: "Topluluk desteği ve etkileşim",
 	},
 ];
 
@@ -64,135 +70,173 @@ export default function SignUpPage() {
 	};
 
 	return (
-		<div className="flex min-h-screen flex-col">
-			{/* Main Content */}
-			<div className="flex flex-1 items-center justify-center px-4 py-12 sm:px-6 lg:px-8">
-				<div className="w-full max-w-4xl">
-					<div className="grid items-center gap-8 lg:grid-cols-2">
-						{/* Left Side - Features */}
-						<div className="space-y-8">
-							<div>
-								<div className="mb-4 flex items-center space-x-2">
-									<Badge className="bg-primary">Yeni</Badge>
-									<span className="text-muted-foreground text-sm">
-										Eğitim yolculuğunuzun ilk adımı
-									</span>
-								</div>
-								<h1 className="text-foreground mb-4 text-4xl font-bold">
-									Öğrenme Yolculuğunuza Bugün Başlayın
-								</h1>
-								<p className="text-muted-foreground text-xl">
-									Kaliteli eğitim içeriklerine erişim sağlayın, ilerlemenizi takip edin ve akademik
-									hedeflerinize ulaşın.
-								</p>
-							</div>
+		<div className="animate-rise mx-auto w-full max-w-6xl">
+			<div className="grid gap-8 lg:grid-cols-[1.05fr_0.95fr] lg:items-stretch lg:gap-12 xl:gap-16">
+				{/* Compact mobile introduction */}
+				<div className="lg:hidden">
+					<Link
+						href="/"
+						className="inline-flex items-center gap-3"
+						aria-label="KetaLearn ana sayfa"
+					>
+						<BrandMark className="size-10" />
+						<span className="text-xl font-extrabold tracking-[-0.05em]">KetaLearn</span>
+					</Link>
+					<span className="bg-accent text-accent-foreground mt-8 inline-flex items-center gap-2 rounded-md px-3 py-1.5 font-mono text-[0.65rem] font-semibold tracking-[0.14em] uppercase">
+						<span className="bg-accent-foreground size-1.5" aria-hidden="true" />
+						Ücretsiz başla
+					</span>
+					<h1 className="mt-4 text-[2.5rem] leading-[1.02] font-semibold tracking-[-0.055em] text-balance sm:text-5xl">
+						Öğrenme yolculuğun burada başlar.
+					</h1>
+					<p className="text-muted-foreground mt-4 max-w-md text-sm leading-relaxed sm:text-base">
+						Kaliteli eğitim içeriklerine erişin, ilerlemenizi takip edin ve akademik hedeflerinize
+						ulaşın.
+					</p>
+				</div>
 
-							{/* Features Grid */}
-							<div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-								{features.map((feature) => {
-									const IconComponent = feature.icon;
-									return (
-										<div
-											key={feature.id}
-											className="bg-card flex items-start space-x-3 rounded-lg p-4 shadow-sm"
-										>
-											<div className="bg-secondary rounded-lg p-2">
-												<IconComponent className={`h-5 w-5 ${feature.color}`} />
-											</div>
-											<div>
-												<h3 className="text-foreground text-sm font-semibold">{feature.title}</h3>
-												<p className="text-muted-foreground mt-1 text-xs">{feature.description}</p>
-											</div>
-										</div>
-									);
-								})}
-							</div>
-						</div>
-
-						{/* Right Side - Sign Up Form */}
-						<div className="space-y-8">
-							<Card className="shadow-xl">
-								<CardHeader className="pb-4 text-center">
-									<CardTitle className="text-2xl">Hesabınızı Oluşturun</CardTitle>
-									<CardDescription>
-										KetaLearn'e katılın ve potansiyelinizi açığa çıkarın
-									</CardDescription>
-								</CardHeader>
-								<CardContent className="space-y-6">
-									{error && (
-										<Alert variant="destructive">
-											<AlertDescription>{error}</AlertDescription>
-										</Alert>
-									)}
-
-									{/* Google Sign-Up Button */}
-									<Button
-										onClick={handleGoogleSignUp}
-										disabled={isSigningUp || isLoading}
-										className="border-border text-foreground hover:bg-secondary bg-card h-12 w-full border shadow-sm"
-										variant="outline"
-									>
-										{isSigningUp || isLoading ? (
-											<div className="flex items-center space-x-2">
-												<Loader2 className="h-5 w-5 animate-spin" />
-												<span>Hesap oluşturuluyor...</span>
-											</div>
-										) : (
-											<div className="flex items-center space-x-3">
-												<GoogleIcon size={20} />
-												<span className="font-medium">Google ile Kayıt Ol</span>
-											</div>
-										)}
-									</Button>
-
-									{/* Benefits */}
-									<div className="space-y-3 border-t pt-4">
-										<h4 className="text-foreground text-sm font-medium">Neler elde edeceksiniz:</h4>
-										<div className="space-y-2">
-											<div className="text-muted-foreground flex items-center space-x-3 text-sm">
-												<Shield className="text-primary h-4 w-4 shrink-0" />
-												<span>Tüm kurslara ücretsiz erişim</span>
-											</div>
-											<div className="text-muted-foreground flex items-center space-x-3 text-sm">
-												<BookOpen className="text-primary h-4 w-4 shrink-0" />
-												<span>İlerleme takibi</span>
-											</div>
-											<div className="text-muted-foreground flex items-center space-x-3 text-sm">
-												<Users className="text-primary h-4 w-4 shrink-0" />
-												<span>Topluluk desteği ve etkileşim</span>
-											</div>
-										</div>
-									</div>
-
-									{/* Sign In Link */}
-									<div className="border-t pt-4 text-center">
-										<p className="text-muted-foreground text-sm">
-											Zaten hesabınız var mı?{" "}
-											<Link
-												href="/giris"
-												className="accent-link text-primary inline-block font-medium"
-											>
-												Buradan giriş yapın
-											</Link>
-										</p>
-									</div>
-								</CardContent>
-							</Card>
-
-							{/* Terms */}
-							<p className="text-muted-foreground text-center text-xs">
-								Hesap oluşturarak{" "}
-								<Link href="/hizmet-sartlari" className="accent-link text-primary inline-block">
-									Hizmet Şartlarımızı
-								</Link>{" "}
-								ve{" "}
-								<Link href="/gizlilik-politikasi" className="accent-link text-primary inline-block">
-									Gizlilik Politikamızı
-								</Link>{" "}
-								kabul etmiş olursunuz
+				{/* Desktop brand panel */}
+				<aside
+					className="hidden overflow-hidden rounded-2xl border border-white/10 bg-[#171a15] p-8 text-[#f7f9f2] lg:flex lg:flex-col lg:justify-between lg:p-10 xl:p-12"
+					aria-label="KetaLearn üyelik avantajları"
+				>
+					<div>
+						<Link
+							href="/"
+							className="inline-flex items-center gap-3"
+							aria-label="KetaLearn ana sayfa"
+						>
+							<BrandMark className="size-11" />
+							<span className="text-2xl font-extrabold tracking-[-0.05em]">KetaLearn</span>
+						</Link>
+						<div className="mt-12">
+							<span className="bg-accent text-accent-foreground inline-flex items-center gap-2 rounded-md px-3 py-1.5 font-mono text-[0.65rem] font-semibold tracking-[0.14em] uppercase">
+								<span className="bg-accent-foreground size-1.5" aria-hidden="true" />
+								Ücretsiz başla
+							</span>
+							<h1 className="mt-6 max-w-xl text-6xl leading-[0.98] font-semibold tracking-[-0.055em] text-balance xl:text-7xl">
+								Öğrenme yolculuğun burada başlar.
+							</h1>
+							<p className="mt-6 max-w-md text-base leading-relaxed text-white/65">
+								Kaliteli eğitim içeriklerine erişin, ilerlemenizi takip edin ve akademik
+								hedeflerinize ulaşın.
 							</p>
 						</div>
 					</div>
+
+					<ol className="mt-12 divide-y divide-white/10 border-y border-white/10">
+						{features.map((feature, index) => {
+							const Icon = feature.icon;
+							return (
+								<li
+									key={feature.id}
+									className="grid grid-cols-[2rem_1fr_auto] items-start gap-4 py-5"
+								>
+									<span className="text-accent pt-0.5 font-mono text-sm font-medium">
+										0{index + 1}
+									</span>
+									<div>
+										<h2 className="text-base font-semibold tracking-[-0.02em]">{feature.title}</h2>
+										<p className="mt-2 text-sm leading-relaxed text-white/60">
+											{feature.description}
+										</p>
+									</div>
+									<Icon className="mt-0.5 size-5 text-white/60" aria-hidden="true" />
+								</li>
+							);
+						})}
+					</ol>
+				</aside>
+
+				{/* Signup card */}
+				<div className="mx-auto flex w-full max-w-md flex-col lg:max-w-none">
+					<Card
+						className="flex-1 rounded-2xl py-0 hover:translate-y-0"
+						aria-labelledby="signup-card-title"
+					>
+						<CardHeader className="border-b px-6 py-7 sm:px-8">
+							<p className="eyebrow">Yeni hesap</p>
+							<CardTitle
+								id="signup-card-title"
+								className="mt-3 text-2xl font-semibold tracking-[-0.04em] sm:text-[1.7rem]"
+							>
+								Hesabınızı oluşturun
+							</CardTitle>
+							<CardDescription className="mt-3 leading-relaxed">
+								KetaLearn&apos;e katılın ve potansiyelinizi açığa çıkarın.
+							</CardDescription>
+						</CardHeader>
+						<CardContent className="flex flex-1 flex-col gap-6 px-6 py-7 sm:px-8 sm:py-8">
+							{error && (
+								<Alert variant="destructive">
+									<AlertDescription>{error}</AlertDescription>
+								</Alert>
+							)}
+
+							<Button
+								type="button"
+								onClick={handleGoogleSignUp}
+								disabled={isSigningUp || isLoading}
+								className="border-border text-foreground hover:bg-secondary bg-card h-12 w-full border"
+								variant="outline"
+								aria-busy={isSigningUp || isLoading}
+							>
+								{isSigningUp || isLoading ? (
+									<div className="flex items-center space-x-2">
+										<Loader2 className="h-5 w-5 animate-spin" aria-hidden="true" />
+										<span>Hesap oluşturuluyor...</span>
+									</div>
+								) : (
+									<div className="flex items-center space-x-3">
+										<GoogleIcon size={20} />
+										<span className="font-medium">Google ile Kayıt Ol</span>
+									</div>
+								)}
+							</Button>
+
+							<div className="border-border border-t pt-6">
+								<h2 className="eyebrow">Neler elde edeceksiniz</h2>
+								<ul className="mt-4 space-y-3">
+									{membershipBenefits.map((benefit) => {
+										const Icon = benefit.icon;
+										return (
+											<li
+												key={benefit.text}
+												className="text-muted-foreground flex items-center gap-3 text-sm"
+											>
+												<Icon className="text-primary size-4 shrink-0" aria-hidden="true" />
+												<span>{benefit.text}</span>
+											</li>
+										);
+									})}
+								</ul>
+							</div>
+
+							<div className="border-border mt-auto border-t pt-6 text-center">
+								<p className="text-muted-foreground text-sm">
+									Zaten hesabınız var mı?{" "}
+									<Link
+										href="/giris"
+										className="accent-link text-primary inline-block font-semibold"
+									>
+										Buradan giriş yapın
+									</Link>
+								</p>
+							</div>
+						</CardContent>
+					</Card>
+
+					<p className="text-muted-foreground mt-6 text-center text-xs leading-relaxed">
+						Hesap oluşturarak{" "}
+						<Link href="/hizmet-sartlari" className="accent-link text-primary inline-block">
+							Hizmet Şartlarımızı
+						</Link>{" "}
+						ve{" "}
+						<Link href="/gizlilik-politikasi" className="accent-link text-primary inline-block">
+							Gizlilik Politikamızı
+						</Link>{" "}
+						kabul etmiş olursunuz
+					</p>
 				</div>
 			</div>
 		</div>

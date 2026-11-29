@@ -5,26 +5,26 @@ import type * as React from "react";
 import { cn } from "@/lib/utils";
 
 const buttonVariants = cva(
-	"focus-visible:border-ring focus-visible:ring-ring/50 aria-invalid:ring-destructive/20 aria-invalid:border-destructive after:bg-accent relative inline-flex shrink-0 cursor-pointer items-center justify-center gap-2 overflow-hidden rounded-md text-sm font-medium whitespace-nowrap transition-all outline-none after:pointer-events-none after:absolute after:inset-x-3 after:bottom-1 after:h-0.5 after:origin-left after:scale-x-0 after:transition-transform after:duration-300 hover:after:scale-x-100 focus-visible:ring-[3px] focus-visible:after:scale-x-100 disabled:pointer-events-none disabled:opacity-50 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4",
+	"focus-visible:border-ring focus-visible:ring-ring/50 aria-invalid:ring-destructive/20 aria-invalid:border-destructive relative inline-flex shrink-0 cursor-pointer items-center justify-center gap-2 overflow-hidden rounded-lg text-sm font-semibold whitespace-nowrap transition-[background-color,color,border-color,transform,box-shadow] duration-200 ease-out outline-none hover:-translate-y-0.5 focus-visible:ring-[3px] active:translate-y-0 disabled:pointer-events-none disabled:opacity-50 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4",
 	{
 		variants: {
 			variant: {
 				default:
-					"bg-primary text-primary-foreground hover:bg-primary/90 shadow-xs active:scale-[0.98]",
+					"bg-primary text-primary-foreground hover:bg-accent hover:text-accent-foreground shadow-[0_3px_0_var(--color-border)]",
 				destructive:
-					"bg-destructive text-destructive-foreground hover:bg-destructive/90 focus-visible:ring-destructive/20 shadow-xs active:scale-[0.98]",
+					"bg-destructive text-destructive-foreground hover:bg-destructive/90 focus-visible:ring-destructive/20 shadow-[0_3px_0_var(--color-border)]",
 				outline:
-					"bg-background hover:bg-accent hover:text-accent-foreground border shadow-xs active:scale-[0.98]",
+					"border-border bg-card hover:border-primary hover:bg-accent hover:text-accent-foreground shadow-[0_2px_0_var(--color-border)]",
 				secondary:
-					"bg-secondary text-secondary-foreground hover:bg-secondary/80 shadow-xs active:scale-[0.98]",
-				ghost: "hover:bg-accent hover:text-accent-foreground",
-				link: "text-primary overflow-visible underline-offset-4 after:hidden hover:underline",
+					"bg-secondary text-secondary-foreground hover:bg-accent hover:text-accent-foreground",
+				ghost: "hover:bg-secondary hover:text-foreground",
+				link: "text-primary hover:text-electric overflow-visible underline-offset-4 hover:underline",
 			},
 			size: {
-				default: "h-9 px-4 py-2 has-[>svg]:px-3",
-				sm: "h-8 gap-1.5 rounded-md px-3 has-[>svg]:px-2.5",
-				lg: "h-10 rounded-md px-6 has-[>svg]:px-4",
-				icon: "size-9 after:hidden",
+				default: "h-10 px-4 py-2 has-[>svg]:px-3.5",
+				sm: "h-9 gap-1.5 px-3 has-[>svg]:px-2.5",
+				lg: "h-12 px-6 text-[0.95rem] has-[>svg]:px-5",
+				icon: "size-10",
 			},
 		},
 		defaultVariants: {

@@ -15,16 +15,16 @@ export default function PermissionWarning({
 }: Readonly<PermissionWarningProps>) {
 	return (
 		<div className="mx-auto max-w-2xl">
-			<Alert className="border-accent bg-accent/10">
-				<AlertTriangle className="text-accent h-4 w-4" />
-				<AlertTitle className="text-accent">İçerik Yüklenemedi - İzin Hatası</AlertTitle>
-				<AlertDescription className="text-accent space-y-3">
+			<Alert className="border-destructive/30 bg-destructive/5">
+				<AlertTriangle className="text-destructive h-4 w-4" />
+				<AlertTitle className="text-destructive">İçerik yüklenemedi</AlertTitle>
+				<AlertDescription className="text-muted-foreground space-y-3">
 					<p>
 						<strong>{contentType}</strong> içeriği yüklenemiyor. Bu sorun genellikle Strapi yönetim
 						panelinde gerekli izinlerin ayarlanmamış olmasından kaynaklanır.
 					</p>
 
-					<div className="border-accent bg-card rounded border p-3">
+					<div className="border-border bg-card rounded-xl border p-4">
 						<h4 className="mb-2 flex items-center font-semibold">
 							<Settings className="mr-2 h-4 w-4" />
 							Çözüm Adımları:
@@ -35,15 +35,15 @@ export default function PermissionWarning({
 								<Badge variant="outline">Settings → Roles → Public</Badge> bölümüne gidin
 							</li>
 							<li>
-								<strong>{contentType}</strong> koleksiyonu için{" "}
-								<Badge className="bg-primary/100">find</Badge> iznini etkinleştirin
+								<strong>{contentType}</strong> koleksiyonu için <Badge>find</Badge> iznini
+								etkinleştirin
 							</li>
 							<li>Değişiklikleri kaydedin ve sayfayı yeniden yükleyin</li>
 						</ol>
 					</div>
 
 					{endpoint && (
-						<div className="bg-accent/10 text-accent rounded p-2 text-xs">
+						<div className="bg-secondary text-muted-foreground rounded-lg p-3 font-mono text-xs">
 							<strong>Endpoint:</strong> <code className="bg-card rounded px-1">{endpoint}</code>
 						</div>
 					)}

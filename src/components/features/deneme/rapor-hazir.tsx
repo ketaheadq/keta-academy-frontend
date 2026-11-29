@@ -75,10 +75,7 @@ export function RaporHazir({
 					target="_blank"
 					rel="noopener noreferrer"
 					onClick={() => trackDeneme("rapor_paylas", denemeBaslik)}
-					className={cn(
-						buttonVariants({ size: "lg" }),
-						"bg-green-700 text-white hover:bg-green-800",
-					)}
+					className={cn(buttonVariants({ size: "lg" }), "")}
 				>
 					<WhatsAppIcon className="size-5" /> WhatsApp'ta paylaş
 				</a>

@@ -1,6 +1,6 @@
 import { GoogleAnalytics } from "@next/third-parties/google";
 import type { Metadata } from "next";
-import { Geist, Geist_Mono } from "next/font/google";
+import { IBM_Plex_Mono, Manrope } from "next/font/google";
 import { connection } from "next/server";
 import Footer from "@/components/layout/footer";
 import Navbar from "@/components/layout/navbar";
@@ -10,14 +10,15 @@ import { getSettings } from "@/lib/strapi";
 import "./globals.css";
 import { Providers } from "./provider";
 
-const geistSans = Geist({
-	variable: "--font-geist-sans",
-	subsets: ["latin"],
+const manrope = Manrope({
+	variable: "--font-manrope",
+	subsets: ["latin", "latin-ext"],
 });
 
-const geistMono = Geist_Mono({
-	variable: "--font-geist-mono",
-	subsets: ["latin"],
+const plexMono = IBM_Plex_Mono({
+	variable: "--font-plex-mono",
+	subsets: ["latin", "latin-ext"],
+	weight: ["400", "500", "600"],
 });
 
 const SITE_NAME = "KetaLearn";
@@ -88,11 +89,21 @@ export default async function RootLayout({
 				<ThemeScript />
 				<link rel="preconnect" href="https://www.google-analytics.com" />
 			</head>
-			<body className={`${geistSans.variable} ${geistMono.variable}`}>
+			<body className={`${manrope.variable} ${plexMono.variable}`}>
 				<Providers>
-					<div className="flex min-h-screen flex-col antialiased">
+					<a
+						href="#main-content"
+						className="bg-accent text-accent-foreground fixed top-3 left-3 z-[100] -translate-y-20 rounded-lg px-4 py-3 font-semibold transition-transform focus:translate-y-0"
+					>
+						İçeriğe geç
+					</a>
+					<div className="flex min-h-screen flex-col">
 						<Navbar />
-						<main className="mx-auto w-full max-w-6xl grow px-4 py-6 sm:px-6 md:px-4 lg:px-2 xl:px-0">
+						<main
+							id="main-content"
+							tabIndex={-1}
+							className="mx-auto w-full max-w-[1440px] grow scroll-mt-28 px-4 py-8 sm:px-6 sm:py-10 lg:px-10"
+						>
 							{children}
 						</main>
 						<Footer />

@@ -4,6 +4,7 @@ import { FileText, Loader2, Target } from "lucide-react";
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { ReportListSkeleton } from "@/components/shared/loading-skeletons";
+import { SectionHeader } from "@/components/shared/page-header";
 import { buttonVariants } from "@/components/ui/button";
 import { getMyDenemeResults, type MyDenemeResult } from "@/lib/deneme";
 import { trackDeneme } from "@/lib/deneme-tracking";
@@ -30,10 +31,12 @@ export function MyDenemeResults({ jwt }: Readonly<{ jwt: string }>) {
 	}, [jwt]);
 
 	return (
-		<section aria-labelledby="deneme-sonuclarim" className="mt-12">
-			<h2 id="deneme-sonuclarim" className="text-foreground mb-4 text-2xl font-bold">
-				Deneme sonuçlarım
-			</h2>
+		<section aria-labelledby="deneme-sonuclarim" className="border-border mt-14 border-t pt-10">
+			<SectionHeader
+				eyebrow="Performmış arşivi"
+				title={<span id="deneme-sonuclarim">Deneme sonuçlarım</span>}
+				description="Çözdüğün sınavlar ve hazırlanan analiz raporları."
+			/>
 			{error && (
 				<p className="text-destructive">
 					Deneme sonuçların yüklenemedi, sayfayı yenileyip tekrar dene.
@@ -41,7 +44,7 @@ export function MyDenemeResults({ jwt }: Readonly<{ jwt: string }>) {
 			)}
 			{!error && results === null && <ReportListSkeleton />}
 			{!error && results !== null && results.length === 0 && (
-				<div className="bg-secondary rounded-md border p-6 text-center">
+				<div className="bg-card rounded-2xl border p-8 text-center">
 					<p className="text-muted-foreground mb-4">
 						Henüz deneme çözmedin. Giriş yapmışken çözdüğün denemeler ve raporları burada görünür.
 					</p>

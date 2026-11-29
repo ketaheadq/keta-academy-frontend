@@ -5,7 +5,9 @@ import { AnimatePresence, m } from "motion/react";
 import Image from "next/image";
 import Link from "next/link";
 import { useState } from "react";
-import { DURATION, EASE_OUT } from "@/lib/motion";
+import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
 import {
 	EMPTY_RATING,
 	type StrapiTutoringProfile,
@@ -24,33 +26,32 @@ function TutorCard({
 	const subjects = tutor.subjects ?? [];
 
 	return (
-		// The name link stretches over the whole card (after:inset-0); contact buttons sit above it (z-10).
-		<article className="interactive-card border-border group bg-card relative flex flex-col overflow-hidden rounded-2xl border shadow-sm transition-[transform,box-shadow] duration-300 ease-out hover:-translate-y-1 hover:shadow-xl">
-			<div className="flex items-start gap-4 p-6 pb-4">
-				<div className="relative h-16 w-16 shrink-0 sm:h-20 sm:w-20">
+		<article className="interactive-card group bg-card hover:border-primary/50 relative flex h-full flex-col overflow-hidden rounded-2xl border shadow-[0_2px_0_var(--color-border)] transition-[transform,border-color,box-shadow] duration-300 hover:-translate-y-1">
+			<div className="flex items-start gap-4 p-5 pb-4 sm:p-6 sm:pb-5">
+				<div className="relative size-16 shrink-0 sm:size-20">
 					<Image
 						src={tutor.profilePicture?.url || "/placeholder.svg"}
 						alt=""
 						fill
 						sizes="(min-width: 640px) 80px, 64px"
-						className="border-card rounded-full border-4 object-cover shadow-lg"
+						className="border-card rounded-2xl border-4 object-cover"
+						onError={(event) => {
+							event.currentTarget.src = "/placeholder.svg";
+						}}
 					/>
 				</div>
-
 				<div className="min-w-0 flex-1">
-					<h3 className="text-foreground group-hover:text-accent text-xl font-bold transition-colors">
-						<Link href={href} className="after:absolute after:inset-0 hover:underline">
+					<h3 className="group-hover:text-electric text-xl font-semibold tracking-[-0.035em] transition-colors">
+						<Link href={href} className="after:absolute after:inset-0">
 							{tutor.name}
 						</Link>
 					</h3>
-					<p className="text-primary mb-2 font-medium">{tutor.title}</p>
-					<div className="flex flex-wrap items-center gap-2 text-sm">
+					<p className="text-muted-foreground mt-1 text-sm font-medium">{tutor.title}</p>
+					<div className="mt-3 flex flex-wrap items-center gap-2 text-sm">
 						{rating.count > 0 ? (
 							<>
 								<RatingStars value={rating.average} />
-								<span className="text-foreground font-semibold">
-									{rating.average.toLocaleString("tr-TR")}
-								</span>
+								<span className="font-semibold">{rating.average.toLocaleString("tr-TR")}</span>
 								<span className="text-muted-foreground">({rating.count})</span>
 							</>
 						) : (
@@ -61,55 +62,51 @@ function TutorCard({
 			</div>
 
 			{subjects.length > 0 && (
-				<div className="flex flex-wrap gap-2 px-6 pb-4">
+				<div className="flex flex-wrap gap-1.5 px-5 pb-4 sm:px-6">
 					{subjects.slice(0, 3).map((subject) => (
-						<span
-							key={subject.slug}
-							className="bg-primary/10 text-primary rounded-full px-2 py-1 text-xs font-medium"
-						>
+						<Badge key={subject.slug} variant="secondary">
 							{subject.title}
-						</span>
+						</Badge>
 					))}
-					{subjects.length > 3 && (
-						<span className="bg-secondary text-muted-foreground rounded-full px-2 py-1 text-xs font-medium">
-							+{subjects.length - 3} daha
-						</span>
-					)}
+					{subjects.length > 3 && <Badge variant="outline">+{subjects.length - 3} ders</Badge>}
 				</div>
 			)}
 
-			{/* Stats */}
-			<div className="px-6 pb-4">
-				<div className="grid grid-cols-3 gap-2 text-center sm:gap-4">
-					<div className="bg-primary/10 rounded-lg px-1 py-2 sm:p-3">
-						<div className="text-primary text-lg font-bold">
-							{rating.satisfaction !== null ? `%${rating.satisfaction}` : "—"}
-						</div>
-						<div className="dark:text-muted-foreground text-xs text-slate-600">Memnuniyet</div>
+			<div className="grid grid-cols-3 gap-2 px-5 pb-5 sm:px-6">
+				<div className="bg-muted rounded-xl px-2 py-3 text-center">
+					<div className="text-lg font-semibold">
+						{rating.satisfaction !== null ? `%${rating.satisfaction}` : "—"}
 					</div>
-					<div className="bg-primary/10 rounded-lg px-1 py-2 sm:p-3">
-						<div className="text-primary text-lg font-bold">{tutor.studentCount}</div>
-						<div className="dark:text-muted-foreground text-xs text-slate-600">Öğrenci</div>
+					<div className="text-muted-foreground mt-1 font-mono text-[0.55rem] uppercase">
+						Memnuniyet
 					</div>
-					<div className="bg-primary/10 rounded-lg px-1 py-2 sm:p-3">
-						<div className="text-primary text-lg font-bold">{tutor.exprienceYears}</div>
-						<div className="dark:text-muted-foreground text-xs text-slate-600">Yıl Deneyim</div>
+				</div>
+				<div className="bg-muted rounded-xl px-2 py-3 text-center">
+					<div className="text-lg font-semibold">{tutor.studentCount}</div>
+					<div className="text-muted-foreground mt-1 font-mono text-[0.55rem] uppercase">
+						Öğrenci
+					</div>
+				</div>
+				<div className="bg-muted rounded-xl px-2 py-3 text-center">
+					<div className="text-lg font-semibold">{tutor.exprienceYears}</div>
+					<div className="text-muted-foreground mt-1 font-mono text-[0.55rem] uppercase">
+						Yıl deneyim
 					</div>
 				</div>
 			</div>
 
-			<div className="mt-auto px-6 pb-6">
-				<div className="mb-4 flex items-center justify-between">
-					<div className="text-foreground text-2xl font-bold">
+			<div className="mt-auto px-5 pb-5 sm:px-6 sm:pb-6">
+				<div className="border-border mb-4 flex items-end justify-between gap-3 border-t pt-4">
+					<div className="text-2xl font-semibold tracking-[-0.04em]">
 						₺{tutor.price}
-						<span className="text-muted-foreground text-sm font-normal">/saat</span>
+						<span className="text-muted-foreground ml-1 text-xs font-normal">/ saat</span>
 					</div>
 					<span
-						className="text-primary flex items-center gap-1 text-sm font-medium"
+						className="text-muted-foreground flex items-center gap-1 text-xs font-semibold"
 						aria-hidden="true"
 					>
 						Profili gör{" "}
-						<ArrowRight className="h-4 w-4 transition-transform duration-300 ease-out group-hover:translate-x-0.5" />
+						<ArrowRight className="size-3.5 transition-transform group-hover:translate-x-1" />
 					</span>
 				</div>
 				<TutorContactButtons tutorName={tutor.name} phone={phone} compact />
@@ -125,7 +122,6 @@ export default function TutoringContent({
 }: Readonly<{
 	data: StrapiTutoringProfile[];
 	ratings: Record<string, TutorRatingSummary>;
-	/** Contact page phone, used for tutors without their own number. */
 	fallbackPhone?: string | null;
 }>) {
 	const tutors = data;
@@ -134,21 +130,13 @@ export default function TutoringContent({
 	const [searchQuery, setSearchQuery] = useState("");
 	const [sortBy, setSortBy] = useState("rating");
 
-	// Generate subjects dynamically from tutors
 	const subjects = [
-		{ id: "all", name: "Tüm Dersler", count: tutors.length },
+		{ id: "all", name: "Tüm dersler", count: tutors.length },
 		...tutors.reduce<{ id: string; name: string; count: number }[]>((acc, tutor) => {
 			tutor.subjects.forEach((subject) => {
-				const existing = acc.find((s) => s.id === subject.slug);
-				if (existing) {
-					existing.count++;
-				} else {
-					acc.push({
-						id: subject.slug,
-						name: subject.title,
-						count: 1,
-					});
-				}
+				const existing = acc.find((item) => item.id === subject.slug);
+				if (existing) existing.count++;
+				else acc.push({ id: subject.slug, name: subject.title, count: 1 });
 			});
 			return acc;
 		}, []),
@@ -159,10 +147,11 @@ export default function TutoringContent({
 			const matchesSubject =
 				selectedSubject === "all" ||
 				tutor.subjects.some((subject) => subject.slug === selectedSubject);
+			const query = searchQuery.toLocaleLowerCase("tr-TR");
 			const matchesSearch =
-				tutor.name.toLowerCase().includes(searchQuery.toLowerCase()) ||
-				tutor.title.toLowerCase().includes(searchQuery.toLowerCase()) ||
-				(tutor.experties ?? "").toLowerCase().includes(searchQuery.toLowerCase());
+				tutor.name.toLocaleLowerCase("tr-TR").includes(query) ||
+				tutor.title.toLocaleLowerCase("tr-TR").includes(query) ||
+				(tutor.experties ?? "").toLocaleLowerCase("tr-TR").includes(query);
 			return matchesSubject && matchesSearch;
 		})
 		.sort((a, b) => {
@@ -179,57 +168,66 @@ export default function TutoringContent({
 		});
 
 	return (
-		<div id="ogretmenler" className="mx-auto scroll-mt-20 px-4 py-12 sm:px-6 lg:px-8">
+		<div id="ogretmenler" className="scroll-mt-28">
 			<h2 className="sr-only">Öğretmenler</h2>
-			{/* Filters */}
-			<div className="border-border bg-card mb-8 rounded-2xl border p-4 shadow-sm sm:p-6">
-				<div className="flex flex-col gap-6 lg:flex-row lg:items-center lg:justify-between">
-					{/* Subject Filters */}
-					<div className="flex flex-wrap gap-2">
+			<div className="bg-card mb-5 rounded-2xl border p-4 sm:p-5">
+				<div className="flex flex-col gap-5">
+					<fieldset className="flex flex-wrap gap-2">
+						<legend className="sr-only">Ders alanına göre filtrele</legend>
 						{subjects.map((subject) => (
 							<button
-								type="button"
 								key={subject.id}
+								type="button"
+								aria-pressed={selectedSubject === subject.id}
 								onClick={() => setSelectedSubject(subject.id)}
-								className={`rounded-full px-4 py-2 text-sm font-medium transition-all duration-200 ease-out active:scale-95 ${
+								className={`rounded-lg border px-3.5 py-2 text-sm font-semibold transition-colors ${
 									selectedSubject === subject.id
-										? "bg-primary text-background scale-[1.02] shadow-lg"
-										: "bg-secondary hover:bg-secondary dark:text-muted-foreground text-slate-600"
+										? "border-primary bg-primary text-primary-foreground"
+										: "bg-secondary text-muted-foreground hover:border-border hover:text-foreground border-transparent"
 								}`}
 							>
-								{subject.name} ({subject.count})
+								{subject.name}{" "}
+								<span className="font-mono text-[0.6rem] opacity-60">{subject.count}</span>
 							</button>
 						))}
-					</div>
-
-					{/* Search and Sort */}
-					<div className="flex w-full min-w-0 flex-col gap-3 sm:flex-row lg:w-auto lg:shrink-0">
-						<div className="relative min-w-0 flex-1">
-							<Search className="text-muted-foreground absolute top-1/2 left-3 h-4 w-4 -translate-y-1/2 transform" />
-							<input
-								type="text"
+					</fieldset>
+					<div className="grid gap-3 sm:grid-cols-[1fr_220px]">
+						<div className="relative min-w-0">
+							<Search
+								className="text-muted-foreground absolute top-1/2 left-3.5 size-4 -translate-y-1/2"
+								aria-hidden="true"
+							/>
+							<Input
+								aria-label="Öğretmen ara"
 								placeholder="Öğretmen ara..."
 								value={searchQuery}
-								onChange={(e) => setSearchQuery(e.target.value)}
-								className="border-border focus:ring-primary w-full min-w-0 rounded-xl border py-2 pr-4 pl-10 focus:border-transparent focus:ring-2"
+								onChange={(event) => setSearchQuery(event.target.value)}
+								className="pl-10"
 							/>
 						</div>
-
 						<select
 							aria-label="Öğretmen sıralama"
 							value={sortBy}
-							onChange={(e) => setSortBy(e.target.value)}
-							className="border-border focus:ring-primary w-full min-w-0 rounded-xl border px-4 py-2 focus:border-transparent focus:ring-2 sm:w-auto"
+							onChange={(event) => setSortBy(event.target.value)}
+							className="border-input bg-card focus:ring-ring/50 h-11 min-w-0 rounded-lg border px-3 text-sm focus:ring-[3px] focus:outline-none"
 						>
-							<option value="rating">Puana Göre</option>
-							<option value="price">Fiyata Göre</option>
-							<option value="experience">Deneyime Göre</option>
+							<option value="rating">Puana göre</option>
+							<option value="price">Fiyata göre</option>
+							<option value="experience">Deneyime göre</option>
 						</select>
 					</div>
 				</div>
 			</div>
 
-			{/* Tutors Grid */}
+			<div className="mb-5 flex items-center justify-between">
+				<p className="text-muted-foreground font-mono text-[0.62rem] tracking-[0.12em] uppercase">
+					{filteredTutors.length} eğitmen
+				</p>
+				<span className="text-muted-foreground font-mono text-[0.58rem] tracking-[0.12em] uppercase">
+					Keta / Özel ders
+				</span>
+			</div>
+
 			<AnimatePresence mode="wait" initial={false}>
 				<m.div
 					key={`${selectedSubject}|${sortBy}`}
@@ -240,16 +238,12 @@ export default function TutoringContent({
 					initial="hidden"
 					animate="shown"
 					exit={{ opacity: 0, transition: { duration: 0.1 } }}
-					className="mb-12 grid grid-cols-1 gap-8 lg:grid-cols-2"
+					className="grid gap-5 lg:grid-cols-2"
 				>
 					{filteredTutors.map((tutor) => (
 						<m.div
 							key={tutor.id}
-							variants={{
-								hidden: { opacity: 0, y: 12 },
-								shown: { opacity: 1, y: 0 },
-							}}
-							className="[&>*]:h-full"
+							variants={{ hidden: { opacity: 0, y: 12 }, shown: { opacity: 1, y: 0 } }}
 						>
 							<TutorCard
 								tutor={tutor}
@@ -261,32 +255,25 @@ export default function TutoringContent({
 				</m.div>
 			</AnimatePresence>
 
-			{/* Empty State */}
 			{filteredTutors.length === 0 && (
-				<m.div
-					initial={{ opacity: 0, y: 14 }}
-					animate={{ opacity: 1, y: 0 }}
-					transition={{ duration: DURATION.base, ease: EASE_OUT }}
-					className="py-16 text-center"
-				>
-					<div className="bg-secondary mx-auto mb-6 flex h-32 w-32 items-center justify-center rounded-full">
-						<Users className="text-muted-foreground h-12 w-12" />
-					</div>
-					<h3 className="text-foreground mb-4 text-2xl font-bold">Öğretmen bulunamadı</h3>
-					<p className="text-muted-foreground mx-auto mb-6 max-w-md">
-						Arama kriterlerinizi değiştirmeyi deneyin veya tüm öğretmenleri görüntüleyin
+				<div className="bg-card rounded-2xl border px-6 py-14 text-center">
+					<span className="bg-muted mx-auto flex size-14 items-center justify-center rounded-2xl">
+						<Users className="text-muted-foreground size-6" />
+					</span>
+					<h3 className="mt-5 text-2xl font-semibold tracking-[-0.04em]">Eğitmen bulunamadı</h3>
+					<p className="text-muted-foreground mx-auto mt-2 max-w-md">
+						Arama ölçütlerini değiştir veya tüm eğitmenleri görüntüle.
 					</p>
-					<button
-						type="button"
+					<Button
+						className="mt-6"
 						onClick={() => {
 							setSelectedSubject("all");
 							setSearchQuery("");
 						}}
-						className="bg-primary text-background hover:bg-primary rounded-xl px-6 py-3 font-semibold transition-all duration-200 ease-out hover:-translate-y-0.5 active:translate-y-0 active:scale-[0.98]"
 					>
-						Filtreleri Temizle
-					</button>
-				</m.div>
+						Filtreleri temizle
+					</Button>
+				</div>
 			)}
 		</div>
 	);

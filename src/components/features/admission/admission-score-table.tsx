@@ -249,7 +249,7 @@ export default function AdmissionScoreTable({
 				);
 			case "number":
 				return stringValue.toLowerCase() === "dolmadı" ? (
-					<Badge variant="secondary" className="bg-accent/10 text-accent hover:bg-accent/10">
+					<Badge variant="secondary" className="bg-accent/20 text-foreground hover:bg-accent/20">
 						Dolmadı
 					</Badge>
 				) : (
@@ -373,7 +373,7 @@ export default function AdmissionScoreTable({
 										<TableHead
 											key={column.key}
 											onClick={() => handleSort(column.key)}
-											className="group bg-muted text-muted-foreground hover:bg-accent cursor-pointer text-left font-semibold transition-colors select-none first:pl-6 last:pr-6"
+											className="group bg-muted text-muted-foreground hover:bg-accent cursor-pointer text-left font-mono text-[0.65rem] tracking-[0.05em] uppercase transition-colors select-none first:pl-6 last:pr-6"
 										>
 											<div className="flex items-center gap-1">
 												<span>{column.label}</span>
@@ -386,7 +386,7 @@ export default function AdmissionScoreTable({
 							<TableBody>
 								{filteredData.length > 0 ? (
 									filteredData.map((row) => (
-										<TableRow key={row.id} className="hover:bg-accent transition-colors">
+										<TableRow key={row.id} className="hover:bg-accent/20 transition-colors">
 											{columns.map((column) => (
 												<TableCell key={column.key} className="py-3 text-left first:pl-6 last:pr-6">
 													{renderCellValue(row[column.key], column)}

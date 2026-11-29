@@ -7,7 +7,7 @@ function Card({ className, ...props }: React.ComponentProps<"div">) {
 		<div
 			data-slot="card"
 			className={cn(
-				"interactive-card bg-card text-card-foreground hover:border-accent/40 flex flex-col gap-6 rounded-xl border py-6 shadow-sm transition-[border-color,box-shadow] duration-300 ease-out hover:shadow-lg",
+				"interactive-card bg-card text-card-foreground hover:border-primary/50 flex flex-col gap-5 rounded-2xl border py-6 shadow-[0_2px_0_color-mix(in_srgb,var(--color-border)_65%,transparent)] transition-[transform,border-color,box-shadow] duration-300 ease-out hover:-translate-y-0.5 hover:shadow-[0_8px_0_color-mix(in_srgb,var(--color-border)_45%,transparent)]",
 				className,
 			)}
 			{...props}

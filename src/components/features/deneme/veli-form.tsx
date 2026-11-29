@@ -4,6 +4,7 @@ import { CheckCircle2 } from "lucide-react";
 import Link from "next/link";
 import { useState } from "react";
 import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
 import { addParentNumber, DenemeApiError } from "@/lib/deneme";
 import { getTrafficSource, trackDeneme } from "@/lib/deneme-tracking";
 import { RaporHazir } from "./rapor-hazir";
@@ -48,8 +49,8 @@ export function VeliForm({
 
 	if (sent) {
 		return (
-			<output className="block rounded-2xl border border-green-200 bg-green-50 p-5">
-				<CheckCircle2 className="mb-2 h-7 w-7 text-green-700" aria-hidden="true" />
+			<output className="bg-accent/15 border-primary/20 block rounded-2xl border p-6">
+				<CheckCircle2 className="text-primary mb-3 h-8 w-8" aria-hidden="true" />
 				<p className="text-foreground">
 					Teşekkürler. Çağlar Hoca velini arayıp raporu birlikte değerlendirecek. Raporu veline
 					şimdi de gönderebilirsin:
@@ -60,33 +61,41 @@ export function VeliForm({
 	}
 
 	return (
-		<form onSubmit={submit} className="bg-card space-y-3 rounded-2xl border p-5 shadow-sm">
-			<input
-				aria-label="Velinin adı soyadı"
-				placeholder="Velinin adı soyadı"
-				required
-				autoComplete="off"
-				value={adSoyad}
-				onChange={(e) => setAdSoyad(e.target.value)}
-				className="border-border focus:ring-primary bg-card w-full rounded-lg border px-3 py-2 focus:ring-2 focus:outline-none"
-			/>
-			<input
-				aria-label="Velinin cep telefonu"
-				placeholder="05xx xxx xx xx"
-				type="tel"
-				inputMode="tel"
-				required
-				value={telefon}
-				onChange={(e) => setTelefon(e.target.value)}
-				className="border-border focus:ring-primary bg-card w-full rounded-lg border px-3 py-2 focus:ring-2 focus:outline-none"
-			/>
+		<form onSubmit={submit} className="bg-card space-y-4 rounded-2xl border p-6 sm:p-7">
+			<div>
+				<label htmlFor="veli-ad" className="mb-2 block text-sm font-semibold">
+					Velinin adı soyadı
+				</label>
+				<Input
+					id="veli-ad"
+					placeholder="Ad soyad"
+					required
+					autoComplete="off"
+					value={adSoyad}
+					onChange={(e) => setAdSoyad(e.target.value)}
+				/>
+			</div>
+			<div>
+				<label htmlFor="veli-telefon" className="mb-2 block text-sm font-semibold">
+					Velinin cep telefonu
+				</label>
+				<Input
+					id="veli-telefon"
+					placeholder="05xx xxx xx xx"
+					type="tel"
+					inputMode="tel"
+					required
+					value={telefon}
+					onChange={(e) => setTelefon(e.target.value)}
+				/>
+			</div>
 			<label className="flex items-start gap-2 text-sm">
 				<input
 					type="checkbox"
 					required
 					checked={raporIzni}
 					onChange={(e) => setRaporIzni(e.target.checked)}
-					className="mt-1"
+					className="accent-primary mt-1 size-4 shrink-0"
 				/>
 				<span>
 					Bilgilerin rapor ve değerlendirme için işlenmesine ilişkin{" "}
@@ -101,7 +110,7 @@ export function VeliForm({
 					type="checkbox"
 					checked={aramaIzni}
 					onChange={(e) => setAramaIzni(e.target.checked)}
-					className="mt-1"
+					className="accent-primary mt-1 size-4 shrink-0"
 				/>
 				<span>
 					Rapor hakkında bilgi verilmesi ve kampanyalar için bu numaradan aranmak ve mesaj almak
@@ -113,7 +122,7 @@ export function VeliForm({
 					{error}
 				</p>
 			)}
-			<Button type="submit" disabled={sending}>
+			<Button type="submit" disabled={sending} className="w-full">
 				{sending ? "Gönderiliyor..." : "Veliye gönder"}
 			</Button>
 		</form>

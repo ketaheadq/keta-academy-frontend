@@ -1,6 +1,10 @@
+import { ArrowLeft } from "lucide-react";
 import type { Metadata } from "next";
+import Link from "next/link";
 import { BreadcrumbNav } from "@/components/layout/breadcrum-nav";
 import CourseGrid from "@/components/shared/grids/course-grid-wrapper";
+import { PageHeader } from "@/components/shared/page-header";
+import { Button } from "@/components/ui/button";
 import { getCourseIcon } from "@/lib/icons";
 import { generateSEOMetadata } from "@/lib/seo";
 import { getCoursesBySubject, getGrades, getSubjectBySlug } from "@/lib/strapi";
@@ -22,59 +26,64 @@ export async function generateMetadata(
 	});
 }
 
-export default async function CoursePage(props: Readonly<{ params: Promise<{ slug: string }> }>) {
-	const params = await props.params;
-	const slug = params.slug;
-
-	// Fetch data from Strapi
+export default async function SubjectPage(props: Readonly<{ params: Promise<{ slug: string }> }>) {
+	const { slug } = await props.params;
 	const [subject, grades] = await Promise.all([getSubjectBySlug(slug), getGrades()]);
-	const courses = subject?.slug ? await getCoursesBySubject(subject?.slug) : undefined;
-	if (!courses) {
-		return <div>No courses found</div>;
+	const courses = subject?.slug ? await getCoursesBySubject(subject.slug) : undefined;
+
+	if (!courses || !subject) {
+		return (
+			<>
+				<BreadcrumbNav breadcrumbs={[{ label: "Konular", href: "/kurslar" }]} />
+				<div className="bg-card rounded-2xl border px-6 py-16 text-center">
+					<h1 className="text-3xl font-semibold tracking-[-0.04em]">
+						Bu konu henüz yayında değil.
+					</h1>
+					<p className="text-muted-foreground mt-3">
+						Yeni içerikler eklendiğinde burada görünecek.
+					</p>
+					<Button asChild className="mt-6">
+						<Link href="/kurslar">
+							<ArrowLeft className="size-4" /> Ders arşivine dön
+						</Link>
+					</Button>
+				</div>
+			</>
+		);
 	}
 
-	const IconComponent = subject?.icon?.name ? getCourseIcon(subject.icon?.name) : undefined;
-
-	// Filter courses by the current subject
+	const IconComponent = subject.icon?.name ? getCourseIcon(subject.icon.name) : undefined;
 	const subjectCourses = courses.filter((course) => course.subject?.slug === slug);
-
-	// Extract grade titles as strings
 	const gradeTitles = grades.map((grade) => grade.title);
-
-	// Create topics array from subject courses (you might want to fetch this from Strapi)
 	const topics = subjectCourses.flatMap((course) => (course.subject ? [course.subject.title] : []));
 
 	return (
-		<div className="min-h-screen">
-			<BreadcrumbNav breadcrumbs={[{ label: subject?.title || "", href: `/konular/${slug}` }]} />
-
-			<main className="mx-auto px-4 py-8 sm:px-6 lg:px-8">
-				{/* Hero Section */}
-				<div className="mb-12 text-center">
-					<h1 className="text-foreground mb-4 text-4xl font-bold">
-						<div className="bg-primary/10 mb-3 inline-flex rounded-full p-3">
-							{IconComponent && <IconComponent className="text-primary h-6 w-6" />}
+		<>
+			<BreadcrumbNav breadcrumbs={[{ label: subject.title, href: `/konular/${slug}` }]} />
+			<PageHeader
+				eyebrow={`${subject.title} / Konu rotası`}
+				title={
+					<>
+						Temeli sağlamlaş, <span className="text-electric">konuyu tamamla.</span>
+					</>
+				}
+				description={`${subject.title} dersinde başarı elde et. Konu anlatımlarını sırayla izle, quizlerle öğrendiklerini pekiştir.`}
+				actions={
+					IconComponent ? (
+						<div className="bg-accent flex size-16 items-center justify-center rounded-2xl text-[#171a15]">
+							<IconComponent className="size-7" aria-hidden="true" />
 						</div>
-						{subject?.title} Öğren
-					</h1>
-					<p className="text-muted-foreground mx-auto max-w-3xl text-xl">
-						{subject?.title} dersinde başarı elde et.
-					</p>
-				</div>
-
-				<Continue courses={courses} />
-
-				{/* Popular Courses */}
-				<CourseListing courses={subjectCourses} title={`Popüler ${subject?.title} Dersleri`} />
-
-				{/* Course Grid Component */}
-				<CourseGrid
-					courses={subjectCourses}
-					grades={gradeTitles}
-					topics={topics}
-					title={`Tüm ${subject?.title} Dersleri`}
-				/>
-			</main>
-		</div>
+					) : undefined
+				}
+			/>
+			<Continue courses={courses} />
+			<CourseListing courses={subjectCourses} title={`Popüler ${subject.title} dersleri`} />
+			<CourseGrid
+				courses={subjectCourses}
+				grades={gradeTitles}
+				topics={topics}
+				title={`Tüm ${subject.title} dersleri`}
+			/>
+		</>
 	);
 }

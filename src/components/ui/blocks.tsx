@@ -26,7 +26,7 @@ const ContentImage = ({
 					sizes="(min-width: 1024px) 800px, (min-width: 768px) 80vw, 100vw"
 					className="object-cover"
 				/>
-				<div className="absolute inset-0 bg-linear-to-t from-black/20 to-transparent opacity-0 transition-opacity duration-300 group-hover:opacity-100" />
+				<div className="absolute inset-0 bg-black/10 opacity-0 transition-opacity duration-300 group-hover:opacity-100" />
 			</div>
 			{image.caption && (
 				<div className="mt-4 text-center">

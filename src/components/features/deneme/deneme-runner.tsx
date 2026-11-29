@@ -181,7 +181,7 @@ export function DenemeRunner({ deneme }: Readonly<{ deneme: DenemeDetail }>) {
 			transition={{ duration: DURATION.slow, ease: EASE_OUT }}
 		>
 			{/* Sticky timer bar */}
-			<div className="bg-card/95 sticky top-0 z-30 -mx-4 flex items-center justify-between gap-3 border-b px-4 py-3 backdrop-blur sm:mx-0 sm:rounded-xl sm:border">
+			<div className="bg-card/95 sticky top-[92px] z-30 -mx-4 flex items-center justify-between gap-3 border-y px-4 py-3 backdrop-blur sm:mx-0 sm:rounded-xl sm:border">
 				<div className="text-sm">
 					<span className="text-foreground font-semibold">
 						Soru {saved.current + 1}/{total}
@@ -233,7 +233,7 @@ export function DenemeRunner({ deneme }: Readonly<{ deneme: DenemeDetail }>) {
 									onClick={() => choose(secenek.harf)}
 									className={cn(
 										"flex w-full items-start gap-3 rounded-xl border-2 p-3 text-left transition-colors",
-										selected ? "border-primary bg-primary/10" : "border-border hover:bg-secondary",
+										selected ? "border-primary bg-accent/25" : "border-border hover:bg-secondary",
 									)}
 								>
 									<span
@@ -408,7 +408,7 @@ function Stat({
 				hidden: { opacity: 0, y: 10 },
 				shown: { opacity: 1, y: 0, transition: { duration: 0.3, ease: EASE_OUT } },
 			}}
-			className="bg-secondary rounded-xl p-3 text-center"
+			className="bg-secondary/70 rounded-xl border p-4 text-left sm:text-center"
 		>
 			<Icon className="text-primary mx-auto mb-1 h-4 w-4" aria-hidden="true" />
 			<div className="text-foreground text-lg font-bold">{value}</div>
@@ -518,7 +518,7 @@ function Result({ deneme, result }: Readonly<{ deneme: DenemeDetail; result: Son
 				<div className="space-y-6">
 					<section
 						aria-labelledby="analiz-baslik"
-						className="border-primary/30 bg-primary/5 rounded-2xl border p-5 sm:p-6"
+						className="border-electric/30 bg-electric/5 rounded-2xl border p-5 sm:p-6"
 					>
 						<h2 id="analiz-baslik" className="text-foreground text-xl font-bold">
 							Geniş analiz raporunu ister misin?
@@ -623,16 +623,11 @@ function ResultStat({
 			}}
 			className={cn(
 				"rounded-xl p-4 text-center",
-				highlight ? "bg-primary text-primary-foreground" : "bg-secondary",
+				highlight ? "bg-accent text-[#171a15]" : "bg-secondary",
 			)}
 		>
 			<div className="text-3xl font-bold">{value}</div>
-			<div
-				className={cn(
-					"text-sm",
-					highlight ? "text-primary-foreground/80" : "text-muted-foreground",
-				)}
-			>
+			<div className={cn("text-sm", highlight ? "text-[#171a15]/65" : "text-muted-foreground")}>
 				{label}
 			</div>
 		</m.div>
@@ -703,7 +698,7 @@ function ReportRequestForm({
 				initial={{ opacity: 0, y: 12, scale: 0.98 }}
 				animate={{ opacity: 1, y: 0, scale: 1 }}
 				transition={{ duration: DURATION.slow, ease: EASE_OUT }}
-				className="block rounded-2xl border border-green-200 bg-green-50 p-5 sm:p-6"
+				className="bg-accent/15 border-primary/20 block rounded-2xl border p-5 sm:p-6"
 			>
 				<m.div
 					initial={{ scale: 0.4, opacity: 0 }}
@@ -711,7 +706,7 @@ function ReportRequestForm({
 					transition={{ type: "spring", stiffness: 380, damping: 18, delay: 0.1 }}
 					className="w-fit origin-left"
 				>
-					<CheckCircle2 className="mb-2 h-8 w-8 text-green-700" aria-hidden="true" />
+					<CheckCircle2 className="text-primary mb-2 h-8 w-8" aria-hidden="true" />
 				</m.div>
 				<h2 className="text-foreground text-xl font-bold">Analiz raporun</h2>
 				<RaporHazir raporKey={raporKey} denemeBaslik={deneme.baslik} />
@@ -750,7 +745,7 @@ function ReportRequestForm({
 						autoComplete="name"
 						value={adSoyad}
 						onChange={(e) => setAdSoyad(e.target.value)}
-						className="border-border focus:ring-primary w-full rounded-lg border px-3 py-2 focus:ring-2 focus:outline-none"
+						className="border-input bg-card focus:ring-ring/50 h-11 w-full rounded-lg border px-3.5 focus:ring-[3px] focus:outline-none"
 					/>
 				</div>
 				<div>
@@ -766,7 +761,7 @@ function ReportRequestForm({
 						placeholder="05xx xxx xx xx"
 						value={telefon}
 						onChange={(e) => setTelefon(e.target.value)}
-						className="border-border focus:ring-primary w-full rounded-lg border px-3 py-2 focus:ring-2 focus:outline-none"
+						className="border-input bg-card focus:ring-ring/50 h-11 w-full rounded-lg border px-3.5 focus:ring-[3px] focus:outline-none"
 					/>
 				</div>
 				<fieldset>
@@ -801,7 +796,7 @@ function ReportRequestForm({
 						required
 						checked={raporIzni}
 						onChange={(e) => setRaporIzni(e.target.checked)}
-						className="mt-1"
+						className="accent-primary mt-1 size-4 shrink-0"
 					/>
 					<span>
 						Bilgilerimin rapor ve değerlendirme için işlenmesine ilişkin{" "}
@@ -816,7 +811,7 @@ function ReportRequestForm({
 						type="checkbox"
 						checked={aramaIzni}
 						onChange={(e) => setAramaIzni(e.target.checked)}
-						className="mt-1"
+						className="accent-primary mt-1 size-4 shrink-0"
 					/>
 					<span>
 						Rapor hakkında bilgi verilmesi ve kampanyalar için bu numaradan aranmak ve mesaj almak

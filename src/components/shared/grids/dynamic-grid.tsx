@@ -50,7 +50,7 @@ export default function DynamicGrid<T extends FilterableItem>({
 	filterConfigs,
 	searchFields,
 	renderItem,
-	title = <h1 className="text-foreground text-2xl font-semibold">📚 Öğeler</h1>,
+	title = <h1 className="text-foreground text-2xl font-semibold">İçerikler</h1>,
 	emptyStateConfig = {
 		icon: <Calculator className="text-muted-foreground mx-auto mb-4 h-12 w-12" />,
 		title: "Sonuç bulunamadı",
@@ -170,10 +170,10 @@ export default function DynamicGrid<T extends FilterableItem>({
 	return (
 		<div className={className}>
 			{/* Search and Filter Section */}
-			<section className="mb-8">
-				<div className="flex flex-col items-center justify-between gap-4 md:flex-row">
+			<section className="bg-card mb-8 rounded-2xl border p-4 sm:p-5">
+				<div className="flex flex-col justify-between gap-4 md:flex-row md:items-center">
 					{title && (
-						<h2 className="text-foreground mb-6 flex items-center text-2xl font-semibold">
+						<h2 className="text-foreground flex items-center text-xl font-semibold tracking-[-0.03em]">
 							{title}
 						</h2>
 					)}
@@ -225,7 +225,7 @@ export default function DynamicGrid<T extends FilterableItem>({
 								}}
 								initial="hidden"
 								animate="shown"
-								className="bg-card mt-4 grid grid-cols-1 gap-4 rounded-lg border p-4 md:grid-cols-2"
+								className="bg-muted/50 mt-4 grid grid-cols-1 gap-4 rounded-xl border p-4 md:grid-cols-2"
 							>
 								{filterConfigs.map((config) => {
 									const selectId = `filter-${config.field}`; // Unique ID for this select
@@ -286,7 +286,7 @@ export default function DynamicGrid<T extends FilterableItem>({
 						initial="hidden"
 						animate="shown"
 						exit={{ opacity: 0, transition: { duration: 0.1 } }}
-						className="grid gap-6 md:grid-cols-2 lg:grid-cols-3"
+						className="grid gap-5 md:grid-cols-2 lg:grid-cols-3"
 					>
 						{paginatedItems.map((item, index) => (
 							<m.div

@@ -1,7 +1,10 @@
+import { ArrowRight } from "lucide-react";
 import Link from "next/link";
+import CoursesError from "@/components/features/home/courses-error";
 import { Reveal, RevealGroup, RevealItem } from "@/components/motion/reveal";
 import CourseCard from "@/components/shared/cards/course-card";
 import CourseGrid from "@/components/shared/grids/course-grid-wrapper";
+import { SectionHeader } from "@/components/shared/page-header";
 import { getPublishedCourses } from "@/lib/strapi";
 
 export default async function Courses({ preview = false }: Readonly<{ preview?: boolean }>) {
@@ -18,23 +21,34 @@ export default async function Courses({ preview = false }: Readonly<{ preview?: 
 	}
 
 	return (
-		<section aria-label="Kurs listesi" className={preview ? "py-8 sm:py-10" : "py-4"}>
+		<section aria-label="Kurs listesi" className={preview ? "py-12 sm:py-16" : "py-4"}>
 			{preview && (
-				<Reveal className="mb-4 flex flex-wrap items-baseline justify-between gap-2">
-					<h2 className="text-2xl font-semibold tracking-tight">Dersler</h2>
-					<Link href="/kurslar" className="accent-link text-primary inline-block font-medium">
-						Tüm dersler
-					</Link>
+				<Reveal>
+					<SectionHeader
+						eyebrow="02 / Ders arşivi"
+						title="Merak ettiğin yere başla."
+						description="Konu anlatımlarını izle, quizlerle pekiştir ve kendi öğrenme ritmini oluştur."
+						action={
+							<Link
+								href="/kurslar"
+								className="group border-primary inline-flex items-center gap-2 border-b pb-1 text-sm font-semibold"
+							>
+								Tüm dersler
+								<ArrowRight
+									className="size-4 transition-transform group-hover:translate-x-1"
+									aria-hidden="true"
+								/>
+							</Link>
+						}
+					/>
 				</Reveal>
 			)}
 			{courses === null ? (
-				<output className="text-muted-foreground block rounded-lg border p-4">
-					Dersler şu anda yüklenemiyor. Lütfen biraz sonra tekrar dene.
-				</output>
+				<CoursesError />
 			) : courses.length === 0 ? (
-				<p className="text-muted-foreground rounded-lg border p-4">Henüz yayımlanmış ders yok.</p>
+				<p className="text-muted-foreground rounded-xl border p-5">Henüz yayımlanmış ders yok.</p>
 			) : (
-				<RevealGroup className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+				<RevealGroup className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
 					{courses.map((course) => (
 						<RevealItem key={course.documentId}>
 							<CourseCard course={course} />

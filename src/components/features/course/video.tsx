@@ -83,7 +83,7 @@ export default function VideoPage({ video, currentVideoSlug }: Readonly<VideoPag
 	const youtubeVideoId = extractYouTubeVideoId(currentVideo.href);
 
 	return (
-		<div className="mx-auto px-4 py-6 sm:px-6 lg:px-8">
+		<div>
 			<div className="grid gap-6 lg:grid-cols-3">
 				{/* Main Content - Video Player */}
 				<div className="space-y-6 lg:col-span-2">
@@ -95,9 +95,9 @@ export default function VideoPage({ video, currentVideoSlug }: Readonly<VideoPag
 							exit={{ opacity: 0, x: -8 }}
 							transition={{ duration: DURATION.base, ease: EASE_OUT }}
 						>
-							<Card className="py-6">
-								<CardContent>
-									<div className="relative aspect-video overflow-hidden rounded-t-lg bg-black">
+							<Card className="overflow-hidden py-0">
+								<CardContent className="p-0">
+									<div className="relative aspect-video overflow-hidden bg-[#171a15]">
 										{youtubeVideoId ? (
 											<iframe
 												key={currentVideo.id} // Force re-render when video changes
@@ -120,10 +120,10 @@ export default function VideoPage({ video, currentVideoSlug }: Readonly<VideoPag
 											</div>
 										)}
 									</div>
-									<div className="p-6">
+									<div className="p-5 sm:p-7">
 										<div className="mb-4 flex items-center justify-between">
 											<div className="flex-1">
-												<h1 className="text-foreground mb-2 text-2xl font-bold">
+												<h1 className="text-foreground mb-3 text-2xl font-semibold tracking-[-0.04em] sm:text-3xl">
 													{currentVideo.title}
 												</h1>
 												{currentVideo.isPopular && (
@@ -192,8 +192,8 @@ export default function VideoPage({ video, currentVideoSlug }: Readonly<VideoPag
 										</div>
 										{currentVideo.isPopular && (
 											<div className="flex items-center space-x-2">
-												<Video className="text-accent h-4 w-4" />
-												<span className="text-accent text-sm">Popüler İçerik</span>
+												<Video className="text-electric h-4 w-4" />
+												<span className="text-electric text-sm">Popüler İçerik</span>
 											</div>
 										)}
 										{currentVideo.page && (
@@ -236,7 +236,7 @@ export default function VideoPage({ video, currentVideoSlug }: Readonly<VideoPag
 
 				{/* Sidebar - Related Videos */}
 				<div className="lg:col-span-1">
-					<Card className="sticky top-6">
+					<Card className="sticky top-[116px] overflow-hidden">
 						<CardHeader>
 							<CardTitle className="flex items-center justify-between">
 								<span>Videolar</span>
@@ -255,10 +255,10 @@ export default function VideoPage({ video, currentVideoSlug }: Readonly<VideoPag
 										<div key={videoItem.documentId}>
 											<button
 												type="button"
-												className={`cursor-pointer rounded-lg p-3 transition-colors ${
+												className={`w-full cursor-pointer rounded-xl border p-3 text-left transition-colors ${
 													currentVideo?.id === videoItem.id
-														? "border-primary bg-primary/10 border-2"
-														: "hover:bg-secondary border-2 border-transparent"
+														? "border-primary bg-card shadow-[inset_3px_0_0_var(--color-accent)]"
+														: "hover:border-border hover:bg-secondary border-transparent"
 												}`}
 												onClick={() => handleVideoSelect(videoItem)}
 											>

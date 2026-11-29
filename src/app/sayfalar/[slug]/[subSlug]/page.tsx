@@ -7,6 +7,7 @@ import BlogPage from "@/components/features/blog/blog";
 import VideoPage from "@/components/features/course/video";
 import { BreadcrumbNav } from "@/components/layout/breadcrum-nav";
 import ExpandableContentCard from "@/components/shared/cards/expandable-content-card";
+import { PageHeader } from "@/components/shared/page-header";
 import { withNotFoundHandler } from "@/lib/errors";
 import { generateSEOMetadata, type SEOContent } from "@/lib/seo";
 import {
@@ -127,7 +128,7 @@ export default async function SayfaDetayi({ params, searchParams }: Readonly<Pag
 					};
 
 					return (
-						<div className="min-h-screen">
+						<div className="">
 							<BreadcrumbNav
 								breadcrumbs={[
 									...breadcrumbs.slice(0, 1),
@@ -137,7 +138,12 @@ export default async function SayfaDetayi({ params, searchParams }: Readonly<Pag
 									},
 								]}
 							/>
-							<div className="container mx-auto px-4 py-6">
+							<div className="space-y-6">
+								<PageHeader
+									eyebrow={page.pageType}
+									title={admissionScore.title}
+									description="Taban puanlarını karşılaştır, filtrele ve bölüm detaylarını incele."
+								/>
 								{admissionScore.university ||
 								admissionScore.department ||
 								admissionScore.content ? (
@@ -154,9 +160,9 @@ export default async function SayfaDetayi({ params, searchParams }: Readonly<Pag
 						</div>
 					);
 				},
-				<div className="min-h-screen">
+				<div className="">
 					<BreadcrumbNav breadcrumbs={breadcrumbs} />
-					<div className="container mx-auto px-4 py-6">
+					<div className="space-y-6">
 						<div className="text-center">
 							<h1 className="text-destructive mb-4 text-2xl font-bold">
 								Veri Yüklenirken Hata Oluştu
@@ -188,7 +194,7 @@ export default async function SayfaDetayi({ params, searchParams }: Readonly<Pag
 					}));
 
 					return (
-						<div className="min-h-screen">
+						<div className="">
 							<BreadcrumbNav
 								breadcrumbs={[
 									...breadcrumbs.slice(0, 1),
@@ -197,16 +203,16 @@ export default async function SayfaDetayi({ params, searchParams }: Readonly<Pag
 							/>
 							<VideoPage video={video} currentVideoSlug={videoParam} />
 							{relatedData && (
-								<div className="container mx-auto px-4 py-6">
+								<div className="space-y-6">
 									<RelatedDataSection title="İlgili Videolar" items={relatedData} />
 								</div>
 							)}
 						</div>
 					);
 				},
-				<div className="min-h-screen">
+				<div className="">
 					<BreadcrumbNav breadcrumbs={breadcrumbs} />
-					<div className="container mx-auto px-4 py-6">
+					<div className="space-y-6">
 						<div className="text-center">
 							<h1 className="text-destructive mb-4 text-2xl font-bold">
 								Veri Yüklenirken Hata Oluştu
@@ -237,7 +243,7 @@ export default async function SayfaDetayi({ params, searchParams }: Readonly<Pag
 					}));
 
 					return (
-						<div className="min-h-screen">
+						<div className="">
 							<BreadcrumbNav
 								breadcrumbs={[
 									...breadcrumbs.slice(0, 1),
@@ -246,16 +252,16 @@ export default async function SayfaDetayi({ params, searchParams }: Readonly<Pag
 							/>
 							<BlogPage blog={blog} />
 							{relatedData && (
-								<div className="container mx-auto px-6">
+								<div className="mt-10">
 									<RelatedDataSection title="İlgili Blog Yazıları" items={relatedData} />
 								</div>
 							)}
 						</div>
 					);
 				},
-				<div className="min-h-screen">
+				<div className="">
 					<BreadcrumbNav breadcrumbs={breadcrumbs} />
-					<div className="container mx-auto px-4 py-6">
+					<div className="space-y-6">
 						<div className="text-center">
 							<h1 className="text-destructive mb-4 text-2xl font-bold">
 								Veri Yüklenirken Hata Oluştu

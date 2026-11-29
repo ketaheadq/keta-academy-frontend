@@ -1,44 +1,40 @@
+import { ArrowLeft } from "lucide-react";
 import Link from "next/link";
 import BackButton from "@/components/ui/back-button";
+import { BrandMark } from "@/components/ui/brand-mark";
+import { Button } from "@/components/ui/button";
 import Client404Tracker from "@/components/ui/client-404-tracker";
 
 export default function NotFound() {
 	return (
 		<>
-			{/* Track 404 to Google Analytics */}
 			<Client404Tracker contentType="General" requestedSlug="unknown" />
-
-			<div className="flex min-h-[calc(100vh-6rem)] items-center justify-center px-4 sm:px-6 lg:px-8">
-				<div className="animate-rise bg-card w-full max-w-md space-y-8 rounded-2xl p-8 shadow-xl sm:p-10">
-					<div className="text-center">
-						<div className="flex justify-center">
-							<span className="from-destructive to-accent bg-linear-to-r bg-clip-text text-9xl font-extrabold text-transparent">
-								404
-							</span>
-						</div>
-
-						<h1 className="text-foreground mt-6 text-3xl font-bold sm:text-4xl">
-							Sayfa Bulunamadı
-						</h1>
-
-						<p className="text-muted-foreground mt-4 text-lg">
-							Üzgünüz, aradığınız sayfayı bulamadık.
-						</p>
-
-						<div className="mt-10 flex flex-col items-center justify-center gap-4 sm:flex-row">
-							<Link
-								href="/"
-								className="bg-primary text-background hover:bg-primary focus:ring-primary w-full rounded-md border border-transparent px-6 py-3 text-center text-base font-medium transition-all duration-200 ease-out hover:-translate-y-0.5 focus:ring-2 focus:ring-offset-2 focus:outline-none active:translate-y-0 sm:w-auto"
-							>
-								Ana Sayfaya Git
-							</Link>
-
-							<BackButton className="border-border text-muted-foreground hover:bg-secondary focus:ring-primary bg-card w-full rounded-md border px-6 py-3 text-base font-medium transition-all duration-200 ease-out hover:-translate-y-0.5 focus:ring-2 focus:ring-offset-2 focus:outline-none active:translate-y-0 sm:w-auto">
-								Geri Git
-							</BackButton>
-						</div>
+			<div className="animate-rise grid min-h-[60vh] items-center gap-10 lg:grid-cols-[0.8fr_1.2fr]">
+				<div className="bg-card rounded-2xl border p-7 sm:p-10">
+					<BrandMark />
+					<p className="eyebrow mt-8">404 / Rota bulunamadı</p>
+					<h1 className="mt-4 text-4xl leading-[1.02] font-semibold tracking-[-0.055em] sm:text-5xl">
+						Bu rota öğrenme haritanızda yok.
+					</h1>
+					<p className="text-muted-foreground mt-5 max-w-md leading-relaxed">
+						Aradığın sayfa taşınmış veya adresi değişmiş olabilir. Ders arşivinden devam
+						edebilirsin.
+					</p>
+					<div className="mt-8 flex flex-col gap-3 sm:flex-row">
+						<Button asChild>
+							<Link href="/kurslar">Dersleri keşfet</Link>
+						</Button>
+						<BackButton className="border-border bg-card text-foreground hover:bg-secondary border shadow-none">
+							<ArrowLeft className="size-4" /> Geri git
+						</BackButton>
 					</div>
 				</div>
+				<p
+					aria-hidden="true"
+					className="text-electric/10 hidden text-[clamp(8rem,22vw,20rem)] leading-none font-extrabold tracking-[-0.09em] lg:block"
+				>
+					404
+				</p>
 			</div>
 		</>
 	);

@@ -46,7 +46,7 @@ export function DenemeList({ denemeler }: Readonly<{ denemeler: DenemeSummary[] 
 	return (
 		<div>
 			{options.length > 2 && (
-				<fieldset className="mb-6 flex flex-wrap gap-2">
+				<fieldset className="bg-card mb-8 flex flex-wrap gap-2 rounded-2xl border p-3 sm:p-4">
 					<legend className="sr-only">Denemeleri filtrele</legend>
 					{options.map((option) => (
 						<button
@@ -55,10 +55,10 @@ export function DenemeList({ denemeler }: Readonly<{ denemeler: DenemeSummary[] 
 							aria-pressed={isActive(option.filter)}
 							onClick={() => setFilter(option.filter)}
 							className={cn(
-								"rounded-full px-4 py-2 text-sm font-medium transition-all duration-200 ease-out active:scale-95",
+								"rounded-lg border px-4 py-2 text-sm font-semibold transition-all duration-200",
 								isActive(option.filter)
-									? "bg-primary text-primary-foreground"
-									: "bg-secondary text-muted-foreground hover:text-foreground",
+									? "border-primary bg-primary text-primary-foreground"
+									: "bg-secondary text-muted-foreground hover:border-border hover:text-foreground border-transparent",
 							)}
 						>
 							{option.label}
@@ -87,7 +87,7 @@ export function DenemeList({ denemeler }: Readonly<{ denemeler: DenemeSummary[] 
 						},
 					}}
 					exit={{ opacity: 0, y: -6, transition: { duration: 0.12, ease: EASE_OUT } }}
-					className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3"
+					className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3"
 				>
 					{visible.length ? (
 						visible.map((deneme) => (

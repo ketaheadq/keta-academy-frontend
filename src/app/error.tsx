@@ -5,6 +5,7 @@ import { m } from "motion/react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { startTransition, useEffect } from "react";
+import { BrandMark } from "@/components/ui/brand-mark";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardFooter, CardHeader, CardTitle } from "@/components/ui/card";
 import { DURATION, EASE_OUT } from "@/lib/motion";
@@ -39,16 +40,18 @@ export default function ErrorPage({
 			transition={{ duration: DURATION.slow, ease: EASE_OUT }}
 		>
 			<Card className="border-destructive/20 shadow-destructive/5 w-full max-w-md shadow-lg">
-				<CardHeader className="text-center">
+				<CardHeader className="items-center text-center">
+					<BrandMark className="mb-2" />
+					<p className="eyebrow">Sistem / Geçici kesinti</p>
 					<m.div
-						className="bg-destructive/10 mx-auto mb-4 flex h-16 w-16 items-center justify-center rounded-full"
+						className="bg-destructive/10 mx-auto mb-4 flex h-14 w-14 items-center justify-center rounded-2xl"
 						initial={{ scale: 0.7, opacity: 0 }}
 						animate={{ scale: 1, opacity: 1 }}
 						transition={{ type: "spring", stiffness: 380, damping: 18, delay: 0.1 }}
 					>
 						<AlertTriangle className="text-destructive h-8 w-8" />
 					</m.div>
-					<CardTitle className="text-foreground text-2xl font-bold tracking-tight">
+					<CardTitle className="text-foreground text-2xl font-semibold tracking-[-0.04em]">
 						Bir şeyler yanlış gitti!
 					</CardTitle>
 				</CardHeader>

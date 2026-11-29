@@ -147,7 +147,7 @@ export default function Quiz({ quiz, onSubmit, onClose }: Readonly<QuizProps>) {
 						)}
 					</div>
 					<CardTitle className="text-2xl">
-						{quizResult.passed ? "Tebrikler! 🎉" : "Tekrar Deneyin! 💪"}
+						{quizResult.passed ? "Harika iş çıkardın." : "Bir kez daha dene."}
 					</CardTitle>
 					<CardDescription>
 						{quizResult.passed
@@ -193,7 +193,7 @@ export default function Quiz({ quiz, onSubmit, onClose }: Readonly<QuizProps>) {
 							return (
 								<Card
 									key={question.id}
-									className={`border-l-4 ${attempt?.isCorrect ? "border-l-green-500" : "border-l-red-500"}`}
+									className={`border-l-4 ${attempt?.isCorrect ? "border-l-[#8fbd46]" : "border-l-destructive"}`}
 								>
 									<CardContent className="p-4">
 										<div className="flex items-start space-x-3">
@@ -231,7 +231,7 @@ export default function Quiz({ quiz, onSubmit, onClose }: Readonly<QuizProps>) {
 														</div>
 													)}
 													{explanationText && (
-														<div className="bg-primary/10 text-primary mt-2 rounded p-2">
+														<div className="bg-accent/20 text-foreground mt-2 rounded-lg p-3">
 															<strong>Açıklama:</strong> {explanationText}
 														</div>
 													)}
@@ -308,7 +308,10 @@ export default function Quiz({ quiz, onSubmit, onClose }: Readonly<QuizProps>) {
 										{currentQuestion.options
 											.toSorted((a, b) => (a.order || 0) - (b.order || 0))
 											.map((option) => (
-												<div key={option.id} className="flex items-center space-x-2">
+												<div
+													key={option.id}
+													className="hover:bg-secondary border-border flex items-center gap-3 rounded-xl border p-3 transition-colors"
+												>
 													<RadioGroupItem value={String(option.id)} id={`option-${option.id}`} />
 													<Label htmlFor={`option-${option.id}`} className="flex-1 cursor-pointer">
 														{option.text}
@@ -329,7 +332,10 @@ export default function Quiz({ quiz, onSubmit, onClose }: Readonly<QuizProps>) {
 										{currentQuestion.options
 											.toSorted((a, b) => (a.order || 0) - (b.order || 0))
 											.map((option) => (
-												<div key={option.id} className="flex items-center space-x-2">
+												<div
+													key={option.id}
+													className="hover:bg-secondary border-border flex items-center gap-3 rounded-xl border p-3 transition-colors"
+												>
 													<RadioGroupItem value={String(option.id)} id={`option-${option.id}`} />
 													<Label htmlFor={`option-${option.id}`} className="cursor-pointer">
 														{option.text}
@@ -370,7 +376,7 @@ export default function Quiz({ quiz, onSubmit, onClose }: Readonly<QuizProps>) {
 
 					<div className="flex items-center space-x-4">
 						{!allQuestionsAnswered && (
-							<div className="text-accent flex items-center space-x-2 text-sm">
+							<div className="text-electric flex items-center space-x-2 text-sm">
 								<AlertCircle className="h-4 w-4" />
 								<span>Göndermek için tüm soruları cevaplayın</span>
 							</div>

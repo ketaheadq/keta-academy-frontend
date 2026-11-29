@@ -16,7 +16,7 @@ export default function CourseGrid({
 	courses,
 	grades,
 	topics,
-	title = "📚 Dersler",
+	title = "Dersler",
 }: Readonly<CourseGridProps>) {
 	return (
 		<DynamicGrid

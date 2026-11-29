@@ -1,35 +1,35 @@
-import { ArrowRight, MessageCircle } from "lucide-react";
+import { ArrowRight, ArrowUpRight, MessageCircle } from "lucide-react";
 import Link from "next/link";
 import { DenemeCard } from "@/components/features/deneme/deneme-card";
 import { MeterBar } from "@/components/motion/meter-bar";
 import { Reveal, RevealGroup, RevealItem } from "@/components/motion/reveal";
+import { SectionHeader } from "@/components/shared/page-header";
 import { Button } from "@/components/ui/button";
 import type { DenemeSummary } from "@/lib/deneme";
 
-/** "Bu dönemin denemeleri": featured exams first, then the newest. */
 export function HomeDenemeler({ denemeler }: Readonly<{ denemeler: DenemeSummary[] }>) {
 	if (!denemeler.length) return null;
 	return (
-		<section aria-labelledby="home-denemeler" className="mt-5 sm:mt-10">
-			<Reveal className="mb-3 flex items-end justify-between gap-4 sm:mb-4">
-				<div>
-					<h2 id="home-denemeler" className="text-foreground text-xl font-bold sm:text-2xl">
-						Bu dönemin denemeleri
-					</h2>
-					<p className="text-muted-foreground mt-1 hidden sm:block">
-						Kayıt olmadan çöz, netini hemen gör.
-					</p>
-				</div>
-				<Link
-					href="/deneme-sinavlari"
-					className="accent-link text-primary group flex shrink-0 items-center gap-1 text-sm font-medium"
-				>
-					Tümünü gör{" "}
-					<ArrowRight
-						className="h-4 w-4 transition-transform group-hover:translate-x-0.5"
-						aria-hidden="true"
-					/>
-				</Link>
+		<section aria-labelledby="home-denemeler" className="mt-4 sm:mt-8">
+			<Reveal>
+				<SectionHeader
+					id="home-denemeler"
+					eyebrow="01 / Deneme laboratuvarı"
+					title="Hazır olduğunda, sınava gir."
+					description="Kayıt olmadan çöz. Netini hemen gör ve çalışman gereken konuları keşfet."
+					action={
+						<Link
+							href="/deneme-sinavlari"
+							className="group border-primary inline-flex items-center gap-2 border-b pb-1 text-sm font-semibold"
+						>
+							Tüm denemeler
+							<ArrowRight
+								className="size-4 transition-transform group-hover:translate-x-1"
+								aria-hidden="true"
+							/>
+						</Link>
+					}
+				/>
 			</Reveal>
 			<RevealGroup className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
 				{denemeler.slice(0, 4).map((deneme) => (
@@ -42,7 +42,6 @@ export function HomeDenemeler({ denemeler }: Readonly<{ denemeler: DenemeSummary
 	);
 }
 
-/** For parents: what the report looks like, and the trial lesson call to action. */
 export function HomeVeliler() {
 	const sample = [
 		{ ad: "Üslü İfadeler", oran: 83 },
@@ -52,75 +51,96 @@ export function HomeVeliler() {
 	return (
 		<section
 			aria-labelledby="home-veliler"
-			className="mt-12 mb-4 grid gap-6 rounded-3xl bg-slate-950 p-6 text-white sm:p-10 lg:grid-cols-2"
+			className="relative mt-16 mb-4 overflow-hidden rounded-[1.75rem] bg-[#6558f5] p-6 text-white sm:mt-20 sm:p-10 lg:p-14"
 		>
-			<Reveal>
-				<h2 id="home-veliler" className="text-2xl font-bold sm:text-3xl">
-					Veliler için: çocuğunuz nerede eksik, görün
-				</h2>
-				<p className="mt-3 leading-relaxed text-slate-200">
-					Ücretsiz denemeyi çözen öğrencinin PDF analiz raporu hemen hazırlanır: yanlış yaptığı her
-					soru çözümüyle, konu konu başarısı, izlemesi gereken dersler ve Çağlar Hoca'nın notu.
-					İsterseniz raporu 15 dakikada birlikte değerlendiririz.
-				</p>
-				<div className="mt-6 flex flex-col gap-3 sm:flex-row">
-					<Button
-						asChild
-						size="lg"
-						className="bg-amber-400 text-slate-950 transition-transform hover:scale-[1.02] hover:bg-amber-300 active:scale-[0.98]"
+			<div className="pointer-events-none absolute top-8 right-8 hidden font-mono text-[0.6rem] tracking-[0.2em] text-white uppercase lg:block">
+				Veli modu / 02
+			</div>
+			<div className="grid items-center gap-10 lg:grid-cols-[0.9fr_1.1fr] lg:gap-16">
+				<Reveal>
+					<p className="font-mono text-[0.62rem] tracking-[0.18em] text-white uppercase">
+						Sonuçlar, tahmin değil.
+					</p>
+					<h2
+						id="home-veliler"
+						className="mt-4 max-w-xl text-3xl leading-[1.04] font-semibold tracking-[-0.05em] text-balance sm:text-4xl"
 					>
-						<Link href="/deneme-sinavlari">Ücretsiz deneme çöz</Link>
-					</Button>
-					<Button
-						asChild
-						size="lg"
-						variant="outline"
-						className="border-white/40 bg-transparent text-white transition-transform hover:scale-[1.02] hover:bg-white/10 active:scale-[0.98]"
-					>
-						<Link href="/ozel-ders">
-							<MessageCircle aria-hidden="true" /> Deneme dersi için yazın
-						</Link>
-					</Button>
-				</div>
-			</Reveal>
-			<Reveal
-				as="figure"
-				variant="scale"
-				delay={0.12}
-				className="bg-card text-card-foreground rounded-2xl p-5"
-			>
-				<figcaption className="mb-3 text-sm font-semibold">
-					Örnek rapor · konu bazında başarı
-				</figcaption>
-				<ul className="space-y-3">
-					{sample.map((konu) => (
-						<li key={konu.ad}>
-							<div className="mb-1 flex justify-between text-sm">
-								<span>{konu.ad}</span>
-								<span className="font-semibold">%{konu.oran}</span>
-							</div>
-							<MeterBar
-								value={konu.oran}
-								className={
-									konu.oran >= 75 ? "bg-green-600" : konu.oran >= 50 ? "bg-amber-500" : "bg-red-500"
-								}
-							/>
-						</li>
-					))}
-				</ul>
-				<p className="bg-secondary text-secondary-foreground mt-4 rounded-lg p-3 text-sm">
-					"Öncelikle kareköklü ifadelere çalışalım: şu dersi izle → Kareköklü İfadelerde
-					Sadeleştirme"
-				</p>
-				<a
-					href="/ornek-deneme-raporu.pdf"
-					target="_blank"
-					rel="noopener"
-					className="accent-link mt-3 inline-block text-sm font-medium"
+						Çocuğunuz nerede eksik, birlikte görün.
+					</h2>
+					<p className="mt-5 max-w-lg leading-relaxed text-white">
+						Ücretsiz deneme çözüldükten sonra konu bazlı analiz hazırlanır. Yanlış sorular,
+						izlenmesi gereken dersler ve sıradaki adım tek bir raporda buluşur.
+					</p>
+					<div className="mt-8 flex flex-col gap-3 sm:flex-row">
+						<Button
+							asChild
+							size="lg"
+							className="bg-[#c9f66f] text-[#171a15] shadow-[0_4px_0_#4137ad] hover:bg-white hover:text-[#171a15]"
+						>
+							<Link href="/deneme-sinavlari">Ücretsiz deneme çöz</Link>
+						</Button>
+						<Button
+							asChild
+							size="lg"
+							variant="outline"
+							className="border-white/25 bg-transparent text-white shadow-none hover:border-white hover:bg-white/10 hover:text-white"
+						>
+							<Link href="/ozel-ders">
+								<MessageCircle aria-hidden="true" /> Birlikte değerlendirelim
+							</Link>
+						</Button>
+					</div>
+				</Reveal>
+
+				<Reveal
+					as="figure"
+					variant="scale"
+					delay={0.12}
+					className="rounded-2xl bg-[#fcfdf8] p-5 text-[#171a15] sm:p-7"
 				>
-					Örnek PDF raporu inceleyin
-				</a>
-			</Reveal>
+					<figcaption className="flex items-center justify-between gap-4 border-b border-[#cfd5c7] pb-4">
+						<div>
+							<p className="font-mono text-[0.58rem] tracking-[0.14em] text-[#687160] uppercase">
+								Örnek rapor
+							</p>
+							<p className="mt-1 text-lg font-bold tracking-[-0.03em]">Konu bazlı başarı</p>
+						</div>
+						<ArrowUpRight className="size-5 text-[#6558f5]" aria-hidden="true" />
+					</figcaption>
+					<ul className="mt-5 space-y-5">
+						{sample.map((konu) => (
+							<li key={konu.ad}>
+								<div className="mb-2 flex justify-between text-sm font-medium">
+									<span>{konu.ad}</span>
+									<span className="font-mono text-xs">%{konu.oran}</span>
+								</div>
+								<MeterBar
+									value={konu.oran}
+									className={
+										konu.oran >= 75
+											? "bg-[#8fbd46]"
+											: konu.oran >= 50
+												? "bg-[#6558f5]"
+												: "bg-[#ff795b]"
+									}
+								/>
+							</li>
+						))}
+					</ul>
+					<div className="mt-6 border-l-2 border-[#c9f66f] bg-[#e9ece3] p-4 text-sm leading-relaxed">
+						“Önce kareköklü ifadelere odaklanalım. Ardından sadeleştirme videosunu birlikte
+						izleyelim.”
+					</div>
+					<a
+						href="/ornek-deneme-raporu.pdf"
+						target="_blank"
+						rel="noopener noreferrer"
+						className="mt-5 inline-flex items-center gap-2 border-b border-[#171a15] pb-1 text-sm font-semibold"
+					>
+						Örnek PDF raporu inceleyin <ArrowUpRight className="size-4" aria-hidden="true" />
+					</a>
+				</Reveal>
+			</div>
 		</section>
 	);
 }

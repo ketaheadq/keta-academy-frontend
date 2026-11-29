@@ -1,6 +1,7 @@
-import { BookOpen, Clock, Mail, MessageCircle, Phone, Users } from "lucide-react";
+import { ArrowUpRight, BookOpen, Clock, Mail, MessageCircle, Phone, Users } from "lucide-react";
 import type { Metadata } from "next";
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { PageHeader } from "@/components/shared/page-header";
+import { BrandMark } from "@/components/ui/brand-mark";
 import { canonicalUrl } from "@/lib/seo";
 import { getContactPage, type StrapiContactPage } from "@/lib/strapi";
 
@@ -10,6 +11,26 @@ export const metadata: Metadata = {
 		"Sorularınız, önerileriniz veya destek talepleriniz için bize ulaşın. En kısa sürede dönüş yapıyoruz.",
 	alternates: { canonical: canonicalUrl("/iletisim") },
 };
+
+const contactFaqs = [
+	{
+		question: "Özel ders nasıl alabilirim?",
+		answer:
+			"Öğretmenler sayfamızdan size uygun öğretmeni seçebilir, randevu alabilir ve online veya yüz yüze ders alabilirsiniz.",
+	},
+	{
+		question: "Ders içerikleri ücretsiz mi?",
+		answer: "Temel ders içeriklerimiz ücretsizdir. Özel dersler için ücretlendirme yapılmaktadır.",
+	},
+	{
+		question: "Teknik destek nasıl alabilirim?",
+		answer: "Teknik sorunlarınız için telefon veya e-posta ile bizimle iletişime geçebilirsiniz.",
+	},
+	{
+		question: "Öğretmen olmak istiyorum, nasıl başvurabilirim?",
+		answer: "CV'nizi e-posta adresimize gönderebilir veya telefon ile iletişime geçebilirsiniz.",
+	},
+];
 
 export default async function ContactPage() {
 	let contactData: StrapiContactPage;
@@ -32,151 +53,132 @@ export default async function ContactPage() {
 	}
 
 	return (
-		<div className="from-primary/20 to-primary/20 via-background min-h-screen bg-linear-to-br">
-			{/* Hero Section */}
-			<div className="from-primary to-primary text-background bg-linear-to-r py-16">
-				<div className="container mx-auto px-4">
-					<div className="mx-auto max-w-3xl text-center">
-						<h1 className="mb-6 text-4xl font-bold md:text-5xl">Bizimle İletişime Geçin</h1>
-						<p className="text-primary-foreground mb-8 text-xl">
-							Sorularınız, önerileriniz veya destek talepleriniz için buradayız. Size en kısa sürede
-							dönüş yapacağız.
+		<>
+			<PageHeader
+				eyebrow="İletişim / KetaLearn"
+				title={
+					<>
+						Bizimle <span className="text-electric">iletişime geçin.</span>
+					</>
+				}
+				description="Sorularınız, önerileriniz veya destek talepleriniz için buradayız. Size en kısa sürede dönüş yapacağız."
+			/>
+
+			<div className="grid gap-6 lg:grid-cols-[minmax(300px,0.8fr)_minmax(0,1.2fr)] lg:items-start">
+				<section
+					aria-labelledby="contact-details-title"
+					className="border-sidebar-border bg-sidebar text-sidebar-foreground rounded-2xl border p-6 sm:p-8 lg:sticky lg:top-24"
+				>
+					<div className="flex items-center justify-between gap-4">
+						<p className="text-sidebar-foreground/60 font-mono text-[0.62rem] tracking-[0.18em] uppercase">
+							Doğrudan ulaşın
 						</p>
-						<div className="flex flex-wrap justify-center gap-6 text-sm">
-							<div className="flex items-center gap-2">
-								<Clock className="h-4 w-4" />
-								<span>24 saat içinde yanıt</span>
-							</div>
-							<div className="flex items-center gap-2">
-								<Users className="h-4 w-4" />
-								<span>Uzman destek ekibi</span>
-							</div>
-							<div className="flex items-center gap-2">
-								<BookOpen className="h-4 w-4" />
-								<span>Eğitim danışmanlığı</span>
-							</div>
-						</div>
+						<BrandMark className="size-9" />
 					</div>
-				</div>
-			</div>
+					<h2 id="contact-details-title" className="mt-8 text-3xl font-semibold tracking-[-0.05em]">
+						İletişim Bilgileri
+					</h2>
+					<p className="text-sidebar-foreground/65 mt-3 text-sm leading-relaxed">
+						Bize ulaşmak için aşağıdaki bilgileri kullanabilirsiniz
+					</p>
 
-			<div className="container mx-auto px-4 py-12">
-				<div className="mx-auto max-w-4xl">
-					{/* Contact Information */}
-					<div className="mb-12 grid gap-8 md:grid-cols-2">
-						{/* Contact Details Card */}
-						<Card className="bg-card/80 border-0 shadow-lg backdrop-blur-sm">
-							<CardHeader className="pb-4">
-								<CardTitle className="text-foreground flex items-center gap-2 text-2xl">
-									<MessageCircle className="text-primary h-6 w-6" />
-									İletişim Bilgileri
-								</CardTitle>
-								<CardDescription>
-									Bize ulaşmak için aşağıdaki bilgileri kullanabilirsiniz
-								</CardDescription>
-							</CardHeader>
-							<CardContent className="space-y-6">
-								{/* Phone */}
-								<div className="bg-primary/10 hover:bg-primary/20 flex items-start gap-4 rounded-lg p-4 transition-colors">
-									<div className="bg-primary rounded-lg p-2">
-										<Phone className="text-background h-5 w-5" />
-									</div>
-									<div>
-										<h2 className="text-foreground font-semibold">Telefon</h2>
-										<a
-											href={`tel:${contactData.phone}`}
-											className="accent-link text-primary inline-block font-medium"
-										>
-											{contactData.phone}
-										</a>
-										<p className="text-muted-foreground mt-1 text-sm">
-											Pazartesi - Cuma: 09:00 - 18:00
-										</p>
-									</div>
-								</div>
+					<ul className="border-sidebar-border mt-6 space-y-3 border-y py-5">
+						<li className="flex items-center gap-3 text-sm">
+							<Clock className="text-accent size-4 shrink-0" aria-hidden="true" />
+							<span>24 saat içinde yanıt</span>
+						</li>
+						<li className="flex items-center gap-3 text-sm">
+							<Users className="text-accent size-4 shrink-0" aria-hidden="true" />
+							<span>Uzman destek ekibi</span>
+						</li>
+						<li className="flex items-center gap-3 text-sm">
+							<BookOpen className="text-accent size-4 shrink-0" aria-hidden="true" />
+							<span>Eğitim danışmanlığı</span>
+						</li>
+					</ul>
 
-								{/* Email */}
-								<div className="bg-primary/10 hover:bg-primary/20 flex items-start gap-4 rounded-lg p-4 transition-colors">
-									<div className="bg-primary rounded-lg p-2">
-										<Mail className="text-background h-5 w-5" />
-									</div>
-									<div>
-										<h2 className="text-foreground font-semibold">E-posta</h2>
-										<a
-											href={`mailto:${contactData.email}`}
-											className="accent-link text-primary inline-block font-medium break-all"
-										>
-											{contactData.email}
-										</a>
-										<p className="text-muted-foreground mt-1 text-sm">
-											24 saat içinde yanıt veriyoruz
-										</p>
-									</div>
-								</div>
-							</CardContent>
-						</Card>
+					<div className="mt-6 space-y-3">
+						<a
+							href={`tel:${contactData.phone}`}
+							className="group border-sidebar-border bg-sidebar-accent hover:border-accent block rounded-xl border p-5 transition-colors"
+						>
+							<div className="flex items-center justify-between gap-3">
+								<h3 className="text-sidebar-foreground/60 flex items-center gap-2 font-mono text-[0.62rem] tracking-[0.14em] uppercase">
+									<Phone className="text-accent size-4" aria-hidden="true" />
+									Telefon
+								</h3>
+								<ArrowUpRight
+									className="text-sidebar-foreground/45 group-hover:text-accent size-4 shrink-0 transition-colors"
+									aria-hidden="true"
+								/>
+							</div>
+							<span className="mt-4 block text-lg font-semibold break-all">
+								{contactData.phone}
+							</span>
+							<span className="text-sidebar-foreground/60 mt-1 block text-xs leading-relaxed">
+								Pazartesi - Cuma: 09:00 - 18:00
+							</span>
+						</a>
+
+						<a
+							href={`mailto:${contactData.email}`}
+							className="group border-sidebar-border bg-sidebar-accent hover:border-accent block rounded-xl border p-5 transition-colors"
+						>
+							<div className="flex items-center justify-between gap-3">
+								<h3 className="text-sidebar-foreground/60 flex items-center gap-2 font-mono text-[0.62rem] tracking-[0.14em] uppercase">
+									<Mail className="text-accent size-4" aria-hidden="true" />
+									E-posta
+								</h3>
+								<ArrowUpRight
+									className="text-sidebar-foreground/45 group-hover:text-accent size-4 shrink-0 transition-colors"
+									aria-hidden="true"
+								/>
+							</div>
+							<span className="mt-4 block text-lg font-semibold break-all">
+								{contactData.email}
+							</span>
+							<span className="text-sidebar-foreground/60 mt-1 block text-xs leading-relaxed">
+								24 saat içinde yanıt veriyoruz
+							</span>
+						</a>
 					</div>
-				</div>
+				</section>
 
-				{/* FAQ Section */}
-				<div className="mt-16">
-					<Card className="bg-card/80 border-0 shadow-lg backdrop-blur-sm">
-						<CardHeader className="pb-8 text-center">
-							<CardTitle className="text-foreground mb-4 text-3xl">Sıkça Sorulan Sorular</CardTitle>
-							<CardDescription className="text-lg">
+				<section
+					aria-labelledby="contact-faq-title"
+					className="bg-card border-border rounded-2xl border p-6 sm:p-8 lg:p-10"
+				>
+					<div className="border-border flex items-start justify-between gap-5 border-b pb-6">
+						<div>
+							<p className="eyebrow">Yanıtlar / 04</p>
+							<h2
+								id="contact-faq-title"
+								className="mt-2 text-3xl font-semibold tracking-[-0.05em] sm:text-4xl"
+							>
+								Sıkça Sorulan Sorular
+							</h2>
+							<p className="text-muted-foreground mt-3 text-sm leading-relaxed sm:text-base">
 								En çok merak edilen sorular ve yanıtları
-							</CardDescription>
-						</CardHeader>
-						<CardContent>
-							<div className="grid gap-8 md:grid-cols-2">
-								<div className="space-y-6">
-									<div className="border-primary bg-primary/10 rounded-lg border-l-4 p-6">
-										<h3 className="text-foreground mb-2 font-semibold">
-											Özel ders nasıl alabilirim?
-										</h3>
-										<p className="text-muted-foreground">
-											Öğretmenler sayfamızdan size uygun öğretmeni seçebilir, randevu alabilir ve
-											online veya yüz yüze ders alabilirsiniz.
-										</p>
-									</div>
+							</p>
+						</div>
+						<MessageCircle className="text-electric size-7 shrink-0" aria-hidden="true" />
+					</div>
 
-									<div className="border-primary bg-primary/10 rounded-lg border-l-4 p-6">
-										<h3 className="text-foreground mb-2 font-semibold">
-											Ders içerikleri ücretsiz mi?
-										</h3>
-										<p className="text-muted-foreground">
-											Temel ders içeriklerimiz ücretsizdir. Özel dersler için ücretlendirme
-											yapılmaktadır.
-										</p>
-									</div>
-								</div>
-
-								<div className="space-y-6">
-									<div className="border-primary bg-primary/10 rounded-lg border-l-4 p-6">
-										<h3 className="text-foreground mb-2 font-semibold">
-											Teknik destek nasıl alabilirim?
-										</h3>
-										<p className="text-muted-foreground">
-											Teknik sorunlarınız için telefon veya e-posta ile bizimle iletişime
-											geçebilirsiniz.
-										</p>
-									</div>
-
-									<div className="border-accent bg-accent/10 rounded-lg border-l-4 p-6">
-										<h3 className="text-foreground mb-2 font-semibold">
-											Öğretmen olmak istiyorum, nasıl başvurabilirim?
-										</h3>
-										<p className="text-muted-foreground">
-											CV'nizi e-posta adresimize gönderebilir veya telefon ile iletişime
-											geçebilirsiniz.
-										</p>
-									</div>
-								</div>
-							</div>
-						</CardContent>
-					</Card>
-				</div>
+					<div className="mt-2 grid gap-x-8 gap-y-8 sm:grid-cols-2">
+						{contactFaqs.map((faq, index) => (
+							<article key={faq.question} className="border-border border-t pt-5">
+								<span className="text-electric font-mono text-[0.62rem] tracking-[0.14em]">
+									{String(index + 1).padStart(2, "0")}
+								</span>
+								<h3 className="mt-3 text-lg leading-snug font-semibold tracking-[-0.025em]">
+									{faq.question}
+								</h3>
+								<p className="text-muted-foreground mt-3 text-sm leading-relaxed">{faq.answer}</p>
+							</article>
+						))}
+					</div>
+				</section>
 			</div>
-		</div>
+		</>
 	);
 }

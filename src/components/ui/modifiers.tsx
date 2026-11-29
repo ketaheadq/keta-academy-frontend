@@ -6,16 +6,7 @@ const BoldModifier = ({
 }: {
 	children: React.ReactNode;
 	className?: string;
-}) => (
-	<strong
-		className={clsx(
-			"from-primary to-primary text-foreground bg-linear-to-r bg-clip-text font-bold",
-			className,
-		)}
-	>
-		{children}
-	</strong>
-);
+}) => <strong className={clsx("text-foreground font-bold", className)}>{children}</strong>;
 
 export const BoldModifierComponent = (props: { children: React.ReactNode }) => (
 	<BoldModifier {...props} />
@@ -40,7 +31,7 @@ const UnderlineModifier = ({
 	children: React.ReactNode;
 	className?: string;
 }) => (
-	<u className={clsx("underline decoration-blue-400 decoration-2 underline-offset-2", className)}>
+	<u className={clsx("decoration-electric underline decoration-2 underline-offset-2", className)}>
 		{children}
 	</u>
 );
@@ -55,7 +46,9 @@ const StrikethroughModifier = ({
 }: {
 	children: React.ReactNode;
 	className?: string;
-}) => <s className={clsx("line-through decoration-red-400 decoration-2", className)}>{children}</s>;
+}) => (
+	<s className={clsx("decoration-destructive line-through decoration-2", className)}>{children}</s>
+);
 
 export const StrikethroughModifierComponent = (props: { children: React.ReactNode }) => (
 	<StrikethroughModifier {...props} />

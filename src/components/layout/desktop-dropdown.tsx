@@ -54,7 +54,7 @@ export default function DesktopDropdown({ category }: Readonly<DesktopDropdownPr
 				onMouseLeave={scheduleClose}
 				onFocus={keepOpen}
 				onBlur={scheduleClose}
-				className="accent-link text-muted-foreground flex items-center space-x-1 font-medium"
+				className="text-muted-foreground hover:text-foreground hover:bg-secondary flex items-center gap-1 rounded-lg px-3 py-2 text-[0.82rem] font-semibold transition-colors"
 			>
 				<span>{category.title}</span>
 				<m.span
@@ -97,7 +97,7 @@ export default function DesktopDropdown({ category }: Readonly<DesktopDropdownPr
 							else nextIndex = (currentIndex - 1 + items.length) % items.length;
 							items[nextIndex]?.focus();
 						}}
-						className="bg-popover absolute top-full left-0 z-50 mt-2 w-48 overflow-hidden rounded-md border shadow-lg"
+						className="bg-popover absolute top-full left-0 z-50 mt-3 w-56 overflow-hidden rounded-xl border p-1.5 shadow-[0_16px_50px_rgb(23_26_21/0.16)]"
 					>
 						<m.div
 							variants={{

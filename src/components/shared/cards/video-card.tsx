@@ -1,117 +1,76 @@
 "use client";
 
-import { Calendar, Play, Star } from "lucide-react";
+import { ArrowUpRight, Calendar, Play, Star } from "lucide-react";
 import Image from "next/image";
-import { useRouter } from "next/navigation";
+import Link from "next/link";
 import { Badge } from "@/components/ui/badge";
-import { Button } from "@/components/ui/button";
+import { buttonVariants } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import type { StrapiVideo } from "@/lib/strapi";
+import { extractYouTubeVideoId } from "@/lib/utils";
 
 interface VideoCardProps {
 	video: StrapiVideo;
-	showRelatedData?: boolean;
 }
 
 export default function VideoCard({ video }: Readonly<VideoCardProps>) {
-	const router = useRouter();
-
-	// Generate internal video page URL
-	const getVideoPageUrl = () => {
-		if (video.page?.slug) {
-			return `/sayfalar/${video.page.slug}/${video.slug}`;
-		}
-		// Fallback: if no page is associated, you might want to handle this differently
-		return `/videolar/${video.slug}`; // or whatever your fallback route is
-	};
-
-	const handleCardClick = () => {
-		router.push(getVideoPageUrl());
-	};
-
-	// Extract YouTube video ID from href for thumbnail
-	const getYouTubeVideoId = (url: string): string | null => {
-		const patterns = [
-			/(?:youtube\.com\/watch\?v=|youtu\.be\/|youtube\.com\/embed\/)([^&\n?#]+)/,
-			/youtube\.com\/v\/([^&\n?#]+)/,
-			/youtu\.be\/([^&\n?#]+)/,
-		];
-
-		for (const pattern of patterns) {
-			const match = new RegExp(pattern).exec(url);
-			if (match?.[1]) {
-				return match[1];
-			}
-		}
-		return null;
-	};
-
-	const videoId = getYouTubeVideoId(video.href);
+	const href = video.page?.slug
+		? `/sayfalar/${video.page.slug}/${video.slug}`
+		: `/videolar/${video.slug}`;
+	const videoId = extractYouTubeVideoId(video.href);
 	const thumbnailUrl = videoId
 		? `https://img.youtube.com/vi/${videoId}/maxresdefault.jpg`
 		: "/placeholder.svg";
 
 	return (
-		<Card
-			className="group cursor-pointer overflow-hidden py-0 transition-[transform,box-shadow] duration-300 ease-out hover:-translate-y-1 hover:shadow-lg"
-			onClick={handleCardClick}
-		>
+		<Card className="group h-full gap-0 overflow-hidden py-0">
 			<CardContent className="p-0">
-				<div className="relative overflow-hidden">
+				<div className="relative aspect-video overflow-hidden bg-[#171a15]">
 					<Image
 						src={thumbnailUrl}
 						alt={video.title}
 						width={1280}
 						height={720}
-						className="h-48 w-full object-cover transition-transform duration-500 ease-out group-hover:scale-[1.04]"
-						onError={(e) => {
-							e.currentTarget.src = "/placeholder.svg";
+						className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-[1.04]"
+						onError={(event) => {
+							event.currentTarget.src = "/placeholder.svg";
 						}}
 					/>
-					{/* The dim wash and the play badge arrive together, so the thumbnail reads as a control. */}
-					<div className="absolute inset-0 flex items-center justify-center bg-black/0 transition-colors duration-300 group-hover:bg-black/30">
-						<span className="flex h-14 w-14 scale-75 items-center justify-center rounded-full bg-white/90 opacity-0 shadow-lg transition-[transform,opacity] duration-300 ease-out group-hover:scale-100 group-hover:opacity-100">
-							<Play className="ml-0.5 h-6 w-6 text-slate-950" aria-hidden="true" />
+					<span className="absolute inset-0 flex items-center justify-center">
+						<span className="flex size-14 items-center justify-center rounded-full bg-[#c9f66f] text-[#171a15] shadow-xl transition-transform duration-300 group-hover:scale-110">
+							<Play className="ml-0.5 size-5 fill-current" />
 						</span>
-					</div>
-					<div className="absolute top-2 left-2">
-						<Badge variant="secondary">
-							<Calendar className="mr-1 h-3 w-3" />
+					</span>
+					<div className="absolute top-3 left-3">
+						<Badge>
+							<Calendar />
 							{new Date(video.publishedAt).toLocaleDateString("tr-TR")}
 						</Badge>
 					</div>
-
-					<div className="absolute top-2 right-2">
-						{video.isPopular && (
-							<Badge className="bg-primary">
-								<Star className="mr-1 h-3 w-3" />
+					{video.isPopular && (
+						<div className="absolute top-3 right-3">
+							<Badge>
+								<Star />
 								Popüler
 							</Badge>
-						)}
-					</div>
-				</div>
-				<div className="p-4">
-					<h3 className="text-foreground group-hover:text-accent mb-2 line-clamp-2 font-semibold transition-colors">
-						{video.title}
-					</h3>
-
-					{/* Page Reference */}
-					{video.page && (
-						<div className="text-muted-foreground mb-3 text-xs">
-							<strong>Sayfa:</strong> {video.page.title}
 						</div>
 					)}
-
-					<Button
-						className="w-full cursor-pointer transition-transform duration-200 ease-out group-hover:scale-[1.02] active:scale-[0.98]"
-						onClick={(e) => {
-							e.stopPropagation();
-							handleCardClick();
-						}}
+				</div>
+				<div className="p-5">
+					<h3 className="group-hover:text-electric line-clamp-2 text-xl leading-snug font-semibold tracking-[-0.035em] transition-colors">
+						<Link href={href}>{video.title}</Link>
+					</h3>
+					{video.page && (
+						<p className="text-muted-foreground mt-2 font-mono text-[0.62rem] uppercase">
+							{video.page.title}
+						</p>
+					)}
+					<Link
+						href={href}
+						className={buttonVariants({ variant: "outline", className: "mt-5 w-full" })}
 					>
-						<Play className="mr-2 h-4 w-4" />
-						Videoyu İzle
-					</Button>
+						Videoyu izle <ArrowUpRight className="transition-transform group-hover:rotate-45" />
+					</Link>
 				</div>
 			</CardContent>
 		</Card>

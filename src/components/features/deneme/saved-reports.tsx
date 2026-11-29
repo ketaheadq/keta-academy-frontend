@@ -82,13 +82,13 @@ export function SavedReportsSection() {
 	return (
 		<section
 			aria-labelledby="kayitli-raporlar"
-			className="mt-5 rounded-2xl border border-green-200 bg-green-50 p-4 sm:mt-8 sm:p-6"
+			className="border-primary/20 bg-accent/15 mt-5 rounded-2xl border p-4 sm:mt-8 sm:p-6"
 		>
 			<h2
 				id="kayitli-raporlar"
 				className="text-foreground flex items-center gap-2 text-lg font-bold"
 			>
-				<FileText className="h-5 w-5 text-green-700" aria-hidden="true" />
+				<FileText className="text-primary h-5 w-5" aria-hidden="true" />
 				{reports.length === 1 ? "Deneme raporun hazır" : "Deneme raporların"}
 			</h2>
 			<ul className="mt-3 space-y-2">
@@ -144,7 +144,7 @@ export function SavedReportNotice({ denemeSlug }: Readonly<{ denemeSlug: string 
 	const report = useSavedReports().find((r) => r.denemeSlug === denemeSlug);
 	if (!report) return null;
 	return (
-		<output className="mb-6 flex flex-col gap-3 rounded-2xl border border-green-200 bg-green-50 p-4 sm:flex-row sm:items-center sm:justify-between">
+		<output className="border-primary/20 bg-accent/15 mb-6 flex flex-col gap-3 rounded-2xl border p-4 sm:flex-row sm:items-center sm:justify-between">
 			<p className="text-foreground text-sm">
 				Bu denemeyi {formatDate(report.tarih)} tarihinde çözdün:{" "}
 				<strong>{formatNet(report.net)} net</strong>. Raporun hazır.

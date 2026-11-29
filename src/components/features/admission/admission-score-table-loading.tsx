@@ -17,7 +17,7 @@ export default function AdmissionScoreTableLoading() {
 
 			<Skeleton className="h-4 w-40" />
 
-			<div className="bg-card overflow-hidden rounded-lg border">
+			<div className="bg-card overflow-hidden rounded-2xl border">
 				<div className="bg-muted/50 border-b px-6 py-4">
 					<div className="grid grid-cols-2 gap-4 md:grid-cols-5">
 						{["school", "program", "type", "score", "quota"].map((column) => (

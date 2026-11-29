@@ -1,6 +1,7 @@
-import Image from "next/image";
+import { ArrowUpRight } from "lucide-react";
 import Link from "next/link";
 import { ThemeToggle } from "@/components/theme/theme-toggle";
+import { BrandMark } from "@/components/ui/brand-mark";
 import { pages } from "@/lib/navbar-page-links";
 import { getPageCategories, getSettings } from "@/lib/strapi";
 import AuthSection from "./auth-section";
@@ -8,46 +9,53 @@ import DesktopDropdown from "./desktop-dropdown";
 import MobileMenu from "./mobile-menu";
 
 export default async function Navbar() {
-	// Fetch data on the server
 	const [settings, pageCategories] = await Promise.all([
 		getSettings().catch(() => ({ siteName: "KetaLearn" })),
 		getPageCategories().catch(() => []),
 	]);
 
 	return (
-		<header className="bg-card/95 relative z-40 border-b shadow-sm backdrop-blur-md">
-			<div className="mx-auto max-w-6xl px-4 sm:px-6 md:px-4 lg:px-2 xl:px-0">
-				<div className="flex items-center justify-between py-6">
-					<Link href="/" className="group flex items-center">
-						<Image
-							src="/images/ketalearn-logo.png"
-							alt=""
-							width={36}
-							height={36}
-							className="shrink-0 transition-transform duration-300 ease-out group-hover:-rotate-6"
-						/>
-						<span className="text-foreground ml-2 text-xl font-bold">{settings.siteName}</span>
+		<header className="sticky top-0 z-50">
+			<div className="bg-primary text-primary-foreground">
+				<div className="mx-auto flex h-7 max-w-[1440px] items-center justify-center px-4 sm:justify-between sm:px-6 lg:px-10">
+					<p className="font-mono text-[0.6rem] tracking-[0.14em] uppercase">
+						Öğren. Dene. İlerle.
+					</p>
+					<Link
+						href="/deneme-sinavlari"
+						className="hidden min-h-6 items-center gap-1.5 px-2 font-mono text-[0.6rem] tracking-[0.12em] uppercase hover:underline sm:flex"
+					>
+						Ücretsiz denemeler <ArrowUpRight className="size-3" aria-hidden="true" />
+					</Link>
+				</div>
+			</div>
+			<div className="border-border bg-background/90 border-b backdrop-blur-xl">
+				<div className="mx-auto flex h-16 max-w-[1440px] items-center justify-between px-4 sm:px-6 lg:px-10">
+					<Link
+						href="/"
+						className="group flex items-center gap-2.5"
+						aria-label="KetaLearn ana sayfa"
+					>
+						<BrandMark className="transition-transform duration-300 group-hover:-rotate-6" />
+						<span className="text-xl font-extrabold tracking-[-0.045em]">{settings.siteName}</span>
 					</Link>
 
-					{/* Desktop Navigation Menu */}
-					<nav className="hidden min-w-0 items-center gap-5 lg:flex xl:gap-8">
-						{pages.map((p) => (
+					<nav className="hidden min-w-0 items-center gap-1 lg:flex xl:gap-2" aria-label="Ana menü">
+						{pages.map((page) => (
 							<Link
-								key={p.id}
-								href={p.href}
-								className="accent-link text-foreground focus-visible:ring-primary block rounded p-2 font-medium focus-visible:ring-2"
+								key={page.id}
+								href={page.href}
+								className="text-muted-foreground hover:text-foreground hover:bg-secondary rounded-lg px-3 py-2 text-[0.82rem] font-semibold transition-colors"
 							>
-								{p.displayName}
+								{page.displayName}
 							</Link>
 						))}
-
 						{pageCategories.map((category) => (
-							<DesktopDropdown key={`category-${category.id}`} category={category} />
+							<DesktopDropdown key={category.id} category={category} />
 						))}
 					</nav>
 
 					<div className="flex shrink-0 items-center gap-1 sm:gap-2">
-						{/* Desktop Authentication Section */}
 						<div className="hidden lg:block">
 							<AuthSection />
 						</div>

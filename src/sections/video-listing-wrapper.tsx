@@ -14,7 +14,7 @@ export default function VideoListing({ videos, title }: Readonly<VideoListingPro
 		<DynamicListing
 			items={videos}
 			title={title}
-			renderItem={(video) => <VideoCard key={video.id} video={video} showRelatedData={true} />}
+			renderItem={(video) => <VideoCard key={video.id} video={video} />}
 			maxItems={3}
 			gridColumns={{ md: 2, lg: 3 }}
 		/>

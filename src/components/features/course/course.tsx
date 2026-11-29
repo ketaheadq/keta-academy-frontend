@@ -1,6 +1,14 @@
 "use client";
 
-import { BookOpen, CheckCircle, Circle, Clock, GraduationCap, Target } from "lucide-react";
+import {
+	ArrowLeft,
+	BookOpen,
+	CheckCircle,
+	Circle,
+	Clock,
+	GraduationCap,
+	Target,
+} from "lucide-react";
 import { AnimatePresence, m } from "motion/react";
 import Image from "next/image";
 import Link from "next/link";
@@ -174,11 +182,32 @@ export default function CoursePage({
 	}
 
 	return (
-		<div className="bg-secondary min-h-screen">
-			<div className="mx-auto px-4 py-6 sm:px-6 lg:px-8">
+		<div>
+			<div>
+				<Link
+					href="/kurslar"
+					className="text-muted-foreground hover:text-foreground mb-5 inline-flex items-center gap-2 text-sm font-medium"
+				>
+					<ArrowLeft className="size-4" /> Ders arşivine dön
+				</Link>
+				<header className="border-border mb-6 flex flex-col gap-4 border-b pb-6 sm:flex-row sm:items-end sm:justify-between">
+					<div>
+						<p className="eyebrow">
+							{[course.subject?.title, course.grades.map((grade) => grade.title).join(", ")]
+								.filter(Boolean)
+								.join(" · ")}
+						</p>
+						<h1 className="mt-3 text-3xl font-semibold tracking-[-0.045em] sm:text-4xl">
+							{course.title}
+						</h1>
+					</div>
+					<div className="text-muted-foreground flex items-center gap-2 font-mono text-[0.65rem]">
+						<BookOpen className="size-4" /> {completedLessons}/{totalLessons} ders tamamlandı
+					</div>
+				</header>
 				{/* Show authentication notice if not logged in */}
 				{!isAuthenticated && (
-					<div className="border-primary bg-primary/10 mb-6 rounded-lg border p-4">
+					<div className="border-primary/20 bg-accent/15 mb-6 rounded-xl border p-4">
 						<p className="text-primary text-sm">
 							<strong>Not:</strong> İlerlemenizi kaydetmek için{" "}
 							<Link href="/giris" className="underline">
@@ -201,7 +230,7 @@ export default function CoursePage({
 								exit={{ opacity: 0, x: -8 }}
 								transition={{ duration: DURATION.base, ease: EASE_OUT }}
 							>
-								<Card className="py-0">
+								<Card className="overflow-hidden py-0">
 									<CardContent className="p-0">
 										{currentLesson.youtubeVideoId && (
 											<LessonVideo
@@ -215,11 +244,11 @@ export default function CoursePage({
 												}}
 											/>
 										)}
-										<div className="p-4 sm:p-6">
+										<div className="blog-content p-4 sm:p-7">
 											<div className="mb-4">
-												<h1 className="text-foreground mb-2 text-xl font-bold wrap-break-word sm:text-2xl">
+												<h2 className="text-foreground mb-3 text-2xl font-semibold tracking-[-0.035em] wrap-break-word sm:text-3xl">
 													{currentLesson.title}
-												</h1>
+												</h2>
 												<p className="text-muted-foreground">{currentLesson.description}</p>
 											</div>
 
@@ -229,7 +258,7 @@ export default function CoursePage({
 											{miniDenemeler[currentLesson.documentId] && (
 												<Link
 													href={`/deneme-sinavlari/${miniDenemeler[currentLesson.documentId].slug}`}
-													className="border-primary/30 bg-primary/5 text-primary hover:bg-primary/10 mt-4 flex items-center gap-2 rounded-xl border p-3 font-medium"
+													className="border-primary/20 bg-accent/15 text-foreground hover:bg-accent/25 mt-6 flex items-center gap-2 rounded-xl border p-4 font-medium"
 												>
 													<Target className="h-4 w-4 shrink-0" aria-hidden="true" />
 													Bu konunun mini denemesini çöz:{" "}
@@ -372,10 +401,10 @@ export default function CoursePage({
 
 									<div>
 										<Image
-											src={course.thumbnail.url || "/placeholder.svg"}
-											alt={course.thumbnail.alternativeText || course.title}
-											width={course.thumbnail.width}
-											height={course.thumbnail.height}
+											src={course.thumbnail?.url || course.image?.url || "/placeholder.svg"}
+											alt={course.thumbnail?.alternativeText || course.title}
+											width={course.thumbnail?.width || 640}
+											height={course.thumbnail?.height || 360}
 											className="h-48 w-full rounded-lg object-cover"
 										/>
 									</div>
@@ -386,7 +415,7 @@ export default function CoursePage({
 
 					{/* Sidebar - Lessons List */}
 					<div className="min-w-0 lg:col-span-1">
-						<Card className="sticky top-6">
+						<Card className="sticky top-[116px] overflow-hidden">
 							<CardHeader>
 								<CardTitle className="flex items-center justify-between">
 									<span>Kurs Dersleri</span>
@@ -410,8 +439,8 @@ export default function CoursePage({
 													type="button"
 													className={`w-full cursor-pointer rounded-lg p-3 text-left transition-colors ${
 														currentLesson?.id === lesson.id
-															? "border-primary bg-primary/10 border-2"
-															: "hover:bg-secondary border-2 border-transparent"
+															? "border-primary bg-card border shadow-[inset_3px_0_0_var(--color-accent)]"
+															: "hover:bg-secondary border border-transparent"
 													}`}
 													onClick={() => handleLessonSelect(lesson)}
 												>

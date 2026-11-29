@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { DenemeRunner } from "@/components/features/deneme/deneme-runner";
 import { BreadcrumbNav } from "@/components/layout/breadcrum-nav";
+import { Badge } from "@/components/ui/badge";
 import { getDeneme, SINAV_TURU_LABEL } from "@/lib/deneme";
 
 const FRONTEND_URL = process.env.NEXT_PUBLIC_FRONTEND_URL || "https://ketalearn.cloud";
@@ -12,7 +13,6 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
 	const { slug } = await params;
 	const deneme = await getDeneme(slug);
 	if (!deneme) return { title: "Deneme bulunamadı | KetaLearn" };
-	// Title and URL match what people search for, e.g. "9. Sınıf Matematik 1. Dönem Ara Deneme".
 	const title = deneme.SEO?.metaTitle || `${deneme.baslik} – Ücretsiz Çöz | KetaLearn`;
 	const description =
 		deneme.SEO?.metaDescription ||
@@ -41,27 +41,27 @@ export default async function DenemePage({ params }: PageProps) {
 	if (!deneme) notFound();
 
 	return (
-		<div className="bg-secondary min-h-screen">
+		<>
 			<BreadcrumbNav
 				breadcrumbs={[
 					{ label: "Deneme Sınavları", href: "/deneme-sinavlari" },
 					{ label: deneme.baslik, href: `/deneme-sinavlari/${deneme.slug}` },
 				]}
 			/>
-			<div className="mx-auto max-w-5xl px-4 py-6 sm:px-6 lg:px-8">
-				<div className="mb-6">
-					<p className="text-primary text-sm font-medium">
-						{SINAV_TURU_LABEL[deneme.sinavTuru]}
-						{deneme.sinif ? ` · ${deneme.sinif.title}` : ""}
-						{deneme.ders ? ` · ${deneme.ders.title}` : ""}
-					</p>
-					<h1 className="text-foreground mt-1 text-2xl font-bold sm:text-3xl">{deneme.baslik}</h1>
-					{deneme.aciklama && (
-						<p className="text-muted-foreground mt-2 max-w-3xl">{deneme.aciklama}</p>
-					)}
+			<header className="border-border mb-6 border-b pb-6">
+				<div className="flex flex-wrap items-center gap-2">
+					<Badge>{SINAV_TURU_LABEL[deneme.sinavTuru]}</Badge>
+					{deneme.sinif && <Badge variant="secondary">{deneme.sinif.title}</Badge>}
+					{deneme.ders && <Badge variant="outline">{deneme.ders.title}</Badge>}
 				</div>
-				<DenemeRunner deneme={deneme} />
-			</div>
-		</div>
+				<h1 className="mt-4 max-w-4xl text-3xl leading-tight font-semibold tracking-[-0.045em] sm:text-4xl">
+					{deneme.baslik}
+				</h1>
+				{deneme.aciklama && (
+					<p className="text-muted-foreground mt-3 max-w-3xl leading-relaxed">{deneme.aciklama}</p>
+				)}
+			</header>
+			<DenemeRunner deneme={deneme} />
+		</>
 	);
 }

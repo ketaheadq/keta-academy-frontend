@@ -16,7 +16,7 @@ export default function Continue({ courses }: Readonly<{ courses: StrapiCourse[]
 				progress: progressByCourse.get(course.id) ?? 0,
 			}))}
 			renderItem={(course) => <CourseCard key={course.id} course={course} />}
-			title="📈 Kaldığın Yerden Devam Et:"
+			title="Kaldığın yerden devam et"
 		/>
 	);
 }

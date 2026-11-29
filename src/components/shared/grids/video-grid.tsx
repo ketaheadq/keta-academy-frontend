@@ -16,7 +16,6 @@ interface VideoGridProps {
 export default function VideoGrid({
 	items,
 	title = "Videolar",
-	showRelatedData = false,
 	itemsPerPage = 9,
 	enablePagination,
 }: Readonly<VideoGridProps>) {
@@ -25,9 +24,7 @@ export default function VideoGrid({
 			items={items}
 			searchFields={["title"]}
 			filterConfigs={[]}
-			renderItem={(video: StrapiVideo) => (
-				<VideoCard key={video.id} video={video} showRelatedData={showRelatedData} />
-			)}
+			renderItem={(video: StrapiVideo) => <VideoCard key={video.id} video={video} />}
 			title={title}
 			itemsPerPage={itemsPerPage}
 			enablePagination={enablePagination}

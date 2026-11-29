@@ -3,174 +3,129 @@
 @custom-variant dark (&:where(.dark, .dark *));
 
 @theme {
-	/* Base Colors - Deep Navy & Sophisticated Amber */
-	--color-primary: #0f172a;
-	--color-accent: #b45309;
+	--color-primary: #171a15;
+	--color-primary-foreground: #f7f9f2;
+	--color-accent: #c9f66f;
+	--color-accent-foreground: #171a15;
+	--color-electric: #6558f5;
+	--color-coral: #ff795b;
 
-	--color-background: #fdfdfd;
-	--color-background-foreground: #0f172a;
-	--color-foreground: #0f172a;
-
-	/* Card Colors - Subtle borders and clean whites */
-	--color-card: #ffffff;
-	--color-card-foreground: #1e293b;
-
-	/* Popover Colors */
-	--color-popover: #ffffff;
-	--color-popover-foreground: #0f172a;
-
-	/* Primary Colors - Text on primary buttons should be crisp */
-	--color-primary-foreground: #f8fafc;
-
-	/* Secondary Colors - Professional Slate */
-	--color-secondary: #f1f5f9;
-	--color-secondary-foreground: #334155;
-
-	/* Muted Colors */
-	--color-muted: #f8fafc;
-	--color-muted-foreground: #64748b;
-
-	/* Accent Colors */
-	--color-accent-foreground: #ffffff;
-
-	/* Destructive Colors - A more formal Crimson */
-	--color-destructive: #991b1b;
+	--color-background: #f3f4ee;
+	--color-background-foreground: #171a15;
+	--color-foreground: #171a15;
+	--color-card: #fcfdf8;
+	--color-card-foreground: #22261f;
+	--color-popover: #fcfdf8;
+	--color-popover-foreground: #171a15;
+	--color-secondary: #e5e8de;
+	--color-secondary-foreground: #30372c;
+	--color-muted: #e9ece3;
+	--color-muted-foreground: #687160;
+	--color-destructive: #d63c2f;
 	--color-destructive-foreground: #ffffff;
+	--color-border: #cfd5c7;
+	--color-input: #c7cebf;
+	--color-ring: #171a15;
 
-	/* Border & Input - Softer, more organic grays */
-	--color-border: #e2e8f0;
-	--color-input: #e2e8f0;
-	--color-ring: #1e293b;
+	--color-chart-1: #171a15;
+	--color-chart-2: #c9f66f;
+	--color-chart-3: #6558f5;
+	--color-chart-4: #8a9480;
+	--color-chart-5: #d9dfd1;
 
-	/* Chart Colors - Refined, less "Neon" */
-	--color-chart-1: #0f172a; /* Navy */
-	--color-chart-2: #b45309; /* Amber */
-	--color-chart-3: #475569; /* Slate */
-	--color-chart-4: #94a3b8; /* Light Slate */
-	--color-chart-5: #cbd5e1; /* Soft Gray */
+	--color-sidebar: #171a15;
+	--color-sidebar-foreground: #f7f9f2;
+	--color-sidebar-primary: #c9f66f;
+	--color-sidebar-primary-foreground: #171a15;
+	--color-sidebar-accent: #282e24;
+	--color-sidebar-accent-foreground: #f7f9f2;
+	--color-sidebar-border: #353c30;
+	--color-sidebar-ring: #c9f66f;
 
-	/* Sidebar Colors - Using a "Dark Mode" sidebar for an elite look */
-	--color-sidebar: #0f172a;
-	--color-sidebar-foreground: #f8fafc;
-	--color-sidebar-primary: #b45309;
-	--color-sidebar-primary-foreground: #ffffff;
-	--color-sidebar-accent: #1e293b;
-	--color-sidebar-accent-foreground: #f8fafc;
-	--color-sidebar-border: #1e293b;
-	--color-sidebar-ring: #94a3b8;
+	--font-sans: var(--font-manrope);
+	--font-mono: var(--font-plex-mono);
 
-	/* Fonts */
-	--font-sans: var(--font-geist-sans);
-	--font-mono: var(--font-geist-mono);
-
-	/* Radius */
-	--radius: 0.625rem;
-	--radius-sm: calc(0.625rem - 4px);
-	--radius-md: calc(0.625rem - 2px);
+	--radius-sm: 0.25rem;
+	--radius-md: 0.375rem;
 	--radius-lg: 0.625rem;
-	--radius-xl: calc(0.625rem + 4px);
+	--radius-xl: 0.875rem;
+	--radius-2xl: 1.25rem;
 
-	/* Custom Animations */
-	@keyframes pulse-gentle {
-		0%,
-		100% {
-			opacity: 0.4;
-		}
-
-		50% {
-			opacity: 0.2;
-		}
-	}
-
-	--animate-pulse-gentle: pulse-gentle 4s cubic-bezier(0.4, 0, 0.6, 1) infinite;
-
-	@keyframes float {
-		0%,
-		100% {
-			transform: translateY(0);
-		}
-
-		50% {
-			transform: translateY(-10px);
-		}
-	}
-
-	--animate-float: float 6s ease-in-out infinite;
-
-	/*
-	 * Entrance for server-only surfaces (route fallbacks, not-found, error).
-	 * Those must paint before hydration, so they cannot wait for motion to load;
-	 * the curve and distance mirror DURATION.slow / y:16 in lib/motion.ts.
-	 */
-	@keyframes rise {
-		from {
-			opacity: 0;
-			transform: translateY(16px);
-		}
-
-		to {
-			opacity: 1;
-			transform: translateY(0);
-		}
-	}
-
-	--animate-rise: rise 0.45s cubic-bezier(0.16, 1, 0.3, 1) both;
+	--animate-rise: rise 0.55s cubic-bezier(0.16, 1, 0.3, 1) both;
+	--animate-signal: signal 2.4s ease-in-out infinite;
 }
 
 .dark {
-	--color-primary: #f8fafc;
-	--color-accent: #f59e0b;
+	--color-primary: #c9f66f;
+	--color-primary-foreground: #171a15;
+	--color-accent: #c9f66f;
+	--color-accent-foreground: #171a15;
+	--color-electric: #a69dff;
+	--color-coral: #ff967f;
 
-	--color-background: #0b1120;
-	--color-background-foreground: #f8fafc;
-	--color-foreground: #f1f5f9;
+	--color-background: #11140f;
+	--color-background-foreground: #f3f6ec;
+	--color-foreground: #f3f6ec;
+	--color-card: #191e16;
+	--color-card-foreground: #e5eadf;
+	--color-popover: #20261c;
+	--color-popover-foreground: #f3f6ec;
+	--color-secondary: #252c20;
+	--color-secondary-foreground: #d7dece;
+	--color-muted: #1d2419;
+	--color-muted-foreground: #a2ad97;
+	--color-destructive: #ff8a78;
+	--color-destructive-foreground: #171a15;
+	--color-border: #343d2e;
+	--color-input: #3c4735;
+	--color-ring: #c9f66f;
 
-	--color-card: #111827;
-	--color-card-foreground: #e2e8f0;
+	--color-chart-1: #c9f66f;
+	--color-chart-2: #a69dff;
+	--color-chart-3: #f3f6ec;
+	--color-chart-4: #8c987f;
+	--color-chart-5: #46513d;
 
-	--color-popover: #162033;
-	--color-popover-foreground: #f1f5f9;
-
-	--color-primary-foreground: #0f172a;
-
-	--color-secondary: #1e293b;
-	--color-secondary-foreground: #cbd5e1;
-
-	--color-muted: #172033;
-	--color-muted-foreground: #94a3b8;
-
-	--color-accent-foreground: #0f172a;
-
-	--color-destructive: #f87171;
-	--color-destructive-foreground: #0f172a;
-
-	--color-border: #293548;
-	--color-input: #334155;
-	--color-ring: #cbd5e1;
-
-	--color-chart-1: #f8fafc;
-	--color-chart-2: #f59e0b;
-	--color-chart-3: #cbd5e1;
-	--color-chart-4: #94a3b8;
-	--color-chart-5: #64748b;
-
-	--color-sidebar: #111827;
-	--color-sidebar-foreground: #f8fafc;
-	--color-sidebar-primary: #f59e0b;
-	--color-sidebar-primary-foreground: #0f172a;
-	--color-sidebar-accent: #1e293b;
-	--color-sidebar-accent-foreground: #f8fafc;
-	--color-sidebar-border: #293548;
-	--color-sidebar-ring: #94a3b8;
+	--color-sidebar: #191e16;
+	--color-sidebar-foreground: #f3f6ec;
+	--color-sidebar-primary: #c9f66f;
+	--color-sidebar-primary-foreground: #171a15;
+	--color-sidebar-accent: #2a3324;
+	--color-sidebar-accent-foreground: #f3f6ec;
+	--color-sidebar-border: #38432f;
+	--color-sidebar-ring: #c9f66f;
 }
 
-@keyframes skeleton-shimmer {
+@keyframes rise {
 	from {
-		transform: translateX(-100%);
+		opacity: 0;
+		transform: translateY(18px);
 	}
-
 	to {
-		transform: translateX(100%);
+		opacity: 1;
+		transform: translateY(0);
+	}
+}
+
+@keyframes signal {
+	0%,
+	100% {
+		opacity: 1;
+		box-shadow: 0 0 0 0 color-mix(in srgb, var(--color-accent) 45%, transparent);
+	}
+	50% {
+		opacity: 0.7;
+		box-shadow: 0 0 0 6px transparent;
+	}
+}
+
+@keyframes skeleton-pulse {
+	0%,
+	100% {
+		opacity: 0.55;
+	}
+	50% {
+		opacity: 1;
 	}
 }
 
@@ -180,7 +135,8 @@
 	}
 
 	html {
-		color-scheme: light;
+		scroll-behavior: smooth;
+		scrollbar-gutter: stable;
 	}
 
 	html.dark {
@@ -188,19 +144,33 @@
 	}
 
 	body {
-		@apply bg-background text-foreground transition-colors duration-300;
+		@apply bg-background text-foreground font-sans antialiased transition-colors duration-300;
+	}
+
+	button,
+	a,
+	input,
+	textarea,
+	select {
+		-webkit-tap-highlight-color: transparent;
+	}
+
+	button:not(:disabled),
+	[role="button"]:not([aria-disabled="true"]) {
+		cursor: pointer;
 	}
 
 	::selection {
-		@apply bg-primary text-primary-foreground;
+		background: var(--color-accent);
+		color: var(--color-accent-foreground);
+	}
+
+	:focus-visible {
+		outline: 2px solid var(--color-ring);
+		outline-offset: 3px;
 	}
 }
 
-/*
- * Motion handles prefers-reduced-motion for everything rendered through
- * <m> (MotionConfig reducedMotion="user"), but the raw keyframes above are
- * plain CSS and would keep looping regardless. This covers both.
- */
 @media (prefers-reduced-motion: reduce) {
 	*,
 	*::before,
@@ -212,11 +182,6 @@
 	}
 }
 
-/*
- * Reveals are server-rendered at opacity 0 and only lifted by JS. Until
- * MotionProvider marks the document, show them: a page whose scripts failed or
- * never arrived should read as content, not as blank space.
- */
 @keyframes pre-hydration-reveal {
 	to {
 		opacity: 1;
@@ -225,11 +190,22 @@
 }
 
 html:not([data-motion-ready]) [style*="opacity:0"] {
-	/* Animations override inline reveal styles without !important. */
 	animation: pre-hydration-reveal 0.01ms both;
 }
 
 @layer utilities {
+	.eyebrow {
+		@apply font-mono text-[0.68rem] font-medium tracking-[0.2em] text-muted-foreground uppercase;
+	}
+
+	.display-title {
+		@apply text-4xl leading-[0.98] font-semibold tracking-[-0.055em] text-balance sm:text-5xl lg:text-6xl;
+	}
+
+	.section-title {
+		@apply text-2xl leading-tight font-semibold tracking-[-0.035em] text-balance sm:text-3xl;
+	}
+
 	.accent-link {
 		position: relative;
 		transition: color 200ms ease-out;
@@ -238,9 +214,9 @@ html:not([data-motion-ready]) [style*="opacity:0"] {
 	.accent-link::after {
 		position: absolute;
 		right: 0;
-		bottom: -0.2em;
+		bottom: -0.25em;
 		left: 0;
-		height: 2px;
+		height: 1px;
 		background: var(--color-accent);
 		content: "";
 		transform: scaleX(0);
@@ -250,7 +226,7 @@ html:not([data-motion-ready]) [style*="opacity:0"] {
 
 	.accent-link:hover,
 	.accent-link:focus-visible {
-		color: var(--color-accent);
+		color: var(--color-electric);
 	}
 
 	.accent-link:hover::after,
@@ -268,9 +244,9 @@ html:not([data-motion-ready]) [style*="opacity:0"] {
 	.dropdown-item::after {
 		position: absolute;
 		right: 1rem;
-		bottom: 0.3rem;
+		bottom: 0.35rem;
 		left: 1rem;
-		height: 2px;
+		height: 1px;
 		background: var(--color-accent);
 		content: "";
 		transform: scaleX(0);
@@ -280,7 +256,7 @@ html:not([data-motion-ready]) [style*="opacity:0"] {
 
 	.dropdown-item:hover,
 	.dropdown-item:focus-visible {
-		color: var(--color-accent);
+		color: var(--color-electric);
 		background-color: color-mix(in srgb, var(--color-accent) 9%, transparent);
 	}
 
@@ -309,7 +285,7 @@ html:not([data-motion-ready]) [style*="opacity:0"] {
 	}
 
 	.interactive-card:hover {
-		border-color: color-mix(in srgb, var(--color-accent) 45%, var(--color-border));
+		border-color: color-mix(in srgb, var(--color-primary) 55%, var(--color-border));
 	}
 
 	.interactive-card:hover::after {
@@ -317,50 +293,65 @@ html:not([data-motion-ready]) [style*="opacity:0"] {
 	}
 
 	.glass {
-		@apply bg-card/70 backdrop-blur-md border border-border/20;
+		@apply border border-border/60 bg-card/90 backdrop-blur-xl;
 	}
 
 	.glass-dark {
-		@apply bg-foreground/70 backdrop-blur-md border border-border/20;
+		@apply border border-white/15 bg-[#171a15]/90 backdrop-blur-xl;
 	}
 
 	.text-gradient {
-		@apply bg-clip-text text-transparent bg-linear-to-r from-primary to-accent;
+		@apply text-accent;
+	}
+
+	.signal-dot {
+		@apply animate-signal size-2 shrink-0 rounded-full bg-accent;
 	}
 
 	.skeleton-shimmer {
-		position: relative;
-		overflow: hidden;
+		animation: skeleton-pulse 1.8s ease-in-out infinite;
 	}
 
-	.skeleton-shimmer::after {
-		position: absolute;
-		inset: 0;
-		background: linear-gradient(90deg, transparent, rgb(255 255 255 / 65%), transparent);
-		content: "";
-		animation: skeleton-shimmer 1.8s ease-in-out infinite;
+	.no-scrollbar {
+		scrollbar-width: none;
 	}
 
-	.dark .skeleton-shimmer::after {
-		background: linear-gradient(90deg, transparent, rgb(255 255 255 / 7%), transparent);
+	.no-scrollbar::-webkit-scrollbar {
+		display: none;
 	}
 }
 
 .blog-content {
-	line-height: 1.8;
+	font-size: 1.02rem;
+	line-height: 1.85;
 	overflow-wrap: anywhere;
 }
 
 .blog-content video,
-.blog-content iframe {
+.blog-content iframe,
+.blog-content img {
 	max-width: 100%;
 	height: auto;
+	border-radius: var(--radius-xl);
 }
 
 .blog-content pre,
 .blog-content table {
 	max-width: 100%;
 	overflow-x: auto;
+	border: 1px solid var(--color-border);
+	border-radius: var(--radius-lg);
+}
+
+.blog-content pre {
+	background: var(--color-sidebar);
+	color: var(--color-sidebar-foreground);
+	padding: 1.25rem;
+}
+
+.blog-content code {
+	font-family: var(--font-mono);
+	font-size: 0.88em;
 }
 
 .blog-content h1,
@@ -369,38 +360,82 @@ html:not([data-motion-ready]) [style*="opacity:0"] {
 .blog-content h4,
 .blog-content h5,
 .blog-content h6 {
-	letter-spacing: -0.025em;
+	margin-top: 2.5rem;
+	margin-bottom: 0.85rem;
+	font-weight: 650;
+	letter-spacing: -0.035em;
+	line-height: 1.15;
+}
+
+.blog-content h2 {
+	font-size: 2rem;
+}
+
+.blog-content h3 {
+	font-size: 1.5rem;
+}
+
+.blog-content p {
+	margin-block: 1.15rem;
 }
 
 .blog-content p:first-of-type {
-	font-size: 1.25rem;
+	font-size: 1.22rem;
 	color: var(--color-card-foreground);
 	margin-bottom: 2rem;
 }
 
+.blog-content ul,
+.blog-content ol {
+	margin-block: 1.25rem;
+	padding-left: 1.4rem;
+}
+
+.blog-content ul {
+	list-style: disc;
+}
+
+.blog-content ol {
+	list-style: decimal;
+}
+
+.blog-content li {
+	margin-block: 0.45rem;
+	padding-left: 0.25rem;
+}
+
+.blog-content li::marker {
+	color: var(--color-electric);
+}
+
+.blog-content blockquote {
+	margin-block: 2rem;
+	border-left: 3px solid var(--color-accent);
+	background: var(--color-muted);
+	padding: 1.25rem 1.5rem;
+	font-size: 1.15rem;
+}
+
 .blog-content a {
-	background-image: linear-gradient(var(--color-accent), var(--color-accent));
-	background-repeat: no-repeat;
-	background-position: 0 100%;
-	background-size: 0% 2px;
-	transition:
-		color 200ms ease-out,
-		background-size 300ms cubic-bezier(0.16, 1, 0.3, 1);
+	text-decoration: underline;
+	text-decoration-color: color-mix(in srgb, var(--color-accent) 70%, transparent);
+	text-decoration-thickness: 2px;
+	text-underline-offset: 4px;
+	transition: color 200ms ease-out;
 }
 
 .blog-content a:hover,
 .blog-content a:focus-visible {
-	color: var(--color-accent);
-	background-size: 100% 2px;
+	color: var(--color-electric);
 }
 
 @media (max-width: 768px) {
 	.blog-content h1 {
-		font-size: 2.5rem;
+		font-size: 2.35rem;
 	}
 
 	.blog-content h2 {
-		font-size: 2rem;
+		font-size: 1.75rem;
 	}
 
 	.blog-content p {

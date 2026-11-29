@@ -1,8 +1,8 @@
 "use client";
 
 import Link from "next/link";
+import { SectionHeader } from "@/components/shared/page-header";
 
-// Generic interfaces for dynamic continue functionality
 interface ContinuableItem {
 	id: string | number;
 	progress: number;
@@ -13,10 +13,7 @@ interface DynamicContinueProps<T extends ContinuableItem> {
 	renderItem: (item: T) => React.ReactNode;
 	title?: React.ReactNode;
 	maxItems?: number;
-	viewAllLink?: {
-		href: string;
-		label: string;
-	};
+	viewAllLink?: { href: string; label: string };
 	className?: string;
 	isLoading?: boolean;
 }
@@ -24,43 +21,35 @@ interface DynamicContinueProps<T extends ContinuableItem> {
 export default function DynamicContinue<T extends ContinuableItem>({
 	items,
 	renderItem,
-	title = "📈 Kaldığın Yerden Devam Et:",
+	title = "Kaldığın yerden devam et",
 	maxItems = 2,
-	viewAllLink = { href: "/derslerim", label: "Hepsini Gör" },
+	viewAllLink = { href: "/derslerim", label: "Hepsini gör" },
 	className = "",
 	isLoading = false,
 }: Readonly<DynamicContinueProps<T>>) {
-	// Filter items with progress > 0
 	const continueItems = items.filter((item) => item.progress > 0);
-
-	// Don't show if no items in progress
-	if (continueItems.length === 0) {
-		return null;
-	}
-
-	// Show at most maxItems cards
+	if (continueItems.length === 0) return null;
 	const displayedItems = continueItems.slice(0, maxItems);
 	const hasMoreItems = continueItems.length > maxItems;
 
 	return (
 		<section className={`mb-12 ${className}`}>
-			<div className="flex items-center justify-between">
-				<h2 className="text-foreground mb-6 flex items-center text-2xl font-semibold">
-					{title}
-					{isLoading && <span className="text-primary ml-2">(Yükleniyor...)</span>}
-				</h2>
-				{hasMoreItems && viewAllLink && (
-					<div className="mt-6 text-center">
+			<SectionHeader
+				eyebrow="Öğrenme rotan"
+				title={title}
+				action={
+					hasMoreItems && viewAllLink ? (
 						<Link
 							href={viewAllLink.href}
-							className="accent-link text-muted-foreground inline-block"
+							className="border-primary border-b pb-1 text-sm font-semibold"
 						>
 							{viewAllLink.label} ({continueItems.length} ders)
 						</Link>
-					</div>
-				)}
-			</div>
-			<div className={`grid ${displayedItems.length > 1 ? "md:grid-cols-2" : "grid-cols-1"} gap-6`}>
+					) : undefined
+				}
+			/>
+			{isLoading && <p className="text-muted-foreground mb-4 text-sm">İlerleme yükleniyor…</p>}
+			<div className={`grid ${displayedItems.length > 1 ? "md:grid-cols-2" : "grid-cols-1"} gap-5`}>
 				{displayedItems.map((item) => renderItem(item))}
 			</div>
 		</section>
