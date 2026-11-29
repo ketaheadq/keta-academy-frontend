@@ -25,7 +25,7 @@ export default function CourseSelection({
 	const filteredCourses =
 		selectedSubject === "all"
 			? coursesForGrade
-			: coursesForGrade.filter((course) => course.subject.slug === selectedSubject);
+			: coursesForGrade.filter((course) => course.subject?.slug === selectedSubject);
 
 	return (
 		<section className="mb-12">
@@ -71,7 +71,7 @@ export default function CourseSelection({
 			{/* Course Grid */}
 			<div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
 				{filteredCourses.map((course) => {
-					const IconComponent = getCourseIcon(course.icon?.name || course.subject.slug);
+					const IconComponent = getCourseIcon(course.icon?.name || course.subject?.slug || "");
 
 					return (
 						<Card key={course.id} className="transition-shadow hover:shadow-lg">
@@ -83,7 +83,8 @@ export default function CourseSelection({
 									<div>
 										<CardTitle className="text-lg">{course.title}</CardTitle>
 										<CardDescription>
-											{course.subject.title} • {course.duration} dakika
+											{course.subject ? `${course.subject.title} • ` : ""}
+											{course.duration} dakika
 										</CardDescription>
 									</div>
 								</div>

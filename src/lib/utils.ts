@@ -21,7 +21,9 @@ export const normalizeTurkish = (str: string): string => {
 export const extractTextFromBlocks = (blocks: StrapiBlock[]): string => {
 	if (!blocks || !Array.isArray(blocks)) return "";
 
+	// Image blocks carry no text; skip them so they don't leave empty paragraphs behind.
 	return blocks
+		.filter((block) => block.type !== "image")
 		.map((block) => block.children?.map((child) => child.text).join("") || "")
 		.join("\n\n");
 };
