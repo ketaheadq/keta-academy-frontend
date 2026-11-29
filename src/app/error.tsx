@@ -3,7 +3,8 @@
 import { AlertTriangle, Home, RotateCw } from "lucide-react";
 import { m } from "motion/react";
 import Link from "next/link";
-import { useEffect } from "react";
+import { useRouter } from "next/navigation";
+import { startTransition, useEffect } from "react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardFooter, CardHeader, CardTitle } from "@/components/ui/card";
 import { DURATION, EASE_OUT } from "@/lib/motion";
@@ -15,10 +16,20 @@ export default function ErrorPage({
 	error: Error & { digest?: string };
 	reset: () => void;
 }>) {
+	const router = useRouter();
+
 	useEffect(() => {
 		// Log the error to an error reporting service
 		console.error(error);
 	}, [error]);
+
+	// reset() alone only re-renders on the client; a page whose server render failed (e.g. Strapi
+	// was restarting) must be fetched from the server again.
+	const retry = () =>
+		startTransition(() => {
+			router.refresh();
+			reset();
+		});
 
 	return (
 		<m.div
@@ -54,7 +65,7 @@ export default function ErrorPage({
 				</CardContent>
 				<CardFooter className="flex flex-col gap-3 sm:flex-row sm:justify-center">
 					<Button
-						onClick={() => reset()}
+						onClick={retry}
 						className="group w-full gap-2 transition-transform duration-200 ease-out hover:-translate-y-0.5 active:translate-y-0 sm:w-auto"
 						variant="default"
 					>

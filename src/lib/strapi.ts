@@ -453,6 +453,46 @@ export async function fetchStrapiDataUsingToken<T>(endpoint: string, token: stri
 		throw error;
 	}
 }
+/** Longest wait for one Strapi request; without it a request to a restarting Strapi can hang the page. */
+const STRAPI_TIMEOUT_MS = 8_000;
+/**
+ * Waits before each retry. A Strapi restart (deploy) refuses or 502s requests for ~20 s; retrying
+ * for about that long lets a page that renders during a deploy load instead of failing.
+ */
+const STRAPI_RETRY_DELAYS_MS = [1_000, 3_000, 6_000, 10_000];
+/**
+ * `next build` pre-renders pages, often with no Strapi reachable (e.g. inside `docker build`).
+ * There a failed request must fail at once: retrying would push pages past the 60 s build limit.
+ */
+const IS_BUILD = process.env.NEXT_PHASE === "phase-production-build";
+/** Statuses that mean "Strapi is down or restarting", worth another try. */
+const RETRYABLE_STATUS = new Set([502, 503, 504]);
+
+const sleep = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
+
+/**
+ * GET with a timeout, retrying network errors and 502/503/504. Other responses are returned as is.
+ * A request that keeps failing throws, so Next.js shows the error page and caches nothing.
+ */
+async function fetchWithRetry(url: string, init: RequestInit & { next?: { revalidate?: number } }) {
+	let lastError: unknown;
+	const retries = IS_BUILD ? 0 : STRAPI_RETRY_DELAYS_MS.length;
+	for (let attempt = 0; attempt <= retries; attempt++) {
+		if (attempt > 0) await sleep(STRAPI_RETRY_DELAYS_MS[attempt - 1]);
+		try {
+			const response = await fetch(url, {
+				...init,
+				signal: AbortSignal.timeout(STRAPI_TIMEOUT_MS),
+			});
+			if (!RETRYABLE_STATUS.has(response.status)) return response;
+			lastError = new Error(`Strapi ${response.status} ${response.statusText}`);
+		} catch (error) {
+			lastError = error;
+		}
+	}
+	throw lastError;
+}
+
 export async function fetchStrapiData<T>(
 	endpoint: string,
 	{ revalidate = 300, allowForbidden = true, quiet = false } = {},
@@ -460,7 +500,7 @@ export async function fetchStrapiData<T>(
 	try {
 		const fullUrl = `${STRAPI_URL}/api/${endpoint}`;
 
-		const response = await fetch(fullUrl, {
+		const response = await fetchWithRetry(fullUrl, {
 			headers: {
 				"Content-Type": "application/json",
 			},
