@@ -247,7 +247,8 @@ export interface StrapiCourse {
 	slug: string;
 	thumbnail: StrapiImage;
 	image?: StrapiImage | null;
-	subject: StrapiSubject;
+	/** Optional in Strapi: a course can be published without a subject. */
+	subject: StrapiSubject | null;
 	icon?: {
 		id: number;
 		name: string;

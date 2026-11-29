@@ -36,13 +36,13 @@ export default async function CoursePage(props: Readonly<{ params: Promise<{ slu
 	const IconComponent = subject?.icon?.name ? getCourseIcon(subject.icon?.name) : undefined;
 
 	// Filter courses by the current subject
-	const subjectCourses = courses.filter((course) => course.subject.slug === slug);
+	const subjectCourses = courses.filter((course) => course.subject?.slug === slug);
 
 	// Extract grade titles as strings
 	const gradeTitles = grades.map((grade) => grade.title);
 
 	// Create topics array from subject courses (you might want to fetch this from Strapi)
-	const topics = subjectCourses.map((course) => course.subject.title);
+	const topics = subjectCourses.flatMap((course) => (course.subject ? [course.subject.title] : []));
 
 	return (
 		<div className="min-h-screen">

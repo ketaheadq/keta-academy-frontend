@@ -11,6 +11,7 @@ import {
 	Trophy,
 	XCircle,
 } from "lucide-react";
+import Image from "next/image";
 import { useRef, useState } from "react";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -19,8 +20,41 @@ import { Label } from "@/components/ui/label";
 import { Progress } from "@/components/ui/progress";
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
 import { Separator } from "@/components/ui/separator";
-import type { QuizResult, StrapiQuiz } from "@/lib/strapi";
+import type { QuizResult, StrapiBlock, StrapiQuiz } from "@/lib/strapi";
 import { extractTextFromBlocks } from "@/lib/utils";
+
+type ImageBlock = Extract<StrapiBlock, { type: "image" }>;
+
+/** Figures attached to a question as image blocks (e.g. a diagram the question refers to). */
+function QuestionImages({
+	blocks,
+	className = "",
+}: Readonly<{ blocks: StrapiBlock[]; className?: string }>) {
+	const images = (blocks ?? []).filter(
+		(block): block is ImageBlock => block.type === "image" && Boolean(block.image?.url),
+	);
+	if (!images.length) return null;
+	return (
+		<div className={`space-y-3 ${className}`}>
+			{images.map((block) => {
+				const image = block.image;
+				const isSvg = /\.svg(\?|$)/i.test(image.url);
+				return (
+					<Image
+						key={image.url}
+						src={image.url}
+						alt={image.alternativeText || ""}
+						width={image.width || 800}
+						height={image.height || 400}
+						// SVG figures are already sharp at any size; the optimiser would reject them.
+						unoptimized={isSvg}
+						className="h-auto w-full rounded-md border bg-white"
+					/>
+				);
+			})}
+		</div>
+	);
+}
 
 interface QuizProps {
 	quiz: StrapiQuiz;
@@ -174,6 +208,7 @@ export default function Quiz({ quiz, onSubmit, onClose }: Readonly<QuizProps>) {
 												<p className="text-foreground mb-2 font-medium">
 													{index + 1}. {questionText}
 												</p>
+												<QuestionImages blocks={question.text} className="mb-3 max-w-md" />
 												<div className="space-y-2 text-sm">
 													<div>
 														<span className="text-muted-foreground">Cevabınız: </span>
@@ -261,6 +296,7 @@ export default function Quiz({ quiz, onSubmit, onClose }: Readonly<QuizProps>) {
 							<h3 className="text-foreground mb-4 text-lg font-medium">
 								{extractTextFromBlocks(currentQuestion.text)}
 							</h3>
+							<QuestionImages blocks={currentQuestion.text} className="mb-4 max-w-xl" />
 
 							{/* Multiple Choice */}
 							{currentQuestion.type === "multipleChoice" && currentQuestion.options && (

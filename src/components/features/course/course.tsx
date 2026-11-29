@@ -343,12 +343,14 @@ export default function CoursePage({
 										<p className="text-muted-foreground mb-4">{course.description}</p>
 
 										<div className="space-y-2">
-											<div className="flex items-center space-x-2">
-												<Target className="text-muted-foreground h-4 w-4" />
-												<span className="text-muted-foreground text-sm">
-													Konu: {course.subject.title}
-												</span>
-											</div>
+											{course.subject && (
+												<div className="flex items-center space-x-2">
+													<Target className="text-muted-foreground h-4 w-4" />
+													<span className="text-muted-foreground text-sm">
+														Konu: {course.subject.title}
+													</span>
+												</div>
+											)}
 											<div className="flex items-center space-x-2">
 												<GraduationCap className="text-muted-foreground h-4 w-4" />
 												<span className="text-muted-foreground text-sm">
