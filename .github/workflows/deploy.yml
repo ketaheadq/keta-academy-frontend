@@ -1,5 +1,7 @@
 name: Verify and Deploy
 
+# Lint, type check and build run on every pull request and push to main. Deploying to the
+# VPS happens only by hand: Actions → Verify and Deploy → "Run workflow" (branch main).
 on:
   push:
     branches:
@@ -7,6 +9,12 @@ on:
   pull_request:
     branches:
       - main
+  workflow_dispatch:
+
+# Never run two deploys on the server at once.
+concurrency:
+  group: ${{ github.event_name == 'workflow_dispatch' && 'deploy-production' || format('verify-{0}', github.ref) }}
+  cancel-in-progress: false
 
 env:
   NEXT_PUBLIC_STRAPI_URL: https://admin.ketalearn.cloud
@@ -42,7 +50,7 @@ jobs:
 
   deploy:
     needs: verify
-    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    if: github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     steps:
       - name: Executing remote ssh commands using password
