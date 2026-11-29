@@ -1,3 +1,5 @@
+import type { BlocksContent } from "@strapi/blocks-react-renderer";
+
 // New types for Rich Text content
 export interface StrapiRichTextBlock {
 	type: string;
@@ -270,22 +272,11 @@ export interface StrapiGrade {
 
 export interface StrapiResponse<T> {
 	data: T;
-	// biome-ignore lint/suspicious/noExplicitAny: generic Strapi response metadata
-	meta: any;
+	meta: unknown;
 }
 
 // Strapi Block Content Type (for rich text fields)
-export interface StrapiBlock {
-	type: string;
-	children: Array<{
-		text: string;
-		type?: string;
-		// biome-ignore lint/suspicious/noExplicitAny: arbitrary Strapi block attributes
-		[key: string]: any;
-	}>;
-	// biome-ignore lint/suspicious/noExplicitAny: arbitrary Strapi block attributes
-	[key: string]: any;
-}
+export type StrapiBlock = BlocksContent[number];
 
 // Answer Option Type
 export interface StrapiAnswerOption {
@@ -427,14 +418,14 @@ export async function getQuizzes() {
 
 export async function getQuizBySlug(slug: string) {
 	const response = await fetchStrapiData<StrapiResponse<StrapiQuiz[]>>(
-		`quizzes?filters[slug][$eq]=${slug}&populate=*`,
+		`quizzes?filters[slug][$eq]=${encodeURIComponent(slug)}&populate=*`,
 	);
 	return response.data[0]; // Return first match
 }
 
 export async function getQuizzesBySubject(subjectSlug: string) {
 	const response = await fetchStrapiData<StrapiResponse<StrapiQuiz[]>>(
-		`quizzes?filters[subject][slug][$eq]=${subjectSlug}&populate=*`,
+		`quizzes?filters[subject][slug][$eq]=${encodeURIComponent(subjectSlug)}&populate=*`,
 	);
 	return response.data;
 }
@@ -521,7 +512,7 @@ export async function getPageCategories() {
 export async function getPageBySlug(slug: string): Promise<StrapiPage | null> {
 	try {
 		const response = await fetchStrapiData<StrapiResponse<StrapiPage[]>>(
-			`pages?filters[slug][$eq]=${slug}&populate=*`,
+			`pages?filters[slug][$eq]=${encodeURIComponent(slug)}&populate=*`,
 		);
 		return response.data.length > 0 ? response.data[0] : null;
 	} catch (error) {
@@ -538,39 +529,42 @@ const COURSE_POPULATE = ["thumbnail", "image", "icon", "subject", "grades", "cou
 
 export async function getCourse(slug: string) {
 	const response = await fetchStrapiData<StrapiResponse<StrapiCourse[]>>(
-		`courses?${COURSE_POPULATE}&filters[slug][$eq]=${slug}`,
+		`courses?${COURSE_POPULATE}&filters[slug][$eq]=${encodeURIComponent(slug)}`,
 	);
 	return response.data[0];
 }
 
+async function fetchAllStrapiPages<T>(
+	fetchPage: (page: number) => Promise<StrapiCollectionResponse<T>>,
+): Promise<T[]> {
+	// pageCount comes from the first response; later pages can then load concurrently.
+	const firstPage = await fetchPage(1);
+	const pageCount = firstPage.meta?.pagination?.pageCount ?? 1;
+	const remainingPages = await Promise.all(
+		Array.from({ length: pageCount - 1 }, (_, index) => fetchPage(index + 2)),
+	);
+	return [firstPage, ...remainingPages].flatMap((response) => response.data);
+}
+
 export async function getLessonsByCourseId(courseId: number) {
-	// Strapi returns 25 rows per page by default, so walk every page (100 is the max page size).
-	const courseLessons: StrapiCourseLesson[] = [];
-	for (let page = 1; ; page++) {
-		const response = await fetchStrapiData<StrapiCollectionResponse<StrapiCourseLesson>>(
+	// Strapi returns 25 rows per page by default (100 is the max page size).
+	const courseLessons = await fetchAllStrapiPages((page) =>
+		fetchStrapiData<StrapiCollectionResponse<StrapiCourseLesson>>(
 			`course-lessons?populate[lesson][populate][quiz][populate][questions][populate][options]=true&populate[lesson][populate][attachments]=true&populate[lesson][populate][SEO][populate]=metaImage&filters[course][id][$eq]=${courseId}&sort=order:asc&pagination[page]=${page}&pagination[pageSize]=100`,
-		);
-		// Unpublished (or deleted) lessons come back as `lesson: null`; skip those links.
-		courseLessons.push(...response.data.filter((link) => link.lesson));
-		if (page >= (response.meta?.pagination?.pageCount ?? 1)) break;
-	}
-	return courseLessons.sort((a, b) => a.order - b.order);
+		),
+	);
+	// Unpublished (or deleted) lessons come back as `lesson: null`; skip those links.
+	return courseLessons.filter((link) => link.lesson).sort((a, b) => a.order - b.order);
 }
 
 export async function getAllCourseLessons(token: string) {
-	const lessons: StrapiCourseLesson[] = [];
-	let page = 1;
-	let pageCount: number;
-	do {
-		const response = await fetchStrapiDataUsingToken<StrapiCollectionResponse<StrapiCourseLesson>>(
+	const lessons = await fetchAllStrapiPages((page) =>
+		fetchStrapiDataUsingToken<StrapiCollectionResponse<StrapiCourseLesson>>(
 			`course-lessons?populate=*&sort=id:asc&pagination[page]=${page}&pagination[pageSize]=50`,
 			token,
-		);
-		lessons.push(...response.data.filter((link) => link.course && link.lesson));
-		pageCount = response.meta.pagination.pageCount;
-		page++;
-	} while (page <= pageCount);
-	return lessons.sort((a, b) => a.order - b.order);
+		),
+	);
+	return lessons.filter((link) => link.course && link.lesson).sort((a, b) => a.order - b.order);
 }
 
 export async function getSubjects() {
@@ -588,19 +582,23 @@ export async function getGrades() {
 /** Published courses with the given documentIds, in the same order as `documentIds`. */
 export async function getCoursesByDocumentIds(documentIds: string[]): Promise<StrapiCourse[]> {
 	if (!documentIds.length) return [];
-	const courses: StrapiCourse[] = [];
 	// Chunk to keep the query string short and within the 100-row page size.
-	for (let i = 0; i < documentIds.length; i += 50) {
-		const filters = documentIds
-			.slice(i, i + 50)
-			.map((id, index) => `filters[documentId][$in][${index}]=${encodeURIComponent(id)}`)
-			.join("&");
-		const response = await fetchStrapiData<StrapiResponse<StrapiCourse[]>>(
-			`courses?${filters}&populate=*&pagination[pageSize]=100`,
-			{ revalidate: 0 },
-		);
-		courses.push(...response.data);
-	}
+	const responses = await Promise.all(
+		Array.from({ length: Math.ceil(documentIds.length / 50) }, (_, index) => {
+			const offset = index * 50;
+			const filters = documentIds
+				.slice(offset, offset + 50)
+				.map(
+					(id, filterIndex) => `filters[documentId][$in][${filterIndex}]=${encodeURIComponent(id)}`,
+				)
+				.join("&");
+			return fetchStrapiData<StrapiResponse<StrapiCourse[]>>(
+				`courses?${filters}&populate=*&pagination[pageSize]=100`,
+				{ revalidate: 0 },
+			);
+		}),
+	);
+	const courses = responses.flatMap((response) => response.data);
 	const position = new Map(documentIds.map((id, index) => [id, index]));
 	return courses.sort(
 		(a, b) => (position.get(a.documentId) ?? 0) - (position.get(b.documentId) ?? 0),
@@ -612,25 +610,22 @@ export async function getCourses() {
 	return response.data;
 }
 
-export async function getPublishedCourses(limit?: number): Promise<StrapiCourse[]> {
-	const courses: StrapiCourse[] = [];
-	let page = 1;
-	let pageCount: number;
-	do {
-		const response = await fetchStrapiData<StrapiCollectionResponse<StrapiCourse>>(
+export async function getPublishedCourses(limit?: number, revalidate = 0): Promise<StrapiCourse[]> {
+	const fetchCourses = (page: number) =>
+		fetchStrapiData<StrapiCollectionResponse<StrapiCourse>>(
 			`courses?status=published&populate=*&sort=title:asc&pagination[page]=${page}&pagination[pageSize]=${limit ?? 50}`,
-			{ revalidate: 0, allowForbidden: false },
+			{ revalidate, allowForbidden: false },
 		);
-		courses.push(...response.data);
-		pageCount = limit ? 1 : response.meta.pagination.pageCount;
-		page++;
-	} while (page <= pageCount);
-	return courses;
+	if (limit) {
+		const response = await fetchCourses(1);
+		return response.data;
+	}
+	return fetchAllStrapiPages(fetchCourses);
 }
 
 export async function getCoursesBySubject(subjectSlug: string) {
 	const response = await fetchStrapiData<StrapiResponse<StrapiCourse[]>>(
-		`courses?filters[subject][slug][$eq]=${subjectSlug}&populate=*`,
+		`courses?filters[subject][slug][$eq]=${encodeURIComponent(subjectSlug)}&populate=*`,
 	);
 	return response.data;
 }
@@ -745,11 +740,9 @@ export async function getAdmissionScores(): Promise<StrapiAdmissionScore[]> {
 
 export async function getAdmissionScoreBySlug(slug: string): Promise<StrapiAdmissionScore | null> {
 	try {
-		console.log(`🔍 Fetching admission score for slug: ${slug}`);
 		const response = await fetchStrapiData<StrapiResponse<StrapiAdmissionScore[]>>(
-			`admission-scores?filters[slug][$eq]=${slug}&populate[university][populate]=*&populate[department][populate]=*&populate[page][populate]=*&populate[related_datas][populate]=*&populate[SEO][populate]=*&fields[0]=id&fields[1]=documentId&fields[2]=title&fields[3]=slug&fields[4]=content&fields[5]=isPopular&fields[6]=createdAt&fields[7]=updatedAt&fields[8]=publishedAt`,
+			`admission-scores?filters[slug][$eq]=${encodeURIComponent(slug)}&populate[university][populate]=*&populate[department][populate]=*&populate[page][populate]=*&populate[related_datas][populate]=*&populate[SEO][populate]=*&fields[0]=id&fields[1]=documentId&fields[2]=title&fields[3]=slug&fields[4]=content&fields[5]=isPopular&fields[6]=createdAt&fields[7]=updatedAt&fields[8]=publishedAt`,
 		);
-		console.log(`✅ Admission score found: ${response.data.length > 0 ? "Yes" : "No"}`);
 		return response.data.length > 0 ? response.data[0] : null;
 	} catch (error) {
 		console.error("Error fetching admission score by slug - check Strapi permissions:", error);
@@ -760,7 +753,7 @@ export async function getAdmissionScoreBySlug(slug: string): Promise<StrapiAdmis
 export async function getAdmissionScoresByPage(pageSlug: string): Promise<StrapiAdmissionScore[]> {
 	try {
 		const response = await fetchStrapiData<StrapiResponse<StrapiAdmissionScore[]>>(
-			`admission-scores?filters[page][slug][$eq]=${pageSlug}&populate[university][populate]=*&populate[department][populate]=*&fields[0]=id&fields[1]=documentId&fields[2]=title&fields[3]=slug&fields[5]=isPopular&fields[6]=createdAt&fields[7]=updatedAt&fields[8]=publishedAt&pagination[pageSize]=100`,
+			`admission-scores?filters[page][slug][$eq]=${encodeURIComponent(pageSlug)}&populate[university][populate]=*&populate[department][populate]=*&fields[0]=id&fields[1]=documentId&fields[2]=title&fields[3]=slug&fields[5]=isPopular&fields[6]=createdAt&fields[7]=updatedAt&fields[8]=publishedAt&pagination[pageSize]=100`,
 		);
 		return response.data;
 	} catch (error) {
@@ -774,9 +767,7 @@ export async function getAdmissionScoresByPage(pageSlug: string): Promise<Strapi
 
 export async function getAdmissionScoreTableDataBySlug(slug: string): Promise<string | null> {
 	try {
-		console.log(`🔍 Fetching table data for admission score slug: ${slug}`);
-
-		const fullUrl = `${STRAPI_URL}/api/admission-scores?filters[slug][$eq]=${slug}&fields[0]=tableData`;
+		const fullUrl = `${STRAPI_URL}/api/admission-scores?filters[slug][$eq]=${encodeURIComponent(slug)}&fields[0]=tableData`;
 
 		const response = await fetch(fullUrl, {
 			headers: {
@@ -798,7 +789,6 @@ export async function getAdmissionScoreTableDataBySlug(slug: string): Promise<st
 		}
 
 		const data = await response.json();
-		console.log(`✅ Table data found: ${data.data && data.data.length > 0 ? "Yes" : "No"}`);
 		return data.data && data.data.length > 0 ? data.data[0].tableData : null;
 	} catch (error) {
 		console.error(
@@ -824,7 +814,7 @@ export async function getUniversities(): Promise<StrapiUniversity[]> {
 export async function getUniversityBySlug(slug: string): Promise<StrapiUniversity | null> {
 	try {
 		const response = await fetchStrapiData<StrapiResponse<StrapiUniversity[]>>(
-			`universities?filters[slug][$eq]=${slug}&populate=*`,
+			`universities?filters[slug][$eq]=${encodeURIComponent(slug)}&populate=*`,
 		);
 		return response.data.length > 0 ? response.data[0] : null;
 	} catch (error) {
@@ -848,7 +838,7 @@ export async function getDepartments(): Promise<StrapiDepartment[]> {
 export async function getDepartmentBySlug(slug: string): Promise<StrapiDepartment | null> {
 	try {
 		const response = await fetchStrapiData<StrapiResponse<StrapiDepartment[]>>(
-			`departments?filters[slug][$eq]=${slug}&populate=*`,
+			`departments?filters[slug][$eq]=${encodeURIComponent(slug)}&populate=*`,
 		);
 		return response.data.length > 0 ? response.data[0] : null;
 	} catch (error) {
@@ -871,7 +861,7 @@ export async function getVideos(): Promise<StrapiVideo[]> {
 export async function getVideoBySlug(slug: string): Promise<StrapiVideo | null> {
 	try {
 		const response = await fetchStrapiData<StrapiResponse<StrapiVideo[]>>(
-			`videos?filters[slug][$eq]=${slug}&populate=*`,
+			`videos?filters[slug][$eq]=${encodeURIComponent(slug)}&populate=*`,
 		);
 		return response.data.length > 0 ? response.data[0] : null;
 	} catch (error) {
@@ -883,7 +873,7 @@ export async function getVideoBySlug(slug: string): Promise<StrapiVideo | null> 
 export async function getVideosByPage(pageSlug: string): Promise<StrapiVideo[]> {
 	try {
 		const response = await fetchStrapiData<StrapiResponse<StrapiVideo[]>>(
-			`videos?filters[page][slug][$eq]=${pageSlug}&populate=*&pagination[pageSize]=100`,
+			`videos?filters[page][slug][$eq]=${encodeURIComponent(pageSlug)}&populate=*&pagination[pageSize]=100`,
 		);
 		return response.data;
 	} catch (error) {
@@ -909,7 +899,7 @@ export async function getBlogs(): Promise<StrapiBlog[]> {
 export async function getBlogBySlug(slug: string): Promise<StrapiBlog | null> {
 	try {
 		const response = await fetchStrapiData<StrapiResponse<StrapiBlog[]>>(
-			`blogs?filters[slug][$eq]=${slug}&populate=*`,
+			`blogs?filters[slug][$eq]=${encodeURIComponent(slug)}&populate=*`,
 		);
 		return response.data.length > 0 ? response.data[0] : null;
 	} catch (error) {
@@ -921,7 +911,7 @@ export async function getBlogBySlug(slug: string): Promise<StrapiBlog | null> {
 export async function getBlogsByPage(pageSlug: string): Promise<StrapiBlog[]> {
 	try {
 		const response = await fetchStrapiData<StrapiResponse<StrapiBlog[]>>(
-			`blogs?filters[page][slug][$eq]=${pageSlug}&populate=*&pagination[pageSize]=100`,
+			`blogs?filters[page][slug][$eq]=${encodeURIComponent(pageSlug)}&populate=*&pagination[pageSize]=100`,
 		);
 		return response.data;
 	} catch (error) {
@@ -982,13 +972,14 @@ export function tutorPath(tutor: Pick<StrapiTutoringProfile, "slug" | "documentI
 /** Finds a tutor by slug, falling back to documentId (for tutors without a slug). */
 export async function getTutoringProfile(slugOrId: string): Promise<StrapiTutoringProfile | null> {
 	const value = encodeURIComponent(slugOrId);
-	for (const field of ["slug", "documentId"]) {
-		const response = await fetchStrapiData<StrapiResponse<StrapiTutoringProfile[]>>(
+	const fetchProfile = (field: "slug" | "documentId") =>
+		fetchStrapiData<StrapiResponse<StrapiTutoringProfile[]>>(
 			`tutoring-profiles?filters[${field}][$eq]=${value}&${TUTOR_POPULATE}`,
 		);
-		if (response.data?.length) return response.data[0];
-	}
-	return null;
+	const slugMatch = await fetchProfile("slug");
+	if (slugMatch.data?.length) return slugMatch.data[0];
+	const documentIdMatch = await fetchProfile("documentId");
+	return documentIdMatch.data?.[0] ?? null;
 }
 
 // Tutor reviews

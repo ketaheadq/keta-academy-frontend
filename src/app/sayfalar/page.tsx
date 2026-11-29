@@ -1,7 +1,16 @@
+import type { Metadata } from "next";
 import Link from "next/link";
 import { BreadcrumbNav } from "@/components/layout/breadcrum-nav";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { canonicalUrl } from "@/lib/seo";
 import { getPageCategories } from "@/lib/strapi";
+
+export const metadata: Metadata = {
+	title: "Tüm Sayfalar | KetaLearn",
+	description:
+		"Üniversite taban puanları, bölüm tanıtımları, videolar ve blog yazıları — tüm KetaLearn içerikleri.",
+	alternates: { canonical: canonicalUrl("/sayfalar") },
+};
 
 export default async function SayfalarPage() {
 	const pageCategories = await getPageCategories();
@@ -25,9 +34,11 @@ export default async function SayfalarPage() {
 										<Link
 											key={page.id}
 											href={`/sayfalar/${page.slug}`}
-											className="hover:border-primary hover:bg-primary/10 block rounded-lg border p-3 transition-colors"
+											className="group hover:border-accent/40 hover:bg-accent/10 block rounded-lg border p-3 transition-colors"
 										>
-											<h3 className="text-foreground font-medium">{page.title}</h3>
+											<h3 className="text-foreground group-hover:text-accent font-medium transition-colors">
+												{page.title}
+											</h3>
 											{page.pageType && (
 												<p className="text-muted-foreground mt-1 text-sm">Tür: {page.pageType}</p>
 											)}

@@ -1,0 +1,427 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="A visual, chatbot-ready briefing for the KetaLearn frontend project.">
+  <title>KetaLearn — Chatbot Project Brief</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --navy: #0f172a;
+      --slate: #334155;
+      --muted: #64748b;
+      --line: #e2e8f0;
+      --paper: #f8fafc;
+      --white: #ffffff;
+      --amber: #b45309;
+      --amber-soft: #fff7ed;
+      --sky: #0369a1;
+      --sky-soft: #f0f9ff;
+      --green: #047857;
+      --green-soft: #ecfdf5;
+      --red: #991b1b;
+      --red-soft: #fef2f2;
+      --radius: 18px;
+    }
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      margin: 0;
+      background: var(--paper);
+      color: var(--slate);
+      font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      line-height: 1.65;
+    }
+    a { color: var(--sky); text-underline-offset: 3px; }
+    a:hover { color: var(--amber); }
+    a:focus-visible, button:focus-visible { outline: 3px solid #7dd3fc; outline-offset: 3px; }
+    .skip { position: absolute; left: -9999px; top: 0; }
+    .skip:focus { left: 16px; top: 16px; z-index: 10; background: var(--white); padding: 10px 14px; border-radius: 8px; }
+    .wrap { width: min(1160px, calc(100% - 40px)); margin: 0 auto; }
+    .topbar { background: var(--white); border-bottom: 1px solid var(--line); }
+    .topbar .wrap { display: flex; gap: 24px; align-items: center; justify-content: space-between; min-height: 72px; }
+    .brand { display: flex; align-items: center; gap: 12px; color: var(--navy); font-weight: 800; text-decoration: none; }
+    .brand img { width: 40px; height: 40px; object-fit: contain; }
+    nav { display: flex; flex-wrap: wrap; gap: 18px; font-size: 14px; font-weight: 650; }
+    nav a { color: var(--slate); text-decoration: none; }
+    nav a:hover { color: var(--amber); }
+    .hero { background: var(--white); border-bottom: 1px solid var(--line); overflow: hidden; }
+    .hero-grid { display: grid; grid-template-columns: 1.15fr 0.85fr; gap: 48px; align-items: center; padding: 64px 0 56px; }
+    .eyebrow { margin: 0 0 12px; color: var(--amber); font-weight: 800; font-size: 13px; letter-spacing: .12em; text-transform: uppercase; }
+    h1, h2, h3, p { margin-top: 0; }
+    h1 { margin-bottom: 18px; color: var(--navy); font-size: clamp(38px, 6vw, 64px); line-height: 1.04; letter-spacing: -.045em; }
+    h2 { margin-bottom: 12px; color: var(--navy); font-size: clamp(27px, 4vw, 38px); line-height: 1.15; letter-spacing: -.03em; }
+    h3 { margin-bottom: 8px; color: var(--navy); font-size: 19px; line-height: 1.3; }
+    .lead { max-width: 720px; font-size: 19px; color: var(--slate); }
+    .muted { color: var(--muted); }
+    .small { font-size: 13px; }
+    .badges { display: flex; flex-wrap: wrap; gap: 10px; margin: 24px 0; }
+    .badge { display: inline-flex; align-items: center; gap: 7px; padding: 7px 12px; border: 1px solid var(--line); border-radius: 999px; background: var(--white); color: var(--slate); font-size: 13px; font-weight: 700; }
+    .badge.live { background: var(--green-soft); border-color: #a7f3d0; color: var(--green); }
+    .dot { width: 8px; height: 8px; border-radius: 50%; background: currentColor; }
+    .actions { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 28px; }
+    .button { display: inline-flex; align-items: center; justify-content: center; gap: 8px; padding: 12px 18px; border: 1px solid var(--navy); border-radius: 10px; background: var(--navy); color: var(--white); font-weight: 750; text-decoration: none; cursor: pointer; }
+    .button:hover { background: #1e293b; color: var(--white); }
+    .button.secondary { background: var(--white); border-color: #cbd5e1; color: var(--navy); }
+    .button.secondary:hover { background: #f1f5f9; }
+    .hero-visual { position: relative; }
+    .hero-visual img { display: block; width: 100%; border: 1px solid var(--line); border-radius: 24px; }
+    .visual-note { position: absolute; left: 18px; right: 18px; bottom: 18px; padding: 12px 14px; border: 1px solid #cbd5e1; border-radius: 12px; background: rgba(255,255,255,.96); color: var(--navy); font-size: 13px; font-weight: 650; }
+    main { padding: 0 0 72px; }
+    section { padding: 58px 0; border-bottom: 1px solid var(--line); }
+    .section-head { display: flex; gap: 32px; align-items: end; justify-content: space-between; margin-bottom: 28px; }
+    .section-head p { max-width: 620px; margin-bottom: 0; }
+    .grid { display: grid; gap: 18px; }
+    .grid.two { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .grid.three { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    .grid.four { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+    .card { padding: 24px; border: 1px solid var(--line); border-radius: var(--radius); background: var(--white); }
+    .card p:last-child, .card ul:last-child { margin-bottom: 0; }
+    .card.amber { background: var(--amber-soft); border-color: #fed7aa; }
+    .card.sky { background: var(--sky-soft); border-color: #bae6fd; }
+    .card.green { background: var(--green-soft); border-color: #a7f3d0; }
+    .card.red { background: var(--red-soft); border-color: #fecaca; }
+    .file-no { display: inline-grid; place-items: center; width: 34px; height: 34px; margin-bottom: 16px; border-radius: 9px; background: var(--navy); color: var(--white); font-size: 13px; font-weight: 800; }
+    .file-format { display: inline-block; margin-top: 14px; padding: 4px 8px; border-radius: 6px; background: #f1f5f9; color: var(--muted); font: 700 11px/1.4 ui-monospace, SFMono-Regular, Consolas, monospace; letter-spacing: .06em; }
+    .facts { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 1px; overflow: hidden; border: 1px solid var(--line); border-radius: var(--radius); background: var(--line); }
+    .fact { padding: 22px; background: var(--white); }
+    .fact strong { display: block; margin-bottom: 4px; color: var(--navy); font-size: 16px; }
+    .fact span { color: var(--muted); font-size: 13px; }
+    ul.clean { margin: 0; padding-left: 20px; }
+    ul.clean li { margin: 7px 0; }
+    .flow { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; margin-top: 18px; }
+    .flow-step { position: relative; padding: 16px; border: 1px solid var(--line); border-radius: 12px; background: var(--white); font-size: 14px; }
+    .flow-step strong { display: block; margin-bottom: 4px; color: var(--navy); }
+    .flow-step:not(:last-child)::after { content: "→"; position: absolute; right: -11px; top: 50%; z-index: 2; transform: translateY(-50%); color: var(--muted); background: var(--paper); font-weight: 800; }
+    .diagram { display: block; width: 100%; height: auto; border: 1px solid var(--line); border-radius: var(--radius); background: var(--white); }
+    .legend { display: flex; flex-wrap: wrap; gap: 16px; margin-top: 14px; color: var(--muted); font-size: 13px; }
+    .legend span { display: inline-flex; align-items: center; gap: 7px; }
+    .swatch { width: 12px; height: 12px; border: 1px solid #94a3b8; border-radius: 3px; background: var(--white); }
+    .swatch.navy { background: var(--navy); border-color: var(--navy); }
+    .swatch.amber { background: var(--amber); border-color: var(--amber); }
+    .table-wrap { overflow-x: auto; border: 1px solid var(--line); border-radius: 14px; background: var(--white); }
+    table { width: 100%; min-width: 760px; border-collapse: collapse; font-size: 14px; }
+    th, td { padding: 13px 16px; border-bottom: 1px solid var(--line); text-align: left; vertical-align: top; }
+    th { background: #f1f5f9; color: var(--navy); font-size: 12px; letter-spacing: .04em; text-transform: uppercase; }
+    tr:last-child td { border-bottom: 0; }
+    tbody tr:hover { background: #f8fafc; }
+    code, pre { font-family: ui-monospace, SFMono-Regular, Consolas, monospace; }
+    code { padding: 2px 5px; border-radius: 5px; background: #f1f5f9; color: var(--navy); font-size: .9em; }
+    pre { overflow: auto; margin: 0; padding: 22px; border: 1px solid #334155; border-radius: 14px; background: var(--navy); color: #e2e8f0; font-size: 13px; line-height: 1.65; white-space: pre-wrap; }
+    .snapshot { display: grid; grid-template-columns: 1.1fr .9fr; gap: 24px; align-items: start; }
+    .bars { display: grid; gap: 14px; }
+    .bar-row { display: grid; grid-template-columns: 130px 1fr 36px; gap: 12px; align-items: center; font-size: 14px; }
+    .bar-track { height: 10px; overflow: hidden; border-radius: 999px; background: #e2e8f0; }
+    .bar-fill { height: 100%; border-radius: inherit; background: var(--amber); }
+    .bar-row strong { color: var(--navy); text-align: right; }
+    .report { display: block; width: 100%; border: 1px solid var(--line); border-radius: 14px; }
+    .status { display: inline-block; padding: 4px 8px; border-radius: 999px; font-size: 11px; font-weight: 800; letter-spacing: .04em; text-transform: uppercase; }
+    .status.ok { background: var(--green-soft); color: var(--green); }
+    .status.warn { background: var(--amber-soft); color: var(--amber); }
+    .status.info { background: var(--sky-soft); color: var(--sky); }
+    .status.risk { background: var(--red-soft); color: var(--red); }
+    .prompt-head { display: flex; gap: 20px; align-items: center; justify-content: space-between; margin-bottom: 16px; }
+    .prompt-head h2 { margin: 0; }
+    .footer { padding: 32px 0 44px; background: var(--white); color: var(--muted); font-size: 13px; }
+    .footer strong { color: var(--navy); }
+    .footer p { margin-bottom: 8px; }
+    .toast { position: fixed; right: 22px; bottom: 22px; z-index: 20; padding: 12px 16px; border-radius: 10px; background: var(--navy); color: var(--white); font-weight: 700; opacity: 0; transform: translateY(8px); pointer-events: none; transition: opacity .2s, transform .2s; }
+    .toast.show { opacity: 1; transform: translateY(0); }
+    @media (max-width: 900px) {
+      .hero-grid, .snapshot { grid-template-columns: 1fr; }
+      .hero-visual { max-width: 680px; }
+      .grid.four, .facts { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .flow { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .flow-step:nth-child(2)::after { display: none; }
+      .section-head { display: block; }
+      .section-head p { margin-top: 10px; }
+    }
+    @media (max-width: 620px) {
+      .wrap { width: min(100% - 28px, 1160px); }
+      .topbar .wrap { align-items: flex-start; flex-direction: column; padding: 14px 0; gap: 10px; }
+      nav { gap: 12px; }
+      .hero-grid { padding: 42px 0; gap: 30px; }
+      .grid.two, .grid.three, .grid.four, .facts, .flow { grid-template-columns: 1fr; }
+      .flow-step::after { display: none; }
+      section { padding: 42px 0; }
+      .prompt-head { align-items: flex-start; flex-direction: column; }
+      .bar-row { grid-template-columns: 105px 1fr 30px; }
+      .actions .button { width: 100%; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      html { scroll-behavior: auto; }
+      .toast { transition: none; }
+    }
+    @media print {
+      body { background: #fff; }
+      .topbar, .actions, .toast, button { display: none !important; }
+      .wrap { width: 100%; }
+      .hero-grid { padding: 24px 0; }
+      section { padding: 28px 0; break-inside: auto; }
+      .card, .diagram, .report, pre, .table-wrap { break-inside: avoid; }
+      a { color: inherit; text-decoration: none; }
+    }
+  </style>
+</head>
+<body>
+  <a class="skip" href="#main">Skip to content</a>
+  <header class="topbar">
+    <div class="wrap">
+      <a class="brand" href="#top"><img src="../public/images/ketalearn-logo.png" alt="">KetaLearn project brief</a>
+      <nav aria-label="Brief sections">
+        <a href="#files">Files</a>
+        <a href="#product">Product</a>
+        <a href="#architecture">Architecture</a>
+        <a href="#routes">Routes</a>
+        <a href="#snapshot">Live snapshot</a>
+        <a href="#constraints">Constraints</a>
+        <a href="#prompt">Starter prompt</a>
+      </nav>
+    </div>
+  </header>
+
+  <div class="hero" id="top">
+    <div class="wrap hero-grid">
+      <div>
+        <p class="eyebrow">Chatbot-ready project pack · 29 Nov 2026</p>
+        <h1>Explain KetaLearn clearly.<br>Build the right next thing.</h1>
+        <p class="lead">A practical briefing for talking with AI assistants about the code, the product, the CMS, and the current production state—without making the chatbot guess.</p>
+        <div class="badges">
+          <span class="badge live"><span class="dot"></span>Live site verified</span>
+          <span class="badge">Next.js 16 · React 19</span>
+          <span class="badge">Strapi CMS</span>
+          <span class="badge">Turkish product</span>
+          <span class="badge">Pre-revenue prototype</span>
+        </div>
+        <div class="actions">
+          <a class="button" href="#prompt">Copy the starter prompt</a>
+          <a class="button secondary" href="02-ketalearn-chatbot-context.docx">Open editable context</a>
+        </div>
+      </div>
+      <div class="hero-visual">
+        <img src="../public/images/ketalearn-hero-desktop.jpg" alt="KetaLearn robot studying at a laptop">
+        <div class="visual-note">Best first step: paste the starter prompt, then attach the file or screen relevant to your task.</div>
+      </div>
+    </div>
+  </div>
+
+  <main id="main">
+    <section id="files">
+      <div class="wrap">
+        <div class="section-head">
+          <div><p class="eyebrow">01 · Start here</p><h2>Five files, five different jobs</h2></div>
+          <p>Use the HTML for orientation, Word for editable context, SVG for architecture, Excel for lookup, and TXT for copy-paste prompts.</p>
+        </div>
+        <div class="grid three">
+          <article class="card"><span class="file-no">01</span><h3>Visual project brief</h3><p>This file. A browser-friendly explanation with product flows, routes, live facts, constraints, and a starter prompt.</p><span class="file-format">HTML</span></article>
+          <article class="card"><span class="file-no">02</span><h3>Chatbot context document</h3><p>An editable Word version for sharing, annotating, or attaching to chatbots that accept documents.</p><span class="file-format">DOCX</span></article>
+          <article class="card"><span class="file-no">03</span><h3>Architecture map</h3><p>A standalone visual showing the frontend, Strapi, browser state, external services, and delivery pipeline.</p><span class="file-format">SVG</span></article>
+          <article class="card"><span class="file-no">04</span><h3>Project map workbook</h3><p>Filterable sheets for routes, features, CMS content, technology, deployment, and prioritized prompts.</p><span class="file-format">XLSX</span></article>
+          <article class="card"><span class="file-no">05</span><h3>Prompt library</h3><p>Plain-text templates for features, bugs, UI reviews, CMS issues, performance, deployment, and product interviews.</p><span class="file-format">TXT</span></article>
+          <article class="card amber"><span class="file-no">TIP</span><h3>Do not attach everything by default</h3><p>Start with the master context and one task template. Add the route table or architecture only when the question needs it.</p></article>
+        </div>
+      </div>
+    </section>
+
+    <section id="product">
+      <div class="wrap">
+        <div class="section-head">
+          <div><p class="eyebrow">02 · Product model</p><h2>The project in 60 seconds</h2></div>
+          <p>KetaLearn helps Turkish students learn, practise, compare tutors, and understand exam performance. It is a solo-built prototype, not yet a payment-enabled business.</p>
+        </div>
+        <div class="facts">
+          <div class="fact"><strong>Audience</strong><span>Turkish students and parents</span></div>
+          <div class="fact"><strong>Core value</strong><span>Free learning + exam practice</span></div>
+          <div class="fact"><strong>Content system</strong><span>Strapi CMS + REST API</span></div>
+          <div class="fact"><strong>Business stage</strong><span>Pre-revenue; no checkout</span></div>
+        </div>
+        <div class="grid three" style="margin-top:18px">
+          <article class="card sky"><h3>Learn</h3><p>Courses, lesson videos, subject pages, started-course progress, and admission-score information.</p></article>
+          <article class="card amber"><h3>Practise</h3><p>Free mock exams with a timer, question navigation, resume state, instant net score, and a phone-gated PDF report.</p></article>
+          <article class="card green"><h3>Choose support</h3><p>Tutoring profiles, ratings, reviews, contact actions, blogs, CMS pages, FAQ, contact, and legal pages.</p></article>
+        </div>
+        <div class="grid two" style="margin-top:18px">
+          <article class="card"><h3>Mock-exam journey</h3><div class="flow"><div class="flow-step"><strong>Discover</strong>Exam list + filters</div><div class="flow-step"><strong>Solve</strong>Timer + saved answers</div><div class="flow-step"><strong>Submit</strong>Instant score</div><div class="flow-step"><strong>Report</strong>Phone form + PDF</div></div></article>
+          <article class="card"><h3>Learning journey</h3><div class="flow"><div class="flow-step"><strong>Browse</strong>Courses or subjects</div><div class="flow-step"><strong>Watch</strong>Lesson content</div><div class="flow-step"><strong>Track</strong>Progress in Strapi</div><div class="flow-step"><strong>Return</strong>/derslerim</div></div></article>
+        </div>
+      </div>
+    </section>
+
+    <section id="architecture">
+      <div class="wrap">
+        <div class="section-head">
+          <div><p class="eyebrow">03 · System view</p><h2>How the frontend fits together</h2></div>
+          <p>The frontend is the main repository in this pack. Strapi and Expo are sibling projects; their internals are outside this map.</p>
+        </div>
+        <img class="diagram" src="03-ketalearn-architecture.svg" alt="KetaLearn frontend architecture diagram">
+        <div class="legend"><span><i class="swatch navy"></i>Application shell</span><span><i class="swatch amber"></i>CMS and exam/report domain</span><span><i class="swatch"></i>Supporting system</span><span>Arrows show requests, data, or deployment flow.</span></div>
+      </div>
+    </section>
+
+    <section id="routes">
+      <div class="wrap">
+        <div class="section-head">
+          <div><p class="eyebrow">04 · Route map</p><h2>Where users actually go</h2></div>
+          <p>Route names matter: several plausible URLs do not exist. In particular, there is no <code>/konular</code> listing, <code>/videos/[slug]</code>, or <code>/blogs/[slug]</code>.</p>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Route</th><th>Purpose</th><th>Data / behaviour</th></tr></thead>
+            <tbody>
+              <tr><td><code>/</code></td><td>Home</td><td>CMS slider, courses, features, exam and tutoring sections</td></tr>
+              <tr><td><code>/kurslar</code></td><td>Course catalogue</td><td>Search, grade/subject filters, pagination, published course cards</td></tr>
+              <tr><td><code>/kurslar/[slug]</code></td><td>Course detail</td><td>Ordered lessons, video, quizzes, attachments, progress actions</td></tr>
+              <tr><td><code>/derslerim</code></td><td>My learning</td><td>Started courses and member exam results</td></tr>
+              <tr><td><code>/konular/[slug]</code></td><td>Subject landing</td><td>Continue-learning cards, popular/all course grids</td></tr>
+              <tr><td><code>/deneme-sinavlari</code></td><td>Mock-exam catalogue</td><td>Exam type and grade filters</td></tr>
+              <tr><td><code>/deneme-sinavlari/[slug]</code></td><td>Exam runner</td><td>Timer, navigator, saved answers, submit, phone form</td></tr>
+              <tr><td><code>/rapor/[key]</code></td><td>Report delivery</td><td>Streams Strapi PDF or shows preparation/status page</td></tr>
+              <tr><td><code>/rapor/[key]/veli</code></td><td>Parent report sharing</td><td>Add a parent phone number to receive the report</td></tr>
+              <tr><td><code>/ozel-ders</code></td><td>Tutoring catalogue</td><td>Tutor profiles and rating summaries</td></tr>
+              <tr><td><code>/ozel-ders/[slug]</code></td><td>Tutor profile</td><td>Bio, reviews, ratings, contact actions</td></tr>
+              <tr><td><code>/giris</code></td><td>Sign in</td><td>Google OAuth, mobile redirect, optional demo login</td></tr>
+              <tr><td><code>/kayit-ol</code></td><td>Register</td><td>Google OAuth registration/sign-up</td></tr>
+              <tr><td><code>/auth/callback</code></td><td>Auth completion</td><td>Processes OAuth parameters and persists auth state</td></tr>
+              <tr><td><code>/sayfalar</code></td><td>CMS category directory</td><td>Published page categories</td></tr>
+              <tr><td><code>/sayfalar/[slug]</code></td><td>Type-driven listing</td><td>Admission-score, video, or blog listing; calculator placeholder</td></tr>
+              <tr><td><code>/sayfalar/[slug]/[subSlug]</code></td><td>Type-driven detail</td><td>Admission, video, or blog detail selected by parent pageType</td></tr>
+              <tr><td><code>/sikca-sorulan-sorular</code></td><td>FAQ</td><td>Animated frequently asked questions</td></tr>
+              <tr><td><code>/iletisim</code></td><td>Contact</td><td>Strapi contact details, fallback copy, static FAQ; no working submitted form</td></tr>
+              <tr><td><code>/gizlilik-politikasi</code></td><td>Privacy policy</td><td>CMS-managed legal content</td></tr>
+              <tr><td><code>/hizmet-sartlari</code></td><td>Terms</td><td>CMS-managed legal content</td></tr>
+              <tr><td><code>/api/mobile-auth</code></td><td>Mobile OAuth bridge</td><td>Redirects to Strapi Google OAuth with mobile return parameters</td></tr>
+              <tr><td><code>/sitemap.xml</code> · <code>/robots.txt</code></td><td>SEO routes</td><td>Generated from the frontend origin and CMS content</td></tr>
+              <tr><td><code>/uploads/:path*</code></td><td>Media rewrite</td><td>Proxies Strapi uploads through the frontend origin</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <section id="snapshot">
+      <div class="wrap">
+        <div class="section-head">
+          <div><p class="eyebrow">05 · Verified production state</p><h2>What is live right now</h2></div>
+          <p>Verified with live HTTP requests on 29 November 2026. Counts can change; re-check before treating them as current.</p>
+        </div>
+        <div class="snapshot">
+          <div class="card">
+            <h3>Published collection records</h3>
+            <div class="bars">
+              <div class="bar-row"><span>Courses</span><div class="bar-track"><div class="bar-fill" style="width:100%"></div></div><strong>8</strong></div>
+              <div class="bar-row"><span>Subjects</span><div class="bar-track"><div class="bar-fill" style="width:50%"></div></div><strong>4</strong></div>
+              <div class="bar-row"><span>Tutors</span><div class="bar-track"><div class="bar-fill" style="width:50%"></div></div><strong>4</strong></div>
+              <div class="bar-row"><span>Mock exams</span><div class="bar-track"><div class="bar-fill" style="width:12.5%"></div></div><strong>1</strong></div>
+              <div class="bar-row"><span>Blogs</span><div class="bar-track"><div class="bar-fill" style="width:37.5%"></div></div><strong>3</strong></div>
+              <div class="bar-row"><span>Pages</span><div class="bar-track"><div class="bar-fill" style="width:25%"></div></div><strong>2</strong></div>
+              <div class="bar-row"><span>Page categories</span><div class="bar-track"><div class="bar-fill" style="width:12.5%"></div></div><strong>1</strong></div>
+              <div class="bar-row"><span>Videos</span><div class="bar-track"><div class="bar-fill" style="width:0%"></div></div><strong>0</strong></div>
+            </div>
+            <p class="small muted" style="margin:18px 0 0">All four single types—settings, contact, privacy policy, and terms—returned published objects with HTTP 200.</p>
+          </div>
+          <div>
+            <div class="card green" style="margin-bottom:18px"><span class="status ok">Verified</span><h3 style="margin-top:12px">Live endpoints</h3><p><a href="https://ketalearn.cloud">ketalearn.cloud</a><br><a href="https://admin.ketalearn.cloud">admin.ketalearn.cloud</a></p><p class="small">The production sitemap exposed 28 URLs.</p></div>
+            <img class="report" src="../public/images/ornek-deneme-raporu-1.jpg" alt="Example KetaLearn mock exam report showing score and topic analysis">
+            <p class="small muted" style="margin-top:10px">Existing sample report asset from <code>public/images</code>.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="conventions">
+      <div class="wrap">
+        <div class="section-head">
+          <div><p class="eyebrow">06 · Working conventions</p><h2>What a chatbot should know before editing</h2></div>
+          <p>These preferences reduce wrong turns and keep suggestions aligned with a solo prototype.</p>
+        </div>
+        <div class="grid three">
+          <article class="card"><h3>Code &amp; tooling</h3><ul class="clean"><li>pnpm, not npm or Yarn</li><li>Biome for lint/format</li><li>Strict TypeScript</li><li>App Router under <code>src/app</code></li><li>Alias <code>@/*</code> → <code>src/*</code></li><li>No automated test script or suite</li></ul></article>
+          <article class="card"><h3>UI &amp; content</h3><ul class="clean"><li>Turkish interface and slugs</li><li>Solid colours; avoid decorative gradients</li><li>Familiar controls and Lucide icons</li><li>Responsive mobile + desktop</li><li>Light and dark themes</li><li>Keyboard and reduced-motion support</li></ul></article>
+          <article class="card"><h3>Collaboration</h3><ul class="clean"><li>Small, reversible changes</li><li>Root cause before fix</li><li>Recommendation + tradeoff</li><li>Numbered product decision rounds</li><li>No commit/push/deploy without approval</li><li>Verify live state before claiming it</li></ul></article>
+        </div>
+        <div class="card" style="margin-top:18px">
+          <h3>Local checks</h3>
+          <pre>pnpm install
+pnpm dev
+pnpm lint:check
+pnpm typecheck
+pnpm build</pre>
+          <p class="small muted" style="margin:14px 0 0">CI runs lint, typecheck, and build. There is no frontend test command in <code>package.json</code>.</p>
+        </div>
+      </div>
+    </section>
+
+    <section id="constraints">
+      <div class="wrap">
+        <div class="section-head">
+          <div><p class="eyebrow">07 · Guardrails</p><h2>Known constraints and safe next steps</h2></div>
+          <p>These are the facts most likely to prevent a chatbot from proposing a plausible but wrong fix.</p>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Area</th><th>Current fact</th><th>Safe guidance</th></tr></thead>
+            <tbody>
+              <tr><td>Rendering</td><td><code>await connection()</code> in the root layout keeps application routes dynamic.</td><td><span class="status risk">Do not remove alone</span><br>Previous removal caused empty prerendered HTML. Fix Suspense/build-time behaviour first; evaluate Cache Components or PPR with crawler-visible HTML checks.</td></tr>
+              <tr><td>CMS</td><td>Single types are now published; older notes saying they return 404 are stale.</td><td><span class="status ok">Re-check live</span><br>Distinguish missing content, publish state, population, and frontend mapping before editing code.</td></tr>
+              <tr><td>Dark mode</td><td>Implemented with a custom provider, theme script, and CSS token overrides.</td><td><span class="status info">Already done</span><br>Do not follow the old README claim that dark mode is absent.</td></tr>
+              <tr><td>Tests</td><td>No automated test suite or test script in this frontend.</td><td><span class="status warn">Gap</span><br>For higher-risk changes, propose focused library tests and an exam-flow Playwright test before broad refactoring.</td></tr>
+              <tr><td>Payments</td><td>No payment gateway or checkout flow in the frontend.</td><td><span class="status info">Prototype</span><br>Do not assume Stripe, iyzico, Paytr, or another provider already exists.</td></tr>
+              <tr><td>Environment</td><td><code>NEXT_PUBLIC_*</code> values are inlined at build time.</td><td><span class="status warn">Rebuild required</span><br>A restart alone does not change public build-time variables.</td></tr>
+              <tr><td>Parent marketing</td><td>The parent form has a separate commercial-call consent.</td><td><span class="status risk">Legal review</span><br>Using it for calls/SMS may require İYS registration; having no company is not an exemption.</td></tr>
+              <tr><td>Scope</td><td>This repository is the frontend. Strapi and Expo are siblings.</td><td><span class="status info">Be precise</span><br>Do not claim backend or mobile-app behaviour from frontend code alone.</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <section id="prompt">
+      <div class="wrap">
+        <div class="prompt-head"><div><p class="eyebrow">08 · Copy and paste</p><h2>A strong first message for any chatbot</h2></div><button class="button secondary" type="button" id="copyPrompt">Copy starter prompt</button></div>
+        <pre id="starterPrompt">You are helping me with KetaLearn, a solo-built, pre-revenue Turkish education prototype.
+
+Frontend: Next.js 16 App Router, React 19, TypeScript 7, Tailwind 4, Strapi CMS, Zustand, pnpm, Biome, Docker.
+Main flows: courses/lessons/progress, mock exams with phone-gated PDF reports, tutoring/reviews, blogs/CMS pages, auth, admission scores.
+Live: https://ketalearn.cloud and https://admin.ketalearn.cloud
+Important: the UI is Turkish; I chat in English. There is no payment gateway. Do not remove await connection() from layout.tsx by itself. Verify current files and live production before making claims.
+
+My task:
+[DESCRIBE THE TASK]
+
+Please first inspect the relevant current files, identify the smallest correct approach, and ask at most three focused questions if anything blocks the design. Preserve Turkish copy, existing design tokens, accessibility, and dark mode. Do not refactor unrelated code or commit/push/deploy without my explicit approval.</pre>
+        <p class="small muted" style="margin-top:14px">Need more structure? Open <a href="05-ketalearn-prompt-library.txt">the prompt library</a> for bug, feature, UI, CMS, performance, SEO, deployment, and product-interview templates.</p>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <div class="wrap">
+      <p><strong>KetaLearn chatbot briefing pack</strong> · Generated from the current frontend repository and live checks on 29 November 2026.</p>
+      <p>Primary evidence: <code>package.json</code>, <code>src/app</code>, <code>src/lib</code>, <code>src/components</code>, <code>README.md</code>, Docker/CI configuration, the live sitemap, and live Strapi API responses.</p>
+      <p>Keep this folder inside the frontend repository so the relative image links continue to work.</p>
+    </div>
+  </footer>
+  <div class="toast" id="toast" role="status" aria-live="polite">Prompt copied</div>
+  <script>
+    const button = document.getElementById('copyPrompt');
+    const prompt = document.getElementById('starterPrompt');
+    const toast = document.getElementById('toast');
+    button.addEventListener('click', async () => {
+      try {
+        await navigator.clipboard.writeText(prompt.textContent);
+        toast.textContent = 'Prompt copied';
+      } catch {
+        const range = document.createRange();
+        range.selectNodeContents(prompt);
+        const selection = window.getSelection();
+        selection.removeAllRanges();
+        selection.addRange(range);
+        toast.textContent = 'Prompt selected — press Ctrl+C';
+      }
+      toast.classList.add('show');
+      window.setTimeout(() => toast.classList.remove('show'), 2200);
+    });
+  </script>
+</body>
+</html>

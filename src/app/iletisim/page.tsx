@@ -1,6 +1,15 @@
-import { BookOpen, Clock, Mail, MapPin, MessageCircle, Phone, Users } from "lucide-react";
+import { BookOpen, Clock, Mail, MessageCircle, Phone, Users } from "lucide-react";
+import type { Metadata } from "next";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { canonicalUrl } from "@/lib/seo";
 import { getContactPage, type StrapiContactPage } from "@/lib/strapi";
+
+export const metadata: Metadata = {
+	title: "İletişim | KetaLearn",
+	description:
+		"Sorularınız, önerileriniz veya destek talepleriniz için bize ulaşın. En kısa sürede dönüş yapıyoruz.",
+	alternates: { canonical: canonicalUrl("/iletisim") },
+};
 
 export default async function ContactPage() {
 	let contactData: StrapiContactPage;
@@ -18,12 +27,12 @@ export default async function ContactPage() {
 			publishedAt: "2025-07-03T12:03:46.303Z",
 			phone: "05451304287",
 			email: "caglar_yildiz@outlook.com.tr",
-			address: "Keklikpınarı Mah. 913. sok.",
+			address: "",
 		};
 	}
 
 	return (
-		<div className="from-primary/20 to-primary/20 min-h-screen bg-linear-to-br via-white">
+		<div className="from-primary/20 to-primary/20 via-background min-h-screen bg-linear-to-br">
 			{/* Hero Section */}
 			<div className="from-primary to-primary text-background bg-linear-to-r py-16">
 				<div className="container mx-auto px-4">
@@ -56,7 +65,7 @@ export default async function ContactPage() {
 					{/* Contact Information */}
 					<div className="mb-12 grid gap-8 md:grid-cols-2">
 						{/* Contact Details Card */}
-						<Card className="border-0 bg-white/80 shadow-lg backdrop-blur-sm">
+						<Card className="bg-card/80 border-0 shadow-lg backdrop-blur-sm">
 							<CardHeader className="pb-4">
 								<CardTitle className="text-foreground flex items-center gap-2 text-2xl">
 									<MessageCircle className="text-primary h-6 w-6" />
@@ -73,10 +82,10 @@ export default async function ContactPage() {
 										<Phone className="text-background h-5 w-5" />
 									</div>
 									<div>
-										<h3 className="text-foreground font-semibold">Telefon</h3>
+										<h2 className="text-foreground font-semibold">Telefon</h2>
 										<a
 											href={`tel:${contactData.phone}`}
-											className="text-primary hover:text-background font-medium"
+											className="accent-link text-primary inline-block font-medium"
 										>
 											{contactData.phone}
 										</a>
@@ -92,29 +101,15 @@ export default async function ContactPage() {
 										<Mail className="text-background h-5 w-5" />
 									</div>
 									<div>
-										<h3 className="text-foreground font-semibold">E-posta</h3>
+										<h2 className="text-foreground font-semibold">E-posta</h2>
 										<a
 											href={`mailto:${contactData.email}`}
-											className="text-primary hover:text-background font-medium break-all"
+											className="accent-link text-primary inline-block font-medium break-all"
 										>
 											{contactData.email}
 										</a>
 										<p className="text-muted-foreground mt-1 text-sm">
 											24 saat içinde yanıt veriyoruz
-										</p>
-									</div>
-								</div>
-
-								{/* Address */}
-								<div className="bg-primary/10 hover:bg-primary/20 flex items-start gap-4 rounded-lg p-4 transition-colors">
-									<div className="bg-primary rounded-lg p-2">
-										<MapPin className="text-background h-5 w-5" />
-									</div>
-									<div>
-										<h3 className="text-foreground font-semibold">Adres</h3>
-										<p className="text-primary font-medium">{contactData.address}</p>
-										<p className="text-muted-foreground mt-1 text-sm">
-											Ofis ziyaretleri randevu ile
 										</p>
 									</div>
 								</div>
@@ -125,7 +120,7 @@ export default async function ContactPage() {
 
 				{/* FAQ Section */}
 				<div className="mt-16">
-					<Card className="border-0 bg-white/80 shadow-lg backdrop-blur-sm">
+					<Card className="bg-card/80 border-0 shadow-lg backdrop-blur-sm">
 						<CardHeader className="pb-8 text-center">
 							<CardTitle className="text-foreground mb-4 text-3xl">Sıkça Sorulan Sorular</CardTitle>
 							<CardDescription className="text-lg">

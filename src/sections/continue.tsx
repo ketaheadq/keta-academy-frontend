@@ -6,8 +6,6 @@ import Link from "next/link";
 interface ContinuableItem {
 	id: string | number;
 	progress: number;
-	// biome-ignore lint/suspicious/noExplicitAny: generic item properties
-	[key: string]: any;
 }
 
 interface DynamicContinueProps<T extends ContinuableItem> {
@@ -55,7 +53,7 @@ export default function DynamicContinue<T extends ContinuableItem>({
 					<div className="mt-6 text-center">
 						<Link
 							href={viewAllLink.href}
-							className="text-muted-foreground hover:text-background underline"
+							className="accent-link text-muted-foreground inline-block"
 						>
 							{viewAllLink.label} ({continueItems.length} ders)
 						</Link>

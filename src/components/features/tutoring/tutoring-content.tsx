@@ -1,9 +1,11 @@
 "use client";
 
 import { ArrowRight, Search, Users } from "lucide-react";
+import { AnimatePresence, m } from "motion/react";
 import Image from "next/image";
 import Link from "next/link";
 import { useState } from "react";
+import { DURATION, EASE_OUT } from "@/lib/motion";
 import {
 	EMPTY_RATING,
 	type StrapiTutoringProfile,
@@ -23,7 +25,7 @@ function TutorCard({
 
 	return (
 		// The name link stretches over the whole card (after:inset-0); contact buttons sit above it (z-10).
-		<article className="border-border relative flex flex-col overflow-hidden rounded-2xl border bg-white shadow-sm transition-all duration-300 hover:shadow-xl">
+		<article className="interactive-card border-border group bg-card relative flex flex-col overflow-hidden rounded-2xl border shadow-sm transition-[transform,box-shadow] duration-300 ease-out hover:-translate-y-1 hover:shadow-xl">
 			<div className="flex items-start gap-4 p-6 pb-4">
 				<div className="relative h-16 w-16 shrink-0 sm:h-20 sm:w-20">
 					<Image
@@ -31,12 +33,12 @@ function TutorCard({
 						alt=""
 						fill
 						sizes="(min-width: 640px) 80px, 64px"
-						className="rounded-full border-4 border-white object-cover shadow-lg"
+						className="border-card rounded-full border-4 object-cover shadow-lg"
 					/>
 				</div>
 
 				<div className="min-w-0 flex-1">
-					<h3 className="text-foreground text-xl font-bold">
+					<h3 className="text-foreground group-hover:text-accent text-xl font-bold transition-colors">
 						<Link href={href} className="after:absolute after:inset-0 hover:underline">
 							{tutor.name}
 						</Link>
@@ -83,15 +85,15 @@ function TutorCard({
 						<div className="text-primary text-lg font-bold">
 							{rating.satisfaction !== null ? `%${rating.satisfaction}` : "—"}
 						</div>
-						<div className="text-muted-foreground text-xs">Memnuniyet</div>
+						<div className="dark:text-muted-foreground text-xs text-slate-600">Memnuniyet</div>
 					</div>
 					<div className="bg-primary/10 rounded-lg px-1 py-2 sm:p-3">
 						<div className="text-primary text-lg font-bold">{tutor.studentCount}</div>
-						<div className="text-muted-foreground text-xs">Öğrenci</div>
+						<div className="dark:text-muted-foreground text-xs text-slate-600">Öğrenci</div>
 					</div>
 					<div className="bg-primary/10 rounded-lg px-1 py-2 sm:p-3">
 						<div className="text-primary text-lg font-bold">{tutor.exprienceYears}</div>
-						<div className="text-muted-foreground text-xs">Yıl Deneyim</div>
+						<div className="dark:text-muted-foreground text-xs text-slate-600">Yıl Deneyim</div>
 					</div>
 				</div>
 			</div>
@@ -106,7 +108,8 @@ function TutorCard({
 						className="text-primary flex items-center gap-1 text-sm font-medium"
 						aria-hidden="true"
 					>
-						Profili gör <ArrowRight className="h-4 w-4" />
+						Profili gör{" "}
+						<ArrowRight className="h-4 w-4 transition-transform duration-300 ease-out group-hover:translate-x-0.5" />
 					</span>
 				</div>
 				<TutorContactButtons tutorName={tutor.name} phone={phone} compact />
@@ -177,8 +180,9 @@ export default function TutoringContent({
 
 	return (
 		<div id="ogretmenler" className="mx-auto scroll-mt-20 px-4 py-12 sm:px-6 lg:px-8">
+			<h2 className="sr-only">Öğretmenler</h2>
 			{/* Filters */}
-			<div className="border-border mb-8 rounded-2xl border bg-white p-4 shadow-sm sm:p-6">
+			<div className="border-border bg-card mb-8 rounded-2xl border p-4 shadow-sm sm:p-6">
 				<div className="flex flex-col gap-6 lg:flex-row lg:items-center lg:justify-between">
 					{/* Subject Filters */}
 					<div className="flex flex-wrap gap-2">
@@ -187,10 +191,10 @@ export default function TutoringContent({
 								type="button"
 								key={subject.id}
 								onClick={() => setSelectedSubject(subject.id)}
-								className={`rounded-full px-4 py-2 text-sm font-medium transition-all ${
+								className={`rounded-full px-4 py-2 text-sm font-medium transition-all duration-200 ease-out active:scale-95 ${
 									selectedSubject === subject.id
-										? "bg-primary text-background scale-105 shadow-lg"
-										: "bg-secondary text-muted-foreground hover:bg-secondary"
+										? "bg-primary text-background scale-[1.02] shadow-lg"
+										: "bg-secondary hover:bg-secondary dark:text-muted-foreground text-slate-600"
 								}`}
 							>
 								{subject.name} ({subject.count})
@@ -212,6 +216,7 @@ export default function TutoringContent({
 						</div>
 
 						<select
+							aria-label="Öğretmen sıralama"
 							value={sortBy}
 							onChange={(e) => setSortBy(e.target.value)}
 							className="border-border focus:ring-primary w-full min-w-0 rounded-xl border px-4 py-2 focus:border-transparent focus:ring-2 sm:w-auto"
@@ -225,20 +230,45 @@ export default function TutoringContent({
 			</div>
 
 			{/* Tutors Grid */}
-			<div className="mb-12 grid grid-cols-1 gap-8 lg:grid-cols-2">
-				{filteredTutors.map((tutor) => (
-					<TutorCard
-						key={tutor.id}
-						tutor={tutor}
-						rating={ratingOf(tutor)}
-						phone={tutor.phone || fallbackPhone}
-					/>
-				))}
-			</div>
+			<AnimatePresence mode="wait" initial={false}>
+				<m.div
+					key={`${selectedSubject}|${sortBy}`}
+					variants={{
+						hidden: {},
+						shown: { transition: { staggerChildren: 0.05, delayChildren: 0.03 } },
+					}}
+					initial="hidden"
+					animate="shown"
+					exit={{ opacity: 0, transition: { duration: 0.1 } }}
+					className="mb-12 grid grid-cols-1 gap-8 lg:grid-cols-2"
+				>
+					{filteredTutors.map((tutor) => (
+						<m.div
+							key={tutor.id}
+							variants={{
+								hidden: { opacity: 0, y: 12 },
+								shown: { opacity: 1, y: 0 },
+							}}
+							className="[&>*]:h-full"
+						>
+							<TutorCard
+								tutor={tutor}
+								rating={ratingOf(tutor)}
+								phone={tutor.phone || fallbackPhone}
+							/>
+						</m.div>
+					))}
+				</m.div>
+			</AnimatePresence>
 
 			{/* Empty State */}
 			{filteredTutors.length === 0 && (
-				<div className="py-16 text-center">
+				<m.div
+					initial={{ opacity: 0, y: 14 }}
+					animate={{ opacity: 1, y: 0 }}
+					transition={{ duration: DURATION.base, ease: EASE_OUT }}
+					className="py-16 text-center"
+				>
 					<div className="bg-secondary mx-auto mb-6 flex h-32 w-32 items-center justify-center rounded-full">
 						<Users className="text-muted-foreground h-12 w-12" />
 					</div>
@@ -252,11 +282,11 @@ export default function TutoringContent({
 							setSelectedSubject("all");
 							setSearchQuery("");
 						}}
-						className="bg-primary text-background hover:bg-primary rounded-xl px-6 py-3 font-semibold transition-colors"
+						className="bg-primary text-background hover:bg-primary rounded-xl px-6 py-3 font-semibold transition-all duration-200 ease-out hover:-translate-y-0.5 active:translate-y-0 active:scale-[0.98]"
 					>
 						Filtreleri Temizle
 					</button>
-				</div>
+				</m.div>
 			)}
 		</div>
 	);

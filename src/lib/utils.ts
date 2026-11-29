@@ -24,7 +24,9 @@ export const extractTextFromBlocks = (blocks: StrapiBlock[]): string => {
 	// Image blocks carry no text; skip them so they don't leave empty paragraphs behind.
 	return blocks
 		.filter((block) => block.type !== "image")
-		.map((block) => block.children?.map((child) => child.text).join("") || "")
+		.map(
+			(block) => block.children?.map((child) => ("text" in child ? child.text : "")).join("") || "",
+		)
 		.join("\n\n");
 };
 

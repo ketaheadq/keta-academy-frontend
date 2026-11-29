@@ -12,10 +12,10 @@ import {
 	StrikethroughModifierComponent,
 	UnderlineModifierComponent,
 } from "@/components/ui/modifiers";
+import type { StrapiBlock } from "@/lib/strapi";
 
 interface BlogRichTextRendererProps {
-	// biome-ignore lint/suspicious/noExplicitAny: blocks-react-renderer expects any[] blocks
-	content: any[];
+	content: StrapiBlock[];
 	className?: string;
 }
 
@@ -103,7 +103,7 @@ const CodeBlock = ({ children }: { children?: React.ReactNode }) => (
 const LinkBlock = ({ children, url }: { children?: React.ReactNode; url: string }) => (
 	<a
 		href={url}
-		className="text-primary hover:text-background inline-flex items-center gap-1 font-medium decoration-2 underline-offset-4 transition-all duration-200 hover:underline"
+		className="accent-link text-primary inline-flex items-center gap-1 font-medium"
 		target="_blank"
 		rel="noopener noreferrer"
 	>

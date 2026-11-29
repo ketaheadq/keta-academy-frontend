@@ -23,14 +23,22 @@ import { Separator } from "@/components/ui/separator";
 import type { QuizResult, StrapiBlock, StrapiQuiz } from "@/lib/strapi";
 import { extractTextFromBlocks } from "@/lib/utils";
 
+type ImageBlock = Extract<StrapiBlock, { type: "image" }>;
+
 /** Figures attached to a question as image blocks (e.g. a diagram the question refers to). */
-function QuestionImages({ blocks, className = "" }: Readonly<{ blocks: StrapiBlock[]; className?: string }>) {
-	const images = (blocks ?? []).filter((block) => block.type === "image" && block.image?.url);
+function QuestionImages({
+	blocks,
+	className = "",
+}: Readonly<{ blocks: StrapiBlock[]; className?: string }>) {
+	const images = (blocks ?? []).filter(
+		(block): block is ImageBlock => block.type === "image" && Boolean(block.image?.url),
+	);
 	if (!images.length) return null;
 	return (
 		<div className={`space-y-3 ${className}`}>
 			{images.map((block) => {
 				const image = block.image;
+				const isSvg = /\.svg(\?|$)/i.test(image.url);
 				return (
 					<Image
 						key={image.url}
@@ -39,7 +47,7 @@ function QuestionImages({ blocks, className = "" }: Readonly<{ blocks: StrapiBlo
 						width={image.width || 800}
 						height={image.height || 400}
 						// SVG figures are already sharp at any size; the optimiser would reject them.
-						unoptimized={image.ext === ".svg" || image.mime === "image/svg+xml"}
+						unoptimized={isSvg}
 						className="h-auto w-full rounded-md border bg-white"
 					/>
 				);

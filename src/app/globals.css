@@ -1,11 +1,14 @@
 @import "tailwindcss";
 
+@custom-variant dark (&:where(.dark, .dark *));
+
 @theme {
 	/* Base Colors - Deep Navy & Sophisticated Amber */
 	--color-primary: #0f172a;
 	--color-accent: #b45309;
 
 	--color-background: #fdfdfd;
+	--color-background-foreground: #0f172a;
 	--color-foreground: #0f172a;
 
 	/* Card Colors - Subtle borders and clean whites */
@@ -32,6 +35,7 @@
 
 	/* Destructive Colors - A more formal Crimson */
 	--color-destructive: #991b1b;
+	--color-destructive-foreground: #ffffff;
 
 	/* Border & Input - Softer, more organic grays */
 	--color-border: #e2e8f0;
@@ -93,18 +97,80 @@
 
 	--animate-float: float 6s ease-in-out infinite;
 
-	@keyframes loading-bar {
-		0% {
-			transform: translateX(-100%);
+	/*
+	 * Entrance for server-only surfaces (route fallbacks, not-found, error).
+	 * Those must paint before hydration, so they cannot wait for motion to load;
+	 * the curve and distance mirror DURATION.slow / y:16 in lib/motion.ts.
+	 */
+	@keyframes rise {
+		from {
+			opacity: 0;
+			transform: translateY(16px);
 		}
 
-		50% {
-			transform: translateX(0);
+		to {
+			opacity: 1;
+			transform: translateY(0);
 		}
+	}
 
-		100% {
-			transform: translateX(100%);
-		}
+	--animate-rise: rise 0.45s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+.dark {
+	--color-primary: #f8fafc;
+	--color-accent: #f59e0b;
+
+	--color-background: #0b1120;
+	--color-background-foreground: #f8fafc;
+	--color-foreground: #f1f5f9;
+
+	--color-card: #111827;
+	--color-card-foreground: #e2e8f0;
+
+	--color-popover: #162033;
+	--color-popover-foreground: #f1f5f9;
+
+	--color-primary-foreground: #0f172a;
+
+	--color-secondary: #1e293b;
+	--color-secondary-foreground: #cbd5e1;
+
+	--color-muted: #172033;
+	--color-muted-foreground: #94a3b8;
+
+	--color-accent-foreground: #0f172a;
+
+	--color-destructive: #f87171;
+	--color-destructive-foreground: #0f172a;
+
+	--color-border: #293548;
+	--color-input: #334155;
+	--color-ring: #cbd5e1;
+
+	--color-chart-1: #f8fafc;
+	--color-chart-2: #f59e0b;
+	--color-chart-3: #cbd5e1;
+	--color-chart-4: #94a3b8;
+	--color-chart-5: #64748b;
+
+	--color-sidebar: #111827;
+	--color-sidebar-foreground: #f8fafc;
+	--color-sidebar-primary: #f59e0b;
+	--color-sidebar-primary-foreground: #0f172a;
+	--color-sidebar-accent: #1e293b;
+	--color-sidebar-accent-foreground: #f8fafc;
+	--color-sidebar-border: #293548;
+	--color-sidebar-ring: #94a3b8;
+}
+
+@keyframes skeleton-shimmer {
+	from {
+		transform: translateX(-100%);
+	}
+
+	to {
+		transform: translateX(100%);
 	}
 }
 
@@ -113,14 +179,145 @@
 		@apply border-border;
 	}
 
+	html {
+		color-scheme: light;
+	}
+
+	html.dark {
+		color-scheme: dark;
+	}
+
 	body {
-		@apply bg-background text-foreground;
+		@apply bg-background text-foreground transition-colors duration-300;
+	}
+
+	::selection {
+		@apply bg-primary text-primary-foreground;
 	}
 }
 
+/*
+ * Motion handles prefers-reduced-motion for everything rendered through
+ * <m> (MotionConfig reducedMotion="user"), but the raw keyframes above are
+ * plain CSS and would keep looping regardless. This covers both.
+ */
+@media (prefers-reduced-motion: reduce) {
+	*,
+	*::before,
+	*::after {
+		animation-duration: 0.01ms;
+		animation-iteration-count: 1;
+		transition-duration: 0.01ms;
+		scroll-behavior: auto;
+	}
+}
+
+/*
+ * Reveals are server-rendered at opacity 0 and only lifted by JS. Until
+ * MotionProvider marks the document, show them: a page whose scripts failed or
+ * never arrived should read as content, not as blank space.
+ */
+@keyframes pre-hydration-reveal {
+	to {
+		opacity: 1;
+		transform: none;
+	}
+}
+
+html:not([data-motion-ready]) [style*="opacity:0"] {
+	/* Animations override inline reveal styles without !important. */
+	animation: pre-hydration-reveal 0.01ms both;
+}
+
 @layer utilities {
+	.accent-link {
+		position: relative;
+		transition: color 200ms ease-out;
+	}
+
+	.accent-link::after {
+		position: absolute;
+		right: 0;
+		bottom: -0.2em;
+		left: 0;
+		height: 2px;
+		background: var(--color-accent);
+		content: "";
+		transform: scaleX(0);
+		transform-origin: left;
+		transition: transform 300ms cubic-bezier(0.16, 1, 0.3, 1);
+	}
+
+	.accent-link:hover,
+	.accent-link:focus-visible {
+		color: var(--color-accent);
+	}
+
+	.accent-link:hover::after,
+	.accent-link:focus-visible::after {
+		transform: scaleX(1);
+	}
+
+	.dropdown-item {
+		position: relative;
+		transition:
+			color 200ms ease-out,
+			background-color 200ms ease-out;
+	}
+
+	.dropdown-item::after {
+		position: absolute;
+		right: 1rem;
+		bottom: 0.3rem;
+		left: 1rem;
+		height: 2px;
+		background: var(--color-accent);
+		content: "";
+		transform: scaleX(0);
+		transform-origin: left;
+		transition: transform 300ms cubic-bezier(0.16, 1, 0.3, 1);
+	}
+
+	.dropdown-item:hover,
+	.dropdown-item:focus-visible {
+		color: var(--color-accent);
+		background-color: color-mix(in srgb, var(--color-accent) 9%, transparent);
+	}
+
+	.dropdown-item:hover::after,
+	.dropdown-item:focus-visible::after {
+		transform: scaleX(1);
+	}
+
+	.interactive-card {
+		position: relative;
+	}
+
+	.interactive-card::after {
+		position: absolute;
+		right: 1.25rem;
+		bottom: 0;
+		left: 1.25rem;
+		z-index: 2;
+		height: 2px;
+		background: var(--color-accent);
+		content: "";
+		pointer-events: none;
+		transform: scaleX(0);
+		transform-origin: left;
+		transition: transform 300ms cubic-bezier(0.16, 1, 0.3, 1);
+	}
+
+	.interactive-card:hover {
+		border-color: color-mix(in srgb, var(--color-accent) 45%, var(--color-border));
+	}
+
+	.interactive-card:hover::after {
+		transform: scaleX(1);
+	}
+
 	.glass {
-		@apply bg-white/70 backdrop-blur-md border border-white/20;
+		@apply bg-card/70 backdrop-blur-md border border-border/20;
 	}
 
 	.glass-dark {
@@ -128,12 +325,42 @@
 	}
 
 	.text-gradient {
-		@apply bg-clip-text text-transparent bg-linear-to-r from-primary to-primary;
+		@apply bg-clip-text text-transparent bg-linear-to-r from-primary to-accent;
+	}
+
+	.skeleton-shimmer {
+		position: relative;
+		overflow: hidden;
+	}
+
+	.skeleton-shimmer::after {
+		position: absolute;
+		inset: 0;
+		background: linear-gradient(90deg, transparent, rgb(255 255 255 / 65%), transparent);
+		content: "";
+		animation: skeleton-shimmer 1.8s ease-in-out infinite;
+	}
+
+	.dark .skeleton-shimmer::after {
+		background: linear-gradient(90deg, transparent, rgb(255 255 255 / 7%), transparent);
 	}
 }
 
 .blog-content {
 	line-height: 1.8;
+	overflow-wrap: anywhere;
+}
+
+.blog-content video,
+.blog-content iframe {
+	max-width: 100%;
+	height: auto;
+}
+
+.blog-content pre,
+.blog-content table {
+	max-width: 100%;
+	overflow-x: auto;
 }
 
 .blog-content h1,
@@ -147,15 +374,24 @@
 
 .blog-content p:first-of-type {
 	font-size: 1.25rem;
-	color: #374151;
+	color: var(--color-card-foreground);
 	margin-bottom: 2rem;
 }
 
-.blog-content a:hover {
-	background: linear-gradient(120deg, #3b82f6 0%, #8b5cf6 100%);
-	background-clip: text;
-	-webkit-background-clip: text;
-	-webkit-text-fill-color: transparent;
+.blog-content a {
+	background-image: linear-gradient(var(--color-accent), var(--color-accent));
+	background-repeat: no-repeat;
+	background-position: 0 100%;
+	background-size: 0% 2px;
+	transition:
+		color 200ms ease-out,
+		background-size 300ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.blog-content a:hover,
+.blog-content a:focus-visible {
+	color: var(--color-accent);
+	background-size: 100% 2px;
 }
 
 @media (max-width: 768px) {
