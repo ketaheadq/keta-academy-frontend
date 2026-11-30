@@ -10,8 +10,9 @@ import { GoogleIcon } from "@/components/ui/brand-icons";
 import { BrandMark } from "@/components/ui/brand-mark";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
-import { convertStrapiUser, type StrapiAuthResponse } from "@/lib/auth";
+import { convertStrapiUser } from "@/lib/auth";
 import { useAuthError, useAuthLoading, useAuthStore } from "@/stores/auth-store";
+import { demoSignIn } from "./actions";
 
 const loginBenefits = [
 	{
@@ -72,16 +73,9 @@ function LoginContent() {
 		setIsSigningIn(true);
 		setDemoError(false);
 		try {
-			const response = await fetch(`${process.env.NEXT_PUBLIC_STRAPI_URL}/api/auth/local`, {
-				method: "POST",
-				headers: { "Content-Type": "application/json" },
-				body: JSON.stringify({
-					identifier: "demo-learner@ketalearn.test",
-					password: "KetaDemo!2026",
-				}),
-			});
-			if (!response.ok) throw new Error("Demo login failed");
-			const { jwt, user }: StrapiAuthResponse = await response.json();
+			const session = await demoSignIn();
+			if (!session) throw new Error("Demo login failed");
+			const { jwt, user } = session;
 			useAuthStore.setState({ jwt, user: convertStrapiUser(user), isAuthenticated: true });
 			router.push("/kurslar/demo-kesirler");
 		} catch {
