@@ -131,7 +131,7 @@ export default async function TutorPage({ params }: PageProps) {
 											</span>
 											<a
 												href="#reviews-title"
-												className="text-sidebar-foreground/70 decoration-accent hover:text-accent underline underline-offset-4"
+												className="text-sidebar-foreground/70 decoration-primary hover:text-primary underline underline-offset-4"
 											>
 												{rating.count} değerlendirme
 											</a>
@@ -165,7 +165,7 @@ export default async function TutorPage({ params }: PageProps) {
 									index < stats.length - 1 ? "border-sidebar-border border-r" : ""
 								}`}
 							>
-								<stat.icon className="text-accent size-5 shrink-0" aria-hidden="true" />
+								<stat.icon className="text-primary size-5 shrink-0" aria-hidden="true" />
 								<div className="min-w-0">
 									<dt className="text-sidebar-foreground/55 font-mono text-[0.56rem] tracking-[0.12em] uppercase sm:text-[0.6rem]">
 										{stat.label}

@@ -4,6 +4,7 @@ import {
 	convertStrapiUser,
 	getCurrentUser,
 	getGoogleAuthUrl,
+	type Hedef,
 	handleAuthRedirect,
 	handleStrapiAuthCallback,
 } from "@/lib/auth";
@@ -14,6 +15,9 @@ interface User {
 	name: string;
 	picture?: string;
 	verified: boolean;
+	/** Grade 5–12; null when not chosen yet, undefined for a session saved before this field existed. */
+	sinif?: number | null;
+	hedef?: Hedef | null;
 }
 
 interface AuthState {

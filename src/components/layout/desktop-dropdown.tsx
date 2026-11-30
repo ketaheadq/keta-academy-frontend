@@ -54,7 +54,7 @@ export default function DesktopDropdown({ category }: Readonly<DesktopDropdownPr
 				onMouseLeave={scheduleClose}
 				onFocus={keepOpen}
 				onBlur={scheduleClose}
-				className="text-muted-foreground hover:text-foreground hover:bg-card aria-expanded:bg-card aria-expanded:text-foreground flex items-center gap-1 rounded-full px-4 py-2 text-[0.82rem] font-semibold transition-colors"
+				className="hover:bg-secondary aria-expanded:bg-secondary flex items-center gap-1 rounded-lg px-3 py-2.5 text-[0.95rem] font-semibold whitespace-nowrap transition-colors"
 			>
 				<span>{category.title}</span>
 				<m.span
@@ -97,7 +97,7 @@ export default function DesktopDropdown({ category }: Readonly<DesktopDropdownPr
 							else nextIndex = (currentIndex - 1 + items.length) % items.length;
 							items[nextIndex]?.focus();
 						}}
-						className="glass-strong holo-edge absolute top-full left-0 z-50 mt-4 w-64 overflow-hidden rounded-2xl p-1.5"
+						className="bg-popover text-popover-foreground absolute top-full left-0 z-50 mt-2 w-64 overflow-hidden rounded-xl border p-1.5 shadow-[var(--shadow-float)]"
 					>
 						<m.div
 							variants={{
@@ -118,7 +118,7 @@ export default function DesktopDropdown({ category }: Readonly<DesktopDropdownPr
 										role="menuitem"
 										href={`/sayfalar/${page.slug}`}
 										onClick={() => setOpen(false)}
-										className="dropdown-item text-muted-foreground block px-4 py-2 text-sm"
+										className="dropdown-item block px-3 py-2.5 text-[0.95rem] font-medium"
 									>
 										{page.title}
 									</Link>

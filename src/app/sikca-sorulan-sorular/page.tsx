@@ -146,7 +146,7 @@ export default function FAQPage() {
 						className="border-sidebar-border bg-sidebar text-sidebar-foreground rounded-2xl border p-6 lg:sticky lg:top-24"
 					>
 						<BrandMark className="size-10" />
-						<p className="text-accent mt-8 font-mono text-[0.62rem] tracking-[0.16em] uppercase">
+						<p className="text-primary mt-8 font-mono text-[0.62rem] tracking-[0.16em] uppercase">
 							Hala sorunuz mu var?
 						</p>
 						<h2 className="mt-3 text-2xl leading-tight font-semibold tracking-[-0.045em]">

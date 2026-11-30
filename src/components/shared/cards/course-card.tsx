@@ -1,6 +1,7 @@
 "use client";
 
 import { BookOpen, CheckCircle, Clock, Play } from "lucide-react";
+import Image from "next/image";
 import Link from "next/link";
 import { MeterBar } from "@/components/motion/meter-bar";
 import { useCourseProgress } from "@/components/shared/course-progress-provider";
@@ -12,15 +13,18 @@ import { useJWT } from "@/stores/auth-store";
 interface CourseCardProps {
 	course: CourseCardData;
 	title?: React.ReactNode;
-	/** Position in its grid; kept for callers, the cover is drawn, not loaded. */
+	/**
+	 * Position in its grid. The first row is above the fold, so its thumbnails load
+	 * eagerly, and the first one is usually the page's LCP element.
+	 */
 	index?: number;
 }
 
 /**
- * Course card with a cover drawn from the course's subject and grade, so every card in a
- * grid looks consistent and the subject is readable at a glance, with or without an upload.
+ * Course card. Shows the course's uploaded thumbnail with subject and grade badges on it;
+ * a course without a thumbnail gets a cover drawn in its subject's color with its grade.
  */
-export default function CourseCard({ course, title }: Readonly<CourseCardProps>) {
+export default function CourseCard({ course, title, index }: Readonly<CourseCardProps>) {
 	const jwt = useJWT();
 	const progressByCourse = useCourseProgress();
 	const progress = progressByCourse?.get(course.id) ?? 0;
@@ -42,40 +46,77 @@ export default function CourseCard({ course, title }: Readonly<CourseCardProps>)
 
 	return (
 		<article className="group bg-card text-card-foreground flex h-full flex-col overflow-hidden rounded-[1.375rem] border shadow-[var(--shadow-float)] transition-[transform,box-shadow] duration-300 hover:-translate-y-1">
-			<div
-				className="relative flex h-44 flex-col justify-between overflow-hidden p-5 text-white"
-				style={{ backgroundColor: color }}
-			>
-				<span
-					aria-hidden="true"
-					className="font-display pointer-events-none absolute -right-3 -bottom-14 text-[13rem] leading-none font-extrabold opacity-[0.14] transition-transform duration-500 group-hover:-translate-y-1"
-				>
-					{coverMark}
-				</span>
-				<div className="relative flex items-center justify-between gap-2">
-					{course.subject ? (
-						<span className="rounded-full bg-white/20 px-3 py-1 text-xs font-semibold">
-							{course.subject.title}
-						</span>
-					) : (
-						<span />
-					)}
-					{course.isPopular ? (
-						<span className="bg-accent text-accent-foreground rounded-full px-3 py-1 text-xs font-semibold">
-							Popüler
-						</span>
-					) : null}
-				</div>
-				<div className="relative flex items-baseline gap-2">
-					<span className="font-display text-5xl leading-none font-extrabold">{coverMark}</span>
+			{course.cover ? (
+				<div className="bg-secondary relative aspect-[16/9] w-full overflow-hidden">
+					<Image
+						src={course.cover}
+						alt=""
+						fill
+						sizes="(min-width: 1280px) 30vw, (min-width: 640px) 45vw, 100vw"
+						loading={index !== undefined && index < 3 ? "eager" : "lazy"}
+						fetchPriority={index === 0 ? "high" : "auto"}
+						className="object-cover transition-transform duration-500 group-hover:scale-[1.03]"
+					/>
+					<div className="absolute inset-x-3 top-3 flex items-center justify-between gap-2">
+						{course.subject ? (
+							<span
+								className="rounded-full px-3 py-1 text-xs font-semibold text-white shadow-sm"
+								style={{ backgroundColor: color }}
+							>
+								{course.subject.title}
+							</span>
+						) : (
+							<span />
+						)}
+						{course.isPopular ? (
+							<span className="bg-accent text-accent-foreground rounded-full px-3 py-1 text-xs font-semibold shadow-sm">
+								Popüler
+							</span>
+						) : null}
+					</div>
 					{gradeLabel ? (
-						<span className="text-sm font-semibold">
-							{gradeLabel}
+						<span className="bg-card/95 text-card-foreground absolute bottom-3 left-3 rounded-full px-3 py-1 text-xs font-bold shadow-sm">
+							{grades.length > 1 ? gradeLabel : `${grade}. sınıf`}
 							{grade ? ` · ${schoolLevel(grade)}` : ""}
 						</span>
 					) : null}
 				</div>
-			</div>
+			) : (
+				<div
+					className="relative flex h-44 flex-col justify-between overflow-hidden p-5 text-white"
+					style={{ backgroundColor: color }}
+				>
+					<span
+						aria-hidden="true"
+						className="font-display pointer-events-none absolute -right-3 -bottom-14 text-[13rem] leading-none font-extrabold opacity-[0.14] transition-transform duration-500 group-hover:-translate-y-1"
+					>
+						{coverMark}
+					</span>
+					<div className="relative flex items-center justify-between gap-2">
+						{course.subject ? (
+							<span className="rounded-full bg-white/20 px-3 py-1 text-xs font-semibold">
+								{course.subject.title}
+							</span>
+						) : (
+							<span />
+						)}
+						{course.isPopular ? (
+							<span className="bg-accent text-accent-foreground rounded-full px-3 py-1 text-xs font-semibold">
+								Popüler
+							</span>
+						) : null}
+					</div>
+					<div className="relative flex items-baseline gap-2">
+						<span className="font-display text-5xl leading-none font-extrabold">{coverMark}</span>
+						{gradeLabel ? (
+							<span className="text-sm font-semibold">
+								{gradeLabel}
+								{grade ? ` · ${schoolLevel(grade)}` : ""}
+							</span>
+						) : null}
+					</div>
+				</div>
+			)}
 
 			<div className="flex grow flex-col gap-3 p-5">
 				<h3 className="font-display text-lg leading-snug font-bold tracking-[-0.02em]">

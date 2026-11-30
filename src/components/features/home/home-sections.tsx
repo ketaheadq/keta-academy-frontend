@@ -48,40 +48,28 @@ export function HomeVeliler() {
 	return (
 		<section
 			aria-labelledby="home-veliler"
-			className="console holo-edge relative mt-16 mb-4 overflow-hidden rounded-[2rem] p-6 sm:mt-24 sm:rounded-[2.5rem] sm:p-10 lg:p-14"
+			className="bg-card relative mt-16 mb-4 overflow-hidden rounded-[2rem] border p-6 shadow-[var(--shadow-float)] sm:mt-24 sm:rounded-[2.5rem] sm:p-10 lg:p-14"
 		>
-			<div
-				aria-hidden="true"
-				className="pointer-events-none absolute -top-32 -left-24 size-[28rem] rounded-full bg-[radial-gradient(circle,rgb(41_82_227/0.55),transparent_70%)] blur-3xl"
-			/>
-			<div className="pointer-events-none absolute top-8 right-8 hidden font-mono text-[0.58rem] tracking-[0.22em] text-white/45 uppercase lg:block">
-				Veli modu · 03
-			</div>
 			<div className="relative grid items-center gap-10 lg:grid-cols-[0.95fr_1.05fr] lg:gap-16">
 				<Reveal>
-					<p className="inline-flex items-center gap-2 rounded-full border border-white/12 bg-white/[0.05] px-3 py-1.5 font-mono text-[0.58rem] tracking-[0.2em] text-[#8FA8FF] uppercase">
-						<span className="signal-dot" /> Sonuçlar, tahmin değil
+					<p className="bg-secondary text-primary inline-flex items-center gap-2 rounded-full px-3 py-1.5 text-xs font-semibold tracking-[0.08em] uppercase">
+						Veliler için
 					</p>
 					<h2
 						id="home-veliler"
-						className="font-display text-holo-console mt-6 max-w-xl text-[clamp(1.9rem,3.6vw,3rem)] leading-[1.02] font-semibold tracking-[-0.045em] text-balance"
+						className="font-display mt-5 max-w-xl text-[clamp(1.9rem,3.6vw,3rem)] leading-[1.05] font-extrabold tracking-[-0.035em] text-balance"
 					>
-						Çocuğunuz nerede eksik, birlikte görün.
+						Çocuğunuz nerede eksik, <span className="text-primary">birlikte görün.</span>
 					</h2>
-					<p className="mt-5 max-w-lg leading-relaxed text-white/65">
+					<p className="text-muted-foreground mt-5 max-w-lg text-lg leading-relaxed">
 						Ücretsiz deneme çözüldükten sonra konu bazlı analiz hazırlanır. Yanlış sorular,
 						izlenmesi gereken dersler ve sıradaki adım tek bir raporda buluşur.
 					</p>
 					<div className="mt-9 flex flex-col gap-3 sm:flex-row">
-						<Button asChild size="lg" variant="glow">
+						<Button asChild size="lg" variant="glow" className="rounded-xl">
 							<Link href="/deneme-sinavlari">Ücretsiz deneme çöz</Link>
 						</Button>
-						<Button
-							asChild
-							size="lg"
-							variant="outline"
-							className="border-white/15 bg-white/[0.04] text-white shadow-none hover:border-[#8FA8FF]/60 hover:text-white"
-						>
+						<Button asChild size="lg" variant="outline" className="rounded-xl shadow-none">
 							<Link href="/ozel-ders">
 								<MessageCircle aria-hidden="true" /> Birlikte değerlendirelim
 							</Link>
@@ -93,14 +81,14 @@ export function HomeVeliler() {
 					as="figure"
 					variant="scale"
 					delay={0.12}
-					className="glass-dark relative rounded-3xl p-5 shadow-[0_40px_100px_-30px_rgb(0_0_0/0.8)] sm:p-7"
+					className="bg-background relative rounded-3xl border p-5 sm:p-7"
 				>
-					<figcaption className="flex items-center justify-between gap-4 border-b border-white/10 pb-4">
+					<figcaption className="flex items-center justify-between gap-4 border-b pb-4">
 						<div>
-							<p className="font-mono text-[0.56rem] tracking-[0.18em] text-white/45 uppercase">
+							<p className="text-muted-foreground text-xs font-semibold tracking-[0.08em] uppercase">
 								Örnek rapor · Konu analizi
 							</p>
-							<p className="font-display mt-1.5 text-lg font-semibold tracking-[-0.02em]">
+							<p className="font-display mt-1.5 text-lg font-bold tracking-[-0.02em]">
 								Konu bazlı başarı
 							</p>
 						</div>
@@ -117,25 +105,21 @@ export function HomeVeliler() {
 					<ul className="mt-6 space-y-5">
 						{sample.map((konu) => (
 							<li key={konu.ad}>
-								<div className="mb-2 flex justify-between text-sm font-medium text-white/85">
+								<div className="mb-2 flex justify-between text-sm font-medium">
 									<span>{konu.ad}</span>
-									<span className="font-mono text-xs text-white/60">%{konu.oran}</span>
+									<span className="text-muted-foreground font-semibold">%{konu.oran}</span>
 								</div>
 								<MeterBar
 									value={konu.oran}
 									className={
-										konu.oran >= 75
-											? "bg-lime shadow-[0_0_14px_#F5A524]"
-											: konu.oran >= 50
-												? "bg-[#8FA8FF] shadow-[0_0_14px_#8FA8FF]"
-												: "bg-[#ff795b] shadow-[0_0_14px_#ff795b]"
+										konu.oran >= 75 ? "bg-primary" : konu.oran >= 50 ? "bg-accent" : "bg-[#E5484D]"
 									}
 								/>
 							</li>
 						))}
 					</ul>
-					<div className="mt-7 rounded-2xl border border-white/10 bg-white/[0.04] p-4 text-sm leading-relaxed text-white/75">
-						<span className="mb-1 block font-mono text-[0.52rem] tracking-[0.18em] text-[#8FA8FF] uppercase">
+					<div className="bg-card mt-7 rounded-2xl border p-4 text-sm leading-relaxed">
+						<span className="text-primary mb-1 block text-xs font-semibold tracking-[0.08em] uppercase">
 							Öğretmen notu
 						</span>
 						“Önce kareköklü ifadelere odaklanalım. Ardından sadeleştirme videosunu birlikte
@@ -145,7 +129,7 @@ export function HomeVeliler() {
 						href="/ornek-deneme-raporu.pdf"
 						target="_blank"
 						rel="noopener noreferrer"
-						className="mt-5 inline-flex items-center gap-2 text-sm font-semibold text-[#8FA8FF] hover:underline"
+						className="text-primary mt-5 inline-flex min-h-11 items-center gap-2 text-sm font-semibold hover:underline"
 					>
 						Örnek PDF raporu inceleyin <ArrowUpRight className="size-4" aria-hidden="true" />
 					</a>

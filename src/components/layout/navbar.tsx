@@ -28,14 +28,14 @@ export default async function Navbar() {
 					</span>
 				</Link>
 
-				<SiteSearch id="site-search" className="hidden max-w-md grow md:block" />
+				<SiteSearch id="site-search" className="hidden max-w-md min-w-36 grow md:block" />
 
-				<nav className="hidden min-w-0 items-center gap-1 lg:flex" aria-label="Ana menü">
+				<nav className="hidden shrink-0 items-center gap-0.5 lg:flex" aria-label="Ana menü">
 					{pages.map((page) => (
 						<Link
 							key={page.id}
 							href={page.href}
-							className="hover:bg-secondary rounded-lg px-3 py-2.5 text-[0.95rem] font-semibold transition-colors"
+							className="hover:bg-secondary rounded-lg px-3 py-2.5 text-[0.95rem] font-semibold whitespace-nowrap transition-colors"
 						>
 							{page.displayName}
 						</Link>

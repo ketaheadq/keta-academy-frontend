@@ -137,7 +137,7 @@ export default function MobileMenu({ pageCategories }: Readonly<MobileMenuProps>
 											<button
 												type="button"
 												onClick={() => setOpenCategory(isOpen ? null : category.id)}
-												className="text-foreground focus:ring-ring flex w-full items-center justify-between rounded-xl px-3 py-3 text-lg font-semibold focus:ring-1 focus:outline-none"
+												className="text-foreground focus:ring-ring font-display flex w-full items-center justify-between rounded-2xl px-3 py-3.5 text-xl font-bold tracking-[-0.02em] focus:ring-1 focus:outline-none"
 												aria-expanded={isOpen}
 												aria-controls={`mobile-submenu-${category.id}`}
 											>
@@ -161,7 +161,7 @@ export default function MobileMenu({ pageCategories }: Readonly<MobileMenuProps>
 															key={page.id}
 															href={`/sayfalar/${page.slug}`}
 															onClick={closeMobileMenu}
-															className="dropdown-item text-muted-foreground block rounded-lg py-2.5 pr-3 pl-4 text-sm"
+															className="dropdown-item block rounded-lg py-2.5 pr-3 pl-4 text-base font-medium"
 														>
 															{page.title}
 														</Link>
