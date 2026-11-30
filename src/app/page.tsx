@@ -4,6 +4,7 @@ import { SavedReportsSection } from "@/components/features/deneme/saved-reports"
 import Courses from "@/components/features/home/courses";
 import { HomeDenemeler, HomeVeliler } from "@/components/features/home/home-sections";
 import { HomeSlider } from "@/components/features/home/home-slider";
+import { ForYourGrade } from "@/components/onboarding/grade-shortcuts";
 import { CardGridSkeleton } from "@/components/shared/loading-skeletons";
 import { getDenemeler } from "@/lib/deneme";
 import { getHomeSlides } from "@/lib/home";
@@ -20,6 +21,7 @@ export default async function Home() {
 	return (
 		<>
 			<HomeSlider slides={slides} />
+			<ForYourGrade />
 			<SavedReportsSection />
 			<HomeDenemeler denemeler={denemeler} />
 			<Suspense

@@ -5,6 +5,7 @@ import Link from "next/link";
 import { useEffect, useState } from "react";
 import { MyDenemeResults } from "@/components/features/deneme/my-results";
 import { BreadcrumbNav } from "@/components/layout/breadcrum-nav";
+import { ProfileSummary } from "@/components/onboarding/grade-shortcuts";
 import CourseCard from "@/components/shared/cards/course-card";
 import { CardGridSkeleton } from "@/components/shared/loading-skeletons";
 import { PageHeader } from "@/components/shared/page-header";
@@ -80,6 +81,7 @@ export default function DerslerimPage() {
 					</Button>
 				}
 			/>
+			<ProfileSummary />
 
 			{isLoading && (
 				<output aria-label="Dersleriniz yükleniyor" aria-busy="true">

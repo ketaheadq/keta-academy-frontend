@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { Suspense } from "react";
 import CourseCatalog, { parseCatalogFilters } from "@/components/features/course/course-catalog";
+import { GradeSuggestion } from "@/components/onboarding/grade-shortcuts";
 import { CardGridSkeleton } from "@/components/shared/loading-skeletons";
 import { canonicalUrl } from "@/lib/seo";
 
@@ -24,6 +25,7 @@ export default async function CoursesPage({
 				</h1>
 				<p className="text-muted-foreground text-lg">Sınıfını seç, dersini bul. Hepsi ücretsiz.</p>
 			</header>
+			<GradeSuggestion activeGrade={filters.sinif} />
 			<Suspense
 				key={`${filters.sinif}-${filters.ders}-${filters.q}`}
 				fallback={

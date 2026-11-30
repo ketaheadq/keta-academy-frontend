@@ -108,7 +108,9 @@ export default function AuthSection({ mobile = false, onNavigate }: Readonly<Aut
 							className="accent-link text-muted-foreground flex items-center space-x-2 rounded"
 						>
 							{avatar}
-							<span className="font-medium">{user.name}</span>
+							<span className="max-w-32 truncate font-medium" title={user.name}>
+								{user.name}
+							</span>
 							<m.span
 								animate={{ rotate: menuOpen ? 180 : 0 }}
 								transition={{ duration: 0.2, ease: [0.16, 1, 0.3, 1] }}
@@ -133,12 +135,12 @@ export default function AuthSection({ mobile = false, onNavigate }: Readonly<Aut
 									onFocus={keepOpen}
 									onBlur={scheduleClose}
 									onKeyDown={handleKeyDown}
-									className="glass-strong absolute top-full right-0 z-50 mt-4 w-56 overflow-hidden rounded-2xl p-1"
+									className="bg-popover text-popover-foreground absolute top-full right-0 z-50 mt-2 w-64 overflow-hidden rounded-xl border p-1.5 shadow-[var(--shadow-float)]"
 								>
 									<div className="py-2">
 										<div className="border-border border-b px-4 py-2">
-											<p className="text-foreground text-sm font-medium">{user.name}</p>
-											<p className="text-muted-foreground text-xs">{user.email}</p>
+											<p className="text-foreground truncate text-sm font-medium">{user.name}</p>
+											<p className="text-muted-foreground truncate text-xs">{user.email}</p>
 										</div>
 										<Link
 											role="menuitem"

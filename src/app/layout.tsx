@@ -89,13 +89,13 @@ export default async function RootLayout({
 	const settings = await getSettings().catch(() => null);
 	const analyticsID = settings?.analyticsID || "";
 	return (
-		<html lang="tr" suppressHydrationWarning>
+		<html lang="tr" suppressHydrationWarning className={`${manrope.variable} ${jakarta.variable}`}>
 			<head>
 				<ThemeScript />
 				<link rel="preconnect" href="https://www.google-analytics.com" />
 			</head>
 			<GoogleTagManager gtmId={GTM_ID} />
-			<body className={`${manrope.variable} ${jakarta.variable}`}>
+			<body>
 				<Providers>
 					<PointerSpotlight />
 					<a

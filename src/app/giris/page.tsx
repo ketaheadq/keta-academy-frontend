@@ -150,7 +150,7 @@ function LoginContent() {
 
 				{/* Desktop brand panel */}
 				<aside
-					className="console holo-edge relative hidden overflow-hidden rounded-[2rem] p-8 lg:flex lg:flex-col lg:justify-between lg:p-10 xl:p-12"
+					className="bg-card relative hidden overflow-hidden rounded-[2rem] border p-8 shadow-[var(--shadow-float)] lg:flex lg:flex-col lg:justify-between lg:p-10 xl:p-12"
 					aria-label="KetaLearn giriş avantajları"
 				>
 					<div>
@@ -163,13 +163,13 @@ function LoginContent() {
 							<span className="text-2xl font-extrabold tracking-[-0.05em]">KetaLearn</span>
 						</Link>
 						<div className="mt-14">
-							<p className="text-accent font-mono text-[0.65rem] font-medium tracking-[0.2em] uppercase">
+							<p className="text-primary font-mono text-[0.65rem] font-medium tracking-[0.2em] uppercase">
 								KetaLearn / Üye girişi
 							</p>
 							<h1 className="mt-6 max-w-xl text-6xl leading-[0.98] font-semibold tracking-[-0.055em] text-balance xl:text-7xl">
 								Tekrar hoş geldin.
 							</h1>
-							<p className="mt-6 max-w-md text-base leading-relaxed text-white/65">
+							<p className="text-muted-foreground mt-6 max-w-md text-base leading-relaxed">
 								Kurslarına erişin, ilerlemenizi takip edin ve öğrenmeye kaldığınız yerden devam
 								edin.
 							</p>
@@ -177,20 +177,22 @@ function LoginContent() {
 					</div>
 
 					<div className="mt-12">
-						<ul className="divide-y divide-white/10 border-y border-white/10">
+						<ul className="divide-y border-y">
 							{loginBenefits.map((benefit) => {
 								const Icon = benefit.icon;
 								return (
 									<li key={benefit.text} className="flex items-center gap-4 py-4">
-										<span className="flex size-9 shrink-0 items-center justify-center rounded-full border border-white/10">
-											<Icon className="text-accent size-4" aria-hidden="true" />
+										<span className="bg-secondary flex size-9 shrink-0 items-center justify-center rounded-full">
+											<Icon className="text-primary size-4" aria-hidden="true" />
 										</span>
-										<span className="text-sm leading-relaxed text-white/70">{benefit.text}</span>
+										<span className="text-muted-foreground text-sm leading-relaxed">
+											{benefit.text}
+										</span>
 									</li>
 								);
 							})}
 						</ul>
-						<p className="mt-7 flex items-center gap-3 font-mono text-[0.65rem] tracking-[0.12em] text-white/60 uppercase">
+						<p className="text-muted-foreground mt-7 flex items-center gap-3 font-mono text-[0.65rem] tracking-[0.12em] uppercase">
 							<span className="bg-accent size-1.5 shrink-0" aria-hidden="true" />
 							Tek hesapla. Her cihazda senkronize.
 						</p>

@@ -1,244 +1,312 @@
 "use client";
 
-import { BookOpen, Loader2, Shield, Trophy, Users } from "lucide-react";
+import { ArrowLeft, ArrowRight, BarChart3, BookOpen, ClipboardCheck, Loader2 } from "lucide-react";
 import Link from "next/link";
-import { useEffect, useState } from "react";
+import { useRouter } from "next/navigation";
+import { type FormEvent, useEffect, useState } from "react";
+import { GoalStep, GradeStep, StepProgress } from "@/components/onboarding/profile-steps";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { GoogleIcon } from "@/components/ui/brand-icons";
-import { BrandMark } from "@/components/ui/brand-mark";
 import { Button } from "@/components/ui/button";
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { convertStrapiUser, type Hedef, type StrapiAuthResponse } from "@/lib/auth";
+import {
+	clearPendingProfile,
+	hedefTitle,
+	savePendingProfile,
+	suggestedHedef,
+} from "@/lib/onboarding";
 import { useAuthError, useAuthLoading, useAuthStore } from "@/stores/auth-store";
 
-const features = [
-	{
-		id: 1,
-		icon: BookOpen,
-		title: "1000+ Kursa Erişim",
-		description: "YKS, AYT, LGS, KPSS, DGS ve daha fazlası için hazırlanmış kurslar",
-	},
-	{
-		id: 2,
-		icon: Trophy,
-		title: "İlerlemenizi Takip Edin",
-		description:
-			"Başarılar kazanın, etkileşimli quizlerle bilginizi test edin ve sertifikalar alın",
-	},
-	{
-		id: 3,
-		icon: Users,
-		title: "Topluluk Oluşturun",
-		description: "Diğer öğrencilerle birlikte öğrenme deneyimi yaşayın",
-	},
+const benefits = [
+	{ icon: BookOpen, text: "5–12. sınıf konu anlatımları, kendi hızında" },
+	{ icon: ClipboardCheck, text: "Deneme sınavları ve anında net" },
+	{ icon: BarChart3, text: "İlerleme takibi ve konu konu rapor" },
 ];
 
-const membershipBenefits = [
-	{
-		icon: Shield,
-		text: "Tüm kurslara ücretsiz erişim",
-	},
-	{
-		icon: BookOpen,
-		text: "İlerleme takibi",
-	},
-	{
-		icon: Users,
-		text: "Topluluk desteği ve etkileşim",
-	},
-];
+/** Strapi's English sign-up errors, in Turkish. */
+function registerError(message: string | undefined) {
+	if (!message) return "Kayıt tamamlanamadı. Lütfen tekrar deneyin.";
+	if (/already taken/i.test(message)) return "Bu e-posta ya da kullanıcı adı zaten kullanılıyor.";
+	if (/password/i.test(message)) return "Şifre en az 6 karakter olmalı.";
+	if (/email/i.test(message)) return "Geçerli bir e-posta adresi girin.";
+	if (/register action is currently disabled/i.test(message))
+		return "Şu anda yeni kayıt alınmıyor.";
+	return "Kayıt tamamlanamadı. Bilgileri kontrol edip tekrar deneyin.";
+}
+
+const input =
+	"bg-background focus-visible:border-primary focus-visible:ring-primary/20 h-12 w-full rounded-xl border px-4 text-base outline-none focus-visible:ring-[3px]";
 
 export default function SignUpPage() {
+	const router = useRouter();
 	const { signInWithGoogle, clearError } = useAuthStore();
 	const isLoading = useAuthLoading();
-	const error = useAuthError();
-	const [isSigningUp, setIsSigningUp] = useState(false);
+	const googleError = useAuthError();
 
-	// Clear error when component mounts
+	const [step, setStep] = useState(1);
+	const [sinif, setSinif] = useState<number | null>(null);
+	const [hedef, setHedef] = useState<Hedef | null>(null);
+	const [busy, setBusy] = useState(false);
+	const [formError, setFormError] = useState<string | null>(null);
+	const [confirmEmail, setConfirmEmail] = useState<string | null>(null);
+
 	useEffect(() => {
 		clearError();
 	}, [clearError]);
 
-	const handleGoogleSignUp = async () => {
-		setIsSigningUp(true);
-		clearError();
+	const pickGrade = (grade: number) => {
+		setSinif(grade);
+		// Preselect the usual goal for the grade; the student can still change it.
+		setHedef(suggestedHedef(grade));
+	};
 
+	const coursesUrl = sinif ? `/kurslar?sinif=${sinif}` : "/kurslar";
+
+	const handleGoogle = async () => {
+		if (!sinif || !hedef) return;
+		setBusy(true);
+		clearError();
+		savePendingProfile({ sinif, hedef });
 		try {
-			await signInWithGoogle();
+			await signInWithGoogle(coursesUrl);
 		} finally {
-			setIsSigningUp(false);
+			setBusy(false);
+		}
+	};
+
+	const handleEmail = async (event: FormEvent<HTMLFormElement>) => {
+		event.preventDefault();
+		if (!sinif || !hedef) return;
+		const form = new FormData(event.currentTarget);
+		setBusy(true);
+		setFormError(null);
+		try {
+			const response = await fetch(
+				`${process.env.NEXT_PUBLIC_STRAPI_URL ?? ""}/api/auth/local/register`,
+				{
+					method: "POST",
+					headers: { "Content-Type": "application/json" },
+					body: JSON.stringify({
+						username: String(form.get("username") ?? "").trim(),
+						email: String(form.get("email") ?? "").trim(),
+						password: String(form.get("password") ?? ""),
+						sinif,
+						hedef,
+					}),
+				},
+			);
+			const body = (await response.json().catch(() => ({}))) as Partial<StrapiAuthResponse> & {
+				error?: { message?: string };
+			};
+			if (!response.ok) {
+				setFormError(registerError(body.error?.message));
+				return;
+			}
+			clearPendingProfile();
+			if (!body.jwt || !body.user) {
+				// Email confirmation is on: the account exists but can't sign in yet.
+				setConfirmEmail(String(form.get("email") ?? ""));
+				return;
+			}
+			useAuthStore.setState({
+				jwt: body.jwt,
+				user: convertStrapiUser(body.user),
+				isAuthenticated: true,
+			});
+			router.push(coursesUrl);
+		} catch {
+			setFormError("Sunucuya ulaşılamadı. İnternet bağlantınızı kontrol edip tekrar deneyin.");
+		} finally {
+			setBusy(false);
 		}
 	};
 
 	return (
-		<div className="animate-rise mx-auto w-full max-w-6xl">
-			<div className="grid gap-8 lg:grid-cols-[1.05fr_0.95fr] lg:items-stretch lg:gap-12 xl:gap-16">
-				{/* Compact mobile introduction */}
-				<div className="lg:hidden">
-					<Link
-						href="/"
-						className="inline-flex items-center gap-3"
-						aria-label="KetaLearn ana sayfa"
-					>
-						<BrandMark className="size-10" />
-						<span className="text-xl font-extrabold tracking-[-0.05em]">KetaLearn</span>
-					</Link>
-					<span className="bg-accent text-accent-foreground mt-8 inline-flex items-center gap-2 rounded-md px-3 py-1.5 font-mono text-[0.65rem] font-semibold tracking-[0.14em] uppercase">
-						<span className="bg-accent-foreground size-1.5" aria-hidden="true" />
-						Ücretsiz başla
-					</span>
-					<h1 className="mt-4 text-[2.5rem] leading-[1.02] font-semibold tracking-[-0.055em] text-balance sm:text-5xl">
-						Öğrenme yolculuğun burada başlar.
-					</h1>
-					<p className="text-muted-foreground mt-4 max-w-md text-sm leading-relaxed sm:text-base">
-						Kaliteli eğitim içeriklerine erişin, ilerlemenizi takip edin ve akademik hedeflerinize
-						ulaşın.
-					</p>
-				</div>
-
-				{/* Desktop brand panel */}
-				<aside
-					className="console holo-edge relative hidden overflow-hidden rounded-[2rem] p-8 lg:flex lg:flex-col lg:justify-between lg:p-10 xl:p-12"
-					aria-label="KetaLearn üyelik avantajları"
-				>
-					<div>
-						<Link
-							href="/"
-							className="inline-flex items-center gap-3"
-							aria-label="KetaLearn ana sayfa"
-						>
-							<BrandMark className="size-11" />
-							<span className="text-2xl font-extrabold tracking-[-0.05em]">KetaLearn</span>
-						</Link>
-						<div className="mt-12">
-							<span className="bg-accent text-accent-foreground inline-flex items-center gap-2 rounded-md px-3 py-1.5 font-mono text-[0.65rem] font-semibold tracking-[0.14em] uppercase">
-								<span className="bg-accent-foreground size-1.5" aria-hidden="true" />
-								Ücretsiz başla
+		<div className="animate-rise mx-auto grid w-full max-w-5xl gap-8 lg:grid-cols-[0.9fr_1.1fr] lg:items-start lg:gap-12">
+			<aside className="lg:pt-6" aria-label="Üyelikle neler gelir">
+				<h1 className="font-display text-4xl leading-tight font-extrabold tracking-[-0.03em] text-balance sm:text-5xl">
+					Ücretsiz hesabını <span className="text-primary">üç adımda</span> aç.
+				</h1>
+				<p className="text-muted-foreground mt-4 max-w-md text-lg">
+					Sınıfını ve hedefini söyle, sana uygun dersleri ve denemeleri gösterelim.
+				</p>
+				<ul className="mt-8 hidden space-y-3 sm:block">
+					{benefits.map((benefit) => (
+						<li key={benefit.text} className="flex items-center gap-3">
+							<span className="bg-secondary text-primary flex size-10 shrink-0 items-center justify-center rounded-xl">
+								<benefit.icon className="size-5" aria-hidden="true" />
 							</span>
-							<h1 className="mt-6 max-w-xl text-6xl leading-[0.98] font-semibold tracking-[-0.055em] text-balance xl:text-7xl">
-								Öğrenme yolculuğun burada başlar.
-							</h1>
-							<p className="mt-6 max-w-md text-base leading-relaxed text-white/65">
-								Kaliteli eğitim içeriklerine erişin, ilerlemenizi takip edin ve akademik
-								hedeflerinize ulaşın.
-							</p>
-						</div>
-					</div>
+							<span className="font-medium">{benefit.text}</span>
+						</li>
+					))}
+				</ul>
+			</aside>
 
-					<ol className="mt-12 divide-y divide-white/10 border-y border-white/10">
-						{features.map((feature, index) => {
-							const Icon = feature.icon;
-							return (
-								<li
-									key={feature.id}
-									className="grid grid-cols-[2rem_1fr_auto] items-start gap-4 py-5"
-								>
-									<span className="text-accent pt-0.5 font-mono text-sm font-medium">
-										0{index + 1}
-									</span>
-									<div>
-										<h2 className="text-base font-semibold tracking-[-0.02em]">{feature.title}</h2>
-										<p className="mt-2 text-sm leading-relaxed text-white/60">
-											{feature.description}
-										</p>
-									</div>
-									<Icon className="mt-0.5 size-5 text-white/60" aria-hidden="true" />
-								</li>
-							);
-						})}
-					</ol>
-				</aside>
+			<section
+				aria-labelledby="signup-title"
+				className="bg-card rounded-3xl border p-6 shadow-[var(--shadow-float)] sm:p-8"
+			>
+				<h2 id="signup-title" className="sr-only">
+					Kayıt ol
+				</h2>
+				<StepProgress step={step} total={3} />
 
-				{/* Signup card */}
-				<div className="mx-auto flex w-full max-w-md flex-col lg:max-w-none">
-					<Card
-						className="flex-1 rounded-2xl py-0 hover:translate-y-0"
-						aria-labelledby="signup-card-title"
-					>
-						<CardHeader className="border-b px-6 py-7 sm:px-8">
-							<p className="eyebrow">Yeni hesap</p>
-							<CardTitle
-								id="signup-card-title"
-								className="mt-3 text-2xl font-semibold tracking-[-0.04em] sm:text-[1.7rem]"
-							>
-								Hesabınızı oluşturun
-							</CardTitle>
-							<CardDescription className="mt-3 leading-relaxed">
-								KetaLearn&apos;e katılın ve potansiyelinizi açığa çıkarın.
-							</CardDescription>
-						</CardHeader>
-						<CardContent className="flex flex-1 flex-col gap-6 px-6 py-7 sm:px-8 sm:py-8">
-							{error && (
-								<Alert variant="destructive">
-									<AlertDescription>{error}</AlertDescription>
-								</Alert>
-							)}
-
-							<Button
-								type="button"
-								onClick={handleGoogleSignUp}
-								disabled={isSigningUp || isLoading}
-								className="border-border text-foreground hover:bg-secondary bg-card h-12 w-full border"
-								variant="outline"
-								aria-busy={isSigningUp || isLoading}
-							>
-								{isSigningUp || isLoading ? (
-									<div className="flex items-center space-x-2">
-										<Loader2 className="h-5 w-5 animate-spin" aria-hidden="true" />
-										<span>Hesap oluşturuluyor...</span>
-									</div>
-								) : (
-									<div className="flex items-center space-x-3">
-										<GoogleIcon size={20} />
-										<span className="font-medium">Google ile Kayıt Ol</span>
-									</div>
-								)}
-							</Button>
-
-							<div className="border-border border-t pt-6">
-								<h2 className="eyebrow">Neler elde edeceksiniz</h2>
-								<ul className="mt-4 space-y-3">
-									{membershipBenefits.map((benefit) => {
-										const Icon = benefit.icon;
-										return (
-											<li
-												key={benefit.text}
-												className="text-muted-foreground flex items-center gap-3 text-sm"
-											>
-												<Icon className="text-primary size-4 shrink-0" aria-hidden="true" />
-												<span>{benefit.text}</span>
-											</li>
-										);
-									})}
-								</ul>
-							</div>
-
-							<div className="border-border mt-auto border-t pt-6 text-center">
-								<p className="text-muted-foreground text-sm">
-									Zaten hesabınız var mı?{" "}
-									<Link
-										href="/giris"
-										className="accent-link text-primary inline-block font-semibold"
-									>
-										Buradan giriş yapın
-									</Link>
+				<div className="mt-7">
+					{step === 1 && <GradeStep value={sinif} onChange={pickGrade} />}
+					{step === 2 && <GoalStep value={hedef} onChange={setHedef} />}
+					{step === 3 && !confirmEmail && (
+						<div className="flex flex-col gap-5">
+							<div>
+								<p className="font-display text-xl font-bold tracking-[-0.02em]">
+									Hesabını oluştur
+								</p>
+								<p className="text-muted-foreground mt-1 text-sm">
+									{sinif}. sınıf · {hedefTitle(hedef)}
 								</p>
 							</div>
-						</CardContent>
-					</Card>
-
-					<p className="text-muted-foreground mt-6 text-center text-xs leading-relaxed">
-						Hesap oluşturarak{" "}
-						<Link href="/hizmet-sartlari" className="accent-link text-primary inline-block">
-							Hizmet Şartlarımızı
-						</Link>{" "}
-						ve{" "}
-						<Link href="/gizlilik-politikasi" className="accent-link text-primary inline-block">
-							Gizlilik Politikamızı
-						</Link>{" "}
-						kabul etmiş olursunuz
-					</p>
+							{googleError && (
+								<Alert variant="destructive">
+									<AlertDescription>{googleError}</AlertDescription>
+								</Alert>
+							)}
+							<Button
+								type="button"
+								variant="outline"
+								onClick={handleGoogle}
+								disabled={busy || isLoading}
+								aria-busy={busy || isLoading}
+								className="h-12 w-full rounded-xl"
+							>
+								<GoogleIcon size={20} />
+								Google ile devam et
+							</Button>
+							<div className="text-muted-foreground flex items-center gap-3 text-sm">
+								<span className="h-px flex-1 bg-current/20" />
+								ya da e-posta ile
+								<span className="h-px flex-1 bg-current/20" />
+							</div>
+							<form onSubmit={handleEmail} className="flex flex-col gap-4" noValidate={false}>
+								{formError && (
+									<Alert variant="destructive">
+										<AlertDescription>{formError}</AlertDescription>
+									</Alert>
+								)}
+								<div className="flex flex-col gap-1.5">
+									<label htmlFor="username" className="text-sm font-semibold">
+										Kullanıcı adı
+									</label>
+									<input
+										id="username"
+										name="username"
+										required
+										minLength={3}
+										autoComplete="username"
+										className={input}
+									/>
+								</div>
+								<div className="flex flex-col gap-1.5">
+									<label htmlFor="email" className="text-sm font-semibold">
+										E-posta
+									</label>
+									<input
+										id="email"
+										name="email"
+										type="email"
+										required
+										autoComplete="email"
+										className={input}
+									/>
+								</div>
+								<div className="flex flex-col gap-1.5">
+									<label htmlFor="password" className="text-sm font-semibold">
+										Şifre
+									</label>
+									<input
+										id="password"
+										name="password"
+										type="password"
+										required
+										minLength={6}
+										autoComplete="new-password"
+										aria-describedby="password-hint"
+										className={input}
+									/>
+									<p id="password-hint" className="text-muted-foreground text-xs">
+										En az 6 karakter.
+									</p>
+								</div>
+								<Button
+									type="submit"
+									size="lg"
+									disabled={busy}
+									aria-busy={busy}
+									className="rounded-xl"
+								>
+									{busy ? <Loader2 className="animate-spin" aria-hidden="true" /> : null}
+									Kayıt ol
+								</Button>
+							</form>
+						</div>
+					)}
+					{step === 3 && confirmEmail && (
+						<div role="status" className="flex flex-col gap-2">
+							<p className="font-display text-xl font-bold">E-postanı kontrol et</p>
+							<p className="text-muted-foreground">
+								{confirmEmail} adresine bir doğrulama bağlantısı gönderdik. Bağlantıya tıkladıktan
+								sonra giriş yapabilirsin.
+							</p>
+							<Link href="/giris" className="text-primary mt-2 font-semibold hover:underline">
+								Giriş sayfasına git
+							</Link>
+						</div>
+					)}
 				</div>
-			</div>
+
+				{!confirmEmail && (
+					<div className="mt-8 flex items-center justify-between gap-3">
+						{step > 1 ? (
+							<Button
+								type="button"
+								variant="ghost"
+								onClick={() => setStep(step - 1)}
+								className="rounded-xl"
+							>
+								<ArrowLeft aria-hidden="true" /> Geri
+							</Button>
+						) : (
+							<span />
+						)}
+						{step < 3 && (
+							<Button
+								type="button"
+								onClick={() => setStep(step + 1)}
+								disabled={step === 1 ? !sinif : !hedef}
+								className="rounded-xl"
+							>
+								İleri <ArrowRight aria-hidden="true" />
+							</Button>
+						)}
+					</div>
+				)}
+
+				<p className="text-muted-foreground mt-6 border-t pt-5 text-center text-sm">
+					Zaten hesabın var mı?{" "}
+					<Link href="/giris" className="text-primary font-semibold hover:underline">
+						Giriş yap
+					</Link>
+				</p>
+				<p className="text-muted-foreground mt-3 text-center text-xs leading-relaxed">
+					Kayıt olarak{" "}
+					<Link href="/hizmet-sartlari" className="text-primary hover:underline">
+						Hizmet Şartlarını
+					</Link>{" "}
+					ve{" "}
+					<Link href="/gizlilik-politikasi" className="text-primary hover:underline">
+						Gizlilik Politikasını
+					</Link>{" "}
+					kabul etmiş olursun.
+				</p>
+			</section>
 		</div>
 	);
 }

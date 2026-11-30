@@ -84,15 +84,15 @@ export default async function ContactPage() {
 
 					<ul className="border-sidebar-border mt-6 space-y-3 border-y py-5">
 						<li className="flex items-center gap-3 text-sm">
-							<Clock className="text-accent size-4 shrink-0" aria-hidden="true" />
+							<Clock className="text-primary size-4 shrink-0" aria-hidden="true" />
 							<span>24 saat içinde yanıt</span>
 						</li>
 						<li className="flex items-center gap-3 text-sm">
-							<Users className="text-accent size-4 shrink-0" aria-hidden="true" />
+							<Users className="text-primary size-4 shrink-0" aria-hidden="true" />
 							<span>Uzman destek ekibi</span>
 						</li>
 						<li className="flex items-center gap-3 text-sm">
-							<BookOpen className="text-accent size-4 shrink-0" aria-hidden="true" />
+							<BookOpen className="text-primary size-4 shrink-0" aria-hidden="true" />
 							<span>Eğitim danışmanlığı</span>
 						</li>
 					</ul>
@@ -104,11 +104,11 @@ export default async function ContactPage() {
 						>
 							<div className="flex items-center justify-between gap-3">
 								<h3 className="text-sidebar-foreground/60 flex items-center gap-2 font-mono text-[0.62rem] tracking-[0.14em] uppercase">
-									<Phone className="text-accent size-4" aria-hidden="true" />
+									<Phone className="text-primary size-4" aria-hidden="true" />
 									Telefon
 								</h3>
 								<ArrowUpRight
-									className="text-sidebar-foreground/45 group-hover:text-accent size-4 shrink-0 transition-colors"
+									className="text-sidebar-foreground/45 group-hover:text-primary size-4 shrink-0 transition-colors"
 									aria-hidden="true"
 								/>
 							</div>
@@ -126,11 +126,11 @@ export default async function ContactPage() {
 						>
 							<div className="flex items-center justify-between gap-3">
 								<h3 className="text-sidebar-foreground/60 flex items-center gap-2 font-mono text-[0.62rem] tracking-[0.14em] uppercase">
-									<Mail className="text-accent size-4" aria-hidden="true" />
+									<Mail className="text-primary size-4" aria-hidden="true" />
 									E-posta
 								</h3>
 								<ArrowUpRight
-									className="text-sidebar-foreground/45 group-hover:text-accent size-4 shrink-0 transition-colors"
+									className="text-sidebar-foreground/45 group-hover:text-primary size-4 shrink-0 transition-colors"
 									aria-hidden="true"
 								/>
 							</div>

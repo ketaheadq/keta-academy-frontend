@@ -26,7 +26,13 @@ export interface StrapiUser {
 	blocked: boolean;
 	createdAt: string;
 	updatedAt: string;
+	/** Grade 5–12, chosen at signup or on the welcome step; null until then. */
+	sinif?: number | null;
+	/** Goal: school exams, LGS or YKS. */
+	hedef?: Hedef | null;
 }
+
+export type Hedef = "okul" | "lgs" | "yks";
 
 export interface StrapiAuthResponse {
 	jwt: string;
@@ -308,6 +314,8 @@ export function convertStrapiUser(strapiUser: StrapiUser): {
 	name: string;
 	picture?: string;
 	verified: boolean;
+	sinif: number | null;
+	hedef: Hedef | null;
 } {
 	return {
 		email: strapiUser.email,
@@ -316,5 +324,21 @@ export function convertStrapiUser(strapiUser: StrapiUser): {
 		id: strapiUser.id.toString(),
 		// Your custom implementation might include profile picture from Google
 		picture: undefined,
+		sinif: strapiUser.sinif ?? null,
+		hedef: strapiUser.hedef ?? null,
 	};
+}
+
+/** Saves the signed-in student's grade and/or goal (PUT /api/profil). Returns the stored values. */
+export async function updateProfile(
+	jwt: string,
+	data: { sinif?: number | null; hedef?: Hedef | null },
+): Promise<{ sinif: number | null; hedef: Hedef | null }> {
+	const response = await fetch(`${process.env.NEXT_PUBLIC_STRAPI_URL ?? ""}/api/profil`, {
+		method: "PUT",
+		headers: { Authorization: `Bearer ${jwt}`, "Content-Type": "application/json" },
+		body: JSON.stringify(data),
+	});
+	if (!response.ok) throw new Error(`Profil kaydedilemedi (${response.status})`);
+	return response.json();
 }

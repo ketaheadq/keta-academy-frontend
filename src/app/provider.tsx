@@ -4,6 +4,7 @@ import { useSearchParams } from "next/navigation";
 import { Suspense, useEffect } from "react";
 import { toast } from "sonner";
 import MotionProvider from "@/components/motion/motion-provider";
+import { ProfileSync } from "@/components/onboarding/profile-sync";
 import { CourseProgressProvider } from "@/components/shared/course-progress-provider";
 import { PageLoadingSkeleton } from "@/components/shared/loading-skeletons";
 import { ThemeProvider } from "@/components/theme/theme-provider";
@@ -30,6 +31,7 @@ function ProvidersContent({ children }: Readonly<{ children: React.ReactNode }>)
 		<>
 			<Toaster position="top-right" richColors />
 			<CourseProgressProvider>{children}</CourseProgressProvider>
+			<ProfileSync />
 		</>
 	);
 }
