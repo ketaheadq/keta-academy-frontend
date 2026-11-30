@@ -7,6 +7,7 @@ import { useCallback, useEffect, useState } from "react";
 import { pages } from "@/lib/navbar-page-links";
 import type { StrapiPageCategory } from "@/lib/strapi";
 import AuthSection from "./auth-section";
+import { SiteSearch } from "./site-search";
 
 interface MobileMenuProps {
 	pageCategories: StrapiPageCategory[];
@@ -98,9 +99,10 @@ export default function MobileMenu({ pageCategories }: Readonly<MobileMenuProps>
 						animate={{ opacity: 1, y: 0, scale: 1 }}
 						exit={{ opacity: 0, y: -12, scale: 0.98 }}
 						transition={{ duration: 0.28, ease: [0.16, 1, 0.3, 1] }}
-						className="bg-popover/95 holo-edge fixed inset-x-3 top-[108px] z-50 overflow-hidden rounded-3xl border shadow-[0_40px_100px_-20px_rgb(0_0_0/0.6)] backdrop-blur-2xl sm:inset-x-5 lg:hidden"
+						className="bg-popover fixed inset-x-3 top-[76px] z-50 overflow-hidden rounded-3xl border shadow-[0_40px_100px_-30px_rgb(0_0_0/0.45)] sm:inset-x-5 lg:hidden"
 					>
-						<div className="max-h-[calc(100dvh-124px)] overflow-y-auto overscroll-contain px-4 py-5 sm:px-6">
+						<div className="max-h-[calc(100dvh-92px)] overflow-y-auto overscroll-contain px-4 py-5 sm:px-6">
+							<SiteSearch id="mobile-site-search" className="mb-4 md:hidden" />
 							<m.nav
 								className="space-y-1"
 								variants={{
@@ -112,16 +114,13 @@ export default function MobileMenu({ pageCategories }: Readonly<MobileMenuProps>
 								exit="exit"
 								aria-label="Mobil menü"
 							>
-								{pages.map((page, index) => (
+								{pages.map((page) => (
 									<m.div key={page.id} variants={linkRow}>
 										<Link
 											href={page.href}
 											onClick={closeMobileMenu}
-											className="text-foreground hover:bg-foreground/[0.05] font-display flex items-center gap-4 rounded-2xl px-3 py-3.5 text-xl font-semibold tracking-[-0.03em]"
+											className="text-foreground hover:bg-secondary font-display flex items-center rounded-2xl px-3 py-3.5 text-xl font-bold tracking-[-0.02em]"
 										>
-											<span className="text-electric font-mono text-[0.62rem]">
-												{String(index + 1).padStart(2, "0")}
-											</span>
 											{page.displayName}
 										</Link>
 									</m.div>

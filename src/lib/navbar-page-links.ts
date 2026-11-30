@@ -6,13 +6,18 @@ interface Ipages {
 
 export const pages: Ipages[] = [
 	{
-		displayName: "Özel Ders",
-		href: "/ozel-ders",
-		id: "1",
-	},
-	{
 		displayName: "Dersler",
 		href: "/kurslar",
-		id: "2",
+		id: "dersler",
+	},
+	{
+		displayName: "Denemeler",
+		href: "/deneme-sinavlari",
+		id: "denemeler",
+	},
+	{
+		displayName: "Özel Ders",
+		href: "/ozel-ders",
+		id: "ozel-ders",
 	},
 ];

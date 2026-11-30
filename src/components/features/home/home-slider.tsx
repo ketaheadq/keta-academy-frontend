@@ -1,13 +1,19 @@
 "use client";
 
-import { ArrowRight, Check, ChevronLeft, ChevronRight, Play, Sparkles } from "lucide-react";
-import { m } from "motion/react";
+import {
+	ArrowRight,
+	BarChart3,
+	ChevronLeft,
+	ChevronRight,
+	ClipboardCheck,
+	type LucideIcon,
+	Play,
+	Sparkles,
+} from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
 import { useCallback, useEffect, useRef, useState } from "react";
-import { Button } from "@/components/ui/button";
-import { useIsClientNavigation } from "@/hooks/useIsClientNavigation";
-import { DURATION, EASE_OUT } from "@/lib/motion";
+import { SiteSearch } from "@/components/layout/site-search";
 import { cn } from "@/lib/utils";
 
 export type Slide = {
@@ -19,351 +25,197 @@ export type Slide = {
 	gorselUrl?: string | null;
 };
 
-const AUTOPLAY_MS = 7000;
-
-const copyContainer = {
-	hidden: {},
-	shown: { transition: { staggerChildren: 0.09, delayChildren: 0.1 } },
-};
-
-const copyLine = {
-	hidden: { opacity: 0, y: 22, filter: "blur(8px)" },
-	shown: {
-		opacity: 1,
-		y: 0,
-		filter: "blur(0px)",
-		transition: { duration: DURATION.slow * 1.4, ease: EASE_OUT },
+/** Card colors, in turn: light, blue, ink. */
+const TONES = [
+	{
+		card: "bg-card text-card-foreground border",
+		icon: "bg-secondary text-primary",
+		text: "text-muted-foreground",
 	},
-};
+	{
+		card: "bg-primary text-primary-foreground border border-primary",
+		icon: "bg-primary-foreground/15 text-primary-foreground",
+		text: "text-primary-foreground/90",
+	},
+	{
+		card: "bg-ink text-[#E2E8F0] border border-ink dark:bg-[#0B1120]",
+		icon: "bg-accent text-accent-foreground",
+		text: "text-[#E2E8F0]/80",
+	},
+] as const;
 
-const ORBIT_NODES = [
-	{ label: "Video", className: "top-[6%] left-1/2 -translate-x-1/2", tone: "bg-[#c9f66f]" },
-	{ label: "Quiz", className: "top-1/2 right-[2%] -translate-y-1/2", tone: "bg-[#a69dff]" },
-	{ label: "Analiz", className: "bottom-[6%] left-1/2 -translate-x-1/2", tone: "bg-[#ff967f]" },
-	{ label: "Rapor", className: "top-1/2 left-[2%] -translate-y-1/2", tone: "bg-[#f7f9f2]" },
-];
+/** Slides have no icon field, so the icon follows where the slide leads. */
+function iconFor(link: string | null | undefined): LucideIcon {
+	if (!link) return Sparkles;
+	if (/rapor|analiz|veli/i.test(link)) return BarChart3;
+	if (/deneme|sinav/i.test(link)) return ClipboardCheck;
+	if (/kurs|ders|konu/i.test(link)) return Play;
+	return Sparkles;
+}
 
-/** Shown when a slide has no image: an orbiting "learning OS" with a focus card. */
-function LearningOrbit() {
-	return (
-		<figure className="relative flex h-full min-h-[380px] items-center justify-center overflow-hidden p-6 sm:min-h-[460px]">
-			<figcaption className="absolute top-5 right-6 left-6 z-20 flex items-center justify-between font-mono text-[0.58rem] tracking-[0.2em] text-white/55 uppercase">
-				<span>Keta / Learning OS</span>
-				<span className="flex items-center gap-2 text-[#c9f66f]">
-					<span className="signal-dot" /> Canlı
+function SlideCard({ slide, index }: Readonly<{ slide: Slide; index: number }>) {
+	const tone = TONES[index % TONES.length];
+	const Icon = iconFor(slide.link);
+	const isExternal = slide.link ? /^https?:\/\//.test(slide.link) : false;
+
+	const body = (
+		<>
+			{slide.gorselUrl ? (
+				<div className="relative -mx-6 -mt-6 mb-1 aspect-[16/9] overflow-hidden sm:-mx-7 sm:-mt-7">
+					<Image
+						src={slide.gorselUrl}
+						alt=""
+						fill
+						sizes="(min-width: 1024px) 30vw, (min-width: 640px) 48vw, 85vw"
+						loading={index < 3 ? "eager" : "lazy"}
+						fetchPriority={index === 0 ? "high" : "auto"}
+						className="object-cover transition-transform duration-500 group-hover:scale-[1.03]"
+					/>
+				</div>
+			) : (
+				<span className={cn("flex size-13 items-center justify-center rounded-2xl", tone.icon)}>
+					<Icon className="size-6" aria-hidden="true" />
 				</span>
-			</figcaption>
+			)}
+			<h2 className="font-display text-2xl leading-tight font-extrabold tracking-[-0.02em] text-balance">
+				{slide.baslik}
+			</h2>
+			{slide.altMetin ? (
+				<p className={cn("text-base leading-relaxed", tone.text)}>{slide.altMetin}</p>
+			) : null}
+			{slide.link ? (
+				<span className="mt-auto flex items-center gap-2 pt-2 text-[0.95rem] font-semibold">
+					{slide.butonYazisi || "İncele"}
+					<ArrowRight
+						className="size-4 transition-transform group-hover:translate-x-1"
+						aria-hidden="true"
+					/>
+				</span>
+			) : null}
+		</>
+	);
 
-			{/* Orbits */}
-			<div aria-hidden="true" className="absolute inset-0 flex items-center justify-center">
-				<div className="relative size-[300px] sm:size-[400px]">
-					<div className="absolute inset-0 rounded-full border border-white/10" />
-					<div className="animate-orbit absolute inset-0 rounded-full motion-reduce:animate-none">
-						{ORBIT_NODES.map((node) => (
-							<span
-								key={node.label}
-								className={cn("absolute flex items-center gap-1.5", node.className)}
-							>
-								<span
-									className={cn("size-2.5 rounded-full shadow-[0_0_16px_currentColor]", node.tone)}
-								/>
-							</span>
-						))}
-					</div>
-					<div className="absolute inset-[14%] rounded-full border border-white/[0.07]" />
-					<div className="animate-orbit-reverse absolute inset-[14%] rounded-full motion-reduce:animate-none">
-						<span className="absolute top-[12%] right-[12%] size-1.5 rounded-full bg-[#c9f66f] shadow-[0_0_12px_#c9f66f]" />
-						<span className="absolute bottom-[12%] left-[12%] size-1.5 rounded-full bg-[#a69dff] shadow-[0_0_12px_#a69dff]" />
-					</div>
-					<div className="absolute inset-[30%] rounded-full bg-[radial-gradient(circle,rgb(201_246_111/0.28),transparent_70%)] blur-md" />
-				</div>
-			</div>
+	const className = cn(
+		"group flex h-full flex-col gap-4 overflow-hidden rounded-[1.375rem] p-6 shadow-[var(--shadow-float)] transition-transform duration-300 sm:p-7",
+		slide.link && "hover:-translate-y-1",
+		tone.card,
+	);
 
-			{/* Focus card */}
-			<div className="glass-dark animate-float relative z-10 w-full max-w-[19rem] rounded-3xl p-5 shadow-[0_30px_80px_-20px_rgb(0_0_0/0.8)] motion-reduce:animate-none">
-				<div className="flex items-center justify-between gap-4 border-b border-white/10 pb-4">
-					<div>
-						<p className="font-mono text-[0.56rem] tracking-[0.18em] text-[#c9f66f] uppercase">
-							Bugünün odağı
-						</p>
-						<p className="font-display mt-1.5 text-base font-semibold tracking-[-0.02em]">
-							Fonksiyonlar
-						</p>
-						<p className="mt-0.5 text-xs text-white/55">Matematik · 12 dk</p>
-					</div>
-					<span className="flex size-11 items-center justify-center rounded-2xl bg-[#c9f66f] text-[#171a15] shadow-[0_0_30px_-4px_rgb(201_246_111/0.8)]">
-						<Play className="size-4 fill-current" aria-hidden="true" />
-					</span>
-				</div>
-				<ol className="mt-4 space-y-3">
-					{[
-						{ label: "Konuyu izle", state: "Tamam", done: true },
-						{ label: "Kendini dene", state: "Sırada", done: false },
-						{ label: "Eksikleri analiz et", state: "Sonra", done: false },
-					].map((step, index) => (
-						<li key={step.label} className="flex items-center gap-3 text-sm">
-							<span
-								className={cn(
-									"flex size-6 items-center justify-center rounded-full border font-mono text-[0.6rem]",
-									step.done
-										? "border-[#c9f66f] bg-[#c9f66f] text-[#171a15]"
-										: "border-white/15 text-white/55",
-								)}
-							>
-								{step.done ? <Check className="size-3" /> : index + 1}
-							</span>
-							<span className={step.done ? "text-white/45 line-through" : "text-white/85"}>
-								{step.label}
-							</span>
-							<span className="ml-auto font-mono text-[0.52rem] tracking-[0.12em] text-white/45 uppercase">
-								{step.state}
-							</span>
-						</li>
-					))}
-				</ol>
-				<div className="mt-4 h-1.5 overflow-hidden rounded-full bg-white/10">
-					<div className="h-full w-1/3 rounded-full bg-gradient-to-r from-[#a69dff] to-[#c9f66f] shadow-[0_0_12px_#c9f66f]" />
-				</div>
-			</div>
-
-			{/* Floating telemetry chips */}
-			<div className="glass-dark absolute top-[22%] left-[6%] z-10 hidden rounded-2xl px-3 py-2 sm:block">
-				<p className="font-mono text-[0.5rem] tracking-[0.16em] text-white/50 uppercase">
-					Net artışı
-				</p>
-				<p className="font-display text-lg font-semibold text-[#c9f66f]">+12,5</p>
-			</div>
-			<div className="glass-dark absolute right-[6%] bottom-[18%] z-10 hidden items-center gap-2 rounded-2xl px-3 py-2 sm:flex">
-				<Sparkles className="size-3.5 text-[#a69dff]" aria-hidden="true" />
-				<p className="text-xs font-medium text-white/80">Rapor hazır</p>
-			</div>
-
-			<div className="scanline motion-reduce:hidden" aria-hidden="true" />
-		</figure>
+	if (!slide.link) return <div className={className}>{body}</div>;
+	return isExternal ? (
+		<a href={slide.link} target="_blank" rel="noopener noreferrer" className={className}>
+			{body}
+		</a>
+	) : (
+		<Link href={slide.link} className={className}>
+			{body}
+		</Link>
 	);
 }
 
+/**
+ * Home hero: one fixed question with a search box, then the slides from Strapi
+ * ("Anasayfa Slaytı") as cards in a row that scrolls sideways: swipe on touch,
+ * arrows on desktop. Adding a slide in the panel adds a card here.
+ */
 export function HomeSlider({ slides }: Readonly<{ slides: Slide[] }>) {
-	const trackRef = useRef<HTMLDivElement>(null);
-	const isNavigation = useIsClientNavigation();
-	const [active, setActive] = useState(0);
-	const [autoplay, setAutoplay] = useState(slides.length > 1);
-	const count = slides.length;
+	const track = useRef<HTMLUListElement>(null);
+	const [canPrev, setCanPrev] = useState(false);
+	const [canNext, setCanNext] = useState(false);
 
-	const goTo = useCallback(
-		(index: number) => {
-			const track = trackRef.current;
-			if (!track || count === 0) return;
-			const next = (index + count) % count;
-			const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-			track.scrollTo({
-				left: next * track.clientWidth,
-				behavior: reduce ? "auto" : "smooth",
-			});
-		},
-		[count],
-	);
-
-	useEffect(() => {
-		const track = trackRef.current;
-		if (!track) return;
-		const onScroll = () => setActive(Math.round(track.scrollLeft / Math.max(track.clientWidth, 1)));
-		track.addEventListener("scroll", onScroll, { passive: true });
-		return () => track.removeEventListener("scroll", onScroll);
+	const update = useCallback(() => {
+		const element = track.current;
+		if (!element) return;
+		setCanPrev(element.scrollLeft > 4);
+		setCanNext(element.scrollLeft + element.clientWidth < element.scrollWidth - 4);
 	}, []);
 
 	useEffect(() => {
-		if (!autoplay || count < 2 || window.matchMedia("(prefers-reduced-motion: reduce)").matches)
-			return;
-		const timer = setInterval(() => goTo(active + 1), AUTOPLAY_MS);
-		return () => clearInterval(timer);
-	}, [autoplay, active, count, goTo]);
+		const element = track.current;
+		if (!element) return;
+		update();
+		const observer = new ResizeObserver(update);
+		observer.observe(element);
+		element.addEventListener("scroll", update, { passive: true });
+		return () => {
+			observer.disconnect();
+			element.removeEventListener("scroll", update);
+		};
+	}, [update]);
 
-	if (count === 0) return null;
+	const scrollByCard = (direction: 1 | -1) => {
+		const element = track.current;
+		const card = element?.querySelector("li");
+		if (!element || !card) return;
+		const gap = Number.parseFloat(getComputedStyle(element).columnGap) || 0;
+		const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+		element.scrollBy({
+			left: direction * (card.clientWidth + gap),
+			behavior: reduce ? "auto" : "smooth",
+		});
+	};
+
+	const showArrows = canPrev || canNext;
 
 	return (
-		<section
-			aria-roledescription="carousel"
-			aria-label="Öne çıkanlar"
-			className="relative mb-16 sm:mb-24"
-			onPointerDown={() => setAutoplay(false)}
-			onFocusCapture={() => setAutoplay(false)}
-			onMouseEnter={() => setAutoplay(false)}
-		>
-			<div className="console holo-edge relative overflow-hidden rounded-[2rem] shadow-[0_40px_120px_-40px_rgb(23_26_21/0.7)] sm:rounded-[2.5rem]">
-				<div
-					ref={trackRef}
-					className="no-scrollbar relative z-[2] flex snap-x snap-mandatory overflow-x-auto overflow-y-hidden"
+		<section aria-labelledby="hero-title" className="pt-6 pb-12 sm:pt-12 sm:pb-16">
+			<div className="mx-auto flex max-w-3xl flex-col items-center gap-4 text-center">
+				<h1
+					id="hero-title"
+					className="font-display text-[clamp(2.2rem,5.5vw,3.75rem)] leading-[1.05] font-extrabold tracking-[-0.035em] text-balance"
 				>
-					{slides.map((slide, index) => (
-						<div
-							key={slide.id}
-							className="w-full shrink-0 snap-start"
-							aria-hidden={index !== active}
-							inert={index !== active}
-						>
-							<div className="grid min-h-[640px] lg:min-h-[600px] lg:grid-cols-[1.1fr_0.9fr]">
-								<div className="flex flex-col justify-between p-6 sm:p-10 lg:p-14">
-									<div className="flex items-center justify-between gap-4">
-										<p className="inline-flex items-center gap-2 rounded-full border border-white/12 bg-white/[0.04] px-3 py-1.5 font-mono text-[0.58rem] tracking-[0.2em] text-[#c9f66f] uppercase backdrop-blur">
-											<span className="signal-dot" /> Yeni nesil öğrenme · 2027
-										</p>
-										<span className="font-mono text-[0.6rem] tracking-[0.2em] text-white/45">
-											{String(index + 1).padStart(2, "0")} — {String(count).padStart(2, "0")}
-										</span>
-									</div>
-
-									<m.div
-										variants={copyContainer}
-										initial={index === 0 && !isNavigation ? false : "hidden"}
-										animate={active === index ? "shown" : "hidden"}
-										className="py-10"
-									>
-										{index === 0 ? (
-											<m.h1
-												variants={copyLine}
-												className="font-display text-holo-console max-w-[14ch] text-[clamp(1.85rem,5.2vw,4.9rem)] leading-[1.02] font-semibold tracking-[-0.05em] text-balance [overflow-wrap:anywhere] hyphens-auto"
-											>
-												{slide.baslik}
-											</m.h1>
-										) : (
-											<m.h2
-												variants={copyLine}
-												className="font-display text-holo-console max-w-[14ch] text-[clamp(1.85rem,5.2vw,4.9rem)] leading-[1.02] font-semibold tracking-[-0.05em] text-balance [overflow-wrap:anywhere] hyphens-auto"
-											>
-												{slide.baslik}
-											</m.h2>
-										)}
-										{slide.altMetin && (
-											<m.p
-												variants={copyLine}
-												className="mt-6 max-w-lg text-base leading-relaxed text-pretty text-white/60 sm:text-lg"
-											>
-												{slide.altMetin}
-											</m.p>
-										)}
-										{slide.link && slide.butonYazisi && (
-											<m.div variants={copyLine} className="mt-9 flex flex-wrap items-center gap-4">
-												<Button asChild size="lg" variant="glow" className="group">
-													<Link href={slide.link}>
-														{slide.butonYazisi}
-														<ArrowRight
-															className="transition-transform group-hover:translate-x-1"
-															aria-hidden="true"
-														/>
-													</Link>
-												</Button>
-												<span className="font-mono text-[0.58rem] tracking-[0.18em] text-white/40 uppercase">
-													Kayıt gerekmez · Ücretsiz
-												</span>
-											</m.div>
-										)}
-									</m.div>
-
-									<div className="grid grid-cols-3 gap-3 border-t border-white/10 pt-5">
-										{[
-											{ k: "Deneme", v: "Anında net" },
-											{ k: "Analiz", v: "Konu konu" },
-											{ k: "Ders", v: "Kendi hızında" },
-										].map((stat) => (
-											<div key={stat.k}>
-												<p className="font-mono text-[0.52rem] tracking-[0.18em] text-white/40 uppercase">
-													{stat.k}
-												</p>
-												<p className="mt-1 text-sm font-semibold text-white/85">{stat.v}</p>
-											</div>
-										))}
-									</div>
-								</div>
-
-								<div className="relative min-h-[380px] overflow-hidden border-t border-white/10 lg:min-h-0 lg:border-t-0 lg:border-l">
-									{slide.gorselUrl ? (
-										<>
-											<Image
-												src={slide.gorselUrl}
-												alt=""
-												fill
-												sizes="(min-width: 1024px) 45vw, 100vw"
-												className="object-cover"
-												onError={(event) => {
-													event.currentTarget.src = "/placeholder.svg";
-												}}
-												preload={index === 0}
-											/>
-											<div className="absolute inset-0 bg-gradient-to-t from-[#171a15]/80 via-transparent to-[#171a15]/20" />
-											<div className="hud-corners absolute inset-0" aria-hidden="true" />
-											<div className="scanline motion-reduce:hidden" aria-hidden="true" />
-											<div className="glass-dark absolute right-5 bottom-5 rounded-full px-3 py-1.5 font-mono text-[0.56rem] tracking-[0.18em] text-[#c9f66f] uppercase">
-												KetaLearn / Spotlight
-											</div>
-										</>
-									) : (
-										<LearningOrbit />
-									)}
-								</div>
-							</div>
-						</div>
-					))}
-				</div>
+					Bugün ne yapmak istersin?
+				</h1>
+				<p className="text-muted-foreground text-lg text-balance">
+					5–12. sınıf için ücretsiz dersler ve denemeler. Kayıt gerekmez.
+				</p>
+				<SiteSearch
+					id="hero-search"
+					size="lg"
+					placeholder="Bir konu ara: üslü ifadeler, fotosentez…"
+					className="mt-2 w-full max-w-2xl"
+				/>
 			</div>
 
-			{count > 1 && (
-				<div className="mt-5 flex items-center justify-between gap-4 px-1">
-					<div className="flex flex-1 items-center gap-2" aria-hidden="true">
-						{slides.map((slide, index) => (
-							<div
-								key={slide.id}
-								className="bg-foreground/10 h-1 max-w-24 flex-1 overflow-hidden rounded-full"
-							>
-								<m.div
-									className="from-electric to-lime h-full origin-left rounded-full bg-gradient-to-r"
-									initial={{ scaleX: 0 }}
-									animate={{ scaleX: active === index ? 1 : index < active ? 1 : 0 }}
-									transition={{
-										duration: active === index && autoplay ? AUTOPLAY_MS / 1000 : 0.35,
-										ease: "linear",
-									}}
-								/>
-							</div>
-						))}
-					</div>
-					<div className="flex items-center gap-1.5">
+			<div className="relative mt-10 sm:mt-12">
+				<ul
+					ref={track}
+					aria-label="Öne çıkanlar"
+					className="no-scrollbar -mx-4 flex snap-x snap-mandatory gap-5 overflow-x-auto scroll-smooth px-4 pt-1 pb-4 motion-reduce:scroll-auto sm:-mx-6 sm:px-6 lg:mx-0 lg:px-0"
+				>
+					{slides.map((slide, index) => (
+						<li
+							key={slide.id}
+							className="w-[85%] shrink-0 snap-start sm:w-[calc((100%-1.25rem)/2)] lg:w-[calc((100%-2.5rem)/3)]"
+						>
+							<SlideCard slide={slide} index={index} />
+						</li>
+					))}
+				</ul>
+
+				{showArrows ? (
+					<div className="mt-2 hidden justify-end gap-2 sm:flex">
 						<button
 							type="button"
-							onClick={() => goTo(active - 1)}
-							aria-label="Önceki slayt"
-							className="glass hover:border-electric/50 flex size-11 items-center justify-center rounded-full transition-colors"
+							onClick={() => scrollByCard(-1)}
+							disabled={!canPrev}
+							aria-label="Önceki"
+							className="bg-card hover:border-primary flex size-11 items-center justify-center rounded-full border transition-colors disabled:opacity-40"
 						>
-							<ChevronLeft className="size-4" />
+							<ChevronLeft className="size-5" aria-hidden="true" />
 						</button>
-						{slides.map((slide, index) => (
-							<button
-								key={slide.id}
-								type="button"
-								onClick={() => goTo(index)}
-								aria-label={`${index + 1}. slayt`}
-								aria-current={index === active}
-								className={cn(
-									"flex size-11 items-center justify-center rounded-full font-mono text-[0.65rem] transition-colors",
-									index === active
-										? "bg-primary text-primary-foreground"
-										: "text-muted-foreground hover:text-foreground",
-								)}
-							>
-								{String(index + 1).padStart(2, "0")}
-							</button>
-						))}
 						<button
 							type="button"
-							onClick={() => goTo(active + 1)}
-							aria-label="Sonraki slayt"
-							className="glass hover:border-electric/50 flex size-11 items-center justify-center rounded-full transition-colors"
+							onClick={() => scrollByCard(1)}
+							disabled={!canNext}
+							aria-label="Sonraki"
+							className="bg-card hover:border-primary flex size-11 items-center justify-center rounded-full border transition-colors disabled:opacity-40"
 						>
-							<ChevronRight className="size-4" />
+							<ChevronRight className="size-5" aria-hidden="true" />
 						</button>
 					</div>
-				</div>
-			)}
+				) : null}
+			</div>
 		</section>
 	);
 }

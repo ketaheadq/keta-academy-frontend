@@ -73,7 +73,7 @@ export default async function SubjectPage(props: Readonly<{ params: Promise<{ sl
 				description={`${subject.title} dersinde başarı elde et. Konu anlatımlarını sırayla izle, quizlerle öğrendiklerini pekiştir.`}
 				actions={
 					IconComponent ? (
-						<div className="bg-accent flex size-16 items-center justify-center rounded-2xl text-[#171a15]">
+						<div className="bg-accent text-ink flex size-16 items-center justify-center rounded-2xl">
 							<IconComponent className="size-7" aria-hidden="true" />
 						</div>
 					) : undefined

@@ -11,7 +11,7 @@ export function DenemeCard({ deneme }: Readonly<{ deneme: DenemeSummary }>) {
 					<Badge>{SINAV_TURU_LABEL[deneme.sinavTuru]}</Badge>
 					{deneme.sinif && <Badge variant="secondary">{deneme.sinif.title}</Badge>}
 				</div>
-				<span className="bg-foreground/[0.06] text-muted-foreground group-hover:bg-lime group-hover:text-ink flex size-9 shrink-0 items-center justify-center rounded-full transition-[background-color,color,box-shadow] group-hover:shadow-[0_0_24px_-4px_rgb(201_246_111/0.8)]">
+				<span className="bg-foreground/[0.06] text-muted-foreground group-hover:bg-lime group-hover:text-ink flex size-9 shrink-0 items-center justify-center rounded-full transition-[background-color,color,box-shadow] group-hover:shadow-[0_0_24px_-4px_rgb(245_165_36/0.8)]">
 					<ArrowUpRight
 						className="size-4 transition-transform group-hover:rotate-45"
 						aria-hidden="true"

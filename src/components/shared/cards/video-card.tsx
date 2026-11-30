@@ -25,7 +25,7 @@ export default function VideoCard({ video }: Readonly<VideoCardProps>) {
 	return (
 		<Card className="group h-full gap-0 overflow-hidden py-0">
 			<CardContent className="p-0">
-				<div className="relative aspect-video overflow-hidden bg-[#171a15]">
+				<div className="bg-ink relative aspect-video overflow-hidden">
 					<Image
 						src={thumbnailUrl}
 						alt={video.title}
@@ -37,7 +37,7 @@ export default function VideoCard({ video }: Readonly<VideoCardProps>) {
 						}}
 					/>
 					<span className="absolute inset-0 flex items-center justify-center">
-						<span className="flex size-14 items-center justify-center rounded-full bg-[#c9f66f] text-[#171a15] shadow-xl transition-transform duration-300 group-hover:scale-110">
+						<span className="bg-lime text-ink flex size-14 items-center justify-center rounded-full shadow-xl transition-transform duration-300 group-hover:scale-110">
 							<Play className="ml-0.5 size-5 fill-current" />
 						</span>
 					</span>

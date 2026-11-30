@@ -64,5 +64,8 @@ export function useTheme() {
 }
 
 export function ThemeScript() {
-	return <script dangerouslySetInnerHTML={{ __html: THEME_SCRIPT }} />;
+	// Some browser extensions rewrite inline <script> tags in <head> before React
+	// hydrates (adding a src, emptying the body). The script has already run by then,
+	// so the mismatch is harmless; tell React not to report it.
+	return <script suppressHydrationWarning dangerouslySetInnerHTML={{ __html: THEME_SCRIPT }} />;
 }

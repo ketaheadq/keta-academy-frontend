@@ -194,7 +194,7 @@ export default function TutoringContent({
 					<div className="grid gap-3 sm:grid-cols-[1fr_220px]">
 						<div className="relative min-w-0">
 							<Search
-								className="text-muted-foreground absolute top-1/2 left-3.5 size-4 -translate-y-1/2"
+								className="text-muted-foreground pointer-events-none absolute top-1/2 left-3.5 z-10 size-4 -translate-y-1/2"
 								aria-hidden="true"
 							/>
 							<Input

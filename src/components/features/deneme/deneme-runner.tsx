@@ -623,11 +623,11 @@ function ResultStat({
 			}}
 			className={cn(
 				"rounded-xl p-4 text-center",
-				highlight ? "bg-accent text-[#171a15]" : "bg-secondary",
+				highlight ? "bg-accent text-ink" : "bg-secondary",
 			)}
 		>
 			<div className="text-3xl font-bold">{value}</div>
-			<div className={cn("text-sm", highlight ? "text-[#171a15]/65" : "text-muted-foreground")}>
+			<div className={cn("text-sm", highlight ? "text-ink/65" : "text-muted-foreground")}>
 				{label}
 			</div>
 		</m.div>

@@ -38,7 +38,7 @@ export default async function SayfalarPage() {
 								</p>
 								<h2 className="mt-2 text-2xl font-semibold tracking-[-0.04em]">{category.title}</h2>
 							</div>
-							<span className="bg-accent flex size-9 items-center justify-center rounded-full text-[#171a15]">
+							<span className="bg-accent text-ink flex size-9 items-center justify-center rounded-full">
 								<ArrowUpRight className="size-4" aria-hidden="true" />
 							</span>
 						</div>

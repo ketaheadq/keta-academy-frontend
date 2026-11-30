@@ -52,14 +52,14 @@ export function HomeVeliler() {
 		>
 			<div
 				aria-hidden="true"
-				className="pointer-events-none absolute -top-32 -left-24 size-[28rem] rounded-full bg-[radial-gradient(circle,rgb(101_88_245/0.55),transparent_70%)] blur-3xl"
+				className="pointer-events-none absolute -top-32 -left-24 size-[28rem] rounded-full bg-[radial-gradient(circle,rgb(41_82_227/0.55),transparent_70%)] blur-3xl"
 			/>
 			<div className="pointer-events-none absolute top-8 right-8 hidden font-mono text-[0.58rem] tracking-[0.22em] text-white/45 uppercase lg:block">
 				Veli modu · 03
 			</div>
 			<div className="relative grid items-center gap-10 lg:grid-cols-[0.95fr_1.05fr] lg:gap-16">
 				<Reveal>
-					<p className="inline-flex items-center gap-2 rounded-full border border-white/12 bg-white/[0.05] px-3 py-1.5 font-mono text-[0.58rem] tracking-[0.2em] text-[#c9f66f] uppercase">
+					<p className="inline-flex items-center gap-2 rounded-full border border-white/12 bg-white/[0.05] px-3 py-1.5 font-mono text-[0.58rem] tracking-[0.2em] text-[#8FA8FF] uppercase">
 						<span className="signal-dot" /> Sonuçlar, tahmin değil
 					</p>
 					<h2
@@ -80,7 +80,7 @@ export function HomeVeliler() {
 							asChild
 							size="lg"
 							variant="outline"
-							className="border-white/15 bg-white/[0.04] text-white shadow-none hover:border-[#a69dff]/60 hover:text-white"
+							className="border-white/15 bg-white/[0.04] text-white shadow-none hover:border-[#8FA8FF]/60 hover:text-white"
 						>
 							<Link href="/ozel-ders">
 								<MessageCircle aria-hidden="true" /> Birlikte değerlendirelim
@@ -104,9 +104,15 @@ export function HomeVeliler() {
 								Konu bazlı başarı
 							</p>
 						</div>
-						<span className="flex size-10 items-center justify-center rounded-2xl bg-[#6558f5] text-white shadow-[0_0_30px_-6px_#6558f5]">
+						<a
+							href="/ornek-deneme-raporu.pdf"
+							target="_blank"
+							rel="noopener noreferrer"
+							aria-label="Örnek PDF raporunu aç (yeni sekmede açılır)"
+							className="bg-primary text-primary-foreground hover:bg-primary/90 flex size-11 items-center justify-center rounded-2xl transition-colors"
+						>
 							<ArrowUpRight className="size-5" aria-hidden="true" />
-						</span>
+						</a>
 					</figcaption>
 					<ul className="mt-6 space-y-5">
 						{sample.map((konu) => (
@@ -119,9 +125,9 @@ export function HomeVeliler() {
 									value={konu.oran}
 									className={
 										konu.oran >= 75
-											? "bg-[#c9f66f] shadow-[0_0_14px_#c9f66f]"
+											? "bg-lime shadow-[0_0_14px_#F5A524]"
 											: konu.oran >= 50
-												? "bg-[#a69dff] shadow-[0_0_14px_#a69dff]"
+												? "bg-[#8FA8FF] shadow-[0_0_14px_#8FA8FF]"
 												: "bg-[#ff795b] shadow-[0_0_14px_#ff795b]"
 									}
 								/>
@@ -129,7 +135,7 @@ export function HomeVeliler() {
 						))}
 					</ul>
 					<div className="mt-7 rounded-2xl border border-white/10 bg-white/[0.04] p-4 text-sm leading-relaxed text-white/75">
-						<span className="mb-1 block font-mono text-[0.52rem] tracking-[0.18em] text-[#c9f66f] uppercase">
+						<span className="mb-1 block font-mono text-[0.52rem] tracking-[0.18em] text-[#8FA8FF] uppercase">
 							Öğretmen notu
 						</span>
 						“Önce kareköklü ifadelere odaklanalım. Ardından sadeleştirme videosunu birlikte
@@ -139,7 +145,7 @@ export function HomeVeliler() {
 						href="/ornek-deneme-raporu.pdf"
 						target="_blank"
 						rel="noopener noreferrer"
-						className="mt-5 inline-flex items-center gap-2 text-sm font-semibold text-[#c9f66f] hover:underline"
+						className="mt-5 inline-flex items-center gap-2 text-sm font-semibold text-[#8FA8FF] hover:underline"
 					>
 						Örnek PDF raporu inceleyin <ArrowUpRight className="size-4" aria-hidden="true" />
 					</a>

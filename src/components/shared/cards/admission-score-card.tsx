@@ -26,7 +26,7 @@ export default function AdmissionScoreCard({
 			<CardContent className="p-0">
 				<div className="console relative p-5">
 					<div className="flex items-start justify-between gap-4">
-						<span className="flex size-11 items-center justify-center rounded-xl bg-[#c9f66f] text-[#171a15]">
+						<span className="bg-lime text-ink flex size-11 items-center justify-center rounded-xl">
 							<Award className="size-5" />
 						</span>
 						{admissionScore.isPopular && (

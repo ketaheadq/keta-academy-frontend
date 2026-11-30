@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" role="img" aria-labelledby="title">
   <title id="title">KetaLearn</title>
-  <rect width="512" height="512" rx="132" fill="#c9f66f"/>
-  <path d="M128 112h80v116l112-116h104L296 244l136 156H320L208 272v128h-80V112Z" fill="#171a15"/>
-  <circle cx="400" cy="112" r="30" fill="#171a15"/>
+  <rect width="512" height="512" rx="128" fill="#2952E3"/>
+  <path d="M136 112h80v116l112-116h104L304 244l136 156H328L216 272v128h-80V112Z" fill="#FFFFFF"/>
+  <circle cx="404" cy="110" r="44" fill="#F5A524" stroke="#2952E3" stroke-width="18"/>
 </svg>
