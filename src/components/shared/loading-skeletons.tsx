@@ -125,7 +125,7 @@ export function PageLoadingSkeleton() {
 export function HomeLoadingSkeleton() {
 	return (
 		<LoadingRegion label="Ana sayfa yükleniyor" className="space-y-10">
-			<div className="relative overflow-hidden rounded-[1.75rem] border bg-[#171a15] p-6 sm:p-10">
+			<div className="console relative overflow-hidden rounded-[2rem] p-6 sm:rounded-[2.5rem] sm:p-10">
 				<div className="max-w-xl space-y-5">
 					<Skeleton className="h-4 w-32 bg-white/15" />
 					<Skeleton className="h-10 w-4/5 bg-white/15 sm:h-14" />

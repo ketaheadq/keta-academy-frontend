@@ -24,7 +24,7 @@ export default function AdmissionScoreCard({
 	return (
 		<Card className="group h-full gap-0 overflow-hidden py-0">
 			<CardContent className="p-0">
-				<div className="relative bg-[#171a15] p-5 text-[#f7f9f2]">
+				<div className="console relative p-5">
 					<div className="flex items-start justify-between gap-4">
 						<span className="flex size-11 items-center justify-center rounded-xl bg-[#c9f66f] text-[#171a15]">
 							<Award className="size-5" />

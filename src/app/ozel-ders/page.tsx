@@ -112,11 +112,7 @@ export default async function TutoringPage() {
 						Öğretmeninizi seçin, ücretsiz deneme dersinizi planlayın ve farkı yaşayın.
 					</p>
 					<div className="mt-8 flex flex-col gap-3 sm:flex-row">
-						<Button
-							asChild
-							size="lg"
-							className="bg-accent text-accent-foreground hover:bg-accent/90 w-full shadow-[0_3px_0_var(--color-sidebar-border)] sm:w-auto"
-						>
+						<Button asChild size="lg" variant="glow" className="w-full sm:w-auto">
 							<a href={`#${tutorsId}`}>
 								Hemen Başla
 								<ArrowRight className="size-4" aria-hidden="true" />
@@ -231,11 +227,7 @@ export default async function TutoringPage() {
 								Öğretmeninizi seçin, ücretsiz deneme dersinizi planlayın ve farkı yaşayın.
 							</p>
 						</div>
-						<Button
-							asChild
-							size="lg"
-							className="bg-accent text-accent-foreground hover:bg-accent/90 w-full shrink-0 shadow-[0_3px_0_var(--color-sidebar-border)] sm:w-auto"
-						>
+						<Button asChild size="lg" variant="glow" className="w-full shrink-0 sm:w-auto">
 							<a href={`#${tutorsId}`}>
 								Öğretmenleri Gör
 								<ArrowRight className="size-4" aria-hidden="true" />

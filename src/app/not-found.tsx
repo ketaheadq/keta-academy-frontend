@@ -1,9 +1,15 @@
 import { ArrowLeft } from "lucide-react";
+import type { Metadata } from "next";
 import Link from "next/link";
 import BackButton from "@/components/ui/back-button";
 import { BrandMark } from "@/components/ui/brand-mark";
 import { Button } from "@/components/ui/button";
 import Client404Tracker from "@/components/ui/client-404-tracker";
+
+export const metadata: Metadata = {
+	title: "Sayfa bulunamadı | KetaLearn",
+	robots: { index: false },
+};
 
 export default function NotFound() {
 	return (

@@ -35,7 +35,10 @@ export function MeterBar({
 		: { "aria-hidden": true as const };
 
 	return (
-		<div className="bg-secondary h-2 w-full overflow-hidden rounded-full" {...semantics}>
+		<div
+			className="h-2 w-full overflow-hidden rounded-full bg-[color-mix(in_srgb,currentColor_12%,transparent)]"
+			{...semantics}
+		>
 			<m.div
 				className={cn("h-full origin-left rounded-full", className)}
 				style={{ width: `${clamped}%` }}

@@ -1,22 +1,27 @@
-"use client";
+import type { CSSProperties } from "react";
+import { cn } from "@/lib/utils";
 
-import type { Variants } from "motion/react";
-import { m } from "motion/react";
-import { type RevealVariant, revealShown, revealVariants } from "@/lib/motion";
+/**
+ * Scroll reveals driven entirely by CSS (`animation-timeline: view()`, see
+ * globals.css `.reveal`).
+ *
+ * Content is fully visible in the server HTML and stays visible where scroll
+ * timelines are unsupported, motion is reduced, or JS never loads. Nothing
+ * here hydrates, so a reveal can never hide the LCP element or flash content
+ * out and back in when React takes over. Elements already on screen at load
+ * sit at the end of their range, so they render settled instead of animating.
+ */
 
-const stagger = (gap: number): Variants => ({
-	hidden: {},
-	shown: { transition: { staggerChildren: gap } },
-});
+export type RevealVariant = "up" | "fade" | "scale";
 
 type RevealProps = {
 	children: React.ReactNode;
 	className?: string;
 	/** "up" for sections and cards, "fade" for text or images that would drift. */
 	variant?: RevealVariant;
-	/** Seconds. Use `<RevealGroup>` for grids instead of hand-tuning this. */
+	/** Seconds in the old time-based API; now shifts the scroll range a little later. */
 	delay?: number;
-	/** Fraction of the element that must be visible before it plays. */
+	/** Kept for API compatibility: how much of the element must enter before it settles. */
 	amount?: number;
 	/** Keeps semantic markup intact — a section should not become a div just to animate. */
 	as?: "div" | "section" | "article" | "li" | "aside" | "figure";
@@ -25,38 +30,24 @@ type RevealProps = {
 	labelledBy?: string;
 };
 
-/**
- * Plays once as the element scrolls into view.
- *
- * Children arrive through a slot, so a server component rendered inside stays
- * server-rendered: only this wrapper costs client JS, and the animated markup
- * itself never reaches the browser bundle. `once: true` also disconnects the
- * IntersectionObserver as soon as the element has played.
- */
 export function Reveal({
 	children,
 	className,
 	variant = "up",
 	delay = 0,
-	amount = 0.2,
-	as = "div",
+	as: Tag = "div",
 	id,
 	labelledBy,
 }: Readonly<RevealProps>) {
-	const Tag = m[as];
+	const style = delay
+		? ({ "--reveal-shift": `${Math.min(delay * 40, 20)}%` } as CSSProperties)
+		: undefined;
 	return (
 		<Tag
 			id={id}
 			aria-labelledby={labelledBy}
-			className={className}
-			variants={{
-				hidden: revealVariants[variant].hidden,
-				shown: (d: number) => revealShown(variant, d),
-			}}
-			custom={delay}
-			initial="hidden"
-			whileInView="shown"
-			viewport={{ once: true, amount }}
+			className={cn("reveal", `reveal-${variant}`, className)}
+			style={style}
 		>
 			{children}
 		</Tag>
@@ -64,32 +55,20 @@ export function Reveal({
 }
 
 /**
- * Staggers its `RevealItem` children as one gesture, so a grid of twelve cards
- * reads as a single arrival instead of twelve independent ones.
+ * Staggers its `RevealItem` children: each successive item settles a little
+ * further into the scroll, so a row of cards arrives left to right.
  */
 export function RevealGroup({
 	children,
 	className,
-	gap = 0.06,
-	amount = 0.1,
 }: Readonly<{
 	children: React.ReactNode;
 	className?: string;
-	/** Seconds between each item starting. */
+	/** Kept for API compatibility; stagger is set in CSS. */
 	gap?: number;
 	amount?: number;
 }>) {
-	return (
-		<m.div
-			className={className}
-			variants={stagger(gap)}
-			initial="hidden"
-			whileInView="shown"
-			viewport={{ once: true, amount }}
-		>
-			{children}
-		</m.div>
-	);
+	return <div className={cn("reveal-group", className)}>{children}</div>;
 }
 
 /** One staggered cell. Must be a direct child of `RevealGroup` to inherit timing. */
@@ -98,9 +77,5 @@ export function RevealItem({
 	className,
 	variant = "up",
 }: Readonly<{ children: React.ReactNode; className?: string; variant?: RevealVariant }>) {
-	return (
-		<m.div className={className} variants={revealVariants[variant]}>
-			{children}
-		</m.div>
-	);
+	return <div className={cn("reveal", `reveal-${variant}`, className)}>{children}</div>;
 }

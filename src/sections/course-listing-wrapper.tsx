@@ -1,11 +1,11 @@
 "use client";
 
 import CourseCard from "@/components/shared/cards/course-card";
-import type { StrapiCourse } from "@/lib/strapi";
+import type { CourseCardData } from "@/lib/course-card";
 import DynamicListing from "./dynamic-listing";
 
 interface ListCoursesProps {
-	courses: StrapiCourse[];
+	courses: CourseCardData[];
 	title: React.ReactNode;
 }
 

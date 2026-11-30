@@ -2,10 +2,10 @@
 
 import CourseCard from "@/components/shared/cards/course-card";
 import { useCourseProgress } from "@/components/shared/course-progress-provider";
-import type { StrapiCourse } from "@/lib/strapi";
+import type { CourseCardData } from "@/lib/course-card";
 import DynamicContinue from "./continue";
 
-export default function Continue({ courses }: Readonly<{ courses: StrapiCourse[] }>) {
+export default function Continue({ courses }: Readonly<{ courses: CourseCardData[] }>) {
 	const progressByCourse = useCourseProgress();
 	if (!progressByCourse) return null;
 

@@ -1,4 +1,4 @@
-import type { TargetAndTransition, Transition, Variants } from "motion/react";
+import type { Transition, Variants } from "motion/react";
 
 /**
  * Animation tokens shared by every animated surface.
@@ -41,29 +41,6 @@ export const scaleIn: Variants = {
 	initial: { opacity: 0, scale: 0.97 },
 	animate: { opacity: 1, scale: 1, transition: enter },
 	exit: { opacity: 0, scale: 0.98, transition: exit },
-};
-
-/**
- * Scroll-reveal labels shared by `Reveal`, `RevealGroup` and `RevealItem`.
- * Kept on `hidden`/`shown` so a group can hand its stagger timing straight to
- * its children without re-declaring motion per site.
- */
-export type RevealVariant = "up" | "fade" | "scale";
-
-export const revealVariants: Record<RevealVariant, Variants> = {
-	up: { hidden: fadeInUp.initial, shown: fadeInUp.animate },
-	fade: { hidden: fadeIn.initial, shown: fadeIn.animate },
-	scale: { hidden: scaleIn.initial, shown: scaleIn.animate },
-};
-
-/**
- * A `shown` label that also carries a per-element delay. Motion resolves dynamic
- * variants against the `custom` prop, which is how `Reveal` accepts `delay`
- * without abandoning the shared tokens above.
- */
-export const revealShown = (variant: RevealVariant, delay: number) => {
-	const target = revealVariants[variant].shown as TargetAndTransition;
-	return { ...target, transition: { ...target.transition, delay } };
 };
 
 /** Floating panel anchored above (dropdown) — grows from its trigger. */

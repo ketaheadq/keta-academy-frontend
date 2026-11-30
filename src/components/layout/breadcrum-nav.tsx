@@ -13,6 +13,7 @@ import {
 	BreadcrumbPage,
 	BreadcrumbSeparator,
 } from "@/components/ui/breadcrumb";
+import { useIsClientNavigation } from "@/hooks/useIsClientNavigation";
 import { DURATION, EASE_OUT } from "@/lib/motion";
 import { cn } from "@/lib/utils";
 
@@ -43,12 +44,13 @@ const crumbVariants: Variants = {
 };
 
 export function BreadcrumbNav({ breadcrumbs }: Readonly<BreadcrumbNavProps>) {
+	const isNavigation = useIsClientNavigation();
 	return (
 		<div className="border-border bg-muted/35 relative mb-7 border-y">
 			<m.div
 				className="mx-auto flex min-h-12 w-full items-center px-1 py-2"
 				variants={containerVariants}
-				initial="hidden"
+				initial={isNavigation ? "hidden" : false}
 				animate="shown"
 			>
 				<Breadcrumb className="w-full min-w-0">

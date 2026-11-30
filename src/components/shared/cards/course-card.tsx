@@ -8,22 +8,26 @@ import { useCourseProgress } from "@/components/shared/course-progress-provider"
 import { Badge } from "@/components/ui/badge";
 import { buttonVariants } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import type { CourseCardData } from "@/lib/course-card";
 import { getCourseIcon } from "@/lib/icons";
-import type { StrapiCourse } from "@/lib/strapi";
 import { useJWT } from "@/stores/auth-store";
 
 interface CourseCardProps {
-	course: StrapiCourse;
+	course: CourseCardData;
 	title?: React.ReactNode;
+	/**
+	 * Position in its grid. The first row is above the fold, so it loads eagerly,
+	 * and the first image is usually the page's LCP element.
+	 */
+	index?: number;
 }
 
-export default function CourseCard({ course, title }: Readonly<CourseCardProps>) {
+export default function CourseCard({ course, title, index }: Readonly<CourseCardProps>) {
 	const jwt = useJWT();
 	const progressByCourse = useCourseProgress();
 	const progress = progressByCourse?.get(course.id) ?? 0;
 	const isComplete = progress === 100;
-	const cover = course.thumbnail?.url ? course.thumbnail : course.image?.url ? course.image : null;
-	const CourseIcon = getCourseIcon(course.icon?.name ?? "");
+	const CourseIcon = getCourseIcon(course.iconName ?? "");
 	const buttonText = isComplete
 		? "Bitti"
 		: progress > 0
@@ -35,12 +39,14 @@ export default function CourseCard({ course, title }: Readonly<CourseCardProps>)
 	return (
 		<Card className="group h-full gap-0 overflow-hidden pt-0">
 			<div className="bg-secondary relative aspect-[16/9] w-full overflow-hidden">
-				{cover ? (
+				{course.cover ? (
 					<Image
-						src={cover.url}
+						src={course.cover}
 						alt={course.title}
 						fill
 						sizes="(min-width: 1024px) 33vw, (min-width: 640px) 50vw, 100vw"
+						loading={index !== undefined && index < 3 ? "eager" : "lazy"}
+						fetchPriority={index === 0 ? "high" : "auto"}
 						className="object-cover transition-transform duration-500 group-hover:scale-[1.04]"
 					/>
 				) : (
@@ -79,7 +85,7 @@ export default function CourseCard({ course, title }: Readonly<CourseCardProps>)
 					</span>
 					<span className="flex items-center gap-1.5">
 						<BookOpen className="size-3.5" />
-						{course.course_lessons?.length || 0} ders
+						{course.lessonCount} ders
 					</span>
 				</div>
 				{progress > 0 && (

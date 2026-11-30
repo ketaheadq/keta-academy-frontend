@@ -3,6 +3,11 @@
 @custom-variant dark (&:where(.dark, .dark *));
 
 @theme {
+	/* Brand palette (unchanged): ink, lime, electric violet, coral on sage neutrals. */
+	--color-ink: #171a15;
+	--color-bone: #f7f9f2;
+	--color-lime: #c9f66f;
+
 	--color-primary: #171a15;
 	--color-primary-foreground: #f7f9f2;
 	--color-accent: #c9f66f;
@@ -13,7 +18,8 @@
 	--color-background: #f3f4ee;
 	--color-background-foreground: #171a15;
 	--color-foreground: #171a15;
-	--color-card: #fcfdf8;
+	/* Cards are slightly translucent so the ambient aurora reads through every surface. */
+	--color-card: rgb(252 253 248 / 0.8);
 	--color-card-foreground: #22261f;
 	--color-popover: #fcfdf8;
 	--color-popover-foreground: #171a15;
@@ -25,7 +31,7 @@
 	--color-destructive-foreground: #ffffff;
 	--color-border: #cfd5c7;
 	--color-input: #c7cebf;
-	--color-ring: #171a15;
+	--color-ring: #6558f5;
 
 	--color-chart-1: #171a15;
 	--color-chart-2: #c9f66f;
@@ -43,16 +49,42 @@
 	--color-sidebar-ring: #c9f66f;
 
 	--font-sans: var(--font-manrope);
+	--font-display: var(--font-unbounded);
 	--font-mono: var(--font-plex-mono);
 
-	--radius-sm: 0.25rem;
-	--radius-md: 0.375rem;
-	--radius-lg: 0.625rem;
-	--radius-xl: 0.875rem;
-	--radius-2xl: 1.25rem;
+	--radius-sm: 0.375rem;
+	--radius-md: 0.625rem;
+	--radius-lg: 0.875rem;
+	--radius-xl: 1.125rem;
+	--radius-2xl: 1.5rem;
+	--radius-3xl: 2rem;
 
 	--animate-rise: rise 0.55s cubic-bezier(0.16, 1, 0.3, 1) both;
-	--animate-signal: signal 2.4s ease-in-out infinite;
+	--animate-signal: signal 2.4s cubic-bezier(0.16, 1, 0.3, 1) infinite;
+	--animate-marquee: marquee 38s linear infinite;
+	--animate-orbit: orbit 24s linear infinite;
+	--animate-orbit-reverse: orbit 36s linear infinite reverse;
+	--animate-float: float 7s ease-in-out infinite;
+	--animate-scan: scan 5.5s cubic-bezier(0.65, 0, 0.35, 1) infinite;
+}
+
+/* Effect tokens: tuned per theme so glows read on light and dark alike. */
+:root {
+	--glow-lime: rgb(201 246 111 / 0.42);
+	--glow-electric: rgb(101 88 245 / 0.32);
+	--glow-coral: rgb(255 121 91 / 0.26);
+	--aurora-strength: 0.55;
+	--grid-line: rgb(23 26 21 / 0.06);
+	--surface-glass: rgb(252 253 248 / 0.72);
+	--surface-glass-strong: rgb(252 253 248 / 0.88);
+	--hairline: rgb(23 26 21 / 0.1);
+	--hairline-strong: rgb(23 26 21 / 0.18);
+	--shadow-float: 0 1px 0 rgb(255 255 255 / 0.7) inset, 0 24px 60px -28px rgb(23 26 21 / 0.35);
+	--holo-gradient: linear-gradient(110deg, #171a15 0%, #6558f5 38%, #4f7c3a 62%, #171a15 100%);
+	/* Stops only: the conic-gradient is built where --edge-angle lives, or the angle would be
+	   resolved once here on :root and the hover spin could never move it. */
+	--edge-stops:
+		rgb(101 88 245 / 0.55), rgb(201 246 111 / 0.85), rgb(255 121 91 / 0.5), rgb(101 88 245 / 0.55);
 }
 
 .dark {
@@ -66,7 +98,7 @@
 	--color-background: #11140f;
 	--color-background-foreground: #f3f6ec;
 	--color-foreground: #f3f6ec;
-	--color-card: #191e16;
+	--color-card: rgb(25 30 22 / 0.78);
 	--color-card-foreground: #e5eadf;
 	--color-popover: #20261c;
 	--color-popover-foreground: #f3f6ec;
@@ -94,6 +126,32 @@
 	--color-sidebar-accent-foreground: #f3f6ec;
 	--color-sidebar-border: #38432f;
 	--color-sidebar-ring: #c9f66f;
+
+	--glow-lime: rgb(201 246 111 / 0.3);
+	--glow-electric: rgb(166 157 255 / 0.3);
+	--glow-coral: rgb(255 150 127 / 0.2);
+	--aurora-strength: 1;
+	--grid-line: rgb(243 246 236 / 0.045);
+	--surface-glass: rgb(25 30 22 / 0.62);
+	--surface-glass-strong: rgb(25 30 22 / 0.86);
+	--hairline: rgb(243 246 236 / 0.09);
+	--hairline-strong: rgb(243 246 236 / 0.16);
+	--shadow-float: 0 1px 0 rgb(255 255 255 / 0.06) inset, 0 30px 80px -30px rgb(0 0 0 / 0.75);
+	--holo-gradient: linear-gradient(
+		110deg,
+		#c9f66f 0%,
+		#f3f6ec 30%,
+		#a69dff 60%,
+		#ff967f 82%,
+		#c9f66f 100%
+	);
+}
+
+/* Animatable angle for the rotating holographic edge. */
+@property --edge-angle {
+	syntax: "<angle>";
+	initial-value: 0deg;
+	inherits: false;
 }
 
 @keyframes rise {
@@ -107,15 +165,16 @@
 	}
 }
 
+/* Ring that grows and fades: transform + opacity only, so it runs on the compositor. */
 @keyframes signal {
-	0%,
-	100% {
-		opacity: 1;
-		box-shadow: 0 0 0 0 color-mix(in srgb, var(--color-accent) 45%, transparent);
+	0% {
+		opacity: 0.6;
+		transform: scale(1);
 	}
-	50% {
-		opacity: 0.7;
-		box-shadow: 0 0 0 6px transparent;
+	70%,
+	100% {
+		opacity: 0;
+		transform: scale(2.8);
 	}
 }
 
@@ -129,6 +188,75 @@
 	}
 }
 
+@keyframes marquee {
+	to {
+		transform: translateX(-50%);
+	}
+}
+
+@keyframes orbit {
+	to {
+		transform: rotate(360deg);
+	}
+}
+
+@keyframes float {
+	0%,
+	100% {
+		transform: translateY(0);
+	}
+	50% {
+		transform: translateY(-10px);
+	}
+}
+
+@keyframes scan {
+	0% {
+		transform: translateY(-120%);
+		opacity: 0;
+	}
+	15%,
+	85% {
+		opacity: 1;
+	}
+	100% {
+		transform: translateY(1200%);
+		opacity: 0;
+	}
+}
+
+/* One full turn from the ring's resting angle (210deg), so the loop never jumps. */
+@keyframes edge-spin {
+	from {
+		--edge-angle: 210deg;
+	}
+	to {
+		--edge-angle: 570deg;
+	}
+}
+
+@keyframes aurora-drift {
+	0%,
+	100% {
+		transform: translate3d(0, 0, 0) scale(1);
+	}
+	33% {
+		transform: translate3d(4%, -3%, 0) scale(1.06);
+	}
+	66% {
+		transform: translate3d(-3%, 4%, 0) scale(0.97);
+	}
+}
+
+@keyframes sheen {
+	from {
+		transform: translateX(-130%) skewX(-18deg);
+	}
+	to {
+		transform: translateX(230%) skewX(-18deg);
+	}
+}
+
 @layer base {
 	* {
 		@apply border-border;
@@ -137,6 +265,8 @@
 	html {
 		scroll-behavior: smooth;
 		scrollbar-gutter: stable;
+		background-color: var(--color-background);
+		transition: background-color 300ms ease;
 	}
 
 	html.dark {
@@ -144,7 +274,46 @@
 	}
 
 	body {
-		@apply bg-background text-foreground font-sans antialiased transition-colors duration-300;
+		@apply text-foreground font-sans antialiased;
+		position: relative;
+		isolation: isolate;
+		min-height: 100vh;
+		background: transparent;
+	}
+
+	/* Ambient field: a slow aurora of the three brand accents over a faint lab grid. */
+	body::before {
+		position: fixed;
+		z-index: -2;
+		inset: -20vmax;
+		background:
+			radial-gradient(38vmax 30vmax at 12% 8%, var(--glow-lime), transparent 70%),
+			radial-gradient(42vmax 34vmax at 92% 18%, var(--glow-electric), transparent 70%),
+			radial-gradient(36vmax 28vmax at 70% 96%, var(--glow-coral), transparent 70%);
+		opacity: var(--aurora-strength);
+		filter: blur(20px) saturate(120%);
+		animation: aurora-drift 28s ease-in-out infinite;
+		content: "";
+		pointer-events: none;
+	}
+
+	body::after {
+		position: fixed;
+		z-index: -1;
+		inset: 0;
+		background-image:
+			linear-gradient(var(--grid-line) 1px, transparent 1px),
+			linear-gradient(90deg, var(--grid-line) 1px, transparent 1px);
+		background-size: 56px 56px;
+		mask-image: radial-gradient(ellipse 80% 60% at 50% 0%, black 30%, transparent 80%);
+		content: "";
+		pointer-events: none;
+	}
+
+	h1,
+	h2,
+	h3 {
+		text-wrap: balance;
 	}
 
 	button,
@@ -168,6 +337,21 @@
 	:focus-visible {
 		outline: 2px solid var(--color-ring);
 		outline-offset: 3px;
+	}
+
+	::-webkit-scrollbar {
+		width: 10px;
+		height: 10px;
+	}
+
+	::-webkit-scrollbar-track {
+		background: transparent;
+	}
+
+	::-webkit-scrollbar-thumb {
+		border: 3px solid transparent;
+		border-radius: 999px;
+		background: color-mix(in srgb, var(--color-muted-foreground) 45%, transparent) padding-box;
 	}
 }
 
@@ -193,18 +377,126 @@ html:not([data-motion-ready]) [style*="opacity:0"] {
 	animation: pre-hydration-reveal 0.01ms both;
 }
 
+/*
+ * Scroll reveals (components/motion/reveal.tsx). Progressive enhancement only:
+ * without scroll-timeline support, or with reduced motion, the content is simply
+ * there. Progress is tied to scroll position, so anything already on screen at
+ * load renders settled and the LCP element is never hidden.
+ */
+@keyframes reveal-up {
+	from {
+		opacity: 0;
+		transform: translateY(28px);
+	}
+}
+
+@keyframes reveal-fade {
+	from {
+		opacity: 0;
+	}
+}
+
+@keyframes reveal-scale {
+	from {
+		opacity: 0;
+		transform: scale(0.94);
+	}
+}
+
+@supports (animation-timeline: view()) {
+	@media (prefers-reduced-motion: no-preference) {
+		.reveal {
+			--reveal-shift: 0%;
+			animation: reveal-up linear both;
+			animation-timeline: view();
+			animation-range: entry calc(0% + var(--reveal-shift)) entry calc(75% + var(--reveal-shift));
+		}
+
+		.reveal-fade {
+			animation-name: reveal-fade;
+		}
+
+		.reveal-scale {
+			animation-name: reveal-scale;
+		}
+
+		.reveal-group > .reveal:nth-child(4n + 2) {
+			--reveal-shift: 8%;
+		}
+
+		.reveal-group > .reveal:nth-child(4n + 3) {
+			--reveal-shift: 16%;
+		}
+
+		.reveal-group > .reveal:nth-child(4n + 4) {
+			--reveal-shift: 24%;
+		}
+	}
+}
+
+/* Every translucent card surface gets the same frosted backdrop. */
+@layer components {
+	.bg-card {
+		-webkit-backdrop-filter: blur(16px) saturate(140%);
+		backdrop-filter: blur(16px) saturate(140%);
+	}
+}
+
 @layer utilities {
+	/* ---------- Type ---------- */
+
 	.eyebrow {
-		@apply font-mono text-[0.68rem] font-medium tracking-[0.2em] text-muted-foreground uppercase;
+		@apply text-muted-foreground flex w-fit items-center gap-2 font-mono text-[0.66rem] font-medium tracking-[0.22em] uppercase;
+	}
+
+	.eyebrow::before {
+		width: 0.95rem;
+		height: 1px;
+		flex-shrink: 0;
+		background: linear-gradient(90deg, var(--color-electric), var(--color-accent));
+		content: "";
 	}
 
 	.display-title {
-		@apply text-4xl leading-[0.98] font-semibold tracking-[-0.055em] text-balance sm:text-5xl lg:text-6xl;
+		@apply font-display text-[clamp(1.85rem,5.6vw,4.4rem)] leading-[1] font-semibold tracking-[-0.045em] text-balance;
+		hyphens: auto;
 	}
 
 	.section-title {
-		@apply text-2xl leading-tight font-semibold tracking-[-0.035em] text-balance sm:text-3xl;
+		@apply font-display text-[clamp(1.45rem,2.8vw,2.2rem)] leading-[1.08] font-semibold tracking-[-0.035em] text-balance;
 	}
+
+	.text-gradient,
+	.text-holo {
+		background: var(--holo-gradient);
+		background-size: 220% 100%;
+		-webkit-background-clip: text;
+		background-clip: text;
+		color: transparent;
+	}
+
+	/* Holographic text that always sits on a dark console surface. */
+	.text-holo-console {
+		background: linear-gradient(
+			110deg,
+			#f7f9f2 0%,
+			#c9f66f 30%,
+			#f7f9f2 55%,
+			#a69dff 80%,
+			#f7f9f2 100%
+		);
+		background-size: 240% 100%;
+		-webkit-background-clip: text;
+		background-clip: text;
+		color: transparent;
+	}
+
+	.text-outline {
+		color: transparent;
+		-webkit-text-stroke: 1px var(--hairline-strong);
+	}
+
+	/* ---------- Links ---------- */
 
 	.accent-link {
 		position: relative;
@@ -217,7 +509,7 @@ html:not([data-motion-ready]) [style*="opacity:0"] {
 		bottom: -0.25em;
 		left: 0;
 		height: 1px;
-		background: var(--color-accent);
+		background: linear-gradient(90deg, var(--color-electric), var(--color-accent));
 		content: "";
 		transform: scaleX(0);
 		transform-origin: left;
@@ -236,80 +528,285 @@ html:not([data-motion-ready]) [style*="opacity:0"] {
 
 	.dropdown-item {
 		position: relative;
+		border-radius: var(--radius-md);
 		transition:
 			color 200ms ease-out,
-			background-color 200ms ease-out;
+			background-color 200ms ease-out,
+			padding 250ms cubic-bezier(0.16, 1, 0.3, 1);
 	}
 
-	.dropdown-item::after {
+	.dropdown-item::before {
 		position: absolute;
-		right: 1rem;
-		bottom: 0.35rem;
-		left: 1rem;
-		height: 1px;
+		top: 50%;
+		left: 0.6rem;
+		width: 5px;
+		height: 5px;
+		border-radius: 999px;
 		background: var(--color-accent);
+		box-shadow: 0 0 10px var(--color-accent);
 		content: "";
-		transform: scaleX(0);
-		transform-origin: left;
-		transition: transform 300ms cubic-bezier(0.16, 1, 0.3, 1);
+		opacity: 0;
+		transform: translateY(-50%) scale(0.4);
+		transition:
+			opacity 200ms ease-out,
+			transform 250ms cubic-bezier(0.16, 1, 0.3, 1);
 	}
 
 	.dropdown-item:hover,
 	.dropdown-item:focus-visible {
-		color: var(--color-electric);
-		background-color: color-mix(in srgb, var(--color-accent) 9%, transparent);
+		padding-left: 1.5rem;
+		color: var(--color-foreground);
+		background-color: color-mix(in srgb, var(--color-accent) 12%, transparent);
 	}
 
-	.dropdown-item:hover::after,
-	.dropdown-item:focus-visible::after {
-		transform: scaleX(1);
+	.dropdown-item:hover::before,
+	.dropdown-item:focus-visible::before {
+		opacity: 1;
+		transform: translateY(-50%) scale(1);
 	}
 
-	.interactive-card {
-		position: relative;
-	}
-
-	.interactive-card::after {
-		position: absolute;
-		right: 1.25rem;
-		bottom: 0;
-		left: 1.25rem;
-		z-index: 2;
-		height: 2px;
-		background: var(--color-accent);
-		content: "";
-		pointer-events: none;
-		transform: scaleX(0);
-		transform-origin: left;
-		transition: transform 300ms cubic-bezier(0.16, 1, 0.3, 1);
-	}
-
-	.interactive-card:hover {
-		border-color: color-mix(in srgb, var(--color-primary) 55%, var(--color-border));
-	}
-
-	.interactive-card:hover::after {
-		transform: scaleX(1);
-	}
+	/* ---------- Surfaces ---------- */
 
 	.glass {
-		@apply border border-border/60 bg-card/90 backdrop-blur-xl;
+		border: 1px solid var(--hairline);
+		background: var(--surface-glass);
+		box-shadow: var(--shadow-float);
+		backdrop-filter: blur(22px) saturate(150%);
+		-webkit-backdrop-filter: blur(22px) saturate(150%);
+	}
+
+	.glass-strong {
+		border: 1px solid var(--hairline);
+		background: var(--surface-glass-strong);
+		box-shadow: var(--shadow-float);
+		backdrop-filter: blur(26px) saturate(160%);
+		-webkit-backdrop-filter: blur(26px) saturate(160%);
 	}
 
 	.glass-dark {
-		@apply border border-white/15 bg-[#171a15]/90 backdrop-blur-xl;
+		border: 1px solid rgb(247 249 242 / 0.12);
+		background: rgb(23 26 21 / 0.78);
+		color: #f7f9f2;
+		backdrop-filter: blur(22px) saturate(150%);
+		-webkit-backdrop-filter: blur(22px) saturate(150%);
 	}
 
-	.text-gradient {
-		@apply text-accent;
+	/* Always-dark "console" panel used for hero and feature blocks in both themes (host must be positioned). */
+	.console {
+		isolation: isolate;
+		overflow: hidden;
+		background:
+			radial-gradient(120% 90% at 100% 0%, rgb(101 88 245 / 0.3), transparent 55%),
+			radial-gradient(90% 80% at 0% 100%, rgb(201 246 111 / 0.14), transparent 60%), #171a15;
+		color: #f7f9f2;
+	}
+
+	.console::before {
+		position: absolute;
+		z-index: -1;
+		inset: 0;
+		background-image:
+			linear-gradient(rgb(247 249 242 / 0.05) 1px, transparent 1px),
+			linear-gradient(90deg, rgb(247 249 242 / 0.05) 1px, transparent 1px);
+		background-size: 44px 44px;
+		mask-image: radial-gradient(ellipse 90% 80% at 70% 20%, black 20%, transparent 75%);
+		content: "";
+	}
+
+	/* Rotating holographic edge: a 1px gradient ring drawn with a mask (host must be positioned). */
+	.holo-edge::before {
+		position: absolute;
+		z-index: 1;
+		inset: 0;
+		padding: 1px;
+		border-radius: inherit;
+		background: conic-gradient(from var(--edge-angle), var(--edge-stops));
+		content: "";
+		pointer-events: none;
+		mask:
+			linear-gradient(#000 0 0) content-box,
+			linear-gradient(#000 0 0);
+		mask-composite: exclude;
+		-webkit-mask-composite: xor;
+		--edge-angle: 210deg;
+	}
+
+	/*
+	 * Console panels (hero, parents block, footer) are page-sized, and masking a pseudo-element
+	 * that large is among the most expensive things to rasterize. There the same ring is drawn
+	 * with background boxes instead: console layers clipped to the padding box, the gradient
+	 * showing through a transparent 1px border.
+	 */
+	.console.holo-edge {
+		--edge-angle: 210deg;
+		border: 1px solid transparent;
+		background:
+			radial-gradient(120% 90% at 100% 0%, rgb(101 88 245 / 0.3), transparent 55%) padding-box,
+			radial-gradient(90% 80% at 0% 100%, rgb(201 246 111 / 0.14), transparent 60%) padding-box,
+			linear-gradient(#171a15, #171a15) padding-box,
+			conic-gradient(from var(--edge-angle), var(--edge-stops)) border-box;
+	}
+
+	.console.holo-edge::before {
+		display: none;
+	}
+
+	@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+		.holo-edge:not(.console):hover::before,
+		.console.holo-edge:hover {
+			animation: edge-spin 7s linear infinite;
+		}
+	}
+
+	.holo-edge-hover::before {
+		opacity: 0;
+		transition: opacity 350ms ease-out;
+	}
+
+	.holo-edge-hover:hover::before,
+	.holo-edge-hover:focus-within::before {
+		opacity: 1;
+	}
+
+	/* Pointer-tracked light; --mx/--my are written by <PointerSpotlight>. */
+	.spotlight,
+	.interactive-card {
+		position: relative;
+		isolation: isolate;
+	}
+
+	.spotlight::after,
+	.interactive-card::after {
+		position: absolute;
+		z-index: -1;
+		inset: 0;
+		border-radius: inherit;
+		background: radial-gradient(
+			400px circle at var(--mx, 50%) var(--my, -30%),
+			color-mix(in srgb, var(--color-accent) 18%, transparent),
+			color-mix(in srgb, var(--color-electric) 9%, transparent) 38%,
+			transparent 62%
+		);
+		content: "";
+		opacity: 0;
+		pointer-events: none;
+		transition: opacity 400ms ease-out;
+	}
+
+	.spotlight:hover::after,
+	.interactive-card:hover::after {
+		opacity: 1;
+	}
+
+	.interactive-card:hover {
+		border-color: color-mix(in srgb, var(--color-electric) 45%, var(--color-border));
+		box-shadow:
+			var(--shadow-float),
+			0 0 0 1px color-mix(in srgb, var(--color-electric) 16%, transparent),
+			0 22px 50px -22px var(--glow-electric);
+	}
+
+	/* HUD corner brackets (host must be positioned). */
+	.hud-corners::before {
+		--c: color-mix(in srgb, var(--color-lime) 80%, transparent);
+		position: absolute;
+		inset: 10px;
+		background:
+			linear-gradient(var(--c), var(--c)) top left / 14px 1px,
+			linear-gradient(var(--c), var(--c)) top left / 1px 14px,
+			linear-gradient(var(--c), var(--c)) top right / 14px 1px,
+			linear-gradient(var(--c), var(--c)) top right / 1px 14px,
+			linear-gradient(var(--c), var(--c)) bottom left / 14px 1px,
+			linear-gradient(var(--c), var(--c)) bottom left / 1px 14px,
+			linear-gradient(var(--c), var(--c)) bottom right / 14px 1px,
+			linear-gradient(var(--c), var(--c)) bottom right / 1px 14px;
+		background-repeat: no-repeat;
+		content: "";
+		pointer-events: none;
+	}
+
+	.scanline {
+		position: absolute;
+		inset-inline: 0;
+		top: 0;
+		height: 8%;
+		/* Soft on both edges: a hard bottom edge reads as a rendering glitch, not a sweep. */
+		background: linear-gradient(
+			180deg,
+			transparent,
+			rgb(201 246 111 / 0.07) 45%,
+			rgb(201 246 111 / 0.16) 50%,
+			rgb(201 246 111 / 0.07) 55%,
+			transparent
+		);
+		pointer-events: none;
+		animation: var(--animate-scan);
+	}
+
+	.grid-bg {
+		background-image:
+			linear-gradient(var(--grid-line) 1px, transparent 1px),
+			linear-gradient(90deg, var(--grid-line) 1px, transparent 1px);
+		background-size: 40px 40px;
+	}
+
+	.hairline-x {
+		height: 1px;
+		background: linear-gradient(
+			90deg,
+			transparent,
+			var(--hairline-strong) 20%,
+			var(--hairline-strong) 80%,
+			transparent
+		);
+	}
+
+	.glow-lime {
+		box-shadow:
+			0 0 0 1px rgb(201 246 111 / 0.4),
+			0 10px 40px -8px rgb(201 246 111 / 0.55);
+	}
+
+	.sheen {
+		overflow: hidden;
+	}
+
+	.sheen::after {
+		position: absolute;
+		inset: 0;
+		width: 40%;
+		background: linear-gradient(90deg, transparent, rgb(255 255 255 / 0.5), transparent);
+		content: "";
+		opacity: 0;
+		pointer-events: none;
+		transform: translateX(-130%) skewX(-18deg);
+	}
+
+	.sheen:hover::after,
+	.sheen:focus-visible::after {
+		opacity: 1;
+		animation: sheen 0.9s cubic-bezier(0.16, 1, 0.3, 1);
 	}
 
 	.signal-dot {
-		@apply animate-signal size-2 shrink-0 rounded-full bg-accent;
+		@apply bg-accent relative size-2 shrink-0 rounded-full;
+	}
+
+	.signal-dot::after {
+		position: absolute;
+		inset: 0;
+		border-radius: inherit;
+		background: inherit;
+		content: "";
+		animation: var(--animate-signal);
 	}
 
 	.skeleton-shimmer {
 		animation: skeleton-pulse 1.8s ease-in-out infinite;
+	}
+
+	.marquee-mask {
+		mask-image: linear-gradient(90deg, transparent, black 8%, black 92%, transparent);
 	}
 
 	.no-scrollbar {
@@ -362,7 +859,8 @@ html:not([data-motion-ready]) [style*="opacity:0"] {
 .blog-content h6 {
 	margin-top: 2.5rem;
 	margin-bottom: 0.85rem;
-	font-weight: 650;
+	font-family: var(--font-display);
+	font-weight: 600;
 	letter-spacing: -0.035em;
 	line-height: 1.15;
 }

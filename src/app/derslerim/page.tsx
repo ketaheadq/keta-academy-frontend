@@ -9,13 +9,14 @@ import CourseCard from "@/components/shared/cards/course-card";
 import { CardGridSkeleton } from "@/components/shared/loading-skeletons";
 import { PageHeader } from "@/components/shared/page-header";
 import { Button } from "@/components/ui/button";
-import { getCoursesByDocumentIds, getMyCourses, type StrapiCourse } from "@/lib/strapi";
+import { type CourseCardData, toCourseCardData } from "@/lib/course-card";
+import { getCoursesByDocumentIds, getMyCourses } from "@/lib/strapi";
 import { useIsAuthenticated, useJWT } from "@/stores/auth-store";
 
 export default function DerslerimPage() {
 	const isAuthenticated = useIsAuthenticated();
 	const jwt = useJWT();
-	const [continueCourses, setContinueCourses] = useState<StrapiCourse[]>([]);
+	const [continueCourses, setContinueCourses] = useState<CourseCardData[]>([]);
 	const [isLoading, setIsLoading] = useState(true);
 	const [error, setError] = useState<string | null>(null);
 
@@ -27,7 +28,7 @@ export default function DerslerimPage() {
 		getMyCourses(jwt)
 			.then((mine) => getCoursesByDocumentIds(mine.map((course) => course.documentId)))
 			.then((courses) => {
-				if (active) setContinueCourses(courses);
+				if (active) setContinueCourses(courses.map(toCourseCardData));
 			})
 			.catch(() => {
 				if (active) setError("Veriler yüklenirken bir hata oluştu");

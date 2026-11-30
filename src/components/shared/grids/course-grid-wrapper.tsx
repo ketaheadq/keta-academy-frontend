@@ -1,12 +1,12 @@
 "use client";
 
 import { Calculator } from "lucide-react";
-import type { StrapiCourse } from "@/lib/strapi";
+import type { CourseCardData } from "@/lib/course-card";
 import CourseCard from "../cards/course-card";
 import DynamicGrid from "./dynamic-grid";
 
 interface CourseGridProps {
-	courses: StrapiCourse[];
+	courses: CourseCardData[];
 	grades: string[];
 	topics: string[];
 	title?: React.ReactNode;
@@ -38,7 +38,7 @@ export default function CourseGrid({
 					allLabel: "Tüm Konular",
 				},
 			]}
-			renderItem={(course) => <CourseCard key={course.id} course={course} />}
+			renderItem={(course, index) => <CourseCard key={course.id} course={course} index={index} />}
 			title={title}
 			emptyStateConfig={{
 				icon: <Calculator className="text-muted-foreground mx-auto mb-4 h-12 w-12" />,

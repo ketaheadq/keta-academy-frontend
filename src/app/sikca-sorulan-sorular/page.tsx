@@ -157,10 +157,7 @@ export default function FAQPage() {
 							tıklayın.
 						</p>
 						<div className="mt-6 flex flex-col gap-3">
-							<Button
-								asChild
-								className="bg-accent text-accent-foreground hover:bg-accent/90 w-full shadow-[0_3px_0_var(--color-sidebar-border)]"
-							>
+							<Button asChild variant="glow" className="w-full">
 								<a href="mailto:info@ketalearn.cloud">
 									<MessageCircle className="size-4" aria-hidden="true" />
 									Bize Ulaşın

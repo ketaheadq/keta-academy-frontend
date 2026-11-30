@@ -60,7 +60,7 @@ export default function AuthSection({ mobile = false, onNavigate }: Readonly<Aut
 
 	if (mobile && isAuthenticated && user) {
 		return (
-			<div className="border-border bg-secondary/40 rounded-xl border p-3">
+			<div className="border-border bg-foreground/[0.04] rounded-2xl border p-3">
 				<div className="flex items-center gap-3 px-1">
 					{avatar}
 					<div className="min-w-0 wrap-anywhere">
@@ -133,7 +133,7 @@ export default function AuthSection({ mobile = false, onNavigate }: Readonly<Aut
 									onFocus={keepOpen}
 									onBlur={scheduleClose}
 									onKeyDown={handleKeyDown}
-									className="bg-popover absolute top-full right-0 z-50 mt-2 w-48 overflow-hidden rounded-md border shadow-lg"
+									className="glass-strong absolute top-full right-0 z-50 mt-4 w-56 overflow-hidden rounded-2xl p-1"
 								>
 									<div className="py-2">
 										<div className="border-border border-b px-4 py-2">
@@ -170,12 +170,14 @@ export default function AuthSection({ mobile = false, onNavigate }: Readonly<Aut
 				// User is not logged in - show login/signup buttons
 				<>
 					<Link href="/giris" onClick={handleLinkClick}>
-						<Button variant="ghost" className="text-foreground font-medium">
+						<Button variant="ghost" size="sm" className="text-foreground font-semibold">
 							Giriş Yap
 						</Button>
 					</Link>
 					<Link href="/kayit-ol" onClick={handleLinkClick}>
-						<Button>Üye Ol</Button>
+						<Button size="sm" variant="glow">
+							Üye Ol
+						</Button>
 					</Link>
 				</>
 			)}

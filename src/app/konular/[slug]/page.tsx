@@ -5,6 +5,7 @@ import { BreadcrumbNav } from "@/components/layout/breadcrum-nav";
 import CourseGrid from "@/components/shared/grids/course-grid-wrapper";
 import { PageHeader } from "@/components/shared/page-header";
 import { Button } from "@/components/ui/button";
+import { toCourseCardData } from "@/lib/course-card";
 import { getCourseIcon } from "@/lib/icons";
 import { generateSEOMetadata } from "@/lib/seo";
 import { getCoursesBySubject, getGrades, getSubjectBySlug } from "@/lib/strapi";
@@ -29,7 +30,9 @@ export async function generateMetadata(
 export default async function SubjectPage(props: Readonly<{ params: Promise<{ slug: string }> }>) {
 	const { slug } = await props.params;
 	const [subject, grades] = await Promise.all([getSubjectBySlug(slug), getGrades()]);
-	const courses = subject?.slug ? await getCoursesBySubject(subject.slug) : undefined;
+	const courses = subject?.slug
+		? (await getCoursesBySubject(subject.slug)).map(toCourseCardData)
+		: undefined;
 
 	if (!courses || !subject) {
 		return (

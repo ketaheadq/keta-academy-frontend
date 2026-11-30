@@ -57,7 +57,7 @@ export default function MobileMenu({ pageCategories }: Readonly<MobileMenuProps>
 			<button
 				type="button"
 				onClick={toggleMobileMenu}
-				className="text-foreground hover:bg-secondary hover:border-border relative flex size-10 items-center justify-center rounded-full border border-transparent transition-colors lg:hidden"
+				className="text-foreground bg-foreground/[0.06] hover:bg-foreground/10 relative flex size-10 items-center justify-center rounded-full transition-colors lg:hidden"
 				aria-label={isMobileMenuOpen ? "Menüyü kapat" : "Menüyü aç"}
 				aria-expanded={isMobileMenuOpen}
 				aria-controls="mobile-navigation"
@@ -94,13 +94,13 @@ export default function MobileMenu({ pageCategories }: Readonly<MobileMenuProps>
 					<m.div
 						id="mobile-navigation"
 						key="panel"
-						initial={{ opacity: 0, y: -16 }}
-						animate={{ opacity: 1, y: 0 }}
-						exit={{ opacity: 0, y: -16 }}
+						initial={{ opacity: 0, y: -16, scale: 0.98 }}
+						animate={{ opacity: 1, y: 0, scale: 1 }}
+						exit={{ opacity: 0, y: -12, scale: 0.98 }}
 						transition={{ duration: 0.28, ease: [0.16, 1, 0.3, 1] }}
-						className="bg-card fixed inset-x-0 top-[92px] z-50 border-b shadow-2xl lg:hidden"
+						className="bg-popover/95 holo-edge fixed inset-x-3 top-[108px] z-50 overflow-hidden rounded-3xl border shadow-[0_40px_100px_-20px_rgb(0_0_0/0.6)] backdrop-blur-2xl sm:inset-x-5 lg:hidden"
 					>
-						<div className="max-h-[calc(100dvh-92px)] overflow-y-auto overscroll-contain px-5 py-6 sm:px-6">
+						<div className="max-h-[calc(100dvh-124px)] overflow-y-auto overscroll-contain px-4 py-5 sm:px-6">
 							<m.nav
 								className="space-y-1"
 								variants={{
@@ -117,9 +117,9 @@ export default function MobileMenu({ pageCategories }: Readonly<MobileMenuProps>
 										<Link
 											href={page.href}
 											onClick={closeMobileMenu}
-											className="text-foreground hover:bg-secondary flex items-center gap-4 rounded-xl px-3 py-3 text-xl font-semibold tracking-[-0.03em]"
+											className="text-foreground hover:bg-foreground/[0.05] font-display flex items-center gap-4 rounded-2xl px-3 py-3.5 text-xl font-semibold tracking-[-0.03em]"
 										>
-											<span className="text-muted-foreground font-mono text-[0.62rem]">
+											<span className="text-electric font-mono text-[0.62rem]">
 												{String(index + 1).padStart(2, "0")}
 											</span>
 											{page.displayName}

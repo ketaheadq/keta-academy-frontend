@@ -5,20 +5,20 @@ import { type DenemeSummary, SINAV_TURU_LABEL } from "@/lib/deneme";
 
 export function DenemeCard({ deneme }: Readonly<{ deneme: DenemeSummary }>) {
 	return (
-		<article className="interactive-card group bg-card hover:border-primary/50 relative flex h-full flex-col rounded-2xl border p-5 shadow-[0_2px_0_var(--color-border)] transition-[transform,border-color,box-shadow] duration-300 hover:-translate-y-1">
+		<article className="interactive-card glass group relative flex h-full flex-col rounded-3xl p-5 transition-[transform,border-color,box-shadow] duration-500 ease-[cubic-bezier(0.16,1,0.3,1)] hover:-translate-y-1 sm:p-6">
 			<div className="mb-6 flex items-start justify-between gap-3">
 				<div className="flex flex-wrap gap-1.5">
 					<Badge>{SINAV_TURU_LABEL[deneme.sinavTuru]}</Badge>
 					{deneme.sinif && <Badge variant="secondary">{deneme.sinif.title}</Badge>}
 				</div>
-				<span className="bg-secondary text-muted-foreground group-hover:bg-primary group-hover:text-primary-foreground flex size-8 shrink-0 items-center justify-center rounded-full transition-colors">
+				<span className="bg-foreground/[0.06] text-muted-foreground group-hover:bg-lime group-hover:text-ink flex size-9 shrink-0 items-center justify-center rounded-full transition-[background-color,color,box-shadow] group-hover:shadow-[0_0_24px_-4px_rgb(201_246_111/0.8)]">
 					<ArrowUpRight
 						className="size-4 transition-transform group-hover:rotate-45"
 						aria-hidden="true"
 					/>
 				</span>
 			</div>
-			<h3 className="text-foreground text-xl leading-[1.15] font-semibold tracking-[-0.035em]">
+			<h3 className="font-display text-foreground text-lg leading-[1.2] font-semibold tracking-[-0.03em]">
 				<Link href={`/deneme-sinavlari/${deneme.slug}`} className="after:absolute after:inset-0">
 					{deneme.baslik}
 				</Link>

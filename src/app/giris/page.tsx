@@ -150,7 +150,7 @@ function LoginContent() {
 
 				{/* Desktop brand panel */}
 				<aside
-					className="hidden overflow-hidden rounded-2xl border border-white/10 bg-[#171a15] p-8 text-[#f7f9f2] lg:flex lg:flex-col lg:justify-between lg:p-10 xl:p-12"
+					className="console holo-edge relative hidden overflow-hidden rounded-[2rem] p-8 lg:flex lg:flex-col lg:justify-between lg:p-10 xl:p-12"
 					aria-label="KetaLearn giriş avantajları"
 				>
 					<div>

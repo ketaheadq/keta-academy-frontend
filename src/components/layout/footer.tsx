@@ -21,13 +21,17 @@ export default async function Footer() {
 	const popularBlogs = blogs.filter((blog) => blog.isPopular).slice(0, 4);
 
 	return (
-		<footer className="bg-[#171a15] text-[#f7f9f2]">
-			<div className="mx-auto max-w-[1440px] px-4 pt-14 sm:px-6 sm:pt-20 lg:px-10">
-				<div className="grid gap-12 border-b border-white/15 pb-14 lg:grid-cols-[1.4fr_0.8fr_1fr_0.8fr] lg:gap-10">
+		<footer className="px-3 pb-3 sm:px-5 lg:px-8">
+			<div className="console holo-edge relative mx-auto max-w-[1400px] overflow-hidden rounded-[2rem] px-5 pt-14 sm:rounded-[2.5rem] sm:px-10 sm:pt-20 lg:px-14">
+				<div
+					aria-hidden="true"
+					className="pointer-events-none absolute -right-20 -bottom-40 size-[36rem] rounded-full bg-[radial-gradient(circle,rgb(201_246_111/0.22),transparent_65%)] blur-3xl"
+				/>
+				<div className="relative grid gap-12 border-b border-white/10 pb-14 lg:grid-cols-[1.4fr_0.8fr_1fr_0.8fr] lg:gap-10">
 					<section>
 						<Link href="/" className="inline-flex items-center gap-3">
 							<BrandMark />
-							<span className="text-2xl font-extrabold tracking-[-0.05em]">
+							<span className="font-display text-2xl font-semibold tracking-[-0.05em]">
 								{settings.siteName}
 							</span>
 						</Link>
@@ -37,7 +41,7 @@ export default async function Footer() {
 						</p>
 						<Link
 							href="/kurslar"
-							className="mt-7 inline-flex items-center gap-2 border-b border-[#c9f66f] pb-1 text-sm font-semibold text-[#c9f66f]"
+							className="mt-8 inline-flex h-11 items-center gap-2 rounded-full bg-[#c9f66f] px-5 text-sm font-semibold text-[#171a15] shadow-[0_10px_36px_-8px_rgb(201_246_111/0.6)] transition-transform hover:-translate-y-0.5"
 						>
 							Öğrenmeye başla <ArrowUpRight className="size-4" aria-hidden="true" />
 						</Link>
@@ -45,7 +49,7 @@ export default async function Footer() {
 
 					{footerSubjects.length > 0 && (
 						<nav>
-							<h2 className="font-mono text-[0.65rem] tracking-[0.18em] text-white/60 uppercase">
+							<h2 className="font-mono text-[0.6rem] tracking-[0.22em] text-[#c9f66f]/80 uppercase">
 								Konular
 							</h2>
 							<ul className="mt-5 space-y-3">
@@ -64,7 +68,7 @@ export default async function Footer() {
 					)}
 
 					<nav>
-						<h2 className="font-mono text-[0.65rem] tracking-[0.18em] text-white/60 uppercase">
+						<h2 className="font-mono text-[0.6rem] tracking-[0.22em] text-[#c9f66f]/80 uppercase">
 							Popüler yazılar
 						</h2>
 						<ul className="mt-5 space-y-3">
@@ -82,7 +86,7 @@ export default async function Footer() {
 					</nav>
 
 					<nav>
-						<h2 className="font-mono text-[0.65rem] tracking-[0.18em] text-white/60 uppercase">
+						<h2 className="font-mono text-[0.6rem] tracking-[0.22em] text-[#c9f66f]/80 uppercase">
 							Destek
 						</h2>
 						<ul className="mt-5 space-y-3">
@@ -100,7 +104,7 @@ export default async function Footer() {
 					</nav>
 				</div>
 
-				<div className="flex flex-col gap-6 py-8 sm:flex-row sm:items-center sm:justify-between">
+				<div className="relative flex flex-col gap-6 py-8 sm:flex-row sm:items-center sm:justify-between">
 					<p className="text-xs text-white/60">
 						© {new Date().getFullYear()} {settings.siteName}. Tüm hakları saklıdır.
 					</p>
@@ -108,7 +112,7 @@ export default async function Footer() {
 						<Link
 							href="https://www.instagram.com/keta.akademi/"
 							aria-label="KetaLearn Instagram sayfası (yeni sekmede açılır)"
-							className="flex size-10 items-center justify-center rounded-full border border-white/15 text-white/60 transition-colors hover:border-[#c9f66f] hover:text-[#c9f66f]"
+							className="flex size-11 items-center justify-center rounded-full border border-white/12 bg-white/[0.04] text-white/70 transition-[color,border-color,box-shadow] hover:border-[#c9f66f] hover:text-[#c9f66f] hover:shadow-[0_0_24px_-4px_rgb(201_246_111/0.6)]"
 							target="_blank"
 							rel="noopener noreferrer"
 						>
@@ -117,7 +121,7 @@ export default async function Footer() {
 						<Link
 							href="https://www.youtube.com/@ketalearn"
 							aria-label="KetaLearn YouTube kanalı (yeni sekmede açılır)"
-							className="flex size-10 items-center justify-center rounded-full border border-white/15 text-white/60 transition-colors hover:border-[#c9f66f] hover:text-[#c9f66f]"
+							className="flex size-11 items-center justify-center rounded-full border border-white/12 bg-white/[0.04] text-white/70 transition-[color,border-color,box-shadow] hover:border-[#c9f66f] hover:text-[#c9f66f] hover:shadow-[0_0_24px_-4px_rgb(201_246_111/0.6)]"
 							target="_blank"
 							rel="noopener noreferrer"
 						>
@@ -125,13 +129,6 @@ export default async function Footer() {
 						</Link>
 					</div>
 				</div>
-
-				<p
-					aria-hidden="true"
-					className="truncate border-t border-white/10 pt-5 pb-6 text-[clamp(4rem,14vw,13rem)] leading-none font-extrabold tracking-[-0.08em] text-white/35"
-				>
-					KETALEARN
-				</p>
 			</div>
 		</footer>
 	);

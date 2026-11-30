@@ -83,7 +83,7 @@ export default function BlogPage({ blog }: Readonly<BlogPageProps>) {
 				</div>
 			</article>
 
-			<footer className="mx-auto mt-8 flex max-w-3xl flex-col gap-6 rounded-2xl bg-[#171a15] p-6 text-[#f7f9f2] sm:flex-row sm:items-center sm:justify-between sm:p-8">
+			<footer className="console holo-edge relative mx-auto mt-10 flex max-w-3xl flex-col gap-6 rounded-[2rem] p-6 sm:flex-row sm:items-center sm:justify-between sm:p-8">
 				<div>
 					<p className="font-mono text-[0.6rem] tracking-[0.15em] text-[#c9f66f] uppercase">
 						Öğrenmeye devam
