@@ -23,6 +23,7 @@ const STATIC_PAGES: {
 	{ path: "", changeFrequency: "daily", priority: 1 },
 	{ path: "/kurslar", changeFrequency: "daily", priority: 0.9 },
 	{ path: "/deneme-sinavlari", changeFrequency: "weekly", priority: 0.9 },
+	{ path: "/programlar", changeFrequency: "weekly", priority: 0.8 },
 	{ path: "/ozel-ders", changeFrequency: "weekly", priority: 0.8 },
 	{ path: "/sayfalar", changeFrequency: "weekly", priority: 0.7 },
 	{ path: "/sikca-sorulan-sorular", changeFrequency: "monthly", priority: 0.5 },
