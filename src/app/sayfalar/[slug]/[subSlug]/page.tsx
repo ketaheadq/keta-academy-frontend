@@ -7,20 +7,37 @@ import BlogPage from "@/components/features/blog/blog";
 import VideoPage from "@/components/features/course/video";
 import { BreadcrumbNav } from "@/components/layout/breadcrum-nav";
 import ExpandableContentCard from "@/components/shared/cards/expandable-content-card";
+import { JsonLd } from "@/components/shared/json-ld";
+import { DetailLoadingSkeleton } from "@/components/shared/loading-skeletons";
 import { PageHeader } from "@/components/shared/page-header";
+import { blogPath, lastModified, pickMorePosts } from "@/lib/blog";
 import { withNotFoundHandler } from "@/lib/errors";
-import { generateSEOMetadata, type SEOContent } from "@/lib/seo";
+import { canonicalUrl, generateSEOMetadata, type SEOConfig, type SEOContent } from "@/lib/seo";
 import {
 	getAdmissionScoreBySlug,
 	getBlogBySlug,
+	getBlogsByPage,
 	getPageBySlug,
 	getVideoBySlug,
 } from "@/lib/strapi";
+import { blogPostingGraph } from "@/lib/structured-data";
 import RelatedDataSection from "@/sections/related-data-section";
 
 interface PageProps {
 	params: Promise<{ slug: string; subSlug: string }>;
-	searchParams: Promise<{ video?: string }>;
+}
+
+/**
+ * Rendered once per address on its first visit, then served from cache and refreshed in the
+ * background at most every five minutes. Every visitor, and every crawler that does not run
+ * scripts, gets the finished HTML with its metadata in <head> instead of a streamed skeleton.
+ * Nothing here may read the request (cookies, headers, the query string), or the route falls
+ * back to rendering per request.
+ */
+export const revalidate = 300;
+
+export async function generateStaticParams() {
+	return [];
 }
 
 export async function generateMetadata({ params }: PageProps): Promise<Metadata> {
@@ -37,6 +54,7 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
 
 		// Get the specific content based on page type
 		let content: SEOContent | null = null;
+		let blogConfig: Partial<SEOConfig> = {};
 
 		try {
 			switch (page.pageType) {
@@ -50,7 +68,30 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
 					break;
 				}
 				case "Bloglar": {
-					content = await getBlogBySlug(subSlug);
+					const blog = await getBlogBySlug(subSlug);
+					content = blog;
+					if (blog) {
+						// A post has one address, under its own page, whichever page it was opened from.
+						const path = blogPath(blog, blog.page?.slug ?? slug);
+						blogConfig = {
+							url: canonicalUrl(path),
+							image: blog.image
+								? {
+										url: blog.image.url,
+										width: blog.image.width,
+										height: blog.image.height,
+										alt: blog.image.alternativeText,
+									}
+								: null,
+							publishedTime: blog.publishedAt,
+							modifiedTime: lastModified(blog),
+							section: page.title,
+							alternateTypes: {
+								"text/markdown": canonicalUrl(`${path}.md`),
+								"application/rss+xml": canonicalUrl("/feed.xml"),
+							},
+						};
+					}
 					break;
 				}
 			}
@@ -65,6 +106,7 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
 		return generateSEOMetadata(seoContent, {
 			url: `${process.env.NEXT_PUBLIC_FRONTEND_URL || "https://ketalearn.cloud"}/sayfalar/${slug}/${subSlug}`,
 			type: "article",
+			...blogConfig,
 		});
 	} catch (error) {
 		console.error("Error generating metadata:", error);
@@ -75,9 +117,8 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
 	}
 }
 
-export default async function SayfaDetayi({ params, searchParams }: Readonly<PageProps>) {
+export default async function SayfaDetayi({ params }: Readonly<PageProps>) {
 	const { slug, subSlug } = await params;
-	const { video: videoParam } = await searchParams;
 
 	const page = await getPageBySlug(slug);
 	if (!page) {
@@ -201,7 +242,10 @@ export default async function SayfaDetayi({ params, searchParams }: Readonly<Pag
 									{ label: video.title, href: `/sayfalar/${slug}/${subSlug}` },
 								]}
 							/>
-							<VideoPage video={video} currentVideoSlug={videoParam} />
+							{/* The player picks its video from `?video=`, which only the browser knows. */}
+							<Suspense fallback={<DetailLoadingSkeleton showBreadcrumb={false} />}>
+								<VideoPage video={video} />
+							</Suspense>
 							{relatedData && (
 								<div className="space-y-6">
 									<RelatedDataSection title="İlgili Videolar" items={relatedData} />
@@ -234,29 +278,23 @@ export default async function SayfaDetayi({ params, searchParams }: Readonly<Pag
 		case "Bloglar": {
 			return await withNotFoundHandler(
 				async () => {
-					const blog = await getBlogBySlug(subSlug);
+					const [blog, siblings] = await Promise.all([
+						getBlogBySlug(subSlug),
+						getBlogsByPage(slug),
+					]);
 					if (!blog) notFound();
 
-					const relatedData = blog.related_datas?.map((data) => ({
-						title: data.title,
-						href: `/sayfalar/${slug}/${data.slug}`,
-					}));
-
 					return (
-						<div className="">
+						<>
+							<JsonLd data={blogPostingGraph(blog, page)} />
 							<BreadcrumbNav
 								breadcrumbs={[
 									...breadcrumbs.slice(0, 1),
 									{ label: blog.title, href: `/sayfalar/${slug}/${subSlug}` },
 								]}
 							/>
-							<BlogPage blog={blog} />
-							{relatedData && (
-								<div className="mt-10">
-									<RelatedDataSection title="İlgili Blog Yazıları" items={relatedData} />
-								</div>
-							)}
-						</div>
+							<BlogPage blog={blog} page={page} more={pickMorePosts(blog, siblings, slug)} />
+						</>
 					);
 				},
 				<div className="">

@@ -5,7 +5,7 @@ import { ProgramList } from "@/components/features/programlar/program-list";
 import { Reveal } from "@/components/motion/reveal";
 import { PageHeader } from "@/components/shared/page-header";
 import { Button } from "@/components/ui/button";
-import { getProgramlar, getProgramlarSayfasi } from "@/lib/programlar";
+import { bugun, getProgramlar, getProgramlarSayfasi } from "@/lib/programlar";
 
 const PAGE_URL = `${process.env.NEXT_PUBLIC_FRONTEND_URL || "https://ketalearn.cloud"}/programlar`;
 
@@ -40,7 +40,7 @@ const adimlar = [
 	{
 		icon: Users,
 		title: "Grubunuza yerleşin",
-		text: "Rapora göre aynı seviyedeki 4–6 öğrenciyle aynı sınıfa alınırsınız.",
+		text: "Rapora göre aynı seviyedeki 4–6 öğrenciyle aynı gruba alınırsınız.",
 	},
 ];
 
@@ -100,7 +100,7 @@ export default async function ProgramlarPage() {
 				<h2 id="programlar-title" className="section-title mt-3 mb-6 sm:text-4xl">
 					Programlar ve fiyatlar
 				</h2>
-				<ProgramList programlar={programlar} telefon={sayfa.telefon} />
+				<ProgramList programlar={programlar} telefon={sayfa.telefon} tarih={bugun()} />
 				<p className="text-muted-foreground mt-4 text-xs">
 					Aylık fiyatlarda bir ay 4 hafta sayılır. Kamp fiyatları belirtilen süre için tek
 					seferliktir.

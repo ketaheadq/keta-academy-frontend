@@ -1,8 +1,6 @@
 import type { Metadata } from "next";
-import { Suspense } from "react";
 import CourseCatalog, { parseCatalogFilters } from "@/components/features/course/course-catalog";
 import { GradeSuggestion } from "@/components/onboarding/grade-shortcuts";
-import { CardGridSkeleton } from "@/components/shared/loading-skeletons";
 import { canonicalUrl } from "@/lib/seo";
 
 export const metadata: Metadata = {
@@ -26,17 +24,9 @@ export default async function CoursesPage({
 				<p className="text-muted-foreground text-lg">Sınıfını seç, dersini bul. Hepsi ücretsiz.</p>
 			</header>
 			<GradeSuggestion activeGrade={filters.sinif} />
-			<Suspense
-				key={`${filters.sinif}-${filters.ders}-${filters.q}`}
-				fallback={
-					<output aria-label="Kurslar yükleniyor" aria-busy="true">
-						<span className="sr-only">Kurslar yükleniyor</span>
-						<CardGridSkeleton />
-					</output>
-				}
-			>
-				<CourseCatalog filters={filters} />
-			</Suspense>
+			{/* Rendered in place, not behind a Suspense boundary: the catalog is the page's content
+			    and has to be in the HTML as text, not in a block a script swaps in. */}
+			<CourseCatalog filters={filters} />
 		</>
 	);
 }

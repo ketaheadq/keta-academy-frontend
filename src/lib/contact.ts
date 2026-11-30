@@ -42,3 +42,11 @@ export function trackProgramContact(programName: string) {
 		gtag("event", "generate_lead", { method: "whatsapp", program: programName });
 	}
 }
+
+/** GA4 "generate_lead" event for an ön kayıt sent from a program's page. */
+export function trackProgramOnKayit(programName: string) {
+	const gtag = (globalThis.window as { gtag?: (...args: unknown[]) => void } | undefined)?.gtag;
+	if (typeof gtag === "function") {
+		gtag("event", "generate_lead", { method: "on_kayit", program: programName });
+	}
+}

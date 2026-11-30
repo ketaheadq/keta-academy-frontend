@@ -1,25 +1,26 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
+import BlogCollection from "@/components/features/blog/blog-collection";
 import { BreadcrumbNav } from "@/components/layout/breadcrum-nav";
 import PermissionWarning from "@/components/shared/feedback/permission-warning";
 import AdmissionGrid from "@/components/shared/grids/admission-grid";
-import BlogGrid from "@/components/shared/grids/blog-grid";
 import VideoGrid from "@/components/shared/grids/video-grid";
 import { PageHeader } from "@/components/shared/page-header";
 import { Badge } from "@/components/ui/badge";
-import { generateSEOMetadata, generateStructuredData } from "@/lib/seo";
-import {
-	getAdmissionScoresByPage,
-	getBlogsByPage,
-	getPageBySlug,
-	getVideosByPage,
-} from "@/lib/strapi";
+import { canonicalUrl, generateSEOMetadata, generateStructuredData } from "@/lib/seo";
+import { getAdmissionScoresByPage, getPageBySlug, getVideosByPage } from "@/lib/strapi";
 import AdmissionListing from "@/sections/admission-listing-wrapper";
-import BlogListing from "@/sections/blog-listing-wrapper";
 import VideoListing from "@/sections/video-listing-wrapper";
 
 interface PageProps {
 	params: Promise<{ slug: string }>;
+}
+
+// Rendered on the first visit, then served from cache and refreshed at most every five minutes.
+export const revalidate = 300;
+
+export async function generateStaticParams() {
+	return [];
 }
 
 // Generate metadata for SEO using the reusable utility
@@ -39,6 +40,9 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
 		return generateSEOMetadata(page, {
 			url: `${process.env.NEXT_PUBLIC_FRONTEND_URL || "https://ketalearn.cloud"}/sayfalar/${slug}`,
 			type: "website",
+			...(page.pageType === "Bloglar" && {
+				alternateTypes: { "application/rss+xml": canonicalUrl("/feed.xml") },
+			}),
 		});
 	} catch (error) {
 		console.error("Error generating metadata:", error);
@@ -58,6 +62,9 @@ export default async function Page({ params }: Readonly<PageProps>) {
 		if (!page) {
 			notFound();
 		}
+
+		// Blog collections have their own layout and structured data.
+		if (page.pageType === "Bloglar") return <BlogCollection page={page} />;
 
 		// Fetch content based on page type
 		let content = null;
@@ -122,37 +129,6 @@ export default async function Page({ params }: Readonly<PageProps>) {
 
 					content = (
 						<VideoGrid items={videos} title={`Tüm ${page.title} Videolar`} showRelatedData={true} />
-					);
-				}
-				break;
-			}
-
-			case "Bloglar": {
-				const blogs = await getBlogsByPage(slug);
-				itemCount = blogs.length;
-
-				if (blogs.length === 0) {
-					content = (
-						<PermissionWarning
-							contentType="Blog Yazıları"
-							endpoint={`blogs?filters[page][slug][$eq]=${slug}`}
-						/>
-					);
-				} else {
-					// Popular blogs
-					const popularBlogs = blogs.filter((item) => item.isPopular);
-					if (popularBlogs.length > 0) {
-						popularContent = (
-							<BlogListing blogs={popularBlogs} title={`Popüler ${page.title} yazıları`} />
-						);
-					}
-
-					content = (
-						<BlogGrid
-							items={blogs}
-							title={`Tüm ${page.title} Blog Yazıları`}
-							showRelatedData={true}
-						/>
 					);
 				}
 				break;
