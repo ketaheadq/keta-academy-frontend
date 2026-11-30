@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
+import type { ReactNode } from "react";
 import BlogCollection from "@/components/features/blog/blog-collection";
 import { BreadcrumbNav } from "@/components/layout/breadcrum-nav";
 import PermissionWarning from "@/components/shared/feedback/permission-warning";
@@ -53,6 +54,107 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
 	}
 }
 
+interface PageContent {
+	content: ReactNode;
+	popularContent: ReactNode;
+	itemCount: number;
+}
+
+/** The listing a page shows, chosen by its page type, with its popular items and item count. */
+async function loadPageContent(
+	pageType: string,
+	title: string,
+	slug: string,
+): Promise<PageContent> {
+	let content: ReactNode = null;
+	let popularContent: ReactNode = null;
+	let itemCount = 0;
+
+	switch (pageType) {
+		case "Üniversite Taban Puanları":
+		case "Bölüm Taban Puanları": {
+			const admissionScores = await getAdmissionScoresByPage(slug);
+			itemCount = admissionScores.length;
+
+			if (admissionScores.length === 0) {
+				content = (
+					<PermissionWarning
+						contentType="Taban Puanları"
+						endpoint={`admission-scores?filters[page][slug][$eq]=${slug}`}
+					/>
+				);
+			} else {
+				// Popular admission scores
+				const popularAdmissionScores = admissionScores.filter((item) => item.isPopular);
+				if (popularAdmissionScores.length > 0) {
+					popularContent = (
+						<AdmissionListing
+							admissionScores={popularAdmissionScores}
+							title={`Popüler ${title} taban puanları`}
+						/>
+					);
+				}
+
+				content = (
+					<AdmissionGrid
+						items={admissionScores}
+						title={`Tüm ${title} taban puanları`}
+						showRelatedData={true}
+					/>
+				);
+			}
+			break;
+		}
+
+		case "Videolar": {
+			const videos = await getVideosByPage(slug);
+			itemCount = videos.length;
+
+			if (videos.length === 0) {
+				content = (
+					<PermissionWarning
+						contentType="Videolar"
+						endpoint={`videos?filters[page][slug][$eq]=${slug}`}
+					/>
+				);
+			} else {
+				// Popular videos
+				const popularVideos = videos.filter((item) => item.isPopular);
+				if (popularVideos.length > 0) {
+					popularContent = (
+						<VideoListing videos={popularVideos} title={`Popüler ${title} videolar`} />
+					);
+				}
+
+				content = (
+					<VideoGrid items={videos} title={`Tüm ${title} Videolar`} showRelatedData={true} />
+				);
+			}
+			break;
+		}
+
+		case "Hesaplama Araçları":
+			content = (
+				<section className="text-center">
+					<h2 className="mb-4 text-2xl font-bold">Hesaplama Araçları</h2>
+					<p className="text-muted-foreground">Calculation tools will be implemented here</p>
+				</section>
+			);
+			break;
+
+		default:
+			content = (
+				<section className="text-center">
+					<div className="prose prose-lg mx-auto">
+						<p className="text-muted-foreground mx-auto max-w-3xl text-xl">Sayfa yüklenemedi.</p>
+					</div>
+				</section>
+			);
+	}
+
+	return { content, popularContent, itemCount };
+}
+
 export default async function Page({ params }: Readonly<PageProps>) {
 	const { slug } = await params;
 
@@ -66,92 +168,11 @@ export default async function Page({ params }: Readonly<PageProps>) {
 		// Blog collections have their own layout and structured data.
 		if (page.pageType === "Bloglar") return <BlogCollection page={page} />;
 
-		// Fetch content based on page type
-		let content = null;
-		let popularContent = null;
-		let itemCount = 0;
-
-		switch (page.pageType) {
-			case "Üniversite Taban Puanları":
-			case "Bölüm Taban Puanları": {
-				const admissionScores = await getAdmissionScoresByPage(slug);
-				itemCount = admissionScores.length;
-
-				if (admissionScores.length === 0) {
-					content = (
-						<PermissionWarning
-							contentType="Taban Puanları"
-							endpoint={`admission-scores?filters[page][slug][$eq]=${slug}`}
-						/>
-					);
-				} else {
-					// Popular admission scores
-					const popularAdmissionScores = admissionScores.filter((item) => item.isPopular);
-					if (popularAdmissionScores.length > 0) {
-						popularContent = (
-							<AdmissionListing
-								admissionScores={popularAdmissionScores}
-								title={`Popüler ${page.title} taban puanları`}
-							/>
-						);
-					}
-
-					content = (
-						<AdmissionGrid
-							items={admissionScores}
-							title={`Tüm ${page.title} taban puanları`}
-							showRelatedData={true}
-						/>
-					);
-				}
-				break;
-			}
-
-			case "Videolar": {
-				const videos = await getVideosByPage(slug);
-				itemCount = videos.length;
-
-				if (videos.length === 0) {
-					content = (
-						<PermissionWarning
-							contentType="Videolar"
-							endpoint={`videos?filters[page][slug][$eq]=${slug}`}
-						/>
-					);
-				} else {
-					// Popular videos
-					const popularVideos = videos.filter((item) => item.isPopular);
-					if (popularVideos.length > 0) {
-						popularContent = (
-							<VideoListing videos={popularVideos} title={`Popüler ${page.title} videolar`} />
-						);
-					}
-
-					content = (
-						<VideoGrid items={videos} title={`Tüm ${page.title} Videolar`} showRelatedData={true} />
-					);
-				}
-				break;
-			}
-
-			case "Hesaplama Araçları":
-				content = (
-					<section className="text-center">
-						<h2 className="mb-4 text-2xl font-bold">Hesaplama Araçları</h2>
-						<p className="text-muted-foreground">Calculation tools will be implemented here</p>
-					</section>
-				);
-				break;
-
-			default:
-				content = (
-					<section className="text-center">
-						<div className="prose prose-lg mx-auto">
-							<p className="text-muted-foreground mx-auto max-w-3xl text-xl">Sayfa yüklenemedi.</p>
-						</div>
-					</section>
-				);
-		}
+		const { content, popularContent, itemCount } = await loadPageContent(
+			page.pageType,
+			page.title,
+			slug,
+		);
 
 		// Generate structured data using the utility
 		const structuredData = generateStructuredData(page, {

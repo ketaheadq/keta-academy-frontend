@@ -588,9 +588,10 @@ html:not([data-motion-ready]) [style*="opacity:0"] {
 	.console {
 		isolation: isolate;
 		overflow: hidden;
-		background:
+		background-color: #0f172a;
+		background-image:
 			radial-gradient(120% 90% at 100% 0%, rgb(143 168 255 / 0.1), transparent 55%),
-			radial-gradient(90% 80% at 0% 100%, rgb(245 165 36 / 0.06), transparent 60%), #0f172a;
+			radial-gradient(90% 80% at 0% 100%, rgb(245 165 36 / 0.06), transparent 60%);
 		color: #f7f8fc;
 	}
 

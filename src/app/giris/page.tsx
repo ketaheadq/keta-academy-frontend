@@ -10,8 +10,9 @@ import { GoogleIcon } from "@/components/ui/brand-icons";
 import { BrandMark } from "@/components/ui/brand-mark";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
-import { convertStrapiUser, type StrapiAuthResponse } from "@/lib/auth";
+import { convertStrapiUser } from "@/lib/auth";
 import { useAuthError, useAuthLoading, useAuthStore } from "@/stores/auth-store";
+import { demoSignIn } from "./actions";
 
 const loginBenefits = [
 	{
@@ -58,11 +59,11 @@ function LoginContent() {
 		}
 	}, [isMobileFlow, redirect, clearError]);
 
-	const handleGoogleSignIn = async () => {
+	const handleGoogleSignIn = () => {
 		setIsSigningIn(true);
 		clearError();
 		try {
-			await signInWithGoogle(redirect, isMobileFlow);
+			signInWithGoogle(redirect, isMobileFlow);
 		} finally {
 			setIsSigningIn(false);
 		}
@@ -72,16 +73,9 @@ function LoginContent() {
 		setIsSigningIn(true);
 		setDemoError(false);
 		try {
-			const response = await fetch(`${process.env.NEXT_PUBLIC_STRAPI_URL}/api/auth/local`, {
-				method: "POST",
-				headers: { "Content-Type": "application/json" },
-				body: JSON.stringify({
-					identifier: "demo-learner@ketalearn.test",
-					password: "KetaDemo!2026",
-				}),
-			});
-			if (!response.ok) throw new Error("Demo login failed");
-			const { jwt, user }: StrapiAuthResponse = await response.json();
+			const session = await demoSignIn();
+			if (!session) throw new Error("Demo login failed");
+			const { jwt, user } = session;
 			useAuthStore.setState({ jwt, user: convertStrapiUser(user), isAuthenticated: true });
 			router.push("/kurslar/demo-kesirler");
 		} catch {
@@ -194,7 +188,7 @@ function LoginContent() {
 						</ul>
 						<p className="text-muted-foreground mt-7 flex items-center gap-3 font-mono text-[0.65rem] tracking-[0.12em] uppercase">
 							<span className="bg-accent size-1.5 shrink-0" aria-hidden="true" />
-							Tek hesapla. Her cihazda senkronize.
+							<span>Tek hesapla. Her cihazda senkronize.</span>
 						</p>
 					</div>
 				</aside>

@@ -238,7 +238,10 @@ export default function AdmissionScoreTable({
 	const renderCellValue = (value: unknown, column: ColumnInfo) => {
 		if (!value) return <span className="text-muted-foreground">—</span>;
 
-		const stringValue = String(value);
+		const stringValue =
+			typeof value === "string" || typeof value === "number" || typeof value === "boolean"
+				? String(value)
+				: JSON.stringify(value);
 
 		switch (column.type) {
 			case "badge":

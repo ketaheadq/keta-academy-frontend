@@ -119,6 +119,13 @@ export function HomeKamplar({ kamplar }: Readonly<{ kamplar: Program[] }>) {
 	);
 }
 
+/** Green-ish for strong topics, amber for middling, red for weak. */
+function meterColor(rate: number) {
+	if (rate >= 75) return "bg-primary";
+	if (rate >= 50) return "bg-accent";
+	return "bg-[#E5484D]";
+}
+
 export function HomeVeliler() {
 	const sample = [
 		{ ad: "Üslü İfadeler", oran: 83 },
@@ -189,12 +196,7 @@ export function HomeVeliler() {
 									<span>{konu.ad}</span>
 									<span className="text-muted-foreground font-semibold">%{konu.oran}</span>
 								</div>
-								<MeterBar
-									value={konu.oran}
-									className={
-										konu.oran >= 75 ? "bg-primary" : konu.oran >= 50 ? "bg-accent" : "bg-[#E5484D]"
-									}
-								/>
+								<MeterBar value={konu.oran} className={meterColor(konu.oran)} />
 							</li>
 						))}
 					</ul>
@@ -202,8 +204,10 @@ export function HomeVeliler() {
 						<span className="text-primary mb-1 block text-xs font-semibold tracking-[0.08em] uppercase">
 							Öğretmen notu
 						</span>
-						“Önce kareköklü ifadelere odaklanalım. Ardından sadeleştirme videosunu birlikte
-						izleyelim.”
+						<span>
+							“Önce kareköklü ifadelere odaklanalım. Ardından sadeleştirme videosunu birlikte
+							izleyelim.”
+						</span>
 					</div>
 					<a
 						href="/ornek-deneme-raporu.pdf"

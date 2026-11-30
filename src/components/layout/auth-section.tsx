@@ -35,8 +35,8 @@ export default function AuthSection({ mobile = false, onNavigate }: Readonly<Aut
 
 	useEffect(() => () => clearTimeout(closeTimer.current), []);
 
-	const handleSignOut = async () => {
-		await signOut();
+	const handleSignOut = () => {
+		signOut();
 		onNavigate?.();
 	};
 

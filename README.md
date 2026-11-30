@@ -47,8 +47,12 @@ NEXT_PUBLIC_FRONTEND_URL=https://ketalearn.cloud
 # Falls back to NEXT_PUBLIC_STRAPI_URL when unset.
 STRAPI_INTERNAL_URL=
 
-# Optional: exposes the demo login on /giris when set.
+# Optional: "true" shows the demo login on /giris (inlined at build time).
 NEXT_PUBLIC_KETA_DEMO_LOGIN=
+# The demo learner account it signs in to. Server-only and read at runtime, so in Docker
+# they go in the server's .env, which docker-compose passes to the container.
+DEMO_LOGIN_EMAIL=
+DEMO_LOGIN_PASSWORD=
 ```
 
 There is no `STRAPI_API_TOKEN`: public content is read anonymously, and per-user

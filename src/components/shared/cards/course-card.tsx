@@ -20,6 +20,128 @@ interface CourseCardProps {
 	index?: number;
 }
 
+function buttonLabel(progress: number, signedInAwaitingProgress: boolean): string {
+	if (progress === 100) return "Bitti";
+	if (progress > 0) return "Devam et";
+	if (signedInAwaitingProgress) return "Kursu aç";
+	return "Kursa başla";
+}
+
+/** "7–8. sınıf" for a course spanning grades, "Sınıf" for a single grade, null for none. */
+function gradeRangeLabel(grades: number[]): string | null {
+	if (grades.length > 1) return `${grades[0]}–${grades.at(-1)}. sınıf`;
+	if (grades.length === 1) return "Sınıf";
+	return null;
+}
+
+function levelSuffix(grade: number | null): string {
+	return grade ? ` · ${schoolLevel(grade)}` : "";
+}
+
+interface CoverProps {
+	course: CourseCardData;
+	color: string;
+	grade: number | null;
+	gradeLabel: string | null;
+	isRange: boolean;
+	index?: number;
+}
+
+function SubjectBadge({
+	title,
+	className,
+	color,
+}: Readonly<{ title?: string; className: string; color?: string }>) {
+	if (!title) return <span />;
+	return (
+		<span className={className} style={color ? { backgroundColor: color } : undefined}>
+			{title}
+		</span>
+	);
+}
+
+function PopularBadge({ show, className }: Readonly<{ show?: boolean | null; className: string }>) {
+	if (!show) return null;
+	return <span className={className}>Popüler</span>;
+}
+
+function ImageCover({
+	src,
+	course,
+	color,
+	grade,
+	gradeLabel,
+	isRange,
+	index,
+}: Readonly<CoverProps & { src: string }>) {
+	return (
+		<div className="bg-secondary relative aspect-[16/9] w-full overflow-hidden">
+			<Image
+				src={src}
+				alt=""
+				fill
+				sizes="(min-width: 1280px) 30vw, (min-width: 640px) 45vw, 100vw"
+				loading={index !== undefined && index < 3 ? "eager" : "lazy"}
+				fetchPriority={index === 0 ? "high" : "auto"}
+				className="object-cover transition-transform duration-500 group-hover:scale-[1.03]"
+			/>
+			<div className="absolute inset-x-3 top-3 flex items-center justify-between gap-2">
+				<SubjectBadge
+					title={course.subject?.title}
+					color={color}
+					className="rounded-full px-3 py-1 text-xs font-semibold text-white shadow-sm"
+				/>
+				<PopularBadge
+					show={course.isPopular}
+					className="bg-accent text-accent-foreground rounded-full px-3 py-1 text-xs font-semibold shadow-sm"
+				/>
+			</div>
+			{gradeLabel ? (
+				<span className="bg-card/95 text-card-foreground absolute bottom-3 left-3 rounded-full px-3 py-1 text-xs font-bold shadow-sm">
+					{isRange ? gradeLabel : `${grade}. sınıf`}
+					{levelSuffix(grade)}
+				</span>
+			) : null}
+		</div>
+	);
+}
+
+function DrawnCover({ course, color, grade, gradeLabel }: Readonly<CoverProps>) {
+	const coverMark = grade ?? course.subject?.title.charAt(0) ?? course.title.charAt(0);
+	return (
+		<div
+			className="relative flex h-44 flex-col justify-between overflow-hidden p-5 text-white"
+			style={{ backgroundColor: color }}
+		>
+			<span
+				aria-hidden="true"
+				className="font-display pointer-events-none absolute -right-3 -bottom-14 text-[13rem] leading-none font-extrabold opacity-[0.14] transition-transform duration-500 group-hover:-translate-y-1"
+			>
+				{coverMark}
+			</span>
+			<div className="relative flex items-center justify-between gap-2">
+				<SubjectBadge
+					title={course.subject?.title}
+					className="rounded-full bg-black/20 px-3 py-1 text-xs font-semibold"
+				/>
+				<PopularBadge
+					show={course.isPopular}
+					className="bg-accent text-accent-foreground rounded-full px-3 py-1 text-xs font-semibold"
+				/>
+			</div>
+			<div className="relative flex items-baseline gap-2">
+				<span className="font-display text-5xl leading-none font-extrabold">{coverMark}</span>
+				{gradeLabel ? (
+					<span className="text-sm font-semibold">
+						{gradeLabel}
+						{levelSuffix(grade)}
+					</span>
+				) : null}
+			</div>
+		</div>
+	);
+}
+
 /**
  * Course card. Shows the course's uploaded thumbnail with subject and grade badges on it;
  * a course without a thumbnail gets a cover drawn in its subject's color with its grade.
@@ -29,93 +151,24 @@ export default function CourseCard({ course, title, index }: Readonly<CourseCard
 	const progressByCourse = useCourseProgress();
 	const progress = progressByCourse?.get(course.id) ?? 0;
 	const isComplete = progress === 100;
-	const buttonText = isComplete
-		? "Bitti"
-		: progress > 0
-			? "Devam et"
-			: jwt && !progressByCourse
-				? "Kursu aç"
-				: "Kursa başla";
+	const buttonText = buttonLabel(progress, Boolean(jwt) && !progressByCourse);
 
-	const color = subjectColor(course.subject);
 	const grades = courseGradeNumbers(course);
-	const grade = grades[0] ?? null;
-	const gradeLabel =
-		grades.length > 1 ? `${grades[0]}–${grades[grades.length - 1]}. sınıf` : grade ? "Sınıf" : null;
-	const coverMark = grade ?? course.subject?.title.charAt(0) ?? course.title.charAt(0);
+	const coverProps: CoverProps = {
+		course,
+		color: subjectColor(course.subject),
+		grade: grades[0] ?? null,
+		gradeLabel: gradeRangeLabel(grades),
+		isRange: grades.length > 1,
+		index,
+	};
 
 	return (
 		<article className="group bg-card text-card-foreground flex h-full flex-col overflow-hidden rounded-[1.375rem] border shadow-[var(--shadow-float)] transition-[transform,box-shadow] duration-300 hover:-translate-y-1">
 			{course.cover ? (
-				<div className="bg-secondary relative aspect-[16/9] w-full overflow-hidden">
-					<Image
-						src={course.cover}
-						alt=""
-						fill
-						sizes="(min-width: 1280px) 30vw, (min-width: 640px) 45vw, 100vw"
-						loading={index !== undefined && index < 3 ? "eager" : "lazy"}
-						fetchPriority={index === 0 ? "high" : "auto"}
-						className="object-cover transition-transform duration-500 group-hover:scale-[1.03]"
-					/>
-					<div className="absolute inset-x-3 top-3 flex items-center justify-between gap-2">
-						{course.subject ? (
-							<span
-								className="rounded-full px-3 py-1 text-xs font-semibold text-white shadow-sm"
-								style={{ backgroundColor: color }}
-							>
-								{course.subject.title}
-							</span>
-						) : (
-							<span />
-						)}
-						{course.isPopular ? (
-							<span className="bg-accent text-accent-foreground rounded-full px-3 py-1 text-xs font-semibold shadow-sm">
-								Popüler
-							</span>
-						) : null}
-					</div>
-					{gradeLabel ? (
-						<span className="bg-card/95 text-card-foreground absolute bottom-3 left-3 rounded-full px-3 py-1 text-xs font-bold shadow-sm">
-							{grades.length > 1 ? gradeLabel : `${grade}. sınıf`}
-							{grade ? ` · ${schoolLevel(grade)}` : ""}
-						</span>
-					) : null}
-				</div>
+				<ImageCover {...coverProps} src={course.cover} />
 			) : (
-				<div
-					className="relative flex h-44 flex-col justify-between overflow-hidden p-5 text-white"
-					style={{ backgroundColor: color }}
-				>
-					<span
-						aria-hidden="true"
-						className="font-display pointer-events-none absolute -right-3 -bottom-14 text-[13rem] leading-none font-extrabold opacity-[0.14] transition-transform duration-500 group-hover:-translate-y-1"
-					>
-						{coverMark}
-					</span>
-					<div className="relative flex items-center justify-between gap-2">
-						{course.subject ? (
-							<span className="rounded-full bg-black/20 px-3 py-1 text-xs font-semibold">
-								{course.subject.title}
-							</span>
-						) : (
-							<span />
-						)}
-						{course.isPopular ? (
-							<span className="bg-accent text-accent-foreground rounded-full px-3 py-1 text-xs font-semibold">
-								Popüler
-							</span>
-						) : null}
-					</div>
-					<div className="relative flex items-baseline gap-2">
-						<span className="font-display text-5xl leading-none font-extrabold">{coverMark}</span>
-						{gradeLabel ? (
-							<span className="text-sm font-semibold">
-								{gradeLabel}
-								{grade ? ` · ${schoolLevel(grade)}` : ""}
-							</span>
-						) : null}
-					</div>
-				</div>
+				<DrawnCover {...coverProps} />
 			)}
 
 			<div className="flex grow flex-col gap-3 p-5">

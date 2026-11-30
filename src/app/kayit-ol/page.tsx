@@ -37,6 +37,12 @@ function registerError(message: string | undefined) {
 const input =
 	"bg-background focus-visible:border-primary focus-visible:ring-primary/20 h-12 w-full rounded-xl border px-4 text-base outline-none focus-visible:ring-[3px]";
 
+/** A text field's value from the form, or "" when it is missing. */
+function formText(form: FormData, name: string): string {
+	const value = form.get(name);
+	return typeof value === "string" ? value : "";
+}
+
 export default function SignUpPage() {
 	const router = useRouter();
 	const { signInWithGoogle, clearError } = useAuthStore();
@@ -62,13 +68,13 @@ export default function SignUpPage() {
 
 	const coursesUrl = sinif ? `/kurslar?sinif=${sinif}` : "/kurslar";
 
-	const handleGoogle = async () => {
+	const handleGoogle = () => {
 		if (!sinif || !hedef) return;
 		setBusy(true);
 		clearError();
 		savePendingProfile({ sinif, hedef });
 		try {
-			await signInWithGoogle(coursesUrl);
+			signInWithGoogle(coursesUrl);
 		} finally {
 			setBusy(false);
 		}
@@ -87,9 +93,9 @@ export default function SignUpPage() {
 					method: "POST",
 					headers: { "Content-Type": "application/json" },
 					body: JSON.stringify({
-						username: String(form.get("username") ?? "").trim(),
-						email: String(form.get("email") ?? "").trim(),
-						password: String(form.get("password") ?? ""),
+						username: formText(form, "username").trim(),
+						email: formText(form, "email").trim(),
+						password: formText(form, "password"),
 						sinif,
 						hedef,
 					}),
@@ -105,7 +111,7 @@ export default function SignUpPage() {
 			clearPendingProfile();
 			if (!body.jwt || !body.user) {
 				// Email confirmation is on: the account exists but can't sign in yet.
-				setConfirmEmail(String(form.get("email") ?? ""));
+				setConfirmEmail(formText(form, "email"));
 				return;
 			}
 			useAuthStore.setState({
@@ -182,7 +188,7 @@ export default function SignUpPage() {
 							</Button>
 							<div className="text-muted-foreground flex items-center gap-3 text-sm">
 								<span className="h-px flex-1 bg-current/20" />
-								ya da e-posta ile
+								<span>ya da e-posta ile</span>
 								<span className="h-px flex-1 bg-current/20" />
 							</div>
 							<form onSubmit={handleEmail} className="flex flex-col gap-4" noValidate={false}>
@@ -249,16 +255,16 @@ export default function SignUpPage() {
 						</div>
 					)}
 					{step === 3 && confirmEmail && (
-						<div role="status" className="flex flex-col gap-2">
-							<p className="font-display text-xl font-bold">E-postanı kontrol et</p>
-							<p className="text-muted-foreground">
+						<output className="flex flex-col gap-2">
+							<span className="font-display text-xl font-bold">E-postanı kontrol et</span>
+							<span className="text-muted-foreground">
 								{confirmEmail} adresine bir doğrulama bağlantısı gönderdik. Bağlantıya tıkladıktan
 								sonra giriş yapabilirsin.
-							</p>
+							</span>
 							<Link href="/giris" className="text-primary mt-2 font-semibold hover:underline">
 								Giriş sayfasına git
 							</Link>
-						</div>
+						</output>
 					)}
 				</div>
 

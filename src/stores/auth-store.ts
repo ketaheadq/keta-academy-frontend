@@ -29,8 +29,8 @@ interface AuthState {
 }
 
 interface AuthActions {
-	signInWithGoogle: (redirect?: string | null, mobile?: boolean) => Promise<void>;
-	signOut: () => Promise<void>;
+	signInWithGoogle: (redirect?: string | null, mobile?: boolean) => void;
+	signOut: () => void;
 	clearError: () => void;
 	setLoading: (loading: boolean) => void;
 	handleAuthRedirect: (searchParams: URLSearchParams) => Promise<void>;
@@ -50,7 +50,7 @@ export const useAuthStore = create<AuthStore>()(
 			error: null,
 
 			// Actions
-			signInWithGoogle: async (redirect?: string | null, mobile?: boolean) => {
+			signInWithGoogle: (redirect?: string | null, mobile?: boolean) => {
 				try {
 					set({ isLoading: true, error: null });
 
@@ -149,7 +149,7 @@ export const useAuthStore = create<AuthStore>()(
 
 					if (!strapiUser) {
 						// JWT is invalid, sign out
-						await get().signOut();
+						get().signOut();
 						return;
 					}
 
@@ -161,7 +161,7 @@ export const useAuthStore = create<AuthStore>()(
 				}
 			},
 
-			signOut: async () => {
+			signOut: () => {
 				set({ isLoading: true, error: null });
 
 				try {
