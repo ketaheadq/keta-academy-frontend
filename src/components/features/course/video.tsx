@@ -3,7 +3,7 @@
 import { BookOpen, Eye, Play, Target, Video } from "lucide-react";
 import { AnimatePresence, m } from "motion/react";
 import Image from "next/image";
-import { usePathname, useRouter } from "next/navigation";
+import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { useEffect, useMemo, useState } from "react";
 import { DetailLoadingSkeleton } from "@/components/shared/loading-skeletons";
 import { Badge } from "@/components/ui/badge";
@@ -18,12 +18,14 @@ import { extractYouTubeVideoId } from "@/lib/utils";
 
 interface VideoPageProps {
 	video: StrapiVideo;
-	currentVideoSlug?: string;
 }
 
-export default function VideoPage({ video, currentVideoSlug }: Readonly<VideoPageProps>) {
+export default function VideoPage({ video }: Readonly<VideoPageProps>) {
 	const router = useRouter();
 	const pathname = usePathname();
+	// Read here, not in the page: a page that reads the query string is rendered on every
+	// request, and this route is served from cache. Render inside a Suspense boundary.
+	const currentVideoSlug = useSearchParams().get("video");
 
 	// Memoize all videos to prevent re-creation on every render
 	const allVideos = useMemo(() => {
