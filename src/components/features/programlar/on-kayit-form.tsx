@@ -43,7 +43,6 @@ export function OnKayitForm({
 	const [veliTelefonu, setVeliTelefonu] = useState("");
 	const [mesaj, setMesaj] = useState("");
 	const [kvkkOnayi, setKvkkOnayi] = useState(false);
-	const [aramaOnayi, setAramaOnayi] = useState(false);
 	const [website, setWebsite] = useState("");
 	const [sending, setSending] = useState(false);
 	const [error, setError] = useState<string | null>(null);
@@ -139,7 +138,6 @@ export function OnKayitForm({
 					telefon: veliTelefonu,
 					mesaj,
 					kvkkOnayi,
-					aramaOnayi,
 					onaySurumu: ON_KAYIT_ONAY_SURUMU,
 					raporAnahtari: getSavedReports()[0]?.raporKey,
 					kaynak: getTrafficSource().kaynak,
@@ -239,8 +237,7 @@ export function OnKayitForm({
 					onChange={(e) => setVeliTelefonu(e.target.value)}
 				/>
 				<p id="on-kayit-telefon-aciklama" className="text-muted-foreground mt-1.5 text-xs">
-					Ön kaydı tamamlamak için bu numarayı arayacağız. Öğrenciysen formu velinle birlikte
-					doldur.
+					Öğrenciysen formu velinle birlikte doldur.
 				</p>
 			</div>
 			<div>
@@ -292,19 +289,11 @@ export function OnKayitForm({
 					okudum ve anladım.
 				</span>
 			</label>
-			<label className="flex items-start gap-2 text-sm">
-				<input
-					type="checkbox"
-					required
-					checked={aramaOnayi}
-					onChange={(e) => setAramaOnayi(e.target.checked)}
-					className="accent-primary mt-1 size-4 shrink-0"
-				/>
-				<span>
-					Ön kaydımı tamamlamak için bu numaradan aranmayı kabul ediyorum. Numara yalnızca bu ön
-					kayıt için aranır.
-				</span>
-			</label>
+			{/* A notice, not a consent box: the parent asked for this call (KVKK decision 2026/347). */}
+			<p className="bg-secondary rounded-xl px-4 py-3 text-sm">
+				Ön kaydınızı tamamlamak için sizi bu numaradan arayacağız. Numara başka bir amaçla
+				kullanılmaz.
+			</p>
 
 			{error && (
 				<p role="alert" className="text-destructive text-sm">

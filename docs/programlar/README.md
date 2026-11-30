@@ -13,7 +13,7 @@ Bu klasör, KetaLearn'ün ücretli grup programları (tek ders, paket, kamp) iç
 - **Program modeli.** Strapi'de tek bir **Program** içerik türü; türü tek ders, paket ya da kamp. Her programın açık olduğu sınıflar, kampın başlangıç ve son kayıt tarihi var.
 - **`/programlar` sayfası.** Sınıf ve tür filtresi; üyenin kendi sınıfı seçili gelir. Kartta "Ön kayıt yap" ve ikincil WhatsApp "Soru sor" düğmesi.
 - **Program sayfası.** Her programın kendi adresi (`/programlar/<program>`): fiyat, ders planı, kamp tarihleri ve ön kayıt formu.
-- **Ön kayıt.** Hesap ve ödeme istemeyen form: öğrencinin adı ve sınıfı, velinin adı ve telefonu, isteğe bağlı not, iki onay. Kayıt panele "Aranacak" olarak düşer, öğretmene e-posta gider. Aile daha önce deneme çözdüyse sonucu kayda eklenir.
+- **Ön kayıt.** Hesap ve ödeme istemeyen form: öğrencinin adı ve sınıfı, velinin adı ve telefonu, isteğe bağlı not ve aydınlatma metnini okuduğu beyanı. Kayıt panele "Aranacak" olarak düşer, öğretmene e-posta gider. Aile daha önce deneme çözdüyse sonucu kayda eklenir.
 - **Kamplar öne çıkar.** Ana sayfada deneme bölümünün altında, yalnızca kaydı açık kamp varken görünen "Kamplar" bölümü; üyenin sınıfına açık kamp "Senin için" bölümünde.
 - **Varsayılan programlar.** On program Strapi ilk açılışta, liste boşsa kendiliğinden eklenir. Fiyatların tek kaynağı paneldir.
 

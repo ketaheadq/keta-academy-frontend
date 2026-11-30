@@ -66,17 +66,17 @@ Son kayıt günü dahildir: 12 Ocak yazdıysanız 12 Ocak gece yarısına kadar 
 
 Her form **Content Manager → Ön Kayıt** altında bir kayıt açar ve öğretmene bir e-posta gider. Panelin ana sayfasındaki **"Arama listesi: ön kayıtlar ve deneme raporları"** kutusu aranacak ön kayıt sayısını ve son on ön kaydı gösterir; "Kaydı aç" bağlantısı durumu ve arama notunu girdiğiniz ekrana götürür.
 
-| Alan                                    | Açıklama                                                                                                          |
-| --------------------------------------- | ----------------------------------------------------------------------------------------------------------------- |
-| `ogrenciAdSoyad`, `sinif`               | Öğrenci.                                                                                                          |
-| `veliAdSoyad`, `veliTelefonu`           | Aranacak kişi. Numara her zaman velinindir.                                                                       |
-| `mesaj`                                 | Ailenin eklediği not (uygun gün ve saatler gibi).                                                                 |
-| `program`, `programAdi`, `fiyat`        | Hangi program ve formun gönderildiği andaki fiyat. Program sonradan silinse ya da fiyatı değişse de burada kalır. |
-| `denemeBaslik`, `net`, `raporLinki`     | Aile daha önce deneme çözdüyse sonucu. Grubu seviyeye göre önermek için.                                          |
-| `durum`                                 | Aşağıdaki akış.                                                                                                   |
-| `aramaNotlari`                          | Her arama için tarih ve not.                                                                                      |
-| `kvkkOnayi`, `aramaOnayi`, `onaySurumu` | Formda işaretlenen onaylar ve o günkü onay metninin sürümü.                                                       |
-| `bildirimHatasi`                        | Öğretmene e-posta gönderilemediyse nedeni.                                                                        |
+| Alan                                | Açıklama                                                                                                          |
+| ----------------------------------- | ----------------------------------------------------------------------------------------------------------------- |
+| `ogrenciAdSoyad`, `sinif`           | Öğrenci.                                                                                                          |
+| `veliAdSoyad`, `veliTelefonu`       | Aranacak kişi. Numara her zaman velinindir.                                                                       |
+| `mesaj`                             | Ailenin eklediği not (uygun gün ve saatler gibi).                                                                 |
+| `program`, `programAdi`, `fiyat`    | Hangi program ve formun gönderildiği andaki fiyat. Program sonradan silinse ya da fiyatı değişse de burada kalır. |
+| `denemeBaslik`, `net`, `raporLinki` | Aile daha önce deneme çözdüyse sonucu. Grubu seviyeye göre önermek için.                                          |
+| `durum`                             | Aşağıdaki akış.                                                                                                   |
+| `aramaNotlari`                      | Her arama için tarih ve not.                                                                                      |
+| `kvkkOnayi`, `onaySurumu`           | Aydınlatma metnini okuduğu beyanı ve o günkü metnin sürümü.                                                       |
+| `bildirimHatasi`                    | Öğretmene e-posta gönderilemediyse nedeni.                                                                        |
 
 **Durum akışı**
 

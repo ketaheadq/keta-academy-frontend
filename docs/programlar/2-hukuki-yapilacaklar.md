@@ -31,7 +31,7 @@ Bu maddeler sitenin koduna ve yayındaki metinlere bakılarak tespit edildi.
    - Aynı çelişki bugün de var: deneme raporu formu ad soyad ve telefon, veli sayfası veli numarası topluyor.
 2. **Hizmet şartları ücretli programları anlatmıyor.** "Hizmetin tanımı" yalnızca ücretsiz dersleri, denemeleri ve özel ders profillerini sayıyor.
    - **Yapılacak:** grup programları, ön kaydın bağlayıcı bir sözleşme olmadığı, ödemenin nasıl alındığı ve vazgeçme koşulları eklensin.
-3. **Formdaki onay metinleri taslaktır.** İki zorunlu kutu var: aydınlatma metnini okuduğunu belirtme ve "ön kaydımı tamamlamak için bu numaradan aranmayı kabul ediyorum; numara yalnızca bu ön kayıt için aranır".
+3. **Formdaki metinler taslaktır.** Formda tek bir zorunlu kutu var ("aydınlatma metnini okudum ve anladım") ve altında bir bilgilendirme cümlesi: "Ön kaydınızı tamamlamak için sizi bu numaradan arayacağız. Numara başka bir amaçla kullanılmaz."
    - İkinci cümle bir taahhüttür: bu numaralar tanıtım ya da kampanya için aranmamalı, mesaj da gönderilmemelidir (bölüm 4).
    - Metin değişirse sitedeki `ON_KAYIT_ONAY_SURUMU` değeri (`src/lib/programlar.ts`) de değişmeli; her ön kayıt o günkü sürümü saklar.
 4. **Kartlardaki sözler.** "Ayda 1 deneme ve konu bazlı rapor", "veliye aylık gelişim özeti", "önce/sonra net karşılaştırması" şu an elle tutulacak sözlerdir. Tutulamayacak olanı panelden kaldırın.
@@ -96,7 +96,7 @@ Kaynaklar: [Fiyat Etiketi Yönetmeliği](https://www.mevzuat.gov.tr/mevzuat?Mevz
 
 **Sitedeki durum.**
 
-- Ön kayıt formu yalnızca "ön kaydımı tamamlamak için aranma" onayı alıyor ve numaranın yalnızca bunun için aranacağını söylüyor. Pazarlama onayı alınmıyor.
+- Ön kayıt formu, numaranın yalnızca ön kaydı tamamlamak için aranacağını söylüyor. Pazarlama onayı alınmıyor.
 - Deneme raporu ve veli formlarındaki kutu ise "rapor hakkında bilgi verilmesi **ve kampanyalar** için aranmak ve mesaj almak" diyor. İki amacı tek kutuda birleştiriyor ve bu onaylar İYS'ye kaydedilmiyor.
 
 **Yapılacaklar.**
@@ -177,12 +177,12 @@ Kaynaklar: [Elektronik ticaret yönetmeliği](https://www.mevzuat.gov.tr/mevzuat
 **Sitedeki durum.**
 
 - Ön kayıt formunun ilk kutusu "aydınlatma metnini okudum ve anladım" diyor: karara uygun.
-- İkinci kutu ("ön kaydımı tamamlamak için bu numaradan aranmayı kabul ediyorum") **zorunlu bir rıza** görünümünde. Velinin kendi istediği arama için zorunlu rıza almak, ilke kararının yasakladığı şeydir. Bu, formun en riskli parçasıdır.
+- Arama için rıza kutusu yok. İlk tasarımdaki zorunlu "aranmayı kabul ediyorum" kutusu, velinin kendi istediği arama için zorunlu rıza anlamına geldiğinden kaldırıldı; yerinde bir bilgilendirme cümlesi var.
 - Deneme raporu ve veli formlarındaki kutu "okudum, onaylıyorum" diyor: kararın açıkça hatalı saydığı kalıp.
 
 **Yapılacaklar.**
 
-- [ ] Ön kayıt formundaki ikinci kutuyu kaldırıp yerine bilgilendirme cümlesi koydurun: "Ön kaydınızı tamamlamak için sizi telefonla arayacağız." Bu, Strapi tarafında `aramaOnayi` zorunluluğunun kaldırılmasını da gerektirir.
+- [ ] Ön kayıt için dayanılan işleme şartını (sözleşmenin kurulması, yedek olarak meşru menfaat) avukata teyit ettirin ve aydınlatma metnine yazdırın.
 - [ ] Deneme raporu ve veli formlarındaki "okudum, onaylıyorum" ifadesini "okudum ve anladım" yaptırın; kampanya iznini ayrı ve isteğe bağlı bir kutuya ayırtın (bölüm 4).
 - [ ] Not alanı serbest metindir: formda "sağlık gibi özel bilgiler yazmayın" uyarısı var. Özel nitelikli veri sözleşme ya da meşru menfaate dayanarak işlenemez.
 - [ ] Bu numaraları tanıtım için kullanmayın: Kurul 2026'da geri arama için alınan numaraları pazarlamada kullanan bir şirkete 1.000.000 TL ceza verdi (ikincil kaynak).

@@ -366,7 +366,6 @@ export type OnKayitInput = {
 	telefon: string;
 	mesaj: string;
 	kvkkOnayi: boolean;
-	aramaOnayi: boolean;
 	onaySurumu: string;
 	/** The newest deneme report saved on this device, so the teacher can see the level. */
 	raporAnahtari?: string;
