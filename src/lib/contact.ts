@@ -34,3 +34,11 @@ export function trackTutorContact(method: "whatsapp" | "phone", tutorName: strin
 		gtag("event", "generate_lead", { method, tutor: tutorName });
 	}
 }
+
+/** GA4 "generate_lead" event for a program's WhatsApp button on /programlar. */
+export function trackProgramContact(programName: string) {
+	const gtag = (globalThis.window as { gtag?: (...args: unknown[]) => void } | undefined)?.gtag;
+	if (typeof gtag === "function") {
+		gtag("event", "generate_lead", { method: "whatsapp", program: programName });
+	}
+}
