@@ -21,6 +21,8 @@ const buttonClass =
 /** Share row for a post: copy the link, send it on, or copy the text itself. */
 export function BlogShare({ url, title, markdownUrl, className }: Readonly<BlogShareProps>) {
 	const [copied, setCopied] = useState<"link" | "text" | null>(null);
+	const shareText = encodeURIComponent(`${title} ${url}`);
+	const whatsappShareUrl = `https://wa.me/?text=${shareText}`;
 	// The device share sheet only exists in some browsers, and never on the server.
 	const [canShare, setCanShare] = useState(false);
 	useEffect(() => setCanShare(typeof navigator.share === "function"), []);
@@ -76,7 +78,7 @@ export function BlogShare({ url, title, markdownUrl, className }: Readonly<BlogS
 				<span className="sr-only">Bağlantıyı kopyala</span>
 			</button>
 			<a
-				href={`https://wa.me/?text=${encodeURIComponent(`${title} ${url}`)}`}
+				href={whatsappShareUrl}
 				target="_blank"
 				rel="noopener noreferrer"
 				className={buttonClass}

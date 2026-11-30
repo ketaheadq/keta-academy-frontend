@@ -149,7 +149,7 @@ export function programSiniflari(
 export function sinifEtiketi(program: Pick<Program, "kademe" | "minSinif" | "maxSinif">): string {
 	const siniflar = programSiniflari(program);
 	const ilk = siniflar[0];
-	const son = siniflar[siniflar.length - 1];
+	const son = siniflar.at(-1);
 	return ilk === son ? `${ilk}. sınıf` : `${ilk}–${son}. sınıf`;
 }
 

@@ -62,13 +62,28 @@ export function readingMinutes(content: StrapiBlock[] = []): number {
 	return Math.max(1, Math.round(countWords(blogPlainText(content)) / 200));
 }
 
+/** Drops the given characters from the end; a loop instead of a backtracking `[…]+$` regex. */
+function trimEndChars(text: string, chars: string): string {
+	let end = text.length;
+	while (end > 0 && chars.includes(text[end - 1])) end--;
+	return text.slice(0, end);
+}
+
+/** Drops the given characters from both ends. */
+function trimChars(text: string, chars: string): string {
+	let start = 0;
+	while (start < text.length && chars.includes(text[start])) start++;
+	return trimEndChars(text.slice(start), chars);
+}
+
 /** Cuts at a word boundary, so an excerpt never ends mid-word. */
 export function truncate(text: string, max: number): string {
 	const clean = text.replace(/\s+/g, " ").trim();
 	if (clean.length <= max) return clean;
 	const cut = clean.slice(0, max - 1);
 	const lastSpace = cut.lastIndexOf(" ");
-	return `${(lastSpace > max * 0.6 ? cut.slice(0, lastSpace) : cut).replace(/[\s.,;:–—-]+$/, "")}…`;
+	const words = lastSpace > max * 0.6 ? cut.slice(0, lastSpace) : cut;
+	return `${trimEndChars(words, " \t\n.,;:–—-")}…`;
 }
 
 function firstParagraph(content: StrapiBlock[] = []): string {
@@ -88,11 +103,13 @@ export function blogExcerpt(blog: Pick<StrapiBlog, "content" | "SEO">, max = 180
 // ---------- URLs ----------
 
 export function slugify(text: string): string {
-	const slug = normalizeTurkish(text)
-		.normalize("NFKD")
-		.replace(/[̀-ͯ]/g, "")
-		.replace(/[^a-z0-9]+/g, "-")
-		.replace(/^-+|-+$/g, "");
+	const slug = trimChars(
+		normalizeTurkish(text)
+			.normalize("NFKD")
+			.replace(/[̀-ͯ]/g, "")
+			.replace(/[^a-z0-9]+/g, "-"),
+		"-",
+	);
 	return slug || "bolum";
 }
 
@@ -103,7 +120,8 @@ export function blogPath(blog: Pick<StrapiBlog, "slug" | "page">, pageSlug?: str
 
 export function absoluteUrl(path: string): string {
 	if (/^https?:\/\//i.test(path)) return path;
-	return `${SITE_ORIGIN}${path.startsWith("/") ? path : `/${path}`}`;
+	const rooted = path.startsWith("/") ? path : `/${path}`;
+	return `${SITE_ORIGIN}${rooted}`;
 }
 
 // ---------- Article structure ----------
@@ -202,7 +220,7 @@ export function extractFaq(blog: Pick<StrapiBlog, "title" | "content" | "image">
 			continue;
 		}
 		const text = blockText(block);
-		if (text) sections[sections.length - 1].parts.push(text.replace(/\n/g, " "));
+		if (text) sections.at(-1)?.parts.push(text.replace(/\n/g, " "));
 	}
 
 	return sections.flatMap(({ question, parts }) => {
@@ -249,7 +267,12 @@ export function toBlogSummary(blog: StrapiBlog, pageSlug?: string): BlogSummary 
 /** When a post last changed: it can be edited after publishing, or published after its last edit. */
 export function lastModified(blog: Pick<StrapiBlog, "updatedAt" | "publishedAt">): string {
 	// ISO timestamps sort as text.
-	return [blog.publishedAt, blog.updatedAt].filter(Boolean).sort().at(-1) ?? blog.publishedAt;
+	return (
+		[blog.publishedAt, blog.updatedAt]
+			.filter(Boolean)
+			.sort((a, b) => a.localeCompare(b))
+			.at(-1) ?? blog.publishedAt
+	);
 }
 
 /** Newest first. */
@@ -271,8 +294,9 @@ function inlineMarkdown(nodes: readonly InlineNode[] = []): string {
 			const text = node.text ?? "";
 			if (!text.trim()) return text;
 			// Markers must hug the text: "**bold **" is not bold in Markdown.
-			const [, lead, body, trail] = /^(\s*)([\s\S]*?)(\s*)$/.exec(text) ?? ["", "", text, ""];
-			let marked = body;
+			const lead = text.slice(0, text.length - text.trimStart().length);
+			const trail = text.slice(text.trimEnd().length);
+			let marked = text.trim();
 			if (node.code) marked = `\`${marked}\``;
 			if (node.bold) marked = `**${marked}**`;
 			if (node.italic) marked = `*${marked}*`;

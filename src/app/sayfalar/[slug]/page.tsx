@@ -20,7 +20,7 @@ interface PageProps {
 // Rendered on the first visit, then served from cache and refreshed at most every five minutes.
 export const revalidate = 300;
 
-export async function generateStaticParams() {
+export function generateStaticParams() {
 	return [];
 }
 

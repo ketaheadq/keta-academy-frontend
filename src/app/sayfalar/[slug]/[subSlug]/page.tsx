@@ -36,7 +36,7 @@ interface PageProps {
  */
 export const revalidate = 300;
 
-export async function generateStaticParams() {
+export function generateStaticParams() {
 	return [];
 }
 

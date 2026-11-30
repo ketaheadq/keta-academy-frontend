@@ -34,7 +34,7 @@ function FeaturedPost({ post }: Readonly<{ post: BlogSummary }>) {
 				<div className="flex flex-col justify-center p-6 sm:p-10 lg:p-12">
 					<p className="text-electric flex items-center gap-2.5 text-xs font-semibold tracking-[0.08em] uppercase">
 						<span className="signal-dot" aria-hidden="true" />
-						Öne çıkan yazı
+						<span>Öne çıkan yazı</span>
 					</p>
 					<h2 className="font-display group-hover:text-electric mt-5 text-[clamp(1.7rem,3.2vw,2.6rem)] leading-[1.08] font-extrabold tracking-[-0.04em] text-balance transition-colors">
 						<Link href={post.href} className="after:absolute after:inset-0 after:z-10">

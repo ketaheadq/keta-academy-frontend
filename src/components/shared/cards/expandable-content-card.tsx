@@ -2,7 +2,7 @@
 
 import { ChevronDown, FileText, School } from "lucide-react";
 import { AnimatePresence, m } from "motion/react";
-import { useEffect, useState } from "react";
+import { useMemo, useState } from "react";
 import RichTextRenderer from "@/components/shared/content/rich-text-renderer";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -13,73 +13,51 @@ interface ExpandableContentCardProps {
 	content?: StrapiBlock[];
 }
 
+type ParagraphBlock = Extract<StrapiBlock, { type: "paragraph" }>;
+
+/**
+ * The paragraph cut after its first sentence, or null when it has no sentence break before
+ * its end (then the whole paragraph is shown).
+ */
+function firstSentenceOf(block: ParagraphBlock): ParagraphBlock | null {
+	const firstTextChild = block.children?.find(
+		(child) => "text" in child && child.text && child.text.trim() !== "",
+	);
+	if (!firstTextChild || !("text" in firstTextChild)) return null;
+
+	const text = firstTextChild.text;
+	const match = /[.!?]+/.exec(text);
+	if (!match || match.index >= text.length - 1) return null;
+
+	const truncatedText = text.substring(0, match.index + 1);
+	return {
+		...block,
+		children: block.children.map((child) =>
+			child === firstTextChild ? { ...child, text: truncatedText } : child,
+		),
+	};
+}
+
+/** Every block up to the first paragraph that has a sentence break, cut after that sentence. */
+function buildPreview(content: StrapiBlock[]): StrapiBlock[] {
+	const preview: StrapiBlock[] = [];
+	for (const block of content) {
+		const cut = block.type === "paragraph" ? firstSentenceOf(block) : null;
+		if (cut) {
+			preview.push(cut);
+			break;
+		}
+		preview.push(block);
+	}
+	return preview;
+}
+
 export default function ExpandableContentCard({
 	title = "İçerik",
 	content,
 }: Readonly<ExpandableContentCardProps>) {
 	const [isExpanded, setIsExpanded] = useState(false);
-	const [previewContent, setPreviewContent] = useState<StrapiBlock[]>([]);
-
-	useEffect(() => {
-		if (!content || content.length === 0) return;
-
-		// Create preview content with only the first paragraph truncated
-		const generatePreviewContent = () => {
-			const previewBlocks: StrapiBlock[] = [];
-			let foundFirstParagraph = false;
-
-			for (const block of content) {
-				if (block.type === "paragraph" && !foundFirstParagraph) {
-					if (block.children && block.children.length > 0) {
-						// Find the first text node with content
-						const firstTextChild = block.children.find(
-							(child) => "text" in child && child.text && child.text.trim() !== "",
-						);
-
-						if (firstTextChild && "text" in firstTextChild) {
-							const text = firstTextChild.text;
-							const sentenceEndRegex = /[.!?]+/;
-							const match = sentenceEndRegex.exec(text);
-
-							if (match && match.index < text.length - 1) {
-								// Truncate after first sentence
-								const sentenceEndIndex = match.index + 1;
-								const truncatedText = text.substring(0, sentenceEndIndex);
-
-								// Create new paragraph with truncated text
-								const truncatedChildren = block.children.map((child) =>
-									child === firstTextChild ? { ...child, text: truncatedText } : child,
-								);
-
-								previewBlocks.push({
-									...block,
-									children: truncatedChildren,
-								});
-								foundFirstParagraph = true;
-							} else {
-								// If no sentence break, show the whole paragraph
-								previewBlocks.push(block);
-							}
-						} else {
-							previewBlocks.push(block);
-						}
-					} else {
-						previewBlocks.push(block);
-					}
-				} else if (block.type !== "paragraph" && !foundFirstParagraph) {
-					// Include other blocks (headings, lists, etc.) before first paragraph
-					previewBlocks.push(block);
-				} else if (foundFirstParagraph) {
-					// Stop after processing the first paragraph
-					break;
-				}
-			}
-
-			setPreviewContent(previewBlocks);
-		};
-
-		generatePreviewContent();
-	}, [content]);
+	const previewContent = useMemo(() => (content?.length ? buildPreview(content) : []), [content]);
 
 	if (!content || content.length === 0) {
 		return null;

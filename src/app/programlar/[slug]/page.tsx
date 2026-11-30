@@ -33,7 +33,8 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
 	if (!program) return { title: "Program bulunamadı | KetaLearn" };
 
 	const title = `${program.ad} | KetaLearn`;
-	const fiyat = `${formatTL(program.fiyat)}${program.sureHafta ? ` (${program.sureHafta} hafta)` : " / ay"}`;
+	const sure = program.sureHafta ? ` (${program.sureHafta} hafta)` : " / ay";
+	const fiyat = `${formatTL(program.fiyat)}${sure}`;
 	const description =
 		`${program.aciklama ?? program.ad} ${sinifEtiketi(program)}, ${fiyat}. Ön kayıt ücretsizdir.`.slice(
 			0,
@@ -87,6 +88,7 @@ export default async function ProgramPage({ params }: PageProps) {
 		},
 	].filter((item) => !!item);
 
+	const grupEki = grup ? `${grup}lik ` : "";
 	const adimlar = [
 		{
 			title: "Ön kayıt yapın",
@@ -98,7 +100,7 @@ export default async function ProgramPage({ params }: PageProps) {
 		},
 		{
 			title: "Grubunuz başlasın",
-			text: `Aynı seviyedeki öğrencilerle ${grup ? `${grup}lik ` : ""}grubunuz kurulur; ödeme o zaman alınır.`,
+			text: `Aynı seviyedeki öğrencilerle ${grupEki}grubunuz kurulur; ödeme o zaman alınır.`,
 		},
 	];
 
