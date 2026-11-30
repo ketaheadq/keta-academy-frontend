@@ -58,11 +58,11 @@ function LoginContent() {
 		}
 	}, [isMobileFlow, redirect, clearError]);
 
-	const handleGoogleSignIn = async () => {
+	const handleGoogleSignIn = () => {
 		setIsSigningIn(true);
 		clearError();
 		try {
-			await signInWithGoogle(redirect, isMobileFlow);
+			signInWithGoogle(redirect, isMobileFlow);
 		} finally {
 			setIsSigningIn(false);
 		}
@@ -194,7 +194,7 @@ function LoginContent() {
 						</ul>
 						<p className="text-muted-foreground mt-7 flex items-center gap-3 font-mono text-[0.65rem] tracking-[0.12em] uppercase">
 							<span className="bg-accent size-1.5 shrink-0" aria-hidden="true" />
-							Tek hesapla. Her cihazda senkronize.
+							<span>Tek hesapla. Her cihazda senkronize.</span>
 						</p>
 					</div>
 				</aside>

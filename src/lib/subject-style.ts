@@ -23,7 +23,7 @@ export function subjectColor(subject: { title: string; slug?: string } | null | 
 	const known = SUBJECT_COLORS.find((entry) => entry.match.test(key));
 	if (known) return known.color;
 	let hash = 0;
-	for (const char of subject.title) hash = (hash * 31 + char.charCodeAt(0)) >>> 0;
+	for (const char of subject.title) hash = (hash * 31 + (char.codePointAt(0) ?? 0)) >>> 0;
 	return FALLBACK_COLORS[hash % FALLBACK_COLORS.length];
 }
 

@@ -61,8 +61,7 @@ export default function Pagination({
 		for (let i = 2; i <= 5; i++) {
 			pages.push(i);
 		}
-		pages.push("ellipsis");
-		pages.push(totalPages);
+		pages.push("ellipsis", totalPages);
 		return pages;
 	};
 
@@ -79,8 +78,7 @@ export default function Pagination({
 		for (let i = currentPage - 1; i <= currentPage + 1; i++) {
 			pages.push(i);
 		}
-		pages.push("ellipsis");
-		pages.push(totalPages);
+		pages.push("ellipsis", totalPages);
 		return pages;
 	};
 

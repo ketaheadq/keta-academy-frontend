@@ -133,6 +133,9 @@ export function TutorReviews({
 		}
 	};
 
+	let submitLabel = hasReview ? "Güncelle" : "Gönder";
+	if (status === "saving") submitLabel = "Kaydediliyor...";
+
 	return (
 		<section
 			aria-labelledby="reviews-title"
@@ -146,12 +149,13 @@ export function TutorReviews({
 					>
 						Öğrenci Değerlendirmeleri
 					</h2>
-					{isLoading ? (
+					{isLoading && (
 						<div className="mt-3 space-y-2">
 							<Skeleton className="h-7 w-32" />
 							<Skeleton className="h-4 w-48" />
 						</div>
-					) : summary.count > 0 ? (
+					)}
+					{!isLoading && summary.count > 0 && (
 						<div className="mt-2 flex flex-wrap items-center gap-2">
 							<span className="text-foreground text-2xl font-bold">
 								{summary.average.toLocaleString("tr-TR")}
@@ -159,7 +163,8 @@ export function TutorReviews({
 							<RatingStars value={summary.average} starClassName="h-5 w-5" />
 							<span className="text-muted-foreground text-sm">({summary.count} değerlendirme)</span>
 						</div>
-					) : (
+					)}
+					{!isLoading && summary.count === 0 && (
 						<p className="text-muted-foreground mt-1 text-sm">Henüz değerlendirme yok.</p>
 					)}
 				</div>
@@ -203,7 +208,7 @@ export function TutorReviews({
 					/>
 					<div className="mt-3 flex flex-wrap items-center gap-3">
 						<Button type="submit" disabled={!rating || status === "saving"}>
-							{status === "saving" ? "Kaydediliyor..." : hasReview ? "Güncelle" : "Gönder"}
+							{submitLabel}
 						</Button>
 						{hasReview && (
 							<Button type="button" variant="ghost" onClick={remove} disabled={status === "saving"}>
@@ -237,9 +242,8 @@ export function TutorReviews({
 			)}
 
 			{/* List */}
-			{isLoading ? (
-				<ReviewListSkeleton />
-			) : reviews.length > 0 ? (
+			{isLoading && <ReviewListSkeleton />}
+			{!isLoading && reviews.length > 0 && (
 				<ul className="space-y-3">
 					{reviews.map((review) => (
 						<li key={`${review.author}-${review.updatedAt}`} className="rounded-xl border p-4">
@@ -258,7 +262,7 @@ export function TutorReviews({
 						</li>
 					))}
 				</ul>
-			) : null}
+			)}
 		</section>
 	);
 }

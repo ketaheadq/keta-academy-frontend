@@ -72,19 +72,24 @@ function groupBySubject(courses: CourseCardData[]): Section[] {
 		.map((section) => ({
 			...section,
 			grades: [...new Set(section.grades)].sort((a, b) => a - b),
-			courses: section.courses.sort(
+			courses: section.courses.toSorted(
 				(a, b) => firstGrade(a) - firstGrade(b) || a.title.localeCompare(b.title, "tr"),
 			),
 		}))
-		.sort((a, b) =>
-			a.slug === null ? 1 : b.slug === null ? -1 : a.title.localeCompare(b.title, "tr"),
-		);
+		.sort(compareSections);
+}
+
+/** Subjects alphabetically, with the "no subject" group last. */
+function compareSections(a: Section, b: Section) {
+	if (a.slug === null) return 1;
+	if (b.slug === null) return -1;
+	return a.title.localeCompare(b.title, "tr");
 }
 
 function gradeRange(grades: number[]) {
 	if (!grades.length) return null;
 	const low = grades[0];
-	const high = grades[grades.length - 1];
+	const high = grades.at(-1);
 	return low === high ? `${low}. sınıf` : `${low}–${high}. sınıf`;
 }
 
@@ -274,7 +279,7 @@ export default async function CourseCatalog({ filters }: Readonly<{ filters: Cat
 				{filters.q && lessons.length > 0 ? (
 					<LessonResults query={filters.q} lessons={lessons} />
 				) : null}
-				{sections.length === 0 && lessons.length > 0 ? null : sections.length === 0 ? (
+				{sections.length === 0 && lessons.length === 0 ? (
 					<div className="bg-card rounded-2xl border p-8">
 						<p className="font-display text-lg font-bold">Bu filtrelere uyan kurs yok.</p>
 						<p className="text-muted-foreground mt-2">
@@ -284,43 +289,42 @@ export default async function CourseCatalog({ filters }: Readonly<{ filters: Cat
 							</Link>
 						</p>
 					</div>
-				) : (
-					sections.map((section, sectionIndex) => (
-						<section
-							key={section.key}
-							aria-labelledby={`ders-${section.key}`}
-							className="flex flex-col gap-5"
-						>
-							<div className="flex flex-wrap items-center gap-x-3 gap-y-1">
-								<span
-									aria-hidden="true"
-									className="h-7 w-1.5 rounded-full"
-									style={{ backgroundColor: section.color }}
+				) : null}
+				{sections.map((section, sectionIndex) => (
+					<section
+						key={section.key}
+						aria-labelledby={`ders-${section.key}`}
+						className="flex flex-col gap-5"
+					>
+						<div className="flex flex-wrap items-center gap-x-3 gap-y-1">
+							<span
+								aria-hidden="true"
+								className="h-7 w-1.5 rounded-full"
+								style={{ backgroundColor: section.color }}
+							/>
+							<h2
+								id={`ders-${section.key}`}
+								className="font-display text-2xl font-extrabold tracking-[-0.02em]"
+							>
+								{section.title}
+							</h2>
+							<span className="text-muted-foreground text-sm">
+								{section.courses.length} kurs
+								{gradeRange(section.grades) ? ` · ${gradeRange(section.grades)}` : ""}
+							</span>
+						</div>
+						<div className="grid gap-5 sm:grid-cols-2 xl:grid-cols-3">
+							{section.courses.map((course, index) => (
+								<CourseCard
+									key={course.documentId}
+									course={course}
+									// Only the first group is above the fold: its covers load first, the rest lazily.
+									index={sectionIndex === 0 ? index : undefined}
 								/>
-								<h2
-									id={`ders-${section.key}`}
-									className="font-display text-2xl font-extrabold tracking-[-0.02em]"
-								>
-									{section.title}
-								</h2>
-								<span className="text-muted-foreground text-sm">
-									{section.courses.length} kurs
-									{gradeRange(section.grades) ? ` · ${gradeRange(section.grades)}` : ""}
-								</span>
-							</div>
-							<div className="grid gap-5 sm:grid-cols-2 xl:grid-cols-3">
-								{section.courses.map((course, index) => (
-									<CourseCard
-										key={course.documentId}
-										course={course}
-										// Only the first group is above the fold: its covers load first, the rest lazily.
-										index={sectionIndex === 0 ? index : undefined}
-									/>
-								))}
-							</div>
-						</section>
-					))
-				)}
+							))}
+						</div>
+					</section>
+				))}
 			</div>
 		</div>
 	);

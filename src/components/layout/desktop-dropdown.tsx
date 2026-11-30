@@ -90,7 +90,7 @@ export default function DesktopDropdown({ category }: Readonly<DesktopDropdownPr
 							if (items.length === 0) return;
 							e.preventDefault();
 							const currentIndex = items.indexOf(document.activeElement as HTMLAnchorElement);
-							let nextIndex = currentIndex;
+							let nextIndex: number;
 							if (e.key === "Home") nextIndex = 0;
 							else if (e.key === "End") nextIndex = items.length - 1;
 							else if (e.key === "ArrowDown") nextIndex = (currentIndex + 1) % items.length;

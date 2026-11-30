@@ -39,7 +39,7 @@ function toSlug(text: string) {
 		.toLocaleLowerCase("tr")
 		.replace(/i̇|[çğıöşü]/g, (char) => TURKISH_ASCII[char] ?? char)
 		.replace(/[^a-z0-9]+/g, "-")
-		.replace(/^-+|-+$/g, "");
+		.replace(/^-|-$/g, ""); // the step above leaves at most one "-" at each end
 }
 
 export const LESSON_HIT_LIMIT = 60;

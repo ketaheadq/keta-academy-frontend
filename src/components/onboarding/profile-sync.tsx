@@ -41,7 +41,7 @@ export function ProfileSync() {
 	}, [jwt, refreshUser]);
 
 	useEffect(() => {
-		if (!jwt || !user || user.sinif === undefined) return;
+		if (!jwt || user?.sinif === undefined) return;
 		const pending = readPendingProfile();
 		if (!pending) return;
 		clearPendingProfile();

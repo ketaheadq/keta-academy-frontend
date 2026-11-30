@@ -40,7 +40,7 @@ const nextConfig: NextConfig = {
 	output: "standalone",
 	poweredByHeader: false,
 	htmlLimitedBots: HTML_LIMITED_BOTS,
-	async headers() {
+	headers() {
 		return [
 			{
 				source: "/:path*",
@@ -56,7 +56,7 @@ const nextConfig: NextConfig = {
 			},
 		];
 	},
-	async rewrites() {
+	rewrites() {
 		const api = process.env.STRAPI_INTERNAL_URL || process.env.NEXT_PUBLIC_STRAPI_URL;
 		return [
 			// A blog post's Markdown copy lives at its own address plus ".md".
