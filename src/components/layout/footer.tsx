@@ -7,6 +7,7 @@ import { getSettings } from "@/lib/strapi";
 const siteLinks = [
 	{ name: "Dersler", href: "/kurslar" },
 	{ name: "Denemeler", href: "/deneme-sinavlari" },
+	{ name: "Grup Dersleri", href: "/programlar" },
 	{ name: "Özel Ders", href: "/ozel-ders" },
 	{ name: "SSS", href: "/sikca-sorulan-sorular" },
 	{ name: "İletişim", href: "/iletisim" },

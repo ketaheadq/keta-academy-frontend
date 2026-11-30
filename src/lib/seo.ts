@@ -23,16 +23,30 @@ export type SEOContent =
 	| StrapiSubject
 	| StrapiLesson;
 
+export interface SEOImage {
+	url: string;
+	width?: number;
+	height?: number;
+	alt?: string | null;
+}
+
 export interface SEOConfig {
 	title?: string;
 	description?: string;
 	keywords?: string[];
 	type?: "website" | "article";
-	image?: string;
+	/** Share image used when the content has no SEO image of its own. */
+	image?: SEOImage | null;
 	url?: string;
 	siteName?: string;
 	twitterHandle?: string;
 	locale?: string;
+	/** Articles only: when it was published and last changed (ISO), and its section. */
+	publishedTime?: string;
+	modifiedTime?: string;
+	section?: string;
+	/** Other formats of the same page, by MIME type: `{ "text/markdown": url }`. */
+	alternateTypes?: Record<string, string>;
 }
 
 // Default SEO configuration
@@ -87,41 +101,77 @@ export function generateSEOMetadata(
 	// Check if indexing is prevented
 	const preventIndexing = seoData?.preventIndexing || false;
 
+	const shortDescription = description?.substring(0, 160) || "";
+	const image: SEOImage | null = seoData?.metaImage
+		? {
+				url: seoData.metaImage.url,
+				width: seoData.metaImage.width,
+				height: seoData.metaImage.height,
+				alt: seoData.metaImage.alternativeText,
+			}
+		: (config.image ?? null);
+	// How much of the page a crawler may quote or preview.
+	const previewLimits = {
+		"max-video-preview": -1,
+		"max-image-preview": "large",
+		"max-snippet": -1,
+	} as const;
+
 	return {
 		title,
-		description: description?.substring(0, 160) || "",
+		description: shortDescription,
 		keywords,
 		authors: [{ name: seoConfig.siteName }],
+		publisher: seoConfig.siteName,
 		robots: {
 			index: !preventIndexing,
 			follow: !preventIndexing,
+			// Googlebot reads its own tag; everyone else (Bing, and the answer engines built on
+			// it) reads this one, so the limits are lifted here too.
+			...(!preventIndexing && previewLimits),
 			googleBot: {
 				index: !preventIndexing,
 				follow: !preventIndexing,
-				"max-video-preview": -1,
-				"max-image-preview": "large",
-				"max-snippet": -1,
+				...previewLimits,
 			},
 		},
 		openGraph: {
 			title,
-			description: description?.substring(0, 160) || "",
+			description: shortDescription,
 			type: seoConfig.type,
 			locale: seoConfig.locale,
 			siteName: seoConfig.siteName,
 			...(canonicalUrl && { url: canonicalUrl }),
-			...(seoData?.metaImage && {
+			...(image && {
 				images: [
 					{
-						url: seoData?.metaImage?.url,
-						width: seoData?.metaImage?.width,
-						height: seoData?.metaImage?.height,
-						alt: seoData?.metaImage?.alternativeText || title || "",
+						url: image.url,
+						width: image.width,
+						height: image.height,
+						alt: image.alt || title || "",
 					},
 				],
 			}),
+			...(seoConfig.type === "article" &&
+				config.publishedTime && {
+					publishedTime: config.publishedTime,
+					modifiedTime: config.modifiedTime ?? config.publishedTime,
+					authors: [seoConfig.siteName],
+					...(config.section && { section: config.section }),
+				}),
 		},
-		...(canonicalUrl && { alternates: { canonical: canonicalUrl } }),
+		twitter: {
+			card: image ? "summary_large_image" : "summary",
+			title,
+			description: shortDescription,
+			...(image && { images: [image.url] }),
+		},
+		...((canonicalUrl || config.alternateTypes) && {
+			alternates: {
+				...(canonicalUrl && { canonical: canonicalUrl }),
+				...(config.alternateTypes && { types: config.alternateTypes }),
+			},
+		}),
 	};
 }
 
