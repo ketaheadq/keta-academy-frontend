@@ -6,45 +6,48 @@ import { toast } from "sonner";
 import MotionProvider from "@/components/motion/motion-provider";
 import { ProfileSync } from "@/components/onboarding/profile-sync";
 import { CourseProgressProvider } from "@/components/shared/course-progress-provider";
-import { PageLoadingSkeleton } from "@/components/shared/loading-skeletons";
 import { ThemeProvider } from "@/components/theme/theme-provider";
 import { Toaster } from "@/components/ui/sonner";
 import errors from "../lib/error-messages";
 
-function ProvidersContent({ children }: Readonly<{ children: React.ReactNode }>) {
+/**
+ * Shows the `?error_message=` an auth redirect leaves behind.
+ *
+ * Kept apart from the page under its own Suspense boundary: on a prerendered
+ * page `useSearchParams` makes everything up to the nearest boundary render in
+ * the browser only, and when that boundary wrapped the whole app the static
+ * HTML held nothing but a loading skeleton.
+ */
+function ErrorMessageToast() {
 	const searchParams = useSearchParams();
 
 	useEffect(() => {
 		const errorMessage = searchParams.get("error_message");
 		if (errorMessage) {
 			toast.error("Hata", {
-				description: errorMessage
-					? errors[errorMessage as keyof typeof errors]
-					: "Bilinmeyen bir hata oluştu.",
+				description: errors[errorMessage as keyof typeof errors] ?? "Bilinmeyen bir hata oluştu.",
 				position: "bottom-right",
 				duration: 4000,
 			});
 		}
 	}, [searchParams]);
 
-	return (
-		<>
-			<Toaster position="top-right" richColors />
-			<CourseProgressProvider>{children}</CourseProgressProvider>
-			<ProfileSync />
-		</>
-	);
+	return null;
 }
 
 export function Providers({ children }: Readonly<{ children: React.ReactNode }>) {
-	// Outside the Suspense boundary so the fallback below — which animates too —
-	// is already inside LazyMotion when it mounts.
+	// No Suspense boundary around the page here: every route has its own loading.tsx, and a
+	// boundary around the whole app made React stream it out of line, so the first paint was
+	// a full-page skeleton and the real page only appeared once an inline script swapped it in.
 	return (
 		<ThemeProvider>
 			<MotionProvider>
-				<Suspense fallback={<PageLoadingSkeleton />}>
-					<ProvidersContent>{children}</ProvidersContent>
+				<Toaster position="top-right" richColors />
+				<Suspense fallback={null}>
+					<ErrorMessageToast />
 				</Suspense>
+				<CourseProgressProvider>{children}</CourseProgressProvider>
+				<ProfileSync />
 			</MotionProvider>
 		</ThemeProvider>
 	);

@@ -22,6 +22,22 @@ function strapiUploadPattern() {
 const nextConfig: NextConfig = {
 	output: "standalone",
 	poweredByHeader: false,
+	async headers() {
+		return [
+			{
+				source: "/:path*",
+				headers: [
+					// HTTPS only from now on. No includeSubDomains: not every subdomain is ours to vouch for.
+					{ key: "Strict-Transport-Security", value: "max-age=31536000" },
+					{ key: "X-Content-Type-Options", value: "nosniff" },
+					{ key: "Referrer-Policy", value: "strict-origin-when-cross-origin" },
+					// Nobody else may frame the site (clickjacking); our own pages still can.
+					{ key: "Content-Security-Policy", value: "frame-ancestors 'self'" },
+					{ key: "Permissions-Policy", value: "camera=(), microphone=(), geolocation=()" },
+				],
+			},
+		];
+	},
 	async rewrites() {
 		const api = process.env.STRAPI_INTERNAL_URL || process.env.NEXT_PUBLIC_STRAPI_URL;
 		return api ? [{ source: "/uploads/:path*", destination: `${api}/uploads/:path*` }] : [];

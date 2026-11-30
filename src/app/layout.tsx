@@ -1,7 +1,6 @@
 import { GoogleAnalytics, GoogleTagManager } from "@next/third-parties/google";
 import type { Metadata } from "next";
 import { Manrope, Plus_Jakarta_Sans } from "next/font/google";
-import { connection } from "next/server";
 import Footer from "@/components/layout/footer";
 import Navbar from "@/components/layout/navbar";
 import { PointerSpotlight } from "@/components/motion/pointer-spotlight";
@@ -85,7 +84,6 @@ export default async function RootLayout({
 }: Readonly<{
 	children: React.ReactNode;
 }>) {
-	await connection();
 	const settings = await getSettings().catch(() => null);
 	const analyticsID = settings?.analyticsID || "";
 	return (

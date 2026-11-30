@@ -41,3 +41,9 @@ next-env.d.ts
 .vercel
 .kiro
 .vscode
+
+# AI coding tools
+.claude/
+.qodo/
+.antigravity/
+.qoder/
