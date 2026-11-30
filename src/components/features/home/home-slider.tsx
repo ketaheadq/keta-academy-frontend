@@ -178,10 +178,12 @@ export function HomeSlider({ slides }: Readonly<{ slides: Slide[] }>) {
 			</div>
 
 			<div className="relative mt-10 sm:mt-12">
+				{/* scroll-px matches px: without it the first card snaps flush to the screen edge on
+				    load, and that load-time scroll also stops Chrome from recording the page's LCP. */}
 				<ul
 					ref={track}
 					aria-label="Öne çıkanlar"
-					className="no-scrollbar -mx-4 flex snap-x snap-mandatory gap-5 overflow-x-auto scroll-smooth px-4 pt-1 pb-4 motion-reduce:scroll-auto sm:-mx-6 sm:px-6 lg:mx-0 lg:px-0"
+					className="no-scrollbar -mx-4 flex snap-x snap-mandatory scroll-px-4 gap-5 overflow-x-auto scroll-smooth px-4 pt-1 pb-4 motion-reduce:scroll-auto sm:-mx-6 sm:scroll-px-6 sm:px-6 lg:mx-0 lg:scroll-px-0 lg:px-0"
 				>
 					{slides.map((slide, index) => (
 						<li

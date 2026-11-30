@@ -285,7 +285,7 @@ export default async function CourseCatalog({ filters }: Readonly<{ filters: Cat
 						</p>
 					</div>
 				) : (
-					sections.map((section) => (
+					sections.map((section, sectionIndex) => (
 						<section
 							key={section.key}
 							aria-labelledby={`ders-${section.key}`}
@@ -310,7 +310,12 @@ export default async function CourseCatalog({ filters }: Readonly<{ filters: Cat
 							</div>
 							<div className="grid gap-5 sm:grid-cols-2 xl:grid-cols-3">
 								{section.courses.map((course, index) => (
-									<CourseCard key={course.documentId} course={course} index={index} />
+									<CourseCard
+										key={course.documentId}
+										course={course}
+										// Only the first group is above the fold: its covers load first, the rest lazily.
+										index={sectionIndex === 0 ? index : undefined}
+									/>
 								))}
 							</div>
 						</section>

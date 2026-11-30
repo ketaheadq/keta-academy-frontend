@@ -49,9 +49,10 @@ export default async function Courses({ preview = false }: Readonly<{ preview?: 
 				<p className="text-muted-foreground rounded-xl border p-5">Henüz yayımlanmış ders yok.</p>
 			) : (
 				<RevealGroup className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
-					{courses.map((course, index) => (
+					{/* No index: on the home page these sit below the hero, so their covers load lazily. */}
+					{courses.map((course) => (
 						<RevealItem key={course.documentId}>
-							<CourseCard course={course} index={index} />
+							<CourseCard course={course} />
 						</RevealItem>
 					))}
 				</RevealGroup>

@@ -1,4 +1,5 @@
 import type { BlocksContent } from "@strapi/blocks-react-renderer";
+import { unstable_rethrow } from "next/navigation";
 
 // New types for Rich Text content
 export interface StrapiRichTextBlock {
@@ -525,6 +526,8 @@ export async function fetchStrapiData<T>(
 
 		return await response.json();
 	} catch (error) {
+		// Next.js signals a dynamic (revalidate: 0) fetch during prerendering by throwing; that is not a failure.
+		unstable_rethrow(error);
 		if (!quiet) console.error("Error fetching Strapi data:", error);
 		throw error;
 	}
@@ -650,7 +653,15 @@ export async function getCourses() {
 	return response.data;
 }
 
-export async function getPublishedCourses(limit?: number, revalidate = 0): Promise<StrapiCourse[]> {
+/**
+ * The course list is the same for every visitor, so it is cached for a minute: pages that
+ * show it can be served from cache instead of waiting on Strapi for each request, and a
+ * newly published course still appears within a minute.
+ */
+export async function getPublishedCourses(
+	limit?: number,
+	revalidate = 60,
+): Promise<StrapiCourse[]> {
 	const fetchCourses = (page: number) =>
 		fetchStrapiData<StrapiCollectionResponse<StrapiCourse>>(
 			`courses?status=published&populate=*&sort=title:asc&pagination[page]=${page}&pagination[pageSize]=${limit ?? 50}`,
@@ -1044,6 +1055,7 @@ export async function getTutorRatingSummaries(): Promise<Record<string, TutorRat
 			(response.data ?? []).map(({ tutorDocumentId, ...summary }) => [tutorDocumentId, summary]),
 		);
 	} catch (error) {
+		unstable_rethrow(error);
 		console.error("Error fetching tutor rating summaries:", error);
 		return {};
 	}

@@ -94,7 +94,7 @@ export default function CourseCard({ course, title, index }: Readonly<CourseCard
 					</span>
 					<div className="relative flex items-center justify-between gap-2">
 						{course.subject ? (
-							<span className="rounded-full bg-white/20 px-3 py-1 text-xs font-semibold">
+							<span className="rounded-full bg-black/20 px-3 py-1 text-xs font-semibold">
 								{course.subject.title}
 							</span>
 						) : (
