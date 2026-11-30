@@ -97,7 +97,7 @@ export default function VideoPage({ video, currentVideoSlug }: Readonly<VideoPag
 						>
 							<Card className="overflow-hidden py-0">
 								<CardContent className="p-0">
-									<div className="relative aspect-video overflow-hidden bg-[#171a15]">
+									<div className="bg-ink relative aspect-video overflow-hidden">
 										{youtubeVideoId ? (
 											<iframe
 												key={currentVideo.id} // Force re-render when video changes

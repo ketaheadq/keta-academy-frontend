@@ -1,15 +1,12 @@
-"use client";
-
-import { m } from "motion/react";
-import { DURATION, EASE_OUT } from "@/lib/motion";
 import { cn } from "@/lib/utils";
 
 /**
- * A horizontal meter that grows to its value the first time it scrolls into view.
+ * A horizontal meter that grows to its value as it scrolls into view.
  *
- * It scales rather than animating `width`: a width transition reflows the row on
- * every frame, while `scaleX` stays on the compositor, which matters on the
- * report screens where several bars play at once.
+ * The growth is a CSS animation (`.meter-fill` in globals.css), not a JS one: the
+ * bar is rendered at its real value on the server, so it is never stuck empty,
+ * not before hydration, not without JavaScript, and not for people with reduced
+ * motion, who simply see the bar at its value.
  */
 export function MeterBar({
 	value,
@@ -39,13 +36,9 @@ export function MeterBar({
 			className="h-2 w-full overflow-hidden rounded-full bg-[color-mix(in_srgb,currentColor_12%,transparent)]"
 			{...semantics}
 		>
-			<m.div
-				className={cn("h-full origin-left rounded-full", className)}
+			<div
+				className={cn("meter-fill h-full rounded-full", className)}
 				style={{ width: `${clamped}%` }}
-				initial={{ scaleX: 0 }}
-				whileInView={{ scaleX: 1 }}
-				viewport={{ once: true, amount: 0.5 }}
-				transition={{ duration: DURATION.slow + 0.25, ease: EASE_OUT }}
 			/>
 		</div>
 	);

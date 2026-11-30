@@ -1,9 +1,18 @@
-import { ArrowDown, ArrowRight, GraduationCap, MessageCircle, Search } from "lucide-react";
+import {
+	ArrowDown,
+	ArrowRight,
+	Award,
+	CalendarCheck,
+	Gift,
+	GraduationCap,
+	MessageCircle,
+	Search,
+	Users,
+} from "lucide-react";
 import type { Metadata } from "next";
 import TutoringContent from "@/components/features/tutoring/tutoring-content";
 import { Reveal } from "@/components/motion/reveal";
 import { PageHeader } from "@/components/shared/page-header";
-import { BrandMark } from "@/components/ui/brand-mark";
 import { Button } from "@/components/ui/button";
 import ScrollToSectionButton from "@/components/ui/scroll-to-section-button";
 import { generateTutoringStructuredData } from "@/lib/seo";
@@ -31,11 +40,27 @@ const howItWorksId = "nasil-calisir";
  * same-page hash link when the hash is already in the URL, so the button did nothing. */
 const tutorsId = "ogretmenler";
 
-const heroNotes = [
-	{ value: "Birebir", label: "Öğrenme modeli" },
-	{ value: "Uzman", label: "Eğitmenler" },
-	{ value: "Kişisel", label: "Çalışma programı" },
-	{ value: "Ücretsiz", label: "Deneme dersi" },
+const highlights = [
+	{
+		icon: Users,
+		title: "Birebir ders",
+		text: "Ders yalnızca sizinle; takıldığınız yeri hemen sorarsınız.",
+	},
+	{
+		icon: Award,
+		title: "Uzman öğretmenler",
+		text: "Profillerde branş, verdiği dersler ve öğrenci yorumları.",
+	},
+	{
+		icon: CalendarCheck,
+		title: "Kişisel program",
+		text: "Seviyenize ve hedefinize göre size özel çalışma planı.",
+	},
+	{
+		icon: Gift,
+		title: "Ücretsiz deneme dersi",
+		text: "İlk ders ücretsiz; devam etmeye sonra karar verirsiniz.",
+	},
 ];
 
 const steps = [
@@ -52,7 +77,7 @@ const steps = [
 		title: "WhatsApp'tan Yaz",
 		description: "Öğretmene WhatsApp'tan yazın ya da arayın; hedefinizi ve uygun saatleri konuşun.",
 		icon: MessageCircle,
-		iconClassName: "bg-electric text-white dark:text-[#171a15]",
+		iconClassName: "bg-electric text-white dark:text-ink",
 	},
 	{
 		number: "03",
@@ -82,79 +107,47 @@ export default async function TutoringPage() {
 			/>
 
 			<PageHeader
-				eyebrow="Birebir eğitim / Özel ders"
 				title={
 					<>
-						Uzman öğretmenlerle, <span className="text-electric">size özel bir yol.</span>
+						Uzman öğretmenlerle <span className="text-primary">birebir özel ders</span>
 					</>
 				}
-				description="Alanında uzman öğretmenlerle hedeflerinize özel ders alın. Kişiselleştirilmiş bir öğrenme deneyimi ile potansiyelinizi zirveye taşıyın."
-			/>
-
-			<aside
-				aria-labelledby="tutoring-plan-title"
-				className="border-sidebar-border bg-sidebar text-sidebar-foreground grid overflow-hidden rounded-2xl border lg:grid-cols-[minmax(0,1.15fr)_minmax(0,0.85fr)]"
-			>
-				<div className="p-6 sm:p-8 lg:p-10">
-					<div className="flex items-center justify-between gap-4">
-						<p className="text-sidebar-foreground/60 font-mono text-[0.62rem] tracking-[0.18em] uppercase">
-							KetaLearn / Birebir eğitim
-						</p>
-						<BrandMark className="size-10" />
-					</div>
-					<h2
-						id="tutoring-plan-title"
-						className="mt-10 max-w-xl text-3xl leading-tight font-semibold tracking-[-0.05em] text-balance sm:text-4xl"
-					>
-						Hedefiniz için <span className="text-accent">size özel</span> bir program.
-					</h2>
-					<p className="text-sidebar-foreground/70 mt-4 max-w-xl text-sm leading-relaxed sm:text-base">
-						Öğretmeninizi seçin, ücretsiz deneme dersinizi planlayın ve farkı yaşayın.
-					</p>
-					<div className="mt-8 flex flex-col gap-3 sm:flex-row">
-						<Button asChild size="lg" variant="glow" className="w-full sm:w-auto">
+				description="Öğretmeninizi seçin, ücretsiz deneme dersinizi planlayın, hedefinize göre çalışın."
+				actions={
+					<>
+						<Button asChild size="lg" variant="glow" className="rounded-xl">
 							<a href={`#${tutorsId}`}>
-								Hemen Başla
+								Öğretmenleri gör
 								<ArrowRight className="size-4" aria-hidden="true" />
 							</a>
 						</Button>
 						<ScrollToSectionButton
 							sectionId={howItWorksId}
-							className="border-sidebar-border bg-sidebar-accent text-sidebar-foreground hover:border-accent hover:bg-accent hover:text-accent-foreground h-12 w-full rounded-xl px-6 sm:w-auto"
+							className="bg-card text-foreground hover:bg-secondary hover:border-primary/60 h-12 rounded-xl border px-6 shadow-none"
 						>
 							<ArrowDown className="size-4" aria-hidden="true" />
-							Nasıl Çalışır?
+							Nasıl çalışır?
 						</ScrollToSectionButton>
-					</div>
-				</div>
+					</>
+				}
+			/>
 
-				<div className="border-sidebar-border grid grid-cols-2 border-t lg:border-t-0 lg:border-l">
-					{heroNotes.map((note, index) => (
-						<div
-							key={note.label}
-							className={`flex min-h-36 flex-col justify-between gap-6 p-5 sm:p-6 ${
-								index % 2 === 0 ? "border-sidebar-border border-r" : ""
-							} ${index < 2 ? "border-sidebar-border border-b" : ""}`}
-						>
-							<span
-								aria-hidden="true"
-								className="text-sidebar-foreground/60 font-mono text-[0.62rem] tracking-[0.16em]"
-							>
-								{String(index + 1).padStart(2, "0")}
-							</span>
-							<div>
-								<p className="text-xl font-semibold tracking-[-0.035em]">{note.value}</p>
-								<p className="text-sidebar-foreground/60 mt-1 text-xs leading-relaxed">
-									{note.label}
-								</p>
-							</div>
-						</div>
-					))}
-				</div>
-			</aside>
+			<ul aria-label="Özel derste neler var" className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+				{highlights.map((item) => (
+					<li key={item.title} className="bg-card flex items-start gap-4 rounded-2xl border p-5">
+						<span className="bg-secondary text-primary flex size-11 shrink-0 items-center justify-center rounded-xl">
+							<item.icon className="size-5" aria-hidden="true" />
+						</span>
+						<span className="flex flex-col gap-1">
+							<span className="font-display font-bold">{item.title}</span>
+							<span className="text-muted-foreground text-sm leading-relaxed">{item.text}</span>
+						</span>
+					</li>
+				))}
+			</ul>
 
 			{/* Interactive Content */}
-			<div className="-mx-4 sm:-mx-6 lg:-mx-8">
+			<div className="mt-10">
 				<TutoringContent
 					data={tutoringProfiles}
 					ratings={ratings}

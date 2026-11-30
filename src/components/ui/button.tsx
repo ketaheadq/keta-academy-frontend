@@ -10,12 +10,12 @@ const buttonVariants = cva(
 		variants: {
 			variant: {
 				default:
-					"bg-primary text-primary-foreground shadow-[0_1px_0_rgb(255_255_255/0.18)_inset,0_10px_30px_-12px_var(--glow-electric)] hover:shadow-[0_1px_0_rgb(255_255_255/0.18)_inset,0_14px_40px_-10px_var(--glow-lime),0_0_0_1px_var(--glow-lime)]",
-				glow: "bg-lime text-ink shadow-[0_1px_0_rgb(255_255_255/0.6)_inset,0_10px_36px_-8px_rgb(201_246_111/0.6),0_0_0_1px_rgb(201_246_111/0.5)] hover:shadow-[0_1px_0_rgb(255_255_255/0.6)_inset,0_16px_48px_-6px_rgb(201_246_111/0.75),0_0_0_1px_rgb(201_246_111/0.8)]",
+					"bg-primary text-primary-foreground hover:bg-primary/90 shadow-[0_10px_24px_-14px_var(--glow-electric)]",
+				/** The main call to action. Same green as default, a little more lift. */
+				glow: "bg-primary text-primary-foreground hover:bg-primary/90 shadow-[0_12px_30px_-14px_rgb(41_82_227/0.55)]",
 				destructive:
 					"bg-destructive text-destructive-foreground hover:bg-destructive/90 focus-visible:ring-destructive/20",
-				outline:
-					"glass text-foreground hover:border-electric/60 hover:text-foreground hover:shadow-[0_12px_36px_-14px_var(--glow-electric)]",
+				outline: "bg-card text-foreground hover:border-primary/60 hover:text-foreground border",
 				secondary:
 					"bg-secondary/80 text-secondary-foreground hover:bg-accent hover:text-accent-foreground backdrop-blur",
 				ghost: "hover:bg-foreground/[0.06] hover:text-foreground",

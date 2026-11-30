@@ -112,7 +112,7 @@ export default function DerslerimPage() {
 					</section>
 				) : (
 					<div className="bg-card flex flex-col items-center rounded-2xl border px-6 py-14 text-center">
-						<span className="bg-accent flex size-14 items-center justify-center rounded-2xl text-[#171a15]">
+						<span className="bg-accent text-ink flex size-14 items-center justify-center rounded-2xl">
 							<BookOpen className="size-6" aria-hidden="true" />
 						</span>
 						<h2 className="mt-5 text-2xl font-semibold tracking-[-0.04em]">

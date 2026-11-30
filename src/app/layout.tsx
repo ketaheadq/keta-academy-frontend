@@ -1,6 +1,6 @@
-import { GoogleAnalytics } from "@next/third-parties/google";
+import { GoogleAnalytics, GoogleTagManager } from "@next/third-parties/google";
 import type { Metadata } from "next";
-import { IBM_Plex_Mono, Manrope, Unbounded } from "next/font/google";
+import { Manrope, Plus_Jakarta_Sans } from "next/font/google";
 import { connection } from "next/server";
 import Footer from "@/components/layout/footer";
 import Navbar from "@/components/layout/navbar";
@@ -16,22 +16,15 @@ const manrope = Manrope({
 	subsets: ["latin", "latin-ext"],
 });
 
-// Display type is only ever set at 600. A single static weight is a fraction of the
-// variable file (the latin-ext variable cut alone is ~115 KB), and it is preloaded.
-const unbounded = Unbounded({
-	variable: "--font-unbounded",
+// Headings. latin-ext carries the Turkish letters (ğ, ş, ı, İ).
+const jakarta = Plus_Jakarta_Sans({
+	variable: "--font-jakarta",
 	subsets: ["latin", "latin-ext"],
-	weight: "600",
+	weight: ["600", "700", "800"],
 });
 
-// Only small uppercase labels use the mono face, so it never blocks first paint:
-// not preloaded, and the fallback metrics keep the swap from shifting layout.
-const plexMono = IBM_Plex_Mono({
-	variable: "--font-plex-mono",
-	subsets: ["latin", "latin-ext"],
-	weight: ["400", "500", "600"],
-	preload: false,
-});
+/** Google Tag Manager container for ketalearn.cloud. */
+const GTM_ID = "GTM-MZMPBMCF";
 
 const SITE_NAME = "KetaLearn";
 const DEFAULT_DESCRIPTION =
@@ -101,7 +94,8 @@ export default async function RootLayout({
 				<ThemeScript />
 				<link rel="preconnect" href="https://www.google-analytics.com" />
 			</head>
-			<body className={`${manrope.variable} ${unbounded.variable} ${plexMono.variable}`}>
+			<GoogleTagManager gtmId={GTM_ID} />
+			<body className={`${manrope.variable} ${jakarta.variable}`}>
 				<Providers>
 					<PointerSpotlight />
 					<a

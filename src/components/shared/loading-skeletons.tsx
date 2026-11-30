@@ -131,7 +131,7 @@ export function HomeLoadingSkeleton() {
 					<Skeleton className="h-10 w-4/5 bg-white/15 sm:h-14" />
 					<Skeleton className="h-10 w-3/5 bg-white/15 sm:h-14" />
 					<Skeleton className="h-5 w-full max-w-md bg-white/10" />
-					<Skeleton className="h-11 w-40 rounded-lg bg-[#c9f66f]/40" />
+					<Skeleton className="bg-lime/40 h-11 w-40 rounded-lg" />
 				</div>
 				<Skeleton className="absolute right-0 bottom-0 h-3/4 w-1/2 rounded-none opacity-60" />
 			</div>

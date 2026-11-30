@@ -34,7 +34,7 @@ export default function BlogPage({ blog }: Readonly<BlogPageProps>) {
 				<header className="mx-auto mb-8 max-w-5xl">
 					<div className="flex flex-wrap items-center gap-2">
 						{blog.category && (
-							<span className="bg-accent rounded-md px-2.5 py-1 font-mono text-[0.62rem] tracking-[0.08em] text-[#171a15] uppercase">
+							<span className="bg-accent text-ink rounded-md px-2.5 py-1 font-mono text-[0.62rem] tracking-[0.08em] uppercase">
 								{blog.category}
 							</span>
 						)}
@@ -85,7 +85,7 @@ export default function BlogPage({ blog }: Readonly<BlogPageProps>) {
 
 			<footer className="console holo-edge relative mx-auto mt-10 flex max-w-3xl flex-col gap-6 rounded-[2rem] p-6 sm:flex-row sm:items-center sm:justify-between sm:p-8">
 				<div>
-					<p className="font-mono text-[0.6rem] tracking-[0.15em] text-[#c9f66f] uppercase">
+					<p className="font-mono text-[0.6rem] tracking-[0.15em] text-[#8FA8FF] uppercase">
 						Öğrenmeye devam
 					</p>
 					<h2 className="mt-2 text-2xl font-semibold tracking-[-0.04em]">
@@ -93,7 +93,7 @@ export default function BlogPage({ blog }: Readonly<BlogPageProps>) {
 					</h2>
 					<Link
 						href="/kurslar"
-						className="mt-3 inline-flex items-center gap-2 text-sm text-white/60 hover:text-[#c9f66f]"
+						className="mt-3 inline-flex items-center gap-2 text-sm text-white/60 hover:text-[#8FA8FF]"
 					>
 						Ders arşivine göz at <ArrowUpRight className="size-4" />
 					</Link>

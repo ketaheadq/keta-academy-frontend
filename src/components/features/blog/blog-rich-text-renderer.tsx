@@ -92,7 +92,7 @@ const CodeBlock = ({ children }: { children?: React.ReactNode }) => (
 				<div className="bg-primary h-3 w-3 rounded-full" />
 			</div>
 		</div>
-		<pre className="console overflow-x-auto p-6 text-[#c9f66f]">
+		<pre className="console overflow-x-auto p-6 text-[#8FA8FF]">
 			<code className="font-mono text-sm leading-relaxed">{children}</code>
 		</pre>
 	</div>
