@@ -1,63 +1,72 @@
-import { ArrowUpRight, Clock } from "lucide-react";
+"use client";
+
+import { ArrowUpRight, Calendar, FileText } from "lucide-react";
+import Image from "next/image";
 import Link from "next/link";
-import { BlogCover } from "@/components/features/blog/blog-cover";
-import { Card } from "@/components/ui/card";
-import type { BlogSummary } from "@/lib/blog";
-import { cn } from "@/lib/utils";
+import { Badge } from "@/components/ui/badge";
+import { buttonVariants } from "@/components/ui/button";
+import { Card, CardContent, CardTitle } from "@/components/ui/card";
+import type { StrapiBlog } from "@/lib/strapi";
 
 interface BlogCardProps {
-	post: BlogSummary;
-	className?: string;
-	/** Loads the cover eagerly; for cards that are on screen when the page opens. */
-	priority?: boolean;
+	blog: StrapiBlog;
 }
 
-/** One post in a grid. The whole card is the link; the title carries it for screen readers. */
-export default function BlogCard({ post, className, priority }: Readonly<BlogCardProps>) {
+export default function BlogCard({ blog }: Readonly<BlogCardProps>) {
+	const href = `/sayfalar/${blog.page?.slug}/${blog.slug}`;
+	const getContentPreview = (): string => {
+		if (!blog.content?.length) return "İçerik mevcut";
+		for (const block of blog.content) {
+			const text = block.children?.find((child) => "text" in child && child.text?.trim());
+			if (text && "text" in text && text.text) return text.text;
+		}
+		return "İçerik mevcut";
+	};
+
 	return (
-		<Card className={cn("group h-full gap-0 overflow-hidden py-0", className)}>
-			<article className="flex h-full flex-col">
-				<div className="bg-secondary relative aspect-[16/10] overflow-hidden">
-					<BlogCover
-						image={post.image}
-						title={post.title}
-						priority={priority}
+		<Card className="group h-full gap-0 overflow-hidden py-0">
+			<CardContent className="p-0">
+				<div className="relative aspect-[2/1] overflow-hidden">
+					<Image
+						src={blog.image ? blog.image.url : "/images/blog.jpg"}
+						alt={blog.image ? blog.image.alternativeText || blog.title : "Blog"}
+						fill
 						sizes="(min-width: 1024px) 33vw, (min-width: 768px) 50vw, 100vw"
-						className="transition-transform duration-700 ease-[cubic-bezier(0.16,1,0.3,1)] group-hover:scale-[1.05]"
+						className="object-cover transition-transform duration-500 group-hover:scale-[1.04]"
+						onError={(event) => {
+							event.currentTarget.src = "/placeholder.svg";
+						}}
 					/>
-					{post.category && (
-						<span className="glass-dark absolute top-3 left-3 rounded-full px-3 py-1 text-[0.7rem] font-semibold tracking-wide">
-							{post.category}
-						</span>
+					<div className="absolute top-3 left-3">
+						<Badge>
+							<Calendar />
+							{new Date(blog.publishedAt).toLocaleDateString("tr-TR")}
+						</Badge>
+					</div>
+					{blog.category && (
+						<div className="absolute top-3 right-3">
+							<Badge variant="default">
+								<FileText />
+								{blog.category}
+							</Badge>
+						</div>
 					)}
 				</div>
-
-				<div className="flex flex-1 flex-col p-5 sm:p-6">
-					<p className="text-muted-foreground flex items-center gap-2 text-xs font-medium">
-						<time dateTime={post.publishedAt}>{post.dateLabel}</time>
-						<span aria-hidden="true" className="bg-border size-1 rounded-full" />
-						<span className="inline-flex items-center gap-1">
-							<Clock className="size-3.5" aria-hidden="true" />
-							{post.minutes} dk okuma
-						</span>
-					</p>
-					<h3 className="font-display group-hover:text-electric mt-3 text-xl leading-[1.2] font-bold tracking-[-0.03em] text-balance transition-colors">
-						<Link href={post.href} className="after:absolute after:inset-0 after:z-10">
-							{post.title}
-						</Link>
-					</h3>
+				<div className="p-5">
+					<CardTitle className="group-hover:text-electric text-xl leading-snug tracking-[-0.035em] transition-colors">
+						<Link href={href}>{blog.title}</Link>
+					</CardTitle>
 					<p className="text-muted-foreground mt-3 line-clamp-3 text-sm leading-relaxed">
-						{post.excerpt}
+						{getContentPreview()}
 					</p>
-					<span
-						aria-hidden="true"
-						className="text-electric mt-auto inline-flex items-center gap-1.5 pt-5 text-sm font-semibold"
+					<Link
+						href={href}
+						className={buttonVariants({ variant: "outline", className: "mt-5 w-full" })}
 					>
-						Yazıyı oku
-						<ArrowUpRight className="size-4 transition-transform duration-300 group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
-					</span>
+						Yazıyı oku <ArrowUpRight className="transition-transform group-hover:rotate-45" />
+					</Link>
 				</div>
-			</article>
+			</CardContent>
 		</Card>
 	);
 }

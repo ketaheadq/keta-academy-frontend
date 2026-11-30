@@ -4,11 +4,9 @@ import { Manrope, Plus_Jakarta_Sans } from "next/font/google";
 import Footer from "@/components/layout/footer";
 import Navbar from "@/components/layout/navbar";
 import { PointerSpotlight } from "@/components/motion/pointer-spotlight";
-import { JsonLd } from "@/components/shared/json-ld";
 import { ThemeScript } from "@/components/theme/theme-provider";
 import { SITE_ORIGIN } from "@/lib/seo";
 import { getSettings } from "@/lib/strapi";
-import { siteGraph } from "@/lib/structured-data";
 import "./globals.css";
 import { Providers } from "./provider";
 
@@ -96,13 +94,6 @@ export default async function RootLayout({
 			</head>
 			<GoogleTagManager gtmId={GTM_ID} />
 			<body>
-				{/* Who runs the site and what it is, for search engines and AI assistants. */}
-				<JsonLd
-					data={siteGraph(
-						settings?.siteName || SITE_NAME,
-						settings?.defaultSEODescription || DEFAULT_DESCRIPTION,
-					)}
-				/>
 				<Providers>
 					<PointerSpotlight />
 					<a

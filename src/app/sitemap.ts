@@ -1,9 +1,7 @@
 import type { MetadataRoute } from "next";
-import { blogPath } from "@/lib/blog";
 import { getDenemeler } from "@/lib/deneme";
 import { getProgramlar, programPath } from "@/lib/programlar";
 import {
-	getAllBlogs,
 	getPageCategories,
 	getPublishedCourses,
 	getSubjects,
@@ -46,7 +44,7 @@ async function settled<T>(promise: Promise<T[]>): Promise<T[]> {
 }
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
-	const [courses, subjects, tutors, exams, pageCategories, programs, blogs] = await Promise.all([
+	const [courses, subjects, tutors, exams, pageCategories, programs] = await Promise.all([
 		// A long revalidate keeps /sitemap.xml prerenderable; `revalidate: 0` would
 		// force it dynamic and make the build-time render throw DYNAMIC_SERVER_USAGE.
 		settled(getPublishedCourses(undefined, 3600)),
@@ -55,7 +53,6 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
 		settled(getDenemeler()),
 		settled(getPageCategories()),
 		settled(getProgramlar()),
-		settled(getAllBlogs()),
 	]);
 
 	const now = new Date();
@@ -111,15 +108,6 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
 		priority: 0.7,
 	}));
 
-	// Blog posts live under their page: /sayfalar/[page]/[slug].
-	const blogEntries: MetadataRoute.Sitemap = blogs.map((blog) => ({
-		url: `${baseUrl}${blogPath(blog)}`,
-		lastModified: new Date(blog.updatedAt > blog.publishedAt ? blog.updatedAt : blog.publishedAt),
-		changeFrequency: "monthly",
-		priority: 0.7,
-		...(blog.image?.url?.startsWith("http") && { images: [blog.image.url] }),
-	}));
-
 	return [
 		...staticEntries,
 		...courseEntries,
@@ -128,6 +116,5 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
 		...programEntries,
 		...tutorEntries,
 		...pageEntries,
-		...blogEntries,
 	];
 }

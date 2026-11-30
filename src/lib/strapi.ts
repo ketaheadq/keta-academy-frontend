@@ -947,30 +947,10 @@ export async function getBlogs(): Promise<StrapiBlog[]> {
 	}
 }
 
-// `populate=*` stops one level down: no SEO image, and related posts without their covers.
-const BLOG_POPULATE = ["image", "page"]
-	.map((field) => `populate[${field}]=true`)
-	.concat("populate[SEO][populate]=metaImage")
-	.join("&");
-const BLOG_DETAIL_POPULATE = `${BLOG_POPULATE}&populate[related_datas][populate][image]=true`;
-
-/**
- * Every published post that belongs to a page, newest first: for the sitemap, the feed and
- * /llms.txt. A post without a page has no URL, so it is left out.
- */
-export async function getAllBlogs(): Promise<StrapiBlog[]> {
-	const blogs = await fetchAllStrapiPages((page) =>
-		fetchStrapiData<StrapiCollectionResponse<StrapiBlog>>(
-			`blogs?${BLOG_POPULATE}&sort=publishedAt:desc&pagination[page]=${page}&pagination[pageSize]=100`,
-		),
-	);
-	return blogs.filter((blog) => blog.page?.slug && blog.page.pageType === "Bloglar");
-}
-
 export async function getBlogBySlug(slug: string): Promise<StrapiBlog | null> {
 	try {
 		const response = await fetchStrapiData<StrapiResponse<StrapiBlog[]>>(
-			`blogs?filters[slug][$eq]=${encodeURIComponent(slug)}&${BLOG_DETAIL_POPULATE}`,
+			`blogs?filters[slug][$eq]=${encodeURIComponent(slug)}&populate=*`,
 		);
 		return response.data.length > 0 ? response.data[0] : null;
 	} catch (error) {
