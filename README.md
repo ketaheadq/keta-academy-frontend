@@ -4,11 +4,19 @@
 
 An interactive education platform designed to help students succeed in university entrance exams. KetaLearn provides comprehensive course lectures, up-to-date base-ceiling points, blogs, and interactive publications.
 
+## 📚 Documentation
+
+| File | What it covers |
+| --- | --- |
+| [SPEC.md](SPEC.md) | What the site does: audiences, routes, features, analytics, non-functional requirements, known gaps |
+| [DESIGN.md](DESIGN.md) | Design system "Gece Mavisi": tokens, type, components, motion, theming |
+| [GLOSSARY.md](GLOSSARY.md) | Domain terms (Program, Kamp, Ön kayıt, Veli, …) |
+| [docs/adr/](docs/adr/) | Architecture decisions |
+| [docs/programlar/](docs/programlar/README.md) | Paid group programs: launch, legal, next phases |
+
 ## 🎨 Design System
 
-- **Colors:** [Tailwind CSS 4](https://tailwindcss.com) (primary slate-700 #0891b2, rose-600 (#EC003F))
-- **Shadcn UI:** [Shadcn UI](https://ui.shadcn.com)
-- **React bits:** [React bits](https://reactbits.dev)
+Palette **"Gece Mavisi"**: action blue `#2952e3`, amber highlight `#f5a524`, ink `#0f172a` on cool paper `#f7f8fc`, with a full dark theme. Headings in Plus Jakarta Sans, body in Manrope. Components from [shadcn/ui](https://ui.shadcn.com). Details in [DESIGN.md](DESIGN.md); the mobile app (`../expo`) shares it.
 
 ## 🚀 Tech Stack
 
@@ -114,7 +122,7 @@ Every route except `robots.txt` and `sitemap.xml` currently renders on demand. `
 
 ### 📍 Phase 4: UX & Visual
 
-- [ ] **Dark mode:** there are currently **zero** `dark:` variants. Needs a token pass in `globals.css` plus [next-themes](https://github.com/pacocoursey/next-themes) — treat as new work, not refinement.
+- [x] **Dark mode:** done through token overrides in `.dark` (`globals.css`) and the in-house `ThemeProvider`; see [DESIGN.md](DESIGN.md#theming).
 - [ ] **Micro-animations:** prefer the [View Transitions API](https://developer.mozilla.org/en-US/docs/Web/API/View_Transition_API) and [Motion](https://motion.dev) over `three.js`. A WebGL runtime is ~150 KB+ of JS on a content site whose Core Web Vitals matter for SEO; reserve it for a single hero flourish if at all.
 - [ ] **Skeleton states:** extend the existing `loading.tsx` files to the listing routes still missing them.
 - [ ] **URL state with [nuqs](https://nuqs.dev):** `?ders_ismi=` and `?video=` are parsed by hand. nuqs gives type-safe searchParam state and removes a reason those routes must stay dynamic.
