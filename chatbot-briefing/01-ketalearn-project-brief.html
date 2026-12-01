@@ -34,6 +34,7 @@
       line-height: 1.65;
     }
     a { color: var(--sky); text-underline-offset: 3px; }
+    nav a { color: var(--slate); text-decoration: none; }
     a:hover { color: var(--amber); }
     a:focus-visible, button:focus-visible { outline: 3px solid #7dd3fc; outline-offset: 3px; }
     .skip { position: absolute; left: -9999px; top: 0; }
@@ -44,7 +45,6 @@
     .brand { display: flex; align-items: center; gap: 12px; color: var(--navy); font-weight: 800; text-decoration: none; }
     .brand img { width: 40px; height: 40px; object-fit: contain; }
     nav { display: flex; flex-wrap: wrap; gap: 18px; font-size: 14px; font-weight: 650; }
-    nav a { color: var(--slate); text-decoration: none; }
     nav a:hover { color: var(--amber); }
     .hero { background: var(--white); border-bottom: 1px solid var(--line); overflow: hidden; }
     .hero-grid { display: grid; grid-template-columns: 1.15fr 0.85fr; gap: 48px; align-items: center; padding: 64px 0 56px; }
@@ -77,6 +77,7 @@
     .grid.three { grid-template-columns: repeat(3, minmax(0, 1fr)); }
     .grid.four { grid-template-columns: repeat(4, minmax(0, 1fr)); }
     .card { padding: 24px; border: 1px solid var(--line); border-radius: var(--radius); background: var(--white); }
+    .footer p { margin-bottom: 8px; }
     .card p:last-child, .card ul:last-child { margin-bottom: 0; }
     .card.amber { background: var(--amber-soft); border-color: #fed7aa; }
     .card.sky { background: var(--sky-soft); border-color: #bae6fd; }
@@ -125,7 +126,6 @@
     .prompt-head h2 { margin: 0; }
     .footer { padding: 32px 0 44px; background: var(--white); color: var(--muted); font-size: 13px; }
     .footer strong { color: var(--navy); }
-    .footer p { margin-bottom: 8px; }
     .toast { position: fixed; right: 22px; bottom: 22px; z-index: 20; padding: 12px 16px; border-radius: 10px; background: var(--navy); color: var(--white); font-weight: 700; opacity: 0; transform: translateY(8px); pointer-events: none; transition: opacity .2s, transform .2s; }
     .toast.show { opacity: 1; transform: translateY(0); }
     @media (max-width: 900px) {
@@ -155,7 +155,8 @@
     }
     @media print {
       body { background: #fff; }
-      .topbar, .actions, .toast, button { display: none !important; }
+      /* button.button outranks .button's inline-flex without !important. */
+      .topbar, .actions, .toast, button, button.button { display: none; }
       .wrap { width: 100%; }
       .hero-grid { padding: 24px 0; }
       section { padding: 28px 0; break-inside: auto; }

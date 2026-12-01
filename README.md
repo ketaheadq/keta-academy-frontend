@@ -6,13 +6,14 @@ An interactive education platform designed to help students succeed in universit
 
 ## 📚 Documentation
 
-| File | What it covers |
-| --- | --- |
-| [SPEC.md](SPEC.md) | What the site does: audiences, routes, features, analytics, non-functional requirements, known gaps |
-| [DESIGN.md](DESIGN.md) | Design system "Gece Mavisi": tokens, type, components, motion, theming |
-| [GLOSSARY.md](GLOSSARY.md) | Domain terms (Program, Kamp, Ön kayıt, Veli, …) |
-| [docs/adr/](docs/adr/) | Architecture decisions |
-| [docs/programlar/](docs/programlar/README.md) | Paid group programs: launch, legal, next phases |
+| File                                          | What it covers                                                                                      |
+| --------------------------------------------- | --------------------------------------------------------------------------------------------------- |
+| [SPEC.md](SPEC.md)                            | What the site does: audiences, routes, features, analytics, non-functional requirements, known gaps |
+| [DESIGN.md](DESIGN.md)                        | Design system "Gece Mavisi": tokens, type, components, motion, theming                              |
+| [GLOSSARY.md](GLOSSARY.md)                    | Domain terms (Program, Kamp, Ön kayıt, Veli, …)                                                     |
+| [docs/VERSIONS.md](docs/VERSIONS.md)          | Every direct dependency, its version and why it is here; the last update and how to run one         |
+| [docs/adr/](docs/adr/)                        | Architecture decisions                                                                              |
+| [docs/programlar/](docs/programlar/README.md) | Paid group programs: launch, legal, next phases                                                     |
 
 ## 🎨 Design System
 
@@ -95,13 +96,13 @@ pnpm build        # production build
 
 ### 📍 Phase 1: Caching & Rendering (highest leverage next)
 
-Every route except `robots.txt` and `sitemap.xml` currently renders on demand. `/ozel-ders` takes ~1.5 s and `/konular/[slug]` ~0.65 s per request, versus ~20 ms for a prerendered route.
+Static pages are prerendered and refreshed every 5 minutes since the root layout stopped calling `connection()` (commit `8f0d659`). Routes that still render per request are the ones with a `revalidate: 0` read, plus `/giris`. A per-request render costs ~0.4–1.5 s of server time, versus ~20 ms for a prerendered route.
 
-- [ ] **⚠️ Removing `await connection()` from `layout.tsx` is not safe yet — tried and reverted.** It is the only dynamic-API call in the app, and dropping it does flip 14 of 25 routes to static. But the prerendered HTML for `/` and `/kurslar` then degrades to the `loading.tsx` spinner with an errored Suspense boundary (`<!--$!-->`, empty `data-dgst`) — **zero `<a>` tags in the document**, so crawlers would see an empty page. Fix the underlying build-time failure first, then retry. Do not remove it on its own.
+- [x] **`await connection()` removed from the root layout** (commit `8f0d659`). The empty-prerender problem came from `useSearchParams()` in a Suspense boundary around the whole app; that reader now sits in its own boundary that renders nothing, so prerendered pages keep their content and links. `connection()` is now called only in `src/app/giris/layout.tsx`, because the sign-in form reads `?redirect=` while rendering.
 - [ ] **Cache Components (`use cache`):** Next.js 16's caching primitive. `/ozel-ders` and `/ozel-ders/[slug]` are dynamic only because `getTutorRatingSummaries()` uses `revalidate: 0` ("a new review shows up right away"). Wrapping just that lookup in `use cache` makes both pages static with a single fresh hole.
 - [ ] **Partial Prerendering (PPR):** serve the static shell instantly and stream the per-user parts (navbar auth state, progress). This is also the proper fix for the Suspense-fallback problem above.
 - [ ] **`generateStaticParams`:** `/kurslar/[slug]`, `/konular/[slug]` and `/deneme-sinavlari/[slug]` have no static params, so every visit is a server render. Course and subject slugs are a small, known set.
-- [ ] **Audit remaining `revalidate: 0` reads:** `getCoursesByDocumentIds`, `getPublishedCourses` and `getTutorRatingSummaries`. Each one silently opts its whole route out of caching.
+- [ ] **Audit remaining `revalidate: 0` reads:** `getCoursesByDocumentIds` and `getTutorRatingSummaries` (`getPublishedCourses` is now cached for 60 s). Each one silently opts its whole route out of caching.
 - [ ] **Wire `STRAPI_INTERNAL_URL`** into `docker-compose.yml` (the Dockerfile declares the ARG, compose never passes it), so `/uploads/*` rewrites and server-side fetches stay inside the Docker network instead of round-tripping the public internet.
 
 ### 📍 Phase 2: Correctness & Observability

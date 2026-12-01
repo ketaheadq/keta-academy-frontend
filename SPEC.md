@@ -22,12 +22,12 @@ KetaLearn is an education platform for **5–12. sınıf** students in Turkey an
 
 ### Audiences
 
-| Who | Needs |
-| --- | --- |
-| Student (5–12) | Find lessons for their grade, watch, take quizzes and exams, see progress |
-| Veli | See the child's exam report, enrol the child in a program, contact a tutor |
-| Team (via Strapi panel) | Publish content, manage programs and ön kayıts, follow up leads |
-| Crawlers and AI assistants | Fully rendered HTML, sitemap, RSS, `llms.txt` |
+| Who                        | Needs                                                                      |
+| -------------------------- | -------------------------------------------------------------------------- |
+| Student (5–12)             | Find lessons for their grade, watch, take quizzes and exams, see progress  |
+| Veli                       | See the child's exam report, enrol the child in a program, contact a tutor |
+| Team (via Strapi panel)    | Publish content, manage programs and ön kayıts, follow up leads            |
+| Crawlers and AI assistants | Fully rendered HTML, sitemap, RSS, `llms.txt`                              |
 
 ### Goals
 
@@ -57,13 +57,13 @@ Mobile app (../expo) ──► same Strapi API
 
 ### Environment
 
-| Variable | Scope | Purpose |
-| --- | --- | --- |
-| `NEXT_PUBLIC_STRAPI_URL` | build | Strapi base URL |
-| `NEXT_PUBLIC_FRONTEND_URL` | build | Canonical site URL |
-| `STRAPI_INTERNAL_URL` | server | Strapi address inside Docker for rewrites (falls back to the public URL) |
-| `NEXT_PUBLIC_KETA_DEMO_LOGIN` | build | `"true"` shows the demo sign-in on `/giris` |
-| `DEMO_LOGIN_EMAIL`, `DEMO_LOGIN_PASSWORD` | server, runtime | The demo account; never sent to the browser |
+| Variable                                  | Scope           | Purpose                                                                  |
+| ----------------------------------------- | --------------- | ------------------------------------------------------------------------ |
+| `NEXT_PUBLIC_STRAPI_URL`                  | build           | Strapi base URL                                                          |
+| `NEXT_PUBLIC_FRONTEND_URL`                | build           | Canonical site URL                                                       |
+| `STRAPI_INTERNAL_URL`                     | server          | Strapi address inside Docker for rewrites (falls back to the public URL) |
+| `NEXT_PUBLIC_KETA_DEMO_LOGIN`             | build           | `"true"` shows the demo sign-in on `/giris`                              |
+| `DEMO_LOGIN_EMAIL`, `DEMO_LOGIN_PASSWORD` | server, runtime | The demo account; never sent to the browser                              |
 
 ## 3. Navigation
 
@@ -74,40 +74,41 @@ sign out). Detail pages show a breadcrumb. The footer links the CMS pages and le
 
 ## 4. Routes
 
-| Route | Rendering | What it does |
-| --- | --- | --- |
-| `/` | server | Home: CMS slider, "continue where you left off", this term's exams, camps (only while one is open), courses by subject, parents' section |
-| `/kurslar` | server | Course catalog, filter by grade and subject; also the target of site search |
-| `/kurslar/[slug]` | server | Course player: lesson list, YouTube lesson (`?video=`), quizzes, progress, "mini deneme" link when an exam covers the lesson's topic. Unknown course → redirect `/` with `error_message=courseNotFound` |
-| `/konular/[slug]` | server | Subject page: courses and quizzes of one subject. There is no `/konular` index |
-| `/derslerim` | client | Signed-in user's started courses with progress; sign-in prompt otherwise |
-| `/deneme-sinavlari` | server | Exam list, filters by exam type (LGS, TYT, …) and grade; saved reports and the member's results |
-| `/deneme-sinavlari/[slug]` | server | The exam runner (see §5.2) |
-| `/rapor/[key]` | route handler, force-dynamic | Streams the PDF report from Strapi; small HTML page while it is being prepared or for an unknown key. `noindex`; `?onizleme=1` is not counted as an open |
-| `/rapor/[key]/veli` | server | Add a parent's number so the report also goes to them |
-| `/programlar` | server | Program list, filters by grade and type; the member's own grade preselected |
-| `/programlar/[slug]` | server | Program detail: price, ders planı, camp dates, FAQ, ön kayıt form |
-| `/ozel-ders` | server | Tutor list with rating summaries |
-| `/ozel-ders/[slug]` | server | Tutor profile, reviews, contact buttons; signed-in users can write one review |
-| `/sayfalar` | server | Index of CMS pages |
-| `/sayfalar/[slug]` | ISR 300 s | A CMS page: blogs, videos and admission-score tables attached to it |
-| `/sayfalar/[slug]/[subSlug]` | ISR 300 s | A blog post, video or admission-score table under its page. Also served as Markdown at `<address>.md` |
-| `/giris` | client | Sign in: e-mail/password, Google, optional demo account |
-| `/kayit-ol` | client | Sign up (Strapi local register); grade and goal picked here are kept through a Google sign-up |
-| `/auth/callback` | client | Google OAuth return: stores the JWT, sends the user on |
-| `/hosgeldin` | client | Welcome step for accounts without a grade: grade, then goal |
-| `/iletisim` | server | Contact info from Strapi and a contact form |
-| `/sikca-sorulan-sorular` | client | FAQ accordion (questions are in the page file) |
-| `/gizlilik-politikasi`, `/hizmet-sartlari` | server | Legal texts from Strapi single types |
-| `/api/mobile-auth` | route | 302 to Strapi Google OAuth with `mobile=true` and the app's `redirect`, for the Expo app |
-| `/sitemap.xml`, `/robots.txt` | static | Courses, subjects, tutors, exams, programs, CMS pages |
-| `/feed.xml` | ISR 300 s | RSS 2.0 of the newest blog posts |
-| `/llms.txt`, `/llms-full.txt` | ISR 300 s | Site map and full blog text for AI assistants |
+| Route                                      | Rendering                 | What it does                                                                                                                                                                                            |
+| ------------------------------------------ | ------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `/`                                        | static, 1 min             | Home: CMS slider, "continue where you left off", this term's exams, camps (only while one is open), courses by subject, parents' section                                                                |
+| `/kurslar`                                 | dynamic                   | Course catalog, filter by grade and subject; also the target of site search                                                                                                                             |
+| `/kurslar/[slug]`                          | dynamic                   | Course player: lesson list, YouTube lesson (`?video=`), quizzes, progress, "mini deneme" link when an exam covers the lesson's topic. Unknown course → redirect `/` with `error_message=courseNotFound` |
+| `/konular/[slug]`                          | dynamic                   | Subject page: courses and quizzes of one subject. There is no `/konular` index                                                                                                                          |
+| `/derslerim`                               | static shell, client data | Signed-in user's started courses with progress; sign-in prompt otherwise                                                                                                                                |
+| `/deneme-sinavlari`                        | static, 1 min             | Exam list, filters by exam type (LGS, TYT, …) and grade; saved reports and the member's results                                                                                                         |
+| `/deneme-sinavlari/[slug]`                 | dynamic                   | The exam runner (see §5.2)                                                                                                                                                                              |
+| `/rapor/[key]`                             | dynamic route handler     | Streams the PDF report from Strapi; small HTML page while it is being prepared or for an unknown key. `noindex`; `?onizleme=1` is not counted as an open                                                |
+| `/rapor/[key]/veli`                        | dynamic                   | Add a parent's number so the report also goes to them                                                                                                                                                   |
+| `/programlar`                              | static, 5 min             | Program list, filters by grade and type; the member's own grade preselected                                                                                                                             |
+| `/programlar/[slug]`                       | dynamic                   | Program detail: price, ders planı, camp dates, FAQ, ön kayıt form                                                                                                                                       |
+| `/ozel-ders`                               | dynamic                   | Tutor list with rating summaries                                                                                                                                                                        |
+| `/ozel-ders/[slug]`                        | dynamic                   | Tutor profile, reviews, contact buttons; signed-in users can write one review                                                                                                                           |
+| `/sayfalar`                                | static, 5 min             | Index of CMS pages                                                                                                                                                                                      |
+| `/sayfalar/[slug]`                         | SSG + ISR, 5 min          | A CMS page: blogs, videos and admission-score tables attached to it                                                                                                                                     |
+| `/sayfalar/[slug]/[subSlug]`               | SSG + ISR, 5 min          | A blog post, video or admission-score table under its page. Also served as Markdown at `<address>.md`                                                                                                   |
+| `/giris`                                   | dynamic (client form)     | Sign in: e-mail/password, Google, optional demo account                                                                                                                                                 |
+| `/kayit-ol`                                | static, client form       | Sign up (Strapi local register); grade and goal picked here are kept through a Google sign-up                                                                                                           |
+| `/auth/callback`                           | static, client            | Google OAuth return: stores the JWT, sends the user on                                                                                                                                                  |
+| `/hosgeldin`                               | static, client            | Welcome step for accounts without a grade: grade, then goal                                                                                                                                             |
+| `/iletisim`                                | static, 5 min             | Contact info from Strapi and the contact form (see §5.7)                                                                                                                                                |
+| `/sikca-sorulan-sorular`                   | static, client            | FAQ accordion (questions are in the page file)                                                                                                                                                          |
+| `/gizlilik-politikasi`, `/hizmet-sartlari` | static, 5 min             | Legal texts from Strapi single types                                                                                                                                                                    |
+| `/api/mobile-auth`                         | dynamic route             | 302 to Strapi Google OAuth with `mobile=true` and the app's `redirect`, for the Expo app                                                                                                                |
+| `/sitemap.xml`, `/robots.txt`              | static (sitemap 1 min)    | Courses, subjects, tutors, exams, programs, CMS pages                                                                                                                                                   |
+| `/feed.xml`                                | static, 5 min             | RSS 2.0 of the newest blog posts                                                                                                                                                                        |
+| `/llms.txt`, `/llms-full.txt`              | static, 5 min             | Site map and full blog text for AI assistants                                                                                                                                                           |
 
-"server" pages are server components whose caching follows their Strapi fetches: one fetch
-with `revalidate: 0` (tutor ratings, some course reads) makes the whole route render per
-request. `/giris` calls `await connection()` in its layout. Read the README roadmap before
-changing caching.
+Modes are from `pnpm build` (December 2026). "static, N min" pages are prerendered and
+refreshed in the background; "dynamic" pages render per request, usually because of one
+`revalidate: 0` fetch (tutor ratings, courses by id) or a route parameter without
+`generateStaticParams`. `/giris` calls `await connection()` in its layout. Read the README
+roadmap before changing caching.
 
 ## 5. Features
 
@@ -172,6 +173,16 @@ Strapi **pages** are grouped in categories and carry blogs, videos and admission
 (universities, departments, taban puanları). Blog posts have a table of contents, share
 buttons, rich text rendered from Strapi blocks, and a Markdown alternate.
 
+### 5.7 Contact form
+
+`/iletisim` posts to Strapi `POST /api/iletisim-mesajlari` (no account needed; a member's JWT
+links the message to their account). Fields: category, name, e-mail, optional phone, subject,
+message (10–5000 characters) and the KVKK notice checkbox; a hidden honeypot field drops bots.
+Strapi stores the message as **İletişim Mesajı** (panel only, status Yeni → Yanıtlandı /
+Kapatıldı), e-mails `NOTIFY_EMAIL` with the sender as Reply-To, and records a failed e-mail on the
+message. At most 5 messages per e-mail address per day; messages are deleted with the other
+form data after the retention period.
+
 ## 6. Analytics and consent
 
 - Google Tag Manager (`GTM-MZMPBMCF`) and GA4 (ID from Strapi settings).
@@ -181,7 +192,7 @@ buttons, rich text rendered from Strapi blocks, and a Markdown alternate.
   `deneme_baslat`, `deneme_bitir`, `analiz_sorusu`, `ornek_rapor_tiklama`, `rapor_talebi`,
   `rapor_ac_tiklama`, `rapor_paylas`. Source = first landing's `utm_source`, else referrer,
   else `dogrudan`. PDF links carry `utm_source=rapor&utm_medium=pdf`.
-- Lead events (`generate_lead`) for tutor contact, program WhatsApp and ön kayıt.
+- Lead events (`generate_lead`) for tutor contact, program WhatsApp, ön kayıt and the contact form.
 - 404s are tracked to GA.
 
 ## 7. SEO
@@ -194,26 +205,23 @@ buttons, rich text rendered from Strapi blocks, and a Markdown alternate.
 
 ## 8. Non-functional requirements
 
-| Area | Requirement |
-| --- | --- |
-| Language | Turkish UI, `lang="tr"`, fonts with `latin-ext` |
-| Accessibility | WCAG AA contrast, keyboard reachable, visible focus, skip link, reduced motion |
-| Security | HSTS, `nosniff`, `frame-ancestors 'self'`, restrictive Permissions-Policy; secrets server-only; every slug in a Strapi filter is `encodeURIComponent`-ed |
-| Privacy (KVKK) | Explicit consent on every phone form, separate marketing-call consent, consent version stored; reports and unconfirmed ön kayıts deleted after a year (Strapi) |
-| Resilience | Backend down → empty lists and friendly errors, not crashes; `error.tsx`, `not-found.tsx` |
-| Performance | Server-rendered content, optimised images, no WebGL; motion uses transform/opacity |
-| Quality gate | `pnpm lint:check`, `pnpm typecheck`, `pnpm build` must pass before deploy |
+| Area           | Requirement                                                                                                                                                                      |
+| -------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Language       | Turkish UI, `lang="tr"`, fonts with `latin-ext`                                                                                                                                  |
+| Accessibility  | WCAG AA contrast, keyboard reachable, visible focus, skip link, reduced motion                                                                                                   |
+| Security       | HSTS, `nosniff`, `frame-ancestors 'self'`, restrictive Permissions-Policy; secrets server-only; every slug in a Strapi filter is `encodeURIComponent`-ed                         |
+| Privacy (KVKK) | Explicit consent on every phone form, separate marketing-call consent, consent version stored; reports, unconfirmed ön kayıts and contact messages deleted after a year (Strapi) |
+| Resilience     | Backend down → empty lists and friendly errors, not crashes; `error.tsx`, `not-found.tsx`                                                                                        |
+| Performance    | Server-rendered content, optimised images, no WebGL; motion uses transform/opacity                                                                                               |
+| Quality gate   | `pnpm lint:check`, `pnpm typecheck`, `pnpm build` must pass before deploy                                                                                                        |
 
 ## 9. Known gaps
 
-- **The contact form on `/iletisim` does not send anything** — it waits two seconds and shows
-  success. Wire it to Strapi or e-mail, or replace it with WhatsApp/e-mail links.
 - No automated tests.
 - No `global-error.tsx`; production errors only reach Docker logs.
 - Several routes render per request because of `revalidate: 0` fetches (see README "Phase 1").
 - Strapi single types `setting`, `contact-page`, `privacy-policy`, `term-and-condition` must be
   published or their pages fall back to defaults/empty.
-- Subject color for Biyoloji differs between web (`#2B7A3B`) and mobile (`#2B8A3E`).
 
 ## 10. Out of scope (for now)
 

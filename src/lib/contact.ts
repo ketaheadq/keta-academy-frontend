@@ -50,3 +50,80 @@ export function trackProgramOnKayit(programName: string) {
 		gtag("event", "generate_lead", { method: "on_kayit", program: programName });
 	}
 }
+
+const STRAPI_URL = process.env.NEXT_PUBLIC_STRAPI_URL ?? "";
+
+export type IletisimKategori =
+	| "genel"
+	| "teknik_destek"
+	| "ozel_ders"
+	| "is_birligi"
+	| "geri_bildirim";
+
+export const ILETISIM_KATEGORILERI: { value: IletisimKategori; label: string }[] = [
+	{ value: "genel", label: "Genel Bilgi" },
+	{ value: "teknik_destek", label: "Teknik Destek" },
+	{ value: "ozel_ders", label: "Özel Ders" },
+	{ value: "is_birligi", label: "İş Birliği" },
+	{ value: "geri_bildirim", label: "Geri Bildirim" },
+];
+
+/** The contact form on /iletisim, as Strapi's iletisim-mesajlari route expects it. */
+export type IletisimMesaji = {
+	kategori: IletisimKategori;
+	adSoyad: string;
+	eposta: string;
+	telefon: string;
+	konu: string;
+	mesaj: string;
+	kvkkOnayi: boolean;
+	kaynak: string;
+	/** Honeypot: always empty when a person fills in the form. */
+	website: string;
+};
+
+export class ContactApiError extends Error {
+	constructor(
+		message: string,
+		readonly status: number,
+	) {
+		super(message);
+	}
+}
+
+/**
+ * Sends a contact message; Strapi stores it and e-mails the team. With a member's JWT it is
+ * linked to their account; an expired token (401) must not block the form, so the call is
+ * repeated without it.
+ */
+export async function sendContactMessage(
+	input: IletisimMesaji,
+	jwt?: string | null,
+): Promise<void> {
+	const send = (token?: string | null) =>
+		fetch(`${STRAPI_URL}/api/iletisim-mesajlari`, {
+			method: "POST",
+			headers: {
+				"Content-Type": "application/json",
+				...(token ? { Authorization: `Bearer ${token}` } : {}),
+			},
+			body: JSON.stringify(input),
+		});
+	let response = await send(jwt);
+	if (jwt && response.status === 401) response = await send(null);
+	if (!response.ok) {
+		const json = await response.json().catch(() => null);
+		throw new ContactApiError(
+			json?.error?.message || "Bir sorun oluştu, lütfen tekrar deneyin.",
+			response.status,
+		);
+	}
+}
+
+/** GA4 "generate_lead" event for a message sent from the contact form. */
+export function trackContactMessage(kategori: IletisimKategori) {
+	const gtag = (globalThis.window as { gtag?: (...args: unknown[]) => void } | undefined)?.gtag;
+	if (typeof gtag === "function") {
+		gtag("event", "generate_lead", { method: "iletisim_formu", kategori });
+	}
+}

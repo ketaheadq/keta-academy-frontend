@@ -23,13 +23,13 @@ All user-facing copy is Turkish. Terms follow [GLOSSARY.md](GLOSSARY.md).
 
 ## Where the tokens live
 
-| File | Holds |
-| --- | --- |
-| `src/app/globals.css` | Tailwind v4 `@theme` tokens, the `.dark` overrides, effect tokens, keyframes and every custom utility (`.eyebrow`, `.console`, …) |
-| `src/app/layout.tsx` | Font loading (`next/font/google`) |
-| `src/lib/motion.ts` | Motion durations, easings and variants for `motion/react` |
-| `src/lib/subject-style.ts` | Subject colors and grade helpers |
-| `tailwind.config.ts` | Legacy v3 config, still read for a few aliases (`text`, `danger`, `success`) and old keyframes; new tokens go in `globals.css` |
+| File                       | Holds                                                                                                                             |
+| -------------------------- | --------------------------------------------------------------------------------------------------------------------------------- |
+| `src/app/globals.css`      | Tailwind v4 `@theme` tokens, the `.dark` overrides, effect tokens, keyframes and every custom utility (`.eyebrow`, `.console`, …) |
+| `src/app/layout.tsx`       | Font loading (`next/font/google`)                                                                                                 |
+| `src/lib/motion.ts`        | Motion durations, easings and variants for `motion/react`                                                                         |
+| `src/lib/subject-style.ts` | Subject colors and grade helpers                                                                                                  |
+| `tailwind.config.ts`       | Legacy v3 config, still read for a few aliases (`text`, `danger`, `success`) and old keyframes; new tokens go in `globals.css`    |
 
 The mobile copies are `../expo/src/global.css` and `../expo/src/lib/theme.ts`.
 
@@ -39,96 +39,96 @@ The mobile copies are `../expo/src/global.css` and `../expo/src/lib/theme.ts`.
 
 Historical names are kept on purpose; renaming them would touch every component.
 
-| Token | Hex | Meaning |
-| --- | --- | --- |
-| `ink` | `#0f172a` | Near-black navy: console panels, text on amber |
-| `bone` | `#f7f8fc` | Cool paper: text on ink |
-| `lime` | `#f5a524` (dark `#fbbf24`) | **Amber** highlight |
-| `electric` | `#2952e3` (dark `#8fa8ff`) | Link and label blue |
-| `coral` | `#f5a524` (dark `#fbbf24`) | Alias of amber on the web |
+| Token      | Hex                        | Meaning                                        |
+| ---------- | -------------------------- | ---------------------------------------------- |
+| `ink`      | `#0f172a`                  | Near-black navy: console panels, text on amber |
+| `bone`     | `#f7f8fc`                  | Cool paper: text on ink                        |
+| `lime`     | `#f5a524` (dark `#fbbf24`) | **Amber** highlight                            |
+| `electric` | `#2952e3` (dark `#8fa8ff`) | Link and label blue                            |
+| `coral`    | `#f5a524` (dark `#fbbf24`) | Alias of amber on the web                      |
 
 ### Semantic tokens
 
 Style with semantic tokens (`bg-card`, `text-muted-foreground`), never raw hex.
 
-| Token | Light | Dark |
-| --- | --- | --- |
-| `background` | `#f7f8fc` | `#0b1120` |
-| `foreground` | `#0f172a` | `#e2e8f0` |
-| `card` | `#ffffff` | `#111a2e` |
-| `popover` | `#ffffff` | `#16213a` |
-| `primary` / `-foreground` | `#2952e3` / `#ffffff` | `#6b8cff` / `#0b1120` |
-| `secondary` / `-foreground` | `#eef1f7` / `#1e293b` | `#1e293b` / `#cbd5e1` |
-| `muted` / `-foreground` | `#eef1f7` / `#5b6478` | `#16213a` / `#94a3b8` |
-| `accent` / `-foreground` | `#f5a524` / `#0f172a` | `#fbbf24` / `#0f172a` |
-| `destructive` / `-foreground` | `#c4321f` / `#ffffff` | `#ff8a78` / `#0f172a` |
-| `success` (tailwind.config) | `#4f7c3a` | same |
-| `border` | `#e3e7f0` | `#243049` |
-| `input` | `#d5dbe7` | `#2c3a57` |
-| `ring` | `#2952e3` | `#8fa8ff` |
-| `chart-1…5` | `#2952e3`, `#f5a524`, `#0f172a`, `#8792a8`, `#e8eeff` | `#6b8cff`, `#fbbf24`, `#e2e8f0`, `#8792a8`, `#243049` |
-| `sidebar-*` | white surface, blue primary | `#0d1526` surface, `#8fa8ff` primary |
+| Token                         | Light                                                 | Dark                                                  |
+| ----------------------------- | ----------------------------------------------------- | ----------------------------------------------------- |
+| `background`                  | `#f7f8fc`                                             | `#0b1120`                                             |
+| `foreground`                  | `#0f172a`                                             | `#e2e8f0`                                             |
+| `card`                        | `#ffffff`                                             | `#111a2e`                                             |
+| `popover`                     | `#ffffff`                                             | `#16213a`                                             |
+| `primary` / `-foreground`     | `#2952e3` / `#ffffff`                                 | `#6b8cff` / `#0b1120`                                 |
+| `secondary` / `-foreground`   | `#eef1f7` / `#1e293b`                                 | `#1e293b` / `#cbd5e1`                                 |
+| `muted` / `-foreground`       | `#eef1f7` / `#5b6478`                                 | `#16213a` / `#94a3b8`                                 |
+| `accent` / `-foreground`      | `#f5a524` / `#0f172a`                                 | `#fbbf24` / `#0f172a`                                 |
+| `destructive` / `-foreground` | `#c4321f` / `#ffffff`                                 | `#ff8a78` / `#0f172a`                                 |
+| `success` (tailwind.config)   | `#4f7c3a`                                             | same                                                  |
+| `border`                      | `#e3e7f0`                                             | `#243049`                                             |
+| `input`                       | `#d5dbe7`                                             | `#2c3a57`                                             |
+| `ring`                        | `#2952e3`                                             | `#8fa8ff`                                             |
+| `chart-1…5`                   | `#2952e3`, `#f5a524`, `#0f172a`, `#8792a8`, `#e8eeff` | `#6b8cff`, `#fbbf24`, `#e2e8f0`, `#8792a8`, `#243049` |
+| `sidebar-*`                   | white surface, blue primary                           | `#0d1526` surface, `#8fa8ff` primary                  |
 
 Text on `accent` is always ink. Text on `primary` and `destructive` uses its `-foreground`.
 
 ### Effect tokens (`:root` / `.dark`)
 
-| Token | Use |
-| --- | --- |
-| `--shadow-float` | The one card shadow: `0 1px 2px rgb(15 23 42/.04), 0 16px 40px -28px rgb(15 23 42/.28)` (dark: inset hairline + deep black drop) |
-| `--hairline`, `--hairline-strong` | Border colors for glass surfaces and outlines |
-| `--surface-glass`, `--surface-glass-strong` | Translucent card fills used by `.glass` |
-| `--glow-electric`, `--glow-lime` | Soft colored shadow under primary buttons |
-| `--holo-gradient` | Now a flat blue; kept so `.text-holo` still works |
+| Token                                       | Use                                                                                                                              |
+| ------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------- |
+| `--shadow-float`                            | The one card shadow: `0 1px 2px rgb(15 23 42/.04), 0 16px 40px -28px rgb(15 23 42/.28)` (dark: inset hairline + deep black drop) |
+| `--hairline`, `--hairline-strong`           | Border colors for glass surfaces and outlines                                                                                    |
+| `--surface-glass`, `--surface-glass-strong` | Translucent card fills used by `.glass`                                                                                          |
+| `--glow-electric`, `--glow-lime`            | Soft colored shadow under primary buttons                                                                                        |
+| `--holo-gradient`                           | Now a flat blue; kept so `.text-holo` still works                                                                                |
 
 ### Subject colors
 
 From `subjectColor()`; white text on every one reaches 4.5:1.
 
-| Subject | Hex |
-| --- | --- |
-| Matematik, Geometri | `#364FC7` |
-| Fen | `#0B7285` |
-| Kimya | `#C2410C` |
-| Biyoloji | `#2B7A3B` (the mobile app has `#2B8A3E`; align them on the next design pass) |
-| Fizik | `#5F3DC4` |
-| İngilizce / yabancı dil | `#A61E4D` |
-| Türkçe, Edebiyat | `#9C36B5` |
-| Tarih, Sosyal, İnkılap | `#8F5B00` |
-| Coğrafya | `#1864AB` |
-| Unknown subject | hashed into the first six above |
+| Subject                 | Hex                             |
+| ----------------------- | ------------------------------- |
+| Matematik, Geometri     | `#364FC7`                       |
+| Fen                     | `#0B7285`                       |
+| Kimya                   | `#C2410C`                       |
+| Biyoloji                | `#2B7A3B`                       |
+| Fizik                   | `#5F3DC4`                       |
+| İngilizce / yabancı dil | `#A61E4D`                       |
+| Türkçe, Edebiyat        | `#9C36B5`                       |
+| Tarih, Sosyal, İnkılap  | `#8F5B00`                       |
+| Coğrafya                | `#1864AB`                       |
+| Unknown subject         | hashed into the first six above |
 
 ## Typography
 
-| Family | Variable | Class | Use |
-| --- | --- | --- | --- |
-| Manrope | `--font-manrope` | `font-sans` (default), `font-mono` | Body, UI, small labels |
-| Plus Jakarta Sans 600/700/800 | `--font-jakarta` | `font-display` | Headings, card titles, big numbers |
+| Family                        | Variable         | Class                              | Use                                |
+| ----------------------------- | ---------------- | ---------------------------------- | ---------------------------------- |
+| Manrope                       | `--font-manrope` | `font-sans` (default), `font-mono` | Body, UI, small labels             |
+| Plus Jakarta Sans 600/700/800 | `--font-jakarta` | `font-display`                     | Headings, card titles, big numbers |
 
 Both load with the `latin-ext` subset for Turkish letters (ğ, ş, ı, İ). `font-mono` is
 deliberately a sans face: there are no monospace labels.
 
-| Role | Style |
-| --- | --- |
-| Hero title | `.display-title` — `clamp(1.85rem, 5.6vw, 4.4rem)`, leading 1, weight 600, tracking −0.045em, balanced |
-| Page title (`PageHeader`) | `font-display text-3xl sm:text-4xl font-extrabold tracking-[-0.03em] leading-tight` |
-| Section title | `.section-title` — `clamp(1.45rem, 2.8vw, 2.2rem)`, leading 1.08, tracking −0.035em |
-| Card title (`CardTitle`) | `font-display font-semibold leading-tight tracking-[-0.02em]` |
-| Lead / description | `text-base sm:text-lg text-muted-foreground leading-relaxed text-pretty` |
-| Body | `text-base` |
-| Eyebrow | `.eyebrow` — `text-xs font-semibold uppercase tracking-[0.08em] text-muted-foreground`, with a blue→amber 1px lead-in line |
-| Buttons | `text-sm font-semibold tracking-[-0.01em]` |
-| Long-form (blog, CMS pages) | `.blog-content` — styled headings, lists, blockquotes, tables, code and media |
+| Role                        | Style                                                                                                                      |
+| --------------------------- | -------------------------------------------------------------------------------------------------------------------------- |
+| Hero title                  | `.display-title` — `clamp(1.85rem, 5.6vw, 4.4rem)`, leading 1, weight 600, tracking −0.045em, balanced                     |
+| Page title (`PageHeader`)   | `font-display text-3xl sm:text-4xl font-extrabold tracking-[-0.03em] leading-tight`                                        |
+| Section title               | `.section-title` — `clamp(1.45rem, 2.8vw, 2.2rem)`, leading 1.08, tracking −0.035em                                        |
+| Card title (`CardTitle`)    | `font-display font-semibold leading-tight tracking-[-0.02em]`                                                              |
+| Lead / description          | `text-base sm:text-lg text-muted-foreground leading-relaxed text-pretty`                                                   |
+| Body                        | `text-base`                                                                                                                |
+| Eyebrow                     | `.eyebrow` — `text-xs font-semibold uppercase tracking-[0.08em] text-muted-foreground`, with a blue→amber 1px lead-in line |
+| Buttons                     | `text-sm font-semibold tracking-[-0.01em]`                                                                                 |
+| Long-form (blog, CMS pages) | `.blog-content` — styled headings, lists, blockquotes, tables, code and media                                              |
 
 ## Shape, spacing, layout
 
 Radii (`@theme`): `sm` 6px, `md` 10px, `lg` 14px, `xl` 18px, `2xl` 24px, `3xl` 32px.
 
-| Radius | Use |
-| --- | --- |
-| `rounded-full` | Buttons, badges, chips, pills |
-| `rounded-lg` / `rounded-xl` | Inputs, dropdown items, small cards |
-| `rounded-2xl` / `rounded-3xl` | Cards, console panels, hero blocks |
+| Radius                        | Use                                 |
+| ----------------------------- | ----------------------------------- |
+| `rounded-full`                | Buttons, badges, chips, pills       |
+| `rounded-lg` / `rounded-xl`   | Inputs, dropdown items, small cards |
+| `rounded-2xl` / `rounded-3xl` | Cards, console panels, hero blocks  |
 
 Layout: content sits in `main` with `max-w-[1440px]`, padding `px-4 sm:px-6 lg:px-10`,
 `pt-6 sm:pt-8 pb-16`. Spacing follows the Tailwind 4px scale. Breakpoints are Tailwind
@@ -146,52 +146,52 @@ Primitives are [shadcn/ui](https://ui.shadcn.com) (Radix) in `src/components/ui/
 Pill-shaped (`rounded-full`), lifts `-0.5` on hover, presses to `scale-[0.98]`, carries the
 `.sheen` sweep, focus ring `ring-[3px] ring-ring/40`.
 
-| Variant | Look | Use |
-| --- | --- | --- |
-| `default` | Blue, soft blue shadow | Ordinary actions |
-| `glow` | Blue, stronger shadow | The one main call to action on a page |
-| `outline` | Card fill, border turns blue on hover | Secondary actions |
-| `secondary` | Muted fill, turns amber on hover | Tertiary actions, filters |
-| `ghost` | No fill until hover | Toolbar and icon actions |
-| `destructive` | Red | Deleting, leaving an exam |
-| `link` | Blue text, underline on hover | Inline actions |
+| Variant       | Look                                  | Use                                   |
+| ------------- | ------------------------------------- | ------------------------------------- |
+| `default`     | Blue, soft blue shadow                | Ordinary actions                      |
+| `glow`        | Blue, stronger shadow                 | The one main call to action on a page |
+| `outline`     | Card fill, border turns blue on hover | Secondary actions                     |
+| `secondary`   | Muted fill, turns amber on hover      | Tertiary actions, filters             |
+| `ghost`       | No fill until hover                   | Toolbar and icon actions              |
+| `destructive` | Red                                   | Deleting, leaving an exam             |
+| `link`        | Blue text, underline on hover         | Inline actions                        |
 
 Sizes: `sm` h-9, `default` h-10, `lg` h-12, `icon` 40×40.
 
 ### Other building blocks
 
-| Component | Where | Purpose |
-| --- | --- | --- |
-| `PageHeader`, `SectionHeader` | `shared/page-header.tsx` | Top of inner pages; section titles with optional action |
-| `Card*` | `ui/card.tsx` | Card shell |
-| `Badge` | `ui/badge.tsx` | Chips and status labels |
-| `CourseCard`, `BlogCard`, `VideoCard`, `AdmissionScoreCard`, `ExpandableContentCard` | `shared/cards/` | Listing cards |
-| `DynamicGrid`, `CourseGridWrapper`, `VideoGrid`, `AdmissionGrid` | `shared/grids/` | Responsive listing grids |
-| Loading skeletons | `shared/loading-skeletons.tsx`, `ui/skeleton.tsx` | Placeholders for `loading.tsx` |
-| `Reveal`, `RevealGroup`, `RevealItem` | `motion/reveal.tsx` | Entrance animation |
-| `MeterBar` | `motion/meter-bar.tsx` | Animated progress/score bar |
-| `PointerSpotlight` | `motion/pointer-spotlight.tsx` | Writes `--mx/--my` for `.spotlight` cards |
-| `BrandMark` | `ui/brand-mark.tsx` | The blue "K" mark |
-| `ThemeToggle` | `theme/theme-toggle.tsx` | Light/dark switch |
-| `Toaster` (sonner) | `layout/toaster.tsx` | Toast messages |
-| `JsonLd` | `shared/json-ld.tsx` | Structured data |
+| Component                                                                            | Where                                             | Purpose                                                 |
+| ------------------------------------------------------------------------------------ | ------------------------------------------------- | ------------------------------------------------------- |
+| `PageHeader`, `SectionHeader`                                                        | `shared/page-header.tsx`                          | Top of inner pages; section titles with optional action |
+| `Card*`                                                                              | `ui/card.tsx`                                     | Card shell                                              |
+| `Badge`                                                                              | `ui/badge.tsx`                                    | Chips and status labels                                 |
+| `CourseCard`, `BlogCard`, `VideoCard`, `AdmissionScoreCard`, `ExpandableContentCard` | `shared/cards/`                                   | Listing cards                                           |
+| `DynamicGrid`, `CourseGridWrapper`, `VideoGrid`, `AdmissionGrid`                     | `shared/grids/`                                   | Responsive listing grids                                |
+| Loading skeletons                                                                    | `shared/loading-skeletons.tsx`, `ui/skeleton.tsx` | Placeholders for `loading.tsx`                          |
+| `Reveal`, `RevealGroup`, `RevealItem`                                                | `motion/reveal.tsx`                               | Entrance animation                                      |
+| `MeterBar`                                                                           | `motion/meter-bar.tsx`                            | Animated progress/score bar                             |
+| `PointerSpotlight`                                                                   | `motion/pointer-spotlight.tsx`                    | Writes `--mx/--my` for `.spotlight` cards               |
+| `BrandMark`                                                                          | `ui/brand-mark.tsx`                               | The blue "K" mark                                       |
+| `ThemeToggle`                                                                        | `theme/theme-toggle.tsx`                          | Light/dark switch                                       |
+| `Toaster` (sonner)                                                                   | `layout/toaster.tsx`                              | Toast messages                                          |
+| `JsonLd`                                                                             | `shared/json-ld.tsx`                              | Structured data                                         |
 
 ### CSS utilities (`globals.css`)
 
-| Class | Purpose |
-| --- | --- |
-| `.console` | Always-dark ink panel with a faint blue light top-right and amber bottom-left (host must be positioned) |
-| `.holo-edge`, `.holo-edge-hover` | 1px ring around a card; spins on hover where motion is allowed |
-| `.glass`, `.glass-strong`, `.glass-dark` | Frosted translucent surfaces (navbar, overlays) |
-| `.spotlight`, `.interactive-card` | Pointer-tracked soft light; `.interactive-card` also lifts on hover |
-| `.accent-link` | Link whose blue→amber underline draws in on hover/focus |
-| `.dropdown-item` | Menu item that indents and shows an amber dot on hover |
-| `.sheen` | Diagonal light sweep on hover |
-| `.signal-dot` | Pulsing amber status dot |
-| `.skeleton-shimmer` | Loading shimmer |
-| `.text-holo`, `.text-holo-console` | Gradient text (on paper / on console) |
-| `.marquee-mask`, `.no-scrollbar`, `.hairline-x` | Layout helpers |
-| `.meter-fill` | Fill animation for bars |
+| Class                                           | Purpose                                                                                                 |
+| ----------------------------------------------- | ------------------------------------------------------------------------------------------------------- |
+| `.console`                                      | Always-dark ink panel with a faint blue light top-right and amber bottom-left (host must be positioned) |
+| `.holo-edge`, `.holo-edge-hover`                | 1px ring around a card; spins on hover where motion is allowed                                          |
+| `.glass`, `.glass-strong`, `.glass-dark`        | Frosted translucent surfaces (navbar, overlays)                                                         |
+| `.spotlight`, `.interactive-card`               | Pointer-tracked soft light; `.interactive-card` also lifts on hover                                     |
+| `.accent-link`                                  | Link whose blue→amber underline draws in on hover/focus                                                 |
+| `.dropdown-item`                                | Menu item that indents and shows an amber dot on hover                                                  |
+| `.sheen`                                        | Diagonal light sweep on hover                                                                           |
+| `.signal-dot`                                   | Pulsing amber status dot                                                                                |
+| `.skeleton-shimmer`                             | Loading shimmer                                                                                         |
+| `.text-holo`, `.text-holo-console`              | Gradient text (on paper / on console)                                                                   |
+| `.marquee-mask`, `.no-scrollbar`, `.hairline-x` | Layout helpers                                                                                          |
+| `.meter-fill`                                   | Fill animation for bars                                                                                 |
 
 ## Motion
 

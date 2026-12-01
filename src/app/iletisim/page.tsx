@@ -1,5 +1,6 @@
 import { ArrowUpRight, BookOpen, Clock, Mail, MessageCircle, Phone, Users } from "lucide-react";
 import type { Metadata } from "next";
+import ContactForm from "@/components/forms/contact-form";
 import { PageHeader } from "@/components/shared/page-header";
 import { BrandMark } from "@/components/ui/brand-mark";
 import { canonicalUrl } from "@/lib/seo";
@@ -144,40 +145,44 @@ export default async function ContactPage() {
 					</div>
 				</section>
 
-				<section
-					aria-labelledby="contact-faq-title"
-					className="bg-card border-border rounded-2xl border p-6 sm:p-8 lg:p-10"
-				>
-					<div className="border-border flex items-start justify-between gap-5 border-b pb-6">
-						<div>
-							<p className="eyebrow">Yanıtlar / 04</p>
-							<h2
-								id="contact-faq-title"
-								className="mt-2 text-3xl font-semibold tracking-[-0.05em] sm:text-4xl"
-							>
-								Sıkça Sorulan Sorular
-							</h2>
-							<p className="text-muted-foreground mt-3 text-sm leading-relaxed sm:text-base">
-								En çok merak edilen sorular ve yanıtları
-							</p>
-						</div>
-						<MessageCircle className="text-electric size-7 shrink-0" aria-hidden="true" />
-					</div>
+				<div className="space-y-6">
+					<ContactForm />
 
-					<div className="mt-2 grid gap-x-8 gap-y-8 sm:grid-cols-2">
-						{contactFaqs.map((faq, index) => (
-							<article key={faq.question} className="border-border border-t pt-5">
-								<span className="text-electric font-mono text-[0.62rem] tracking-[0.14em]">
-									{String(index + 1).padStart(2, "0")}
-								</span>
-								<h3 className="mt-3 text-lg leading-snug font-semibold tracking-[-0.025em]">
-									{faq.question}
-								</h3>
-								<p className="text-muted-foreground mt-3 text-sm leading-relaxed">{faq.answer}</p>
-							</article>
-						))}
-					</div>
-				</section>
+					<section
+						aria-labelledby="contact-faq-title"
+						className="bg-card border-border rounded-2xl border p-6 sm:p-8 lg:p-10"
+					>
+						<div className="border-border flex items-start justify-between gap-5 border-b pb-6">
+							<div>
+								<p className="eyebrow">Yanıtlar / 04</p>
+								<h2
+									id="contact-faq-title"
+									className="mt-2 text-3xl font-semibold tracking-[-0.05em] sm:text-4xl"
+								>
+									Sıkça Sorulan Sorular
+								</h2>
+								<p className="text-muted-foreground mt-3 text-sm leading-relaxed sm:text-base">
+									En çok merak edilen sorular ve yanıtları
+								</p>
+							</div>
+							<MessageCircle className="text-electric size-7 shrink-0" aria-hidden="true" />
+						</div>
+
+						<div className="mt-2 grid gap-x-8 gap-y-8 sm:grid-cols-2">
+							{contactFaqs.map((faq, index) => (
+								<article key={faq.question} className="border-border border-t pt-5">
+									<span className="text-electric font-mono text-[0.62rem] tracking-[0.14em]">
+										{String(index + 1).padStart(2, "0")}
+									</span>
+									<h3 className="mt-3 text-lg leading-snug font-semibold tracking-[-0.025em]">
+										{faq.question}
+									</h3>
+									<p className="text-muted-foreground mt-3 text-sm leading-relaxed">{faq.answer}</p>
+								</article>
+							))}
+						</div>
+					</section>
+				</div>
 			</div>
 		</>
 	);

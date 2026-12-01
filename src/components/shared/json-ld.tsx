@@ -8,7 +8,7 @@ export function JsonLd({ data }: Readonly<{ data: object }>) {
 		<script
 			type="application/ld+json"
 			dangerouslySetInnerHTML={{
-				__html: JSON.stringify(data).replace(/</g, String.raw`<`),
+				__html: JSON.stringify(data).replace(/</g, String.raw`\u003c`),
 			}}
 		/>
 	);

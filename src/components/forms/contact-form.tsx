@@ -1,6 +1,7 @@
 "use client";
 
 import { CheckCircle, Send } from "lucide-react";
+import Link from "next/link";
 import type React from "react";
 import { useId, useState } from "react";
 import { Badge } from "@/components/ui/badge";
@@ -8,60 +9,78 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
-import type { ContactFormData } from "@/lib/strapi";
+import {
+	ContactApiError,
+	ILETISIM_KATEGORILERI,
+	type IletisimKategori,
+	sendContactMessage,
+	trackContactMessage,
+} from "@/lib/contact";
+import { getTrafficSource } from "@/lib/deneme-tracking";
+import { useJWT } from "@/stores/auth-store";
+
+type FormState = {
+	kategori: IletisimKategori;
+	adSoyad: string;
+	eposta: string;
+	telefon: string;
+	konu: string;
+	mesaj: string;
+};
+
+const EMPTY_FORM: FormState = {
+	kategori: "genel",
+	adSoyad: "",
+	eposta: "",
+	telefon: "",
+	konu: "",
+	mesaj: "",
+};
 
 export default function ContactForm() {
-	const [formData, setFormData] = useState<ContactFormData>({
-		name: "",
-		email: "",
-		phone: "",
-		subject: "",
-		message: "",
-		category: "general",
-	});
+	const jwt = useJWT();
+	const [formData, setFormData] = useState<FormState>(EMPTY_FORM);
+	const [kvkkOnayi, setKvkkOnayi] = useState(false);
+	const [website, setWebsite] = useState("");
 	const [isSubmitting, setIsSubmitting] = useState(false);
 	const [isSubmitted, setIsSubmitted] = useState(false);
+	const [error, setError] = useState<string | null>(null);
 
-	// Generate unique IDs for each field
 	const categoryId = useId();
 	const nameId = useId();
 	const emailId = useId();
 	const phoneId = useId();
 	const subjectId = useId();
 	const messageId = useId();
+	const websiteId = useId();
 
 	const handleInputChange = (
 		e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement>,
 	) => {
 		const { name, value } = e.target;
-		setFormData((prev) => ({
-			...prev,
-			[name]: value,
-		}));
+		setFormData((prev) => ({ ...prev, [name]: value }));
 	};
 
 	const handleSubmit = async (e: React.FormEvent) => {
 		e.preventDefault();
 		setIsSubmitting(true);
-
-		// Simulate form submission
-		await new Promise((resolve) => setTimeout(resolve, 2000));
-
-		setIsSubmitting(false);
-		setIsSubmitted(true);
-
-		// Reset form after 3 seconds
-		setTimeout(() => {
-			setIsSubmitted(false);
-			setFormData({
-				name: "",
-				email: "",
-				phone: "",
-				subject: "",
-				message: "",
-				category: "general",
-			});
-		}, 3000);
+		setError(null);
+		try {
+			await sendContactMessage(
+				{ ...formData, kvkkOnayi, website, kaynak: getTrafficSource().kaynak },
+				jwt,
+			);
+			trackContactMessage(formData.kategori);
+			setIsSubmitted(true);
+			setFormData(EMPTY_FORM);
+			setKvkkOnayi(false);
+		} catch (err) {
+			setError(
+				err instanceof ContactApiError ? err.message : "Bağlantı sorunu, lütfen tekrar deneyin.",
+			);
+		} finally {
+			setIsSubmitting(false);
+		}
 	};
 
 	return (
@@ -85,9 +104,14 @@ export default function ContactForm() {
 						<Badge variant="secondary" className="bg-primary/10 text-primary">
 							24 saat içinde yanıt vereceğiz
 						</Badge>
+						<div className="mt-6">
+							<Button variant="outline" onClick={() => setIsSubmitted(false)}>
+								Yeni mesaj yaz
+							</Button>
+						</div>
 					</div>
 				) : (
-					<form onSubmit={handleSubmit} className="space-y-6">
+					<form onSubmit={handleSubmit} className="relative space-y-6">
 						{/* Category Selection */}
 						<div>
 							<label
@@ -98,17 +122,17 @@ export default function ContactForm() {
 							</label>
 							<select
 								id={categoryId}
-								name="category"
-								value={formData.category}
+								name="kategori"
+								value={formData.kategori}
 								onChange={handleInputChange}
 								className="border-input bg-card focus:ring-ring/50 h-11 w-full rounded-lg border px-3.5 transition-all focus:ring-[3px] focus:outline-none"
 								required
 							>
-								<option value="general">Genel Bilgi</option>
-								<option value="support">Teknik Destek</option>
-								<option value="tutoring">Özel Ders</option>
-								<option value="partnership">İş Birliği</option>
-								<option value="feedback">Geri Bildirim</option>
+								{ILETISIM_KATEGORILERI.map((kategori) => (
+									<option key={kategori.value} value={kategori.value}>
+										{kategori.label}
+									</option>
+								))}
 							</select>
 						</div>
 
@@ -124,8 +148,10 @@ export default function ContactForm() {
 								<Input
 									id={nameId}
 									type="text"
-									name="name"
-									value={formData.name}
+									name="adSoyad"
+									value={formData.adSoyad}
+									autoComplete="name"
+									maxLength={100}
 									onChange={handleInputChange}
 									placeholder="Adınızı ve soyadınızı girin"
 									className="h-12"
@@ -144,8 +170,9 @@ export default function ContactForm() {
 								<Input
 									id={emailId}
 									type="email"
-									name="email"
-									value={formData.email}
+									name="eposta"
+									value={formData.eposta}
+									autoComplete="email"
 									onChange={handleInputChange}
 									placeholder="E-posta adresinizi girin"
 									className="h-12"
@@ -166,8 +193,9 @@ export default function ContactForm() {
 								<Input
 									id={phoneId}
 									type="tel"
-									name="phone"
-									value={formData.phone}
+									name="telefon"
+									value={formData.telefon}
+									autoComplete="tel"
 									onChange={handleInputChange}
 									placeholder="Telefon numaranızı girin"
 									className="h-12"
@@ -185,8 +213,9 @@ export default function ContactForm() {
 								<Input
 									id={subjectId}
 									type="text"
-									name="subject"
-									value={formData.subject}
+									name="konu"
+									value={formData.konu}
+									maxLength={150}
 									onChange={handleInputChange}
 									placeholder="Mesajınızın konusunu girin"
 									className="h-12"
@@ -205,8 +234,10 @@ export default function ContactForm() {
 							</label>
 							<Textarea
 								id={messageId}
-								name="message"
-								value={formData.message}
+								name="mesaj"
+								value={formData.mesaj}
+								minLength={10}
+								maxLength={5000}
 								onChange={handleInputChange}
 								placeholder="Mesajınızı detaylı olarak yazın..."
 								rows={6}
@@ -215,8 +246,49 @@ export default function ContactForm() {
 							/>
 						</div>
 
+						{/* Honeypot: hidden from people, filled in by form bots. */}
+						<div aria-hidden="true" className="absolute -left-[9999px] size-0 overflow-hidden">
+							<label htmlFor={websiteId}>Web siteniz</label>
+							<input
+								id={websiteId}
+								name="website"
+								type="text"
+								tabIndex={-1}
+								autoComplete="off"
+								value={website}
+								onChange={(e) => setWebsite(e.target.value)}
+							/>
+						</div>
+
+						<label className="flex items-start gap-2 text-sm">
+							<input
+								type="checkbox"
+								required
+								checked={kvkkOnayi}
+								onChange={(e) => setKvkkOnayi(e.target.checked)}
+								className="accent-primary mt-1 size-4 shrink-0"
+							/>
+							<span>
+								Mesajım için paylaştığım bilgilerin işlenmesine ilişkin{" "}
+								<Link
+									href="/gizlilik-politikasi"
+									target="_blank"
+									className="text-primary underline"
+								>
+									KVKK aydınlatma metnini
+								</Link>{" "}
+								okudum ve anladım.
+							</span>
+						</label>
+
+						{error && (
+							<p role="alert" className="text-destructive text-sm">
+								{error}
+							</p>
+						)}
+
 						{/* Submit Button */}
-						<div className="pt-4">
+						<div className="pt-2">
 							<Button type="submit" disabled={isSubmitting} className="h-12 w-full text-base">
 								{isSubmitting ? (
 									<div className="flex items-center gap-2">
@@ -231,14 +303,6 @@ export default function ContactForm() {
 								)}
 							</Button>
 						</div>
-
-						<p className="text-muted-foreground text-center text-sm">
-							Mesajınızı göndererek{" "}
-							<a href="/gizlilik-politikasi" className="accent-link text-primary inline-block">
-								gizlilik politikamızı
-							</a>{" "}
-							kabul etmiş olursunuz.
-						</p>
 					</form>
 				)}
 			</CardContent>

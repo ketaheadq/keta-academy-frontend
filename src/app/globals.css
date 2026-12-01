@@ -1146,14 +1146,23 @@ html:not([data-motion-ready]) [style*="opacity:0"] {
 		transition: opacity 200ms ease-out;
 	}
 
-	.article-prose :is(h2, h3, h4):hover .heading-anchor,
 	.article-prose .heading-anchor:focus-visible {
+		opacity: 1;
+	}
+
+	.article-prose :is(h2, h3, h4):hover .heading-anchor {
 		opacity: 1;
 	}
 
 	.article-prose strong {
 		color: var(--color-foreground);
 		font-weight: 700;
+	}
+
+	/* Before the body-link rules below, so selector specificity only rises down the file. */
+	.article-prose figcaption a {
+		text-decoration: underline;
+		text-underline-offset: 2px;
 	}
 
 	.article-prose :is(p, li, blockquote) a {
@@ -1308,10 +1317,5 @@ html:not([data-motion-ready]) [style*="opacity:0"] {
 		font-size: 0.82rem;
 		line-height: 1.5;
 		text-align: center;
-	}
-
-	.article-prose figcaption a {
-		text-decoration: underline;
-		text-underline-offset: 2px;
 	}
 }

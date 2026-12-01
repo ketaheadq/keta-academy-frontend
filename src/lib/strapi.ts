@@ -1139,15 +1139,6 @@ export interface StrapiContactPage {
 	address: string;
 }
 
-export interface ContactFormData {
-	name: string;
-	email: string;
-	phone: string;
-	subject: string;
-	message: string;
-	category: string;
-}
-
 // Contact Page API functions
 export async function getContactPage(): Promise<StrapiContactPage> {
 	try {
