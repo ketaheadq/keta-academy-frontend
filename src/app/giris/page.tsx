@@ -14,6 +14,7 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/com
 import { convertStrapiUser } from "@/lib/auth";
 import { useAuthError, useAuthLoading, useAuthStore } from "@/stores/auth-store";
 import { demoSignIn } from "./actions";
+import { EmailSignIn } from "./email-sign-in";
 
 const loginBenefits = [
 	{
@@ -22,7 +23,7 @@ const loginBenefits = [
 	},
 	{
 		icon: Users,
-		text: "Şifre hatırlamadan hızlı erişim",
+		text: "Google ile tek tıkla ya da e-postanla giriş",
 	},
 	{
 		icon: BookOpen,
@@ -272,12 +273,10 @@ function LoginContent() {
 									<div className="border-border w-full border-t" />
 								</div>
 								<span className="text-muted-foreground bg-card relative px-3 font-mono text-[0.65rem] tracking-[0.12em] uppercase">
-									Neden Google Girişi?
+									ya da e-posta ile
 								</span>
 							</div>
-							<p className="text-muted-foreground text-center text-sm leading-relaxed">
-								Şifre hatırlamadan güvenli erişim; ilerlemenizi tüm cihazlarda senkronize edin.
-							</p>
+							<EmailSignIn redirect={redirect} />
 
 							<div className="border-border mt-auto border-t pt-6 text-center">
 								<p className="text-muted-foreground text-sm">
