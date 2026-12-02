@@ -30,7 +30,7 @@ export function formatBlogDate(iso: string): string {
 
 // ---------- Text ----------
 
-export function inlineText(nodes: readonly InlineNode[] = []): string {
+function inlineText(nodes: readonly InlineNode[] = []): string {
 	return nodes
 		.map((node) => (node.type === "link" ? inlineText(node.children) : (node.text ?? "")))
 		.join("");
@@ -43,22 +43,22 @@ function listItemTexts(list: ListBlock): string[] {
 }
 
 /** The readable text of one block; images have none. */
-export function blockText(block: StrapiBlock): string {
+function blockText(block: StrapiBlock): string {
 	if (block.type === "image") return "";
 	if (block.type === "list") return listItemTexts(block).filter(Boolean).join("\n");
 	return inlineText(block.children).trim();
 }
 
-export function blogPlainText(content: StrapiBlock[] = []): string {
+function blogPlainText(content: StrapiBlock[] = []): string {
 	return content.map(blockText).filter(Boolean).join("\n\n");
 }
 
-export function countWords(text: string): number {
+function countWords(text: string): number {
 	return text.split(/\s+/).filter(Boolean).length;
 }
 
 /** Minutes to read at 200 words a minute, never less than one. */
-export function readingMinutes(content: StrapiBlock[] = []): number {
+function readingMinutes(content: StrapiBlock[] = []): number {
 	return Math.max(1, Math.round(countWords(blogPlainText(content)) / 200));
 }
 
@@ -102,7 +102,7 @@ export function blogExcerpt(blog: Pick<StrapiBlog, "content" | "SEO">, max = 180
 
 // ---------- URLs ----------
 
-export function slugify(text: string): string {
+function slugify(text: string): string {
 	const slug = trimChars(
 		normalizeTurkish(text)
 			.normalize("NFKD")
@@ -140,7 +140,7 @@ export interface ArticleBlock {
 	heading?: BlogHeading;
 }
 
-export interface Article {
+interface Article {
 	blocks: ArticleBlock[];
 	/** Headings that make up the table of contents (rendered h2 and h3). */
 	outline: BlogHeading[];
@@ -198,7 +198,7 @@ export function buildArticle(blog: Pick<StrapiBlog, "content" | "image">): Artic
 	};
 }
 
-export interface FaqEntry {
+interface FaqEntry {
 	question: string;
 	answer: string;
 }
@@ -319,7 +319,7 @@ function listMarkdown(list: ListBlock, depth = 0): string {
 }
 
 /** The post body as Markdown, with the same heading levels as the page. */
-export function blocksToMarkdown(blog: Pick<StrapiBlog, "content" | "image">): string {
+function blocksToMarkdown(blog: Pick<StrapiBlog, "content" | "image">): string {
 	return buildArticle(blog)
 		.blocks.map(({ block, heading }) => {
 			switch (block.type) {

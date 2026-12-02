@@ -31,7 +31,7 @@ export type DenemeSummary = {
 	publishedAt: string;
 };
 
-export type Soru = {
+type Soru = {
 	no: number;
 	metin: StrapiBlock[];
 	gorsel: Media;
@@ -53,7 +53,7 @@ export type SonucOzeti = {
 export type Yakinlik = "Veli" | "Ogrenci" | "Diger";
 
 /** What the parent-number page needs; the report itself is a PDF (`/rapor/<key>`). */
-export type RaporOzeti = {
+type RaporOzeti = {
 	hazir: boolean;
 	ad: string;
 	yakinlik: Yakinlik;
@@ -162,7 +162,7 @@ export function submitDeneme(
 	return post<SonucOzeti>(`denemeler/${encodeURIComponent(slug)}/sonuc`, body, jwt);
 }
 
-export type RaporTalebiInput = {
+type RaporTalebiInput = {
 	adSoyad: string;
 	telefon: string;
 	yakinlik: Yakinlik;

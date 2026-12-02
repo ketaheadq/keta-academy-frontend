@@ -30,7 +30,7 @@ export function subjectColor(subject: { title: string; slug?: string } | null | 
 const GRADE_PATTERN = /(\d{1,2})\s*\.\s*s[ıi]n[ıi]f/i;
 
 /** "8. Sınıf", "Demo 8. Sınıf (LGS)" → 8. Returns null when no grade number is written. */
-export function gradeNumber(text: string | null | undefined): number | null {
+function gradeNumber(text: string | null | undefined): number | null {
 	const match = text?.match(GRADE_PATTERN);
 	if (!match) return null;
 	const value = Number(match[1]);

@@ -29,7 +29,7 @@ function TextLines({ lines = 3 }: Readonly<{ lines?: number }>) {
 	);
 }
 
-export function BreadcrumbSkeleton() {
+function BreadcrumbSkeleton() {
 	return (
 		<div className="border-border/60 bg-muted/30 mb-4 flex min-h-12 w-full items-center gap-2 overflow-hidden border-b py-2">
 			<Skeleton className="h-8 w-24 rounded-full" />
@@ -39,7 +39,7 @@ export function BreadcrumbSkeleton() {
 	);
 }
 
-export function PageHeaderSkeleton({
+function PageHeaderSkeleton({
 	centered = false,
 	description = true,
 }: Readonly<{ centered?: boolean; description?: boolean }>) {
@@ -51,7 +51,7 @@ export function PageHeaderSkeleton({
 	);
 }
 
-export function FilterBarSkeleton() {
+function FilterBarSkeleton() {
 	return (
 		<div className="mb-8 flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
 			<Skeleton className="h-10 w-full sm:w-64" />
@@ -63,7 +63,7 @@ export function FilterBarSkeleton() {
 	);
 }
 
-export function ContentCardSkeleton({ className }: Readonly<{ className?: string }>) {
+function ContentCardSkeleton({ className }: Readonly<{ className?: string }>) {
 	return (
 		<Card className={cn("h-full overflow-hidden py-0", className)}>
 			<Skeleton className="aspect-video w-full rounded-none" />

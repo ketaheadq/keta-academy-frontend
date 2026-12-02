@@ -198,7 +198,8 @@ Tokens in `src/lib/motion.ts` for `motion/react`:
 - Easing: `EASE_OUT` `[0.16, 1, 0.3, 1]` for entrances, `EASE_IN` `[0.4, 0, 1, 1]` for exits only.
 - Duration: `fast` 0.18s, `base` 0.28s, `slow` 0.45s. Exits are always shorter than entrances.
 - Distances stay under 20px, scale changes under 4%: elements settle, they don't fly.
-- Variants: `fadeInUp`, `fadeIn`, `scaleIn`, `dropdownUp`, `dropdownDown`, `accordion`.
+- Variants: `dropdownDown` (panels opening below their trigger), `slideQuestion(direction)` (exam
+  question cards).
 
 CSS animations: `animate-rise` (0.55s), `animate-signal` (2.4s), `animate-marquee`,
 `animate-float`, `animate-orbit`, `skeleton-pulse`. Scroll reveals use `.reveal`,

@@ -12,8 +12,8 @@ const STRAPI_URL =
 	(typeof window === "undefined" ? process.env.STRAPI_INTERNAL_URL : undefined) ||
 	process.env.NEXT_PUBLIC_STRAPI_URL;
 
-export type Kademe = "ortaokul" | "lise";
-export type Sinav =
+type Kademe = "ortaokul" | "lise";
+type Sinav =
 	| "lgs"
 	| "ortaokul"
 	| "tyt"
@@ -23,7 +23,7 @@ export type Sinav =
 	| "genel";
 export type ProgramTuru = "tek_ders" | "paket" | "kamp";
 
-export type DersSaati = { ders: string; haftalikSaat: number };
+type DersSaati = { ders: string; haftalikSaat: number };
 
 export type Program = {
 	id: string | number;
@@ -54,9 +54,9 @@ export type Program = {
 	updatedAt: string | null;
 };
 
-export type Sss = { soru: string; cevap: string };
+type Sss = { soru: string; cevap: string };
 
-export type ProgramlarSayfasi = {
+type ProgramlarSayfasi = {
 	baslik: string;
 	aciklama: string;
 	denemeBaslik: string;
@@ -90,7 +90,7 @@ export const TUR_ADI: Record<ProgramTuru, string> = {
 export const ON_KAYIT_ONAY_SURUMU = "2026-12";
 
 /** A month is counted as 4 weeks everywhere on the page. */
-export const AYDAKI_HAFTA = 4;
+const AYDAKI_HAFTA = 4;
 
 export function haftalikToplamSaat(program: Pick<Program, "dersler">): number {
 	return program.dersler.reduce((sum, d) => sum + (d.haftalikSaat || 0), 0);
@@ -166,9 +166,7 @@ function utcDate(tarih: string): Date {
 }
 
 /** The camp's last day: start + N weeks, minus a day. Null without a start date or a length. */
-export function bitisTarihi(
-	program: Pick<Program, "baslangicTarihi" | "sureHafta">,
-): string | null {
+function bitisTarihi(program: Pick<Program, "baslangicTarihi" | "sureHafta">): string | null {
 	if (!program.baslangicTarihi || !program.sureHafta) return null;
 	const son = utcDate(program.baslangicTarihi);
 	son.setUTCDate(son.getUTCDate() + program.sureHafta * 7 - 1);
@@ -194,7 +192,7 @@ export function kampTarihMetni(program: Pick<Program, "baslangicTarihi" | "sureH
 		: `${formatTarih(program.baslangicTarihi, true)}'de başlıyor`;
 }
 
-export type KayitDurumu = "acik" | "kapandi" | "bitti";
+type KayitDurumu = "acik" | "kapandi" | "bitti";
 
 /**
  * Whether a program takes ön kayıt on `tarih`. Only camps close: after their last registration
@@ -221,7 +219,7 @@ export function acikKamplar(programlar: Program[], tarih: string = bugun()): Pro
 
 // ─── Page text defaults (shown for every field the panel leaves empty) ───────
 
-export const VARSAYILAN_SAYFA: ProgramlarSayfasi = {
+const VARSAYILAN_SAYFA: ProgramlarSayfasi = {
 	baslik: "Küçük gruplarla, uygun fiyatla sınava hazırlık",
 	aciklama:
 		"4–6 kişilik gruplar: özel dersin ilgisi, grup dersinin fiyatı. Önce ücretsiz denemeyi çözün, size uygun programı birlikte seçelim.",
@@ -358,7 +356,7 @@ export async function getProgramlarSayfasi(): Promise<ProgramlarSayfasi> {
 
 // ─── Ön kayıt ────────────────────────────────────────────────────────────────
 
-export type OnKayitInput = {
+type OnKayitInput = {
 	ogrenciAdSoyad: string;
 	sinif: number;
 	veliAdSoyad: string;

@@ -23,7 +23,7 @@ export type SEOContent =
 	| StrapiSubject
 	| StrapiLesson;
 
-export interface SEOImage {
+interface SEOImage {
 	url: string;
 	width?: number;
 	height?: number;

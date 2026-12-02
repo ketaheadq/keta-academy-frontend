@@ -12,7 +12,7 @@ import { cn } from "@/lib/utils";
  * sit at the end of their range, so they render settled instead of animating.
  */
 
-export type RevealVariant = "up" | "fade" | "scale";
+type RevealVariant = "up" | "fade" | "scale";
 
 type RevealProps = {
 	children: React.ReactNode;

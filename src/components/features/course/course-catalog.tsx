@@ -8,7 +8,7 @@ import { getPublishedCourses } from "@/lib/strapi";
 import { courseGradeNumbers, GRADE_CHOICES, subjectColor } from "@/lib/subject-style";
 import { cn } from "@/lib/utils";
 
-export type CatalogFilters = {
+type CatalogFilters = {
 	/** Grade number, 5–12. */
 	sinif: number | null;
 	/** Subject slug. */

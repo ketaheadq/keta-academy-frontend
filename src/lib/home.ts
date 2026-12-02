@@ -18,7 +18,7 @@ function resolveSlideImageUrl(image: StrapiSlide["gorsel"]): string | null {
 }
 
 /** The hero cards used when no slide is set up in the panel ("Anasayfa Slaytı") yet. */
-export const DEFAULT_SLIDES: Slide[] = [
+const DEFAULT_SLIDES: Slide[] = [
 	{
 		id: "dersler",
 		baslik: "Ders izle",

@@ -16,7 +16,7 @@ function isValidStrapiUser(obj: unknown): obj is StrapiUser {
 	);
 }
 
-export interface StrapiUser {
+interface StrapiUser {
 	id: number;
 	documentId: string;
 	username: string;
@@ -39,7 +39,7 @@ export interface StrapiAuthResponse {
 	user: StrapiUser;
 }
 
-export interface AuthError {
+interface AuthError {
 	error: {
 		status: number;
 		name: string;

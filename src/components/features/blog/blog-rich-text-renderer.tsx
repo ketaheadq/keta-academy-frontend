@@ -111,7 +111,7 @@ function Caption({ text }: Readonly<{ text: string }>) {
 	);
 }
 
-export function ArticleFigure({
+function ArticleFigure({
 	image,
 	sizes = "(min-width: 1024px) 720px, 100vw",
 }: Readonly<{ image: BlockOf<"image">["image"]; sizes?: string }>) {

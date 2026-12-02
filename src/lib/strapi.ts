@@ -26,7 +26,7 @@ export interface StrapiImage {
 	publishedAt: string;
 }
 
-export interface StrapiSettings {
+interface StrapiSettings {
 	id: number;
 	documentId: string;
 	createdAt: string;
@@ -85,7 +85,7 @@ export interface StrapiBlog {
 }
 
 // University Types
-export interface StrapiUniversity {
+interface StrapiUniversity {
 	id: number;
 	documentId: string;
 	title: string;
@@ -102,7 +102,7 @@ export interface StrapiUniversity {
 }
 
 // Department Types
-export interface StrapiDepartment {
+interface StrapiDepartment {
 	id: number;
 	documentId: string;
 	titile: string; // Note: keeping the typo "titile" as per the schema
@@ -252,7 +252,7 @@ export interface StrapiGrade {
 	order: number;
 }
 
-export interface StrapiResponse<T> {
+interface StrapiResponse<T> {
 	data: T;
 	meta: unknown;
 }
@@ -261,7 +261,7 @@ export interface StrapiResponse<T> {
 export type StrapiBlock = BlocksContent[number];
 
 // Answer Option Type
-export interface StrapiAnswerOption {
+interface StrapiAnswerOption {
 	id: number;
 	documentId: string;
 	text: string;
@@ -269,10 +269,10 @@ export interface StrapiAnswerOption {
 }
 
 // Question Types
-export type QuestionType = "multipleChoice" | "trueFalse";
+type QuestionType = "multipleChoice" | "trueFalse";
 
 // Question Type
-export interface StrapiQuestion {
+interface StrapiQuestion {
 	id: number;
 	documentId: string;
 	text: StrapiBlock[];
@@ -285,7 +285,7 @@ export interface StrapiQuestion {
 }
 
 // Quiz Progress Type
-export interface StrapiQuizProgress {
+interface StrapiQuizProgress {
 	id: number;
 	documentId: string;
 	score?: number;
@@ -321,7 +321,7 @@ export interface StrapiQuiz {
 }
 
 // Privacy Policy and Terms of Service Types
-export interface StrapiPrivacyPolicy {
+interface StrapiPrivacyPolicy {
 	id: number;
 	documentId: string;
 	text: StrapiBlock[];
@@ -330,7 +330,7 @@ export interface StrapiPrivacyPolicy {
 	publishedAt: string;
 }
 
-export interface StrapiTermsOfService {
+interface StrapiTermsOfService {
 	id: number;
 	documentId: string;
 	text: StrapiBlock[];
@@ -340,7 +340,7 @@ export interface StrapiTermsOfService {
 }
 
 // Collection Response Type for paginated results
-export interface StrapiCollectionResponse<T> {
+interface StrapiCollectionResponse<T> {
 	data: T[];
 	meta: {
 		pagination: {
@@ -356,7 +356,7 @@ const STRAPI_URL =
 	(typeof window === "undefined" ? process.env.STRAPI_INTERNAL_URL : undefined) ||
 	process.env.NEXT_PUBLIC_STRAPI_URL;
 
-export async function fetchStrapiDataUsingToken<T>(endpoint: string, token: string): Promise<T> {
+async function fetchStrapiDataUsingToken<T>(endpoint: string, token: string): Promise<T> {
 	try {
 		const response = await fetch(`${STRAPI_URL}/api/${endpoint}`, {
 			headers: {
@@ -614,7 +614,7 @@ export async function getTermsAndCondition(): Promise<StrapiTermsOfService> {
 	return response.data;
 }
 
-export type CourseStatus = "not_started" | "in_progress" | "completed";
+type CourseStatus = "not_started" | "in_progress" | "completed";
 
 // Progress-related interfaces
 export interface StrapiLessonProgress {
@@ -654,7 +654,7 @@ export async function getUserLessonProgress(documentIds: string[] | undefined, t
 	return rows.filter((row) => requested.has(row.documentId));
 }
 
-export type MyCourse = { documentId: string; status: CourseStatus };
+type MyCourse = { documentId: string; status: CourseStatus };
 
 /** Courses the signed-in user has started, most recent first. */
 export function getMyCourses(token: string) {
@@ -896,7 +896,7 @@ export type TutorRatingSummary = {
 	satisfaction: number | null;
 };
 export type TutorReview = { rating: number; comment: string; author: string; updatedAt: string };
-export type MyTutorReview = { rating: number; comment: string };
+type MyTutorReview = { rating: number; comment: string };
 
 export const EMPTY_RATING: TutorRatingSummary = { count: 0, average: 0, satisfaction: null };
 

@@ -17,7 +17,7 @@ function useProfile() {
 }
 
 /** A camp that takes ön kayıt, slimmed down for the grade shortcuts. */
-export type SinifKampi = { ad: string; href: string; siniflar: number[]; tarih: string };
+type SinifKampi = { ad: string; href: string; siniflar: number[]; tarih: string };
 
 /** Home, under the hero: shortcuts to the student's own grade, plus a camp open to it. */
 export function ForYourGrade({ kamplar = [] }: Readonly<{ kamplar?: SinifKampi[] }>) {

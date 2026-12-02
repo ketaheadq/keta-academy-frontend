@@ -20,8 +20,8 @@ import type { StrapiBlog, StrapiImage, StrapiPage } from "./strapi";
  */
 
 const LANGUAGE = "tr-TR";
-export const ORGANIZATION_ID = `${SITE_ORIGIN}/#organization`;
-export const WEBSITE_ID = `${SITE_ORIGIN}/#website`;
+const ORGANIZATION_ID = `${SITE_ORIGIN}/#organization`;
+const WEBSITE_ID = `${SITE_ORIGIN}/#website`;
 
 /** Official profiles, as linked in the footer. */
 const SOCIAL_PROFILES = [
@@ -31,7 +31,7 @@ const SOCIAL_PROFILES = [
 
 type Crumb = { name: string; url: string };
 
-export function organizationNode(name = "KetaLearn", description?: string | null) {
+function organizationNode(name = "KetaLearn", description?: string | null) {
 	return {
 		"@type": "EducationalOrganization",
 		"@id": ORGANIZATION_ID,

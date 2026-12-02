@@ -2,7 +2,7 @@
  * Turns a phone number as typed in Strapi ("0555 123 45 67", "+90 555…", "555-123-45-67")
  * into international digits ("905551234567"). Returns null when it isn't a usable number.
  */
-export function toInternationalDigits(phone?: string | null): string | null {
+function toInternationalDigits(phone?: string | null): string | null {
 	let digits = (phone ?? "").replace(/\D/g, "");
 	if (!digits) return null;
 	if (digits.startsWith("00")) digits = digits.slice(2);
@@ -69,7 +69,7 @@ export const ILETISIM_KATEGORILERI: { value: IletisimKategori; label: string }[]
 ];
 
 /** The contact form on /iletisim, as Strapi's iletisim-mesajlari route expects it. */
-export type IletisimMesaji = {
+type IletisimMesaji = {
 	kategori: IletisimKategori;
 	adSoyad: string;
 	eposta: string;

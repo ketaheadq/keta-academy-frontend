@@ -25,7 +25,7 @@ export function suggestedHedef(sinif: number): Hedef {
  */
 const PENDING_KEY = "keta-onboarding";
 
-export type PendingProfile = { sinif: number; hedef: Hedef };
+type PendingProfile = { sinif: number; hedef: Hedef };
 
 export function savePendingProfile(profile: PendingProfile) {
 	try {

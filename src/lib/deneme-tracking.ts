@@ -55,7 +55,7 @@ export function getSessionId(): string {
 	return id;
 }
 
-export type DenemeEvent =
+type DenemeEvent =
 	| "deneme_sayfasi_goruntuleme"
 	| "deneme_baslat"
 	| "deneme_bitir"

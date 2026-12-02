@@ -19,7 +19,7 @@ import {
 } from "lucide-react";
 
 // Icon mapping for courses and subjects
-export const COURSE_ICONS = {
+const COURSE_ICONS = {
 	// Subject-based icons (matching API response)
 	math: Calculator,
 	physics: Atom,
@@ -57,7 +57,7 @@ export const COURSE_ICONS = {
 } as const;
 
 // Type for icon keys
-export type CourseIconKey = keyof typeof COURSE_ICONS;
+type CourseIconKey = keyof typeof COURSE_ICONS;
 
 // Helper function to get icon component
 export const getCourseIcon = (iconKey: string): LucideIcon => {
