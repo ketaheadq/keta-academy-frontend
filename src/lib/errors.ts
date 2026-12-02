@@ -35,30 +35,3 @@ export async function withNotFoundHandler<T>(
 		return fallbackComponent;
 	}
 }
-
-/**
- * Synchronous version for non-async operations
- */
-export function withNotFoundHandlerSync<T>(
-	syncFunction: () => T,
-	fallbackComponent: React.ReactNode,
-): T | React.ReactNode {
-	try {
-		return syncFunction();
-	} catch (error) {
-		// Re-throw notFound() errors to let Next.js handle them
-		if (
-			error &&
-			typeof error === "object" &&
-			"digest" in error &&
-			typeof (error as { digest?: unknown }).digest === "string" &&
-			(error as { digest: string }).digest.includes("404")
-		) {
-			throw error;
-		}
-
-		// Log other errors and return fallback component
-		console.error("Error in withNotFoundHandlerSync:", error);
-		return fallbackComponent;
-	}
-}

@@ -108,46 +108,6 @@ export function ListingLoadingSkeleton({
 	);
 }
 
-export function PageLoadingSkeleton() {
-	return (
-		<LoadingRegion label="Sayfa yükleniyor" className="space-y-8">
-			<BreadcrumbSkeleton />
-			<PageHeaderSkeleton />
-			<Card>
-				<CardContent className="space-y-5 py-8">
-					<TextLines lines={6} />
-				</CardContent>
-			</Card>
-		</LoadingRegion>
-	);
-}
-
-export function HomeLoadingSkeleton() {
-	return (
-		<LoadingRegion label="Ana sayfa yükleniyor" className="space-y-10">
-			<div className="console relative overflow-hidden rounded-[2rem] p-6 sm:rounded-[2.5rem] sm:p-10">
-				<div className="max-w-xl space-y-5">
-					<Skeleton className="h-4 w-32 bg-white/15" />
-					<Skeleton className="h-10 w-4/5 bg-white/15 sm:h-14" />
-					<Skeleton className="h-10 w-3/5 bg-white/15 sm:h-14" />
-					<Skeleton className="h-5 w-full max-w-md bg-white/10" />
-					<Skeleton className="bg-lime/40 h-11 w-40 rounded-lg" />
-				</div>
-				<Skeleton className="absolute right-0 bottom-0 h-3/4 w-1/2 rounded-none opacity-60" />
-			</div>
-			<div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-				{Array.from({ length: 4 }, (_, index) => index).map((item) => (
-					<ContentCardSkeleton key={`home-exam-${item}`} />
-				))}
-			</div>
-			<div className="space-y-4">
-				<Skeleton className="h-7 w-32" />
-				<CardGridSkeleton count={3} />
-			</div>
-		</LoadingRegion>
-	);
-}
-
 export function DetailLoadingSkeleton({
 	variant = "video",
 	showBreadcrumb = true,
@@ -210,57 +170,6 @@ export function DetailLoadingSkeleton({
 								</div>
 							</div>
 						))}
-					</CardContent>
-				</Card>
-			</div>
-		</LoadingRegion>
-	);
-}
-
-const EXAM_QUESTION_NUMBERS = Array.from({ length: 20 }, (_, index) => index + 1);
-
-export function ExamLoadingSkeleton() {
-	return (
-		<LoadingRegion label="Deneme sınavı yükleniyor">
-			<BreadcrumbSkeleton />
-			<div className="mb-6 space-y-3">
-				<Skeleton className="h-4 w-40" />
-				<Skeleton className="h-8 w-3/4 sm:h-9" />
-				<Skeleton className="h-5 w-full max-w-2xl" />
-			</div>
-			<div className="grid gap-6 lg:grid-cols-3">
-				<Card className="lg:col-span-2">
-					<CardContent className="space-y-6">
-						<div className="flex items-center justify-between gap-4">
-							<Skeleton className="h-5 w-24" />
-							<Skeleton className="h-9 w-28" />
-						</div>
-						<Skeleton className="h-2 w-full rounded-full" />
-						<div className="space-y-4 pt-4">
-							<Skeleton className="h-6 w-full" />
-							<Skeleton className="h-6 w-4/5" />
-							{["A", "B", "C", "D", "E"].map((option) => (
-								<div key={option} className="flex items-center gap-3 rounded-xl border p-4">
-									<Skeleton className="h-6 w-6 shrink-0 rounded-full" />
-									<Skeleton className="h-4 w-4/5" />
-								</div>
-							))}
-						</div>
-						<div className="flex justify-between">
-							<Skeleton className="h-10 w-28" />
-							<Skeleton className="h-10 w-28" />
-						</div>
-					</CardContent>
-				</Card>
-				<Card className="h-fit">
-					<CardContent className="space-y-5">
-						<Skeleton className="h-6 w-36" />
-						<div className="grid grid-cols-5 gap-2">
-							{EXAM_QUESTION_NUMBERS.map((question) => (
-								<Skeleton key={question} className="h-9 w-9 rounded-lg" />
-							))}
-						</div>
-						<Skeleton className="h-10 w-full" />
 					</CardContent>
 				</Card>
 			</div>

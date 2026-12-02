@@ -56,38 +56,12 @@ export function getGoogleAuthUrl(redirect?: string | null, mobile?: boolean): st
 		throw new Error("NEXT_PUBLIC_STRAPI_URL environment variable is required");
 	}
 
-	// Debug: Log the URL being used
-	console.log("🔍 Strapi URL:", strapiUrl);
-
 	const url = new URL(`${strapiUrl}/api/auth/google`);
 	if (redirect) url.searchParams.set("redirect", redirect);
 	if (mobile) url.searchParams.set("mobile", "true");
 
-	console.log("🔍 Custom Google OAuth URL:", url.toString());
-
 	// Your custom Google OAuth endpoint
 	return url.toString();
-}
-
-// Debug function to help identify the redirect URI issue
-export function debugGoogleOAuthConfig() {
-	const strapiUrl = process.env.NEXT_PUBLIC_STRAPI_URL;
-
-	if (!strapiUrl) {
-		throw new Error("NEXT_PUBLIC_STRAPI_URL environment variable is required");
-	}
-
-	const expectedRedirectUri = `${strapiUrl}/api/auth/google/callback`;
-
-	console.log("🔍 Expected Google redirect URI should be:", expectedRedirectUri);
-	console.log("🔍 Make sure this EXACT URL is in your Google Cloud Console");
-	console.log("🔍 Using custom Google OAuth implementation");
-
-	return {
-		strapiUrl,
-		expectedRedirectUri,
-		googleOAuthUrl: `${strapiUrl}/api/auth/google`,
-	};
 }
 
 // Handle auth result when user is redirected back from your custom implementation
@@ -95,9 +69,6 @@ export async function handleAuthRedirect(
 	searchParams: URLSearchParams,
 ): Promise<StrapiAuthResponse | AuthError> {
 	try {
-		// Debug: Log all parameters received
-		console.log("🔍 Auth redirect parameters:", Object.fromEntries(searchParams.entries()));
-
 		// Your custom implementation sends these parameters
 		const token = searchParams.get("token");
 		const userParam = searchParams.get("user");
@@ -127,8 +98,6 @@ export async function handleAuthRedirect(
 			};
 		}
 
-		console.log("✅ JWT token received from URL parameters");
-
 		// Parse user data from URL parameter
 		let user: StrapiUser | null = null;
 		if (userParam) {
@@ -146,7 +115,6 @@ export async function handleAuthRedirect(
 						},
 					};
 				}
-				console.log("✅ User data parsed from URL parameter:", user);
 			} catch (parseError) {
 				console.error("❌ Failed to parse user data from URL:", parseError);
 				return {
@@ -161,7 +129,6 @@ export async function handleAuthRedirect(
 
 		// If user data is not in URL, fetch it using the token
 		if (!user) {
-			console.log("🔍 User data not in URL, fetching from API...");
 			const strapiUrl = process.env.NEXT_PUBLIC_STRAPI_URL;
 
 			if (!strapiUrl) {
@@ -195,7 +162,6 @@ export async function handleAuthRedirect(
 			}
 
 			user = await response.json();
-			console.log("✅ User info fetched from API:", user);
 		}
 
 		if (!user) {

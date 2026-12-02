@@ -40,32 +40,4 @@ export function track404ToGA(data: {
 			page_location: globalThis.window.location.href,
 		},
 	});
-
-	console.log("📊 404 tracked to Google Analytics");
-}
-
-/**
- * Alternative: Track to Google Tag Manager
- */
-export function track404ToGTM(data: {
-	contentType: string;
-	requestedSlug: string;
-	parentSlug?: string;
-}) {
-	if (globalThis.window === undefined) return;
-
-	const win = globalThis.window as WindowWithAnalytics;
-
-	// Push to dataLayer for GTM
-	win.dataLayer = win.dataLayer ?? [];
-	win.dataLayer.push({
-		event: "404_error",
-		error_type: "404",
-		content_type: data.contentType,
-		requested_slug: data.requestedSlug,
-		parent_slug: data.parentSlug || "",
-		page_location: globalThis.window.location.href,
-	});
-
-	console.log("📊 404 tracked to Google Tag Manager");
 }

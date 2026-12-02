@@ -1,25 +1,6 @@
 import type { BlocksContent } from "@strapi/blocks-react-renderer";
 import { unstable_rethrow } from "next/navigation";
 
-// New types for Rich Text content
-export interface StrapiRichTextBlock {
-	type: string;
-	children: StrapiRichTextNode[];
-}
-
-export interface StrapiRichTextNode {
-	type: string;
-	text?: string;
-	bold?: boolean;
-	italic?: boolean;
-	underline?: boolean;
-	strikethrough?: boolean;
-	code?: boolean;
-	children?: StrapiRichTextNode[];
-	url?: string;
-	level?: number;
-}
-
 export interface StrapiImage {
 	id: number;
 	documentId: string;
@@ -371,66 +352,6 @@ export interface StrapiCollectionResponse<T> {
 	};
 }
 
-// Helper types for form data (when creating/updating)
-export interface QuizFormData {
-	title: string;
-	description?: string;
-	timeLimit?: number;
-	passingScore?: number;
-	maxAttempts?: number;
-	shuffleQuestions?: boolean;
-	showCorrectAnswers?: boolean;
-	questions: QuestionFormData[];
-	slug: string;
-}
-
-export interface QuestionFormData {
-	text: StrapiBlock[];
-	type: QuestionType;
-	explanation?: StrapiBlock[];
-	order?: number;
-	options: AnswerOptionFormData[];
-}
-
-export interface AnswerOptionFormData {
-	text: string;
-	isCorrect: boolean;
-	order?: number;
-}
-
-// Type guards
-export const isQuizResponse = (data: unknown): data is StrapiResponse<StrapiQuiz> => {
-	const d = data as { data?: { id?: unknown; title?: unknown } } | undefined;
-	return typeof d?.data?.id === "number" && Boolean(d?.data?.title);
-};
-
-export const isQuizCollectionResponse = (
-	data: unknown,
-): data is StrapiCollectionResponse<StrapiQuiz> => {
-	const d = data as { data?: unknown; meta?: { pagination?: unknown } } | undefined;
-	return Array.isArray(d?.data) && Boolean(d?.meta?.pagination);
-};
-
-// Quiz-related API functions
-export async function getQuizzes() {
-	const response = await fetchStrapiData<StrapiResponse<StrapiQuiz[]>>("quizzes?populate=*");
-	return response.data;
-}
-
-export async function getQuizBySlug(slug: string) {
-	const response = await fetchStrapiData<StrapiResponse<StrapiQuiz[]>>(
-		`quizzes?filters[slug][$eq]=${encodeURIComponent(slug)}&populate=*`,
-	);
-	return response.data[0]; // Return first match
-}
-
-export async function getQuizzesBySubject(subjectSlug: string) {
-	const response = await fetchStrapiData<StrapiResponse<StrapiQuiz[]>>(
-		`quizzes?filters[subject][slug][$eq]=${encodeURIComponent(subjectSlug)}&populate=*`,
-	);
-	return response.data;
-}
-
 const STRAPI_URL =
 	(typeof window === "undefined" ? process.env.STRAPI_INTERNAL_URL : undefined) ||
 	process.env.NEXT_PUBLIC_STRAPI_URL;
@@ -648,11 +569,6 @@ export async function getCoursesByDocumentIds(documentIds: string[]): Promise<St
 	);
 }
 
-export async function getCourses() {
-	const response = await fetchStrapiData<StrapiResponse<StrapiCourse[]>>("courses?populate=*");
-	return response.data;
-}
-
 /**
  * The course list is the same for every visitor, so it is cached for a minute: pages that
  * show it can be served from cache instead of waiting on Strapi for each request, and a
@@ -699,8 +615,6 @@ export async function getTermsAndCondition(): Promise<StrapiTermsOfService> {
 }
 
 export type CourseStatus = "not_started" | "in_progress" | "completed";
-
-export type QuizStatus = "not_started" | "in_progress" | "completed";
 
 // Progress-related interfaces
 export interface StrapiLessonProgress {
@@ -777,18 +691,6 @@ export function submitQuiz(
 	});
 }
 
-export async function getAdmissionScores(): Promise<StrapiAdmissionScore[]> {
-	try {
-		const response = await fetchStrapiData<StrapiResponse<StrapiAdmissionScore[]>>(
-			"admission-scores?populate=*",
-		);
-		return response.data;
-	} catch (error) {
-		console.error("Error fetching admission scores - check Strapi permissions:", error);
-		return [];
-	}
-}
-
 export async function getAdmissionScoreBySlug(slug: string): Promise<StrapiAdmissionScore | null> {
 	try {
 		const response = await fetchStrapiData<StrapiResponse<StrapiAdmissionScore[]>>(
@@ -850,65 +752,7 @@ export async function getAdmissionScoreTableDataBySlug(slug: string): Promise<st
 	}
 }
 
-// University API functions
-export async function getUniversities(): Promise<StrapiUniversity[]> {
-	try {
-		const response =
-			await fetchStrapiData<StrapiResponse<StrapiUniversity[]>>("universities?populate=*");
-		return response.data;
-	} catch (error) {
-		console.error("Error fetching universities - check Strapi permissions:", error);
-		return [];
-	}
-}
-
-export async function getUniversityBySlug(slug: string): Promise<StrapiUniversity | null> {
-	try {
-		const response = await fetchStrapiData<StrapiResponse<StrapiUniversity[]>>(
-			`universities?filters[slug][$eq]=${encodeURIComponent(slug)}&populate=*`,
-		);
-		return response.data.length > 0 ? response.data[0] : null;
-	} catch (error) {
-		console.error("Error fetching university by slug - check Strapi permissions:", error);
-		return null;
-	}
-}
-
-// Department API functions
-export async function getDepartments(): Promise<StrapiDepartment[]> {
-	try {
-		const response =
-			await fetchStrapiData<StrapiResponse<StrapiDepartment[]>>("departments?populate=*");
-		return response.data;
-	} catch (error) {
-		console.error("Error fetching departments - check Strapi permissions:", error);
-		return [];
-	}
-}
-
-export async function getDepartmentBySlug(slug: string): Promise<StrapiDepartment | null> {
-	try {
-		const response = await fetchStrapiData<StrapiResponse<StrapiDepartment[]>>(
-			`departments?filters[slug][$eq]=${encodeURIComponent(slug)}&populate=*`,
-		);
-		return response.data.length > 0 ? response.data[0] : null;
-	} catch (error) {
-		console.error("Error fetching department by slug - check Strapi permissions:", error);
-		return null;
-	}
-}
-
 // Video API functions
-export async function getVideos(): Promise<StrapiVideo[]> {
-	try {
-		const response = await fetchStrapiData<StrapiResponse<StrapiVideo[]>>("videos?populate=*");
-		return response.data;
-	} catch (error) {
-		console.error("Error fetching videos - check Strapi permissions:", error);
-		return [];
-	}
-}
-
 export async function getVideoBySlug(slug: string): Promise<StrapiVideo | null> {
 	try {
 		const response = await fetchStrapiData<StrapiResponse<StrapiVideo[]>>(
@@ -937,15 +781,6 @@ export async function getVideosByPage(pageSlug: string): Promise<StrapiVideo[]> 
 }
 
 // Blog API functions
-export async function getBlogs(): Promise<StrapiBlog[]> {
-	try {
-		const response = await fetchStrapiData<StrapiResponse<StrapiBlog[]>>("blogs?populate=*");
-		return response.data;
-	} catch (error) {
-		console.error("Error fetching blogs - check Strapi permissions:", error);
-		return [];
-	}
-}
 
 // `populate=*` stops one level down: no SEO image, and related posts without their covers.
 const BLOG_POPULATE = ["image", "page"]
@@ -1122,12 +957,6 @@ export function deleteTutorReview(tutorDocumentId: string, token: string) {
 }
 
 // Contact Page Types
-export interface StrapiSocialMediaLink {
-	id: number;
-	platform: string;
-	url: string;
-}
-
 export interface StrapiContactPage {
 	id: number;
 	documentId: string;

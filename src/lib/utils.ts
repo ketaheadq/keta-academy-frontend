@@ -96,7 +96,3 @@ export function parseCSVLine(line: string): string[] | null {
 
 	return result;
 }
-
-export function generateSimpleId(): string {
-	return Date.now().toString(36) + Math.random().toString(36).substring(2);
-}

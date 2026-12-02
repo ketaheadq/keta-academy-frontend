@@ -201,7 +201,6 @@ export const useAuthStore = create<AuthStore>()(
 );
 
 // Computed selectors (keeping the same interface)
-export const useUser = () => useAuthStore((state) => state.user);
 export const useIsAuthenticated = () => useAuthStore((state) => state.isAuthenticated);
 export const useAuthLoading = () => useAuthStore((state) => state.isLoading);
 export const useAuthError = () => useAuthStore((state) => state.error);

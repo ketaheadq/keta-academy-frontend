@@ -29,7 +29,6 @@ All user-facing copy is Turkish. Terms follow [GLOSSARY.md](GLOSSARY.md).
 | `src/app/layout.tsx`       | Font loading (`next/font/google`)                                                                                                 |
 | `src/lib/motion.ts`        | Motion durations, easings and variants for `motion/react`                                                                         |
 | `src/lib/subject-style.ts` | Subject colors and grade helpers                                                                                                  |
-| `tailwind.config.ts`       | Legacy v3 config, still read for a few aliases (`text`, `danger`, `success`) and old keyframes; new tokens go in `globals.css`    |
 
 The mobile copies are `../expo/src/global.css` and `../expo/src/lib/theme.ts`.
 
@@ -62,7 +61,6 @@ Style with semantic tokens (`bg-card`, `text-muted-foreground`), never raw hex.
 | `muted` / `-foreground`       | `#eef1f7` / `#5b6478`                                 | `#16213a` / `#94a3b8`                                 |
 | `accent` / `-foreground`      | `#f5a524` / `#0f172a`                                 | `#fbbf24` / `#0f172a`                                 |
 | `destructive` / `-foreground` | `#c4321f` / `#ffffff`                                 | `#ff8a78` / `#0f172a`                                 |
-| `success` (tailwind.config)   | `#4f7c3a`                                             | same                                                  |
 | `border`                      | `#e3e7f0`                                             | `#243049`                                             |
 | `input`                       | `#d5dbe7`                                             | `#2c3a57`                                             |
 | `ring`                        | `#2952e3`                                             | `#8fa8ff`                                             |
@@ -173,7 +171,7 @@ Sizes: `sm` h-9, `default` h-10, `lg` h-12, `icon` 40×40.
 | `PointerSpotlight`                                                                   | `motion/pointer-spotlight.tsx`                    | Writes `--mx/--my` for `.spotlight` cards               |
 | `BrandMark`                                                                          | `ui/brand-mark.tsx`                               | The blue "K" mark                                       |
 | `ThemeToggle`                                                                        | `theme/theme-toggle.tsx`                          | Light/dark switch                                       |
-| `Toaster` (sonner)                                                                   | `layout/toaster.tsx`                              | Toast messages                                          |
+| `Toaster` (sonner)                                                                   | `ui/sonner.tsx`                                   | Toast messages                                          |
 | `JsonLd`                                                                             | `shared/json-ld.tsx`                              | Structured data                                         |
 
 ### CSS utilities (`globals.css`)

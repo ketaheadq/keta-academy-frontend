@@ -1,7 +1,7 @@
 # See https://help.github.com/articles/ignoring-files/ for more about ignoring files.
 
 # dependencies
-/node_modules
+node_modules/
 /.pnp
 .pnp.*
 .yarn/*
@@ -19,31 +19,47 @@
 
 # production
 /build
+/dist
+
+# caches
+.cache/
+.turbo/
+.swc/
 
 # misc
 .DS_Store
+Thumbs.db
 *.pem
+*.key
 
 # debug
-npm-debug.log*
-yarn-debug.log*
-yarn-error.log*
-.pnpm-debug.log*
+*.log
+logs/
 
 # env files (can opt-in for committing if needed)
 .env*
+!.env.example
 
 # typescript
 *.tsbuildinfo
 next-env.d.ts
 
+# editors
+.idea/
+.vscode
+*.swp
+*.swo
+
+# Office lock files (chatbot-briefing/*.docx, *.xlsx)
+~$*
+
 # other
 .vercel
 .kiro
-.vscode
 
 # AI coding tools
 .claude/
 .qodo/
 .antigravity/
 .qoder/
+.qoder-office-*-locks/
