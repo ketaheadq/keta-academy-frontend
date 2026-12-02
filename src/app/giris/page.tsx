@@ -12,6 +12,7 @@ import { BrandMark } from "@/components/ui/brand-mark";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { convertStrapiUser } from "@/lib/auth";
+import { HESAP_METNI_SURUMU } from "@/lib/consent";
 import { useAuthError, useAuthLoading, useAuthStore } from "@/stores/auth-store";
 import { demoSignIn } from "./actions";
 import { EmailSignIn } from "./email-sign-in";
@@ -47,29 +48,30 @@ function LoginContent() {
 	const mobile = searchParams.get("mobile");
 	const isMobileFlow = mobile === "true";
 
-	// Auto-redirect to Strapi when mobile=true (mobile app opened this page)
-	// This avoids the user needing to click "Google ile Devam Et" in the in-app browser
+	// mobile=true: an app opened this page in its browser. Once the account texts are agreed
+	// (now, or earlier in this browser), go straight on to Google without another tap.
+	const mobileReady = isMobileFlow && Boolean(redirect) && consent.skip;
 	useEffect(() => {
 		clearError();
 
-		if (isMobileFlow && redirect) {
+		if (mobileReady && redirect) {
 			// Hardcode fallback — NEXT_PUBLIC_ vars must be baked in at build time
 			const strapiUrl = process.env.NEXT_PUBLIC_STRAPI_URL || "https://admin.ketalearn.cloud";
-			const googleUrl = `${strapiUrl}/api/auth/google?redirect=${encodeURIComponent(redirect)}&mobile=true`;
+			const googleUrl = `${strapiUrl}/api/auth/google?redirect=${encodeURIComponent(redirect)}&mobile=true&onay=${HESAP_METNI_SURUMU}`;
 			// Small delay so user sees the loading state, then redirect
 			const timer = setTimeout(() => {
 				window.location.href = googleUrl;
 			}, 300);
 			return () => clearTimeout(timer);
 		}
-	}, [isMobileFlow, redirect, clearError]);
+	}, [mobileReady, redirect, clearError]);
 
 	const handleGoogleSignIn = () => {
 		if (!consent.require()) return;
 		setIsSigningIn(true);
 		clearError();
 		try {
-			signInWithGoogle(redirect, isMobileFlow);
+			signInWithGoogle(redirect, isMobileFlow, HESAP_METNI_SURUMU);
 		} finally {
 			setIsSigningIn(false);
 		}
@@ -90,6 +92,45 @@ function LoginContent() {
 			setIsSigningIn(false);
 		}
 	};
+
+	// Mobile flow, texts not agreed yet in this browser: ask before going to Google.
+	if (isMobileFlow && !consent.skip) {
+		return (
+			<div className="animate-rise mx-auto w-full max-w-md">
+				<Link href="/" className="inline-flex items-center gap-3" aria-label="KetaLearn ana sayfa">
+					<BrandMark className="size-10" />
+					<span className="text-xl font-extrabold tracking-[-0.05em]">KetaLearn</span>
+				</Link>
+				<Card className="mt-8 overflow-hidden py-0">
+					<div className="bg-accent h-1" aria-hidden="true" />
+					<CardContent className="flex flex-col gap-5 px-6 py-8 sm:px-8">
+						<div>
+							<p className="eyebrow">Google ile devam et</p>
+							<h1 className="mt-3 text-2xl font-semibold tracking-[-0.04em]">Hesabına bağlan</h1>
+						</div>
+						{error && (
+							<Alert variant="destructive">
+								<AlertDescription>{error}</AlertDescription>
+							</Alert>
+						)}
+						<AccountConsentFields
+							consent={consent}
+							note="Google ile ilk girişinde hesabın oluşturulur. Devam etmeden önce:"
+						/>
+						<Button
+							type="button"
+							size="lg"
+							onClick={() => consent.require()}
+							className="w-full rounded-xl"
+						>
+							<GoogleIcon size={20} />
+							Google ile devam et
+						</Button>
+					</CardContent>
+				</Card>
+			</div>
+		);
+	}
 
 	// Mobile flow: show a loading state while the automatic redirect is prepared.
 	if (isMobileFlow) {

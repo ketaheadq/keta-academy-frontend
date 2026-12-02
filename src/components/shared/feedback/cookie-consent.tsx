@@ -1,6 +1,6 @@
 "use client";
 
-import { ChartColumn, ChevronDown, Cookie, Lock, X } from "lucide-react";
+import { ChartColumn, ChevronDown, CirclePlay, Cookie, Lock, X } from "lucide-react";
 import { AnimatePresence, m, type Variants } from "motion/react";
 import Link from "next/link";
 import { type ComponentType, type ReactNode, useEffect, useId, useRef, useState } from "react";
@@ -62,6 +62,16 @@ const ANALITIK: Kayit[] = [
 		ad: "_ga_<kimlik>",
 		amac: "Sayfa görüntülemelerinin hangi ziyarete ait olduğunu tutar.",
 		sure: "2 yıl",
+		taraf: "Google LLC (ABD)",
+	},
+];
+
+/** Set by YouTube's player on lesson pages (lesson-video.tsx), not by this site. */
+const VIDEO: Kayit[] = [
+	{
+		ad: "YouTube çerezleri (ör. YSC, VISITOR_INFO1_LIVE)",
+		amac: "Ders videosunu oynatır, oynatıcı ayarlarını ve güvenliğini sağlar.",
+		sure: "Oturum – 6 ay",
 		taraf: "Google LLC (ABD)",
 	},
 ];
@@ -228,6 +238,17 @@ export function CookieConsent() {
 									kayitlar={ANALITIK}
 									kontrol={
 										<Anahtar checked={analitik} onChange={setAnalitik} label="Analitik çerezler" />
+									}
+								/>
+								<Kategori
+									icon={CirclePlay}
+									baslik="Ders videoları"
+									aciklama="Bir ders sayfası açıldığında video YouTube oynatıcısıyla yüklenir ve YouTube (Google) kendi çerezlerini kullanır; veriler yurt dışındaki sunuculara gider. Video olmadan ders izlenemediği için ayrı bir seçeneği yok."
+									kayitlar={VIDEO}
+									kontrol={
+										<span className="bg-secondary text-secondary-foreground rounded-full px-3 py-1 text-xs font-semibold whitespace-nowrap">
+											Ders açılınca
+										</span>
 									}
 								/>
 							</div>

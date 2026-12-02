@@ -48,8 +48,15 @@ interface AuthError {
 	};
 }
 
-// Get Google OAuth URL from your custom implementation
-export function getGoogleAuthUrl(redirect?: string | null, mobile?: boolean): string {
+/**
+ * Strapi's Google OAuth start URL. `onay` is the account-text version the visitor agreed to
+ * (`HESAP_METNI_SURUMU`); Strapi stores it on the account, with its own timestamp.
+ */
+export function getGoogleAuthUrl(
+	redirect?: string | null,
+	mobile?: boolean,
+	onay?: string,
+): string {
 	const strapiUrl = process.env.NEXT_PUBLIC_STRAPI_URL;
 
 	if (!strapiUrl) {
@@ -59,6 +66,7 @@ export function getGoogleAuthUrl(redirect?: string | null, mobile?: boolean): st
 	const url = new URL(`${strapiUrl}/api/auth/google`);
 	if (redirect) url.searchParams.set("redirect", redirect);
 	if (mobile) url.searchParams.set("mobile", "true");
+	if (onay) url.searchParams.set("onay", onay);
 
 	// Your custom Google OAuth endpoint
 	return url.toString();

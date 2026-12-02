@@ -10,6 +10,7 @@ import { Alert, AlertDescription } from "@/components/ui/alert";
 import { GoogleIcon } from "@/components/ui/brand-icons";
 import { Button } from "@/components/ui/button";
 import { convertStrapiUser, type Hedef, type StrapiAuthResponse } from "@/lib/auth";
+import { HESAP_METNI_SURUMU } from "@/lib/consent";
 import {
 	clearPendingProfile,
 	hedefTitle,
@@ -77,7 +78,7 @@ export default function SignUpPage() {
 		clearError();
 		savePendingProfile({ sinif, hedef });
 		try {
-			signInWithGoogle(coursesUrl);
+			signInWithGoogle(coursesUrl, false, HESAP_METNI_SURUMU);
 		} finally {
 			setBusy(false);
 		}
@@ -90,23 +91,31 @@ export default function SignUpPage() {
 		setBusy(true);
 		setFormError(null);
 		try {
-			const response = await fetch(
-				`${process.env.NEXT_PUBLIC_STRAPI_URL ?? ""}/api/auth/local/register`,
-				{
+			const fields = {
+				username: formText(form, "username").trim(),
+				email: formText(form, "email").trim(),
+				password: formText(form, "password"),
+				sinif,
+				hedef,
+			};
+			const register = (extra: object) =>
+				fetch(`${process.env.NEXT_PUBLIC_STRAPI_URL ?? ""}/api/auth/local/register`, {
 					method: "POST",
 					headers: { "Content-Type": "application/json" },
-					body: JSON.stringify({
-						username: formText(form, "username").trim(),
-						email: formText(form, "email").trim(),
-						password: formText(form, "password"),
-						sinif,
-						hedef,
-					}),
-				},
-			);
-			const body = (await response.json().catch(() => ({}))) as Partial<StrapiAuthResponse> & {
-				error?: { message?: string };
-			};
+					body: JSON.stringify({ ...fields, ...extra }),
+				});
+			type RegisterBody = Partial<StrapiAuthResponse> & { error?: { message?: string } };
+			const read = (res: Response) => res.json().catch(() => ({})) as Promise<RegisterBody>;
+
+			// The accepted account-text version is stored with the account (Strapi sets the time).
+			let response = await register({ onaySurumu: HESAP_METNI_SURUMU });
+			let body = await read(response);
+			// A Strapi deployed before it knew this field refuses it: sign up without it rather
+			// than block the student. Remove once that Strapi version is live everywhere.
+			if (!response.ok && /Invalid parameters: onaySurumu/i.test(body.error?.message ?? "")) {
+				response = await register({});
+				body = await read(response);
+			}
 			if (!response.ok) {
 				setFormError(registerError(body.error?.message));
 				return;

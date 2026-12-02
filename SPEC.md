@@ -195,7 +195,10 @@ form data after the retention period.
   and reloads the page.
 - Account texts: e-mail sign-up and Google sign-in first need "Hizmet Şartları'nı okudum ve kabul
   ediyorum" and "aydınlatma metnini okudum ve anladım" (`HESAP_METNI_SURUMU`, kept in
-  `keta-hesap-onayi`). The login page does not ask a browser that already agreed.
+  `keta-hesap-onayi`). The login page does not ask a browser that already agreed. The version
+  goes to Strapi (`onaySurumu` on register, `onay` on `/api/auth/google`), which stores it on the
+  user with its own timestamp (`onayTarihi`). The mobile app asks the same boxes with the same
+  version.
 - Exam funnel events, each with exam name and traffic source: `deneme_sayfasi_goruntuleme`,
   `deneme_baslat`, `deneme_bitir`, `analiz_sorusu`, `ornek_rapor_tiklama`, `rapor_talebi`,
   `rapor_ac_tiklama`, `rapor_paylas`. Source = first landing's `utm_source`, else referrer,

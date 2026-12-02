@@ -29,7 +29,7 @@ interface AuthState {
 }
 
 interface AuthActions {
-	signInWithGoogle: (redirect?: string | null, mobile?: boolean) => void;
+	signInWithGoogle: (redirect?: string | null, mobile?: boolean, onay?: string) => void;
 	signOut: () => void;
 	clearError: () => void;
 	setLoading: (loading: boolean) => void;
@@ -50,12 +50,12 @@ export const useAuthStore = create<AuthStore>()(
 			error: null,
 
 			// Actions
-			signInWithGoogle: (redirect?: string | null, mobile?: boolean) => {
+			signInWithGoogle: (redirect?: string | null, mobile?: boolean, onay?: string) => {
 				try {
 					set({ isLoading: true, error: null });
 
 					// Redirect to Strapi's Google OAuth endpoint
-					const googleAuthUrl = getGoogleAuthUrl(redirect, mobile);
+					const googleAuthUrl = getGoogleAuthUrl(redirect, mobile, onay);
 
 					globalThis.window.location.href = googleAuthUrl;
 				} catch (error) {

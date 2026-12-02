@@ -179,7 +179,8 @@ Kaynaklar: [Elektronik ticaret yönetmeliği](https://www.mevzuat.gov.tr/mevzuat
 - Ön kayıt formunun ilk kutusu "aydınlatma metnini okudum ve anladım" diyor: karara uygun.
 - Arama için rıza kutusu yok. İlk tasarımdaki zorunlu "aranmayı kabul ediyorum" kutusu, velinin kendi istediği arama için zorunlu rıza anlamına geldiğinden kaldırıldı; yerinde bir bilgilendirme cümlesi var.
 - Deneme raporu ve veli formlarındaki kutu "okudum, onaylıyorum" diyor: kararın açıkça hatalı saydığı kalıp.
-- Kayıt (e-posta ya da Google) ve Google ile giriş iki zorunlu kutu istiyor: "Hizmet Şartları'nı okudum ve kabul ediyorum" (sözleşme) ve "aydınlatma metnini okudum ve anladım". Açık rıza istenmiyor. Onay yalnızca tarayıcıda tutuluyor (`HESAP_METNI_SURUMU`); Strapi'de kullanıcıyla birlikte saklanmıyor.
+- Kayıt (e-posta ya da Google) ve Google ile giriş, sitede de mobil uygulamada da iki zorunlu kutu istiyor: "Hizmet Şartları'nı okudum ve kabul ediyorum" (sözleşme) ve "aydınlatma metnini okudum ve anladım". Açık rıza istenmiyor. Onaylanan metin sürümü (`HESAP_METNI_SURUMU`) kullanıcı kaydında `onaySurumu` olarak, zamanı `onayTarihi` olarak Strapi'de saklanıyor; zamanı sunucu yazıyor.
+- Yalnızca e-posta ve şifreyle giriş yapan, bu değişiklikten önce açılmış hesapların kaydında onay sürümü yok; bu kullanıcılar Google ile girene kadar boş kalır.
 
 **Yapılacaklar.**
 
@@ -249,6 +250,7 @@ Yıllık çalışan sayısı 50'den az **ve** yıllık mali bilanço toplamı 10
 
 - [x] Analitik etiketini, ziyaretçi onay verene kadar çalıştırmayacak biçimde düzelttirin; onay kutusunu sayfaya ekletin.
 - [ ] Çerez adı, amacı, süresi ve birinci/üçüncü taraf bilgisini içeren ayrı bir çerez bildirimi yayımlayın. Liste şimdilik bildirimin "Tercihler" bölümünde; gizlilik politikasına ya da ayrı bir sayfaya da eklenmeli.
+- [ ] Ders sayfaları ve mobil uygulamadaki ders ekranı YouTube oynatıcısını sayfa açılır açılmaz yüklüyor (`youtube.com`); YouTube (Google, ABD) kendi çerezlerini kullanıyor. Bildirimde "Ders videoları" olarak listeleniyor ama onaya bağlı değil. Avukata sorun: hizmetin parçası sayılıp onaysız kalabilir mi, yoksa oynatıcı yalnızca dokununca ve `youtube-nocookie.com` ile mi yüklenmeli?
 - [ ] Deneme sınavına geliş kaynağını ve oturum numarasını (`keta-deneme-kaynak`, `keta-deneme-oturum`) tutan sekme kayıtlarının onaysız kullanılabileceğini avukata teyit ettirin; bildirimde "zorunlu" grubunda listeleniyor.
 - [ ] Alternatif: Türkiye'de barındırılan, IP maskeleyen birinci taraf analitik.
 
