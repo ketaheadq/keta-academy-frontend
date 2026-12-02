@@ -23,11 +23,8 @@ export function track404ToGA(data: {
 
 	const win = globalThis.window as WindowWithAnalytics;
 
-	// Check if gtag is available
-	if (typeof win.gtag !== "function") {
-		console.warn("Google Analytics not loaded");
-		return;
-	}
+	// No gtag: the visitor has not allowed analytics cookies (or a blocker removed it).
+	if (typeof win.gtag !== "function") return;
 
 	// Send 404 event to GA4
 	win.gtag("event", "page_not_found", {

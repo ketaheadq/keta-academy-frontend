@@ -1,9 +1,10 @@
-import { GoogleAnalytics, GoogleTagManager } from "@next/third-parties/google";
 import type { Metadata } from "next";
 import { Manrope, Plus_Jakarta_Sans } from "next/font/google";
 import Footer from "@/components/layout/footer";
 import Navbar from "@/components/layout/navbar";
 import { PointerSpotlight } from "@/components/motion/pointer-spotlight";
+import { Analytics } from "@/components/shared/analytics";
+import { CookieConsent } from "@/components/shared/feedback/cookie-consent";
 import { JsonLd } from "@/components/shared/json-ld";
 import { ThemeScript } from "@/components/theme/theme-provider";
 import { SITE_ORIGIN } from "@/lib/seo";
@@ -92,9 +93,7 @@ export default async function RootLayout({
 		<html lang="tr" suppressHydrationWarning className={`${manrope.variable} ${jakarta.variable}`}>
 			<head>
 				<ThemeScript />
-				<link rel="preconnect" href="https://www.google-analytics.com" />
 			</head>
-			<GoogleTagManager gtmId={GTM_ID} />
 			<body>
 				{/* Who runs the site and what it is, for search engines and AI assistants. */}
 				<JsonLd
@@ -122,8 +121,9 @@ export default async function RootLayout({
 						</main>
 						<Footer />
 					</div>
-					{/* Analytics and Consent */}
-					{analyticsID && <GoogleAnalytics gaId={analyticsID} />}
+					{/* Nothing from Google loads until the visitor allows analytics cookies. */}
+					<CookieConsent />
+					<Analytics gtmId={GTM_ID} gaId={analyticsID || undefined} />
 				</Providers>
 			</body>
 		</html>

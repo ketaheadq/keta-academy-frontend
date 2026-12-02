@@ -4,6 +4,7 @@ import { ArrowLeft, ArrowRight, BarChart3, BookOpen, ClipboardCheck, Loader2 } f
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { type FormEvent, useEffect, useState } from "react";
+import { AccountConsentFields, useAccountConsent } from "@/components/onboarding/account-consent";
 import { GoalStep, GradeStep, StepProgress } from "@/components/onboarding/profile-steps";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { GoogleIcon } from "@/components/ui/brand-icons";
@@ -55,6 +56,8 @@ export default function SignUpPage() {
 	const [busy, setBusy] = useState(false);
 	const [formError, setFormError] = useState<string | null>(null);
 	const [confirmEmail, setConfirmEmail] = useState<string | null>(null);
+	// A new account always asks; the device memory is only for the login page.
+	const consent = useAccountConsent();
 
 	useEffect(() => {
 		clearError();
@@ -69,7 +72,7 @@ export default function SignUpPage() {
 	const coursesUrl = sinif ? `/kurslar?sinif=${sinif}` : "/kurslar";
 
 	const handleGoogle = () => {
-		if (!sinif || !hedef) return;
+		if (!sinif || !hedef || !consent.require()) return;
 		setBusy(true);
 		clearError();
 		savePendingProfile({ sinif, hedef });
@@ -82,7 +85,7 @@ export default function SignUpPage() {
 
 	const handleEmail = async (event: FormEvent<HTMLFormElement>) => {
 		event.preventDefault();
-		if (!sinif || !hedef) return;
+		if (!sinif || !hedef || !consent.require()) return;
 		const form = new FormData(event.currentTarget);
 		setBusy(true);
 		setFormError(null);
@@ -175,6 +178,7 @@ export default function SignUpPage() {
 									<AlertDescription>{googleError}</AlertDescription>
 								</Alert>
 							)}
+							<AccountConsentFields consent={consent} />
 							<Button
 								type="button"
 								variant="outline"
@@ -300,17 +304,6 @@ export default function SignUpPage() {
 					<Link href="/giris" className="text-primary font-semibold hover:underline">
 						Giriş yap
 					</Link>
-				</p>
-				<p className="text-muted-foreground mt-3 text-center text-xs leading-relaxed">
-					Kayıt olarak{" "}
-					<Link href="/hizmet-sartlari" className="text-primary hover:underline">
-						Hizmet Şartlarını
-					</Link>{" "}
-					ve{" "}
-					<Link href="/gizlilik-politikasi" className="text-primary hover:underline">
-						Gizlilik Politikasını
-					</Link>{" "}
-					kabul etmiş olursun.
 				</p>
 			</section>
 		</div>

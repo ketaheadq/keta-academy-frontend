@@ -1,75 +1,346 @@
-// components/CookieConsent.tsx
 "use client";
 
-import { X } from "lucide-react";
-import { useEffect, useState } from "react";
+import { ChartColumn, ChevronDown, Cookie, Lock, X } from "lucide-react";
+import { AnimatePresence, m, type Variants } from "motion/react";
+import Link from "next/link";
+import { type ComponentType, type ReactNode, useEffect, useId, useRef, useState } from "react";
 import { Button } from "@/components/ui/button";
-import { Card, CardContent } from "@/components/ui/card";
+import { onOpenCerezTercihleri, saveCerezTercihi, useCerezTercihi } from "@/lib/consent";
+import { EASE_IN, EASE_OUT } from "@/lib/motion";
+import { cn } from "@/lib/utils";
 
-export default function CookieConsent() {
-	const [isVisible, setIsVisible] = useState<boolean>(false);
+type Kayit = { ad: string; amac: string; sure: string; taraf: string };
+
+/** Everything this site keeps in the browser. Update it when a key is added or removed. */
+const ZORUNLU: Kayit[] = [
+	{
+		ad: "auth-storage",
+		amac: "Giriş yaptığında oturumunu açık tutar.",
+		sure: "Çıkış yapana kadar",
+		taraf: "KetaLearn",
+	},
+	{
+		ad: "keta-theme",
+		amac: "Açık ya da koyu tema seçimini hatırlar.",
+		sure: "Sen değiştirene kadar",
+		taraf: "KetaLearn",
+	},
+	{
+		ad: "keta-cerez-tercihi, keta-hesap-onayi",
+		amac: "Bu çerez seçimini ve hesap metinlerini onayladığını hatırlar.",
+		sure: "12 ay",
+		taraf: "KetaLearn",
+	},
+	{
+		ad: "keta_deneme_raporlari",
+		amac: "Bu cihazda açtığın deneme raporlarını listeler.",
+		sure: "Sen silene kadar",
+		taraf: "KetaLearn",
+	},
+	{
+		ad: "keta-onboarding",
+		amac: "Kayıtta seçtiğin sınıfı ve hedefi Google girişinden dönene kadar tutar.",
+		sure: "Kayıt bitene kadar",
+		taraf: "KetaLearn",
+	},
+	{
+		ad: "keta-deneme-*, auth_redirect, keta-grade-prompt-dismissed",
+		amac: "Yarım kalan denemeni, siteye nereden geldiğini ve girişten sonra döneceğin sayfayı tutar.",
+		sure: "Sekme kapanınca",
+		taraf: "KetaLearn",
+	},
+];
+
+const ANALITIK: Kayit[] = [
+	{
+		ad: "_ga",
+		amac: "Ziyaretçileri birbirinden ayırarak kaç kişinin geldiğini sayar.",
+		sure: "2 yıl",
+		taraf: "Google LLC (ABD)",
+	},
+	{
+		ad: "_ga_<kimlik>",
+		amac: "Sayfa görüntülemelerinin hangi ziyarete ait olduğunu tutar.",
+		sure: "2 yıl",
+		taraf: "Google LLC (ABD)",
+	},
+];
+
+const kart: Variants = {
+	hidden: { opacity: 0, y: 32, scale: 0.97 },
+	show: (delay: number) => ({
+		opacity: 1,
+		y: 0,
+		scale: 1,
+		transition: {
+			duration: 0.6,
+			ease: EASE_OUT,
+			delay,
+			delayChildren: delay + 0.15,
+			staggerChildren: 0.06,
+		},
+	}),
+	exit: { opacity: 0, y: 24, scale: 0.98, transition: { duration: 0.2, ease: EASE_IN } },
+};
+
+const parca: Variants = {
+	hidden: { opacity: 0, y: 10 },
+	show: { opacity: 1, y: 0, transition: { duration: 0.4, ease: EASE_OUT } },
+};
+
+/** Cookie notice and preferences (KVKK cookie guide: analytics off until allowed). */
+export function CookieConsent() {
+	const tercih = useCerezTercihi();
+	const [reopened, setReopened] = useState(false);
+	const [showPrefs, setShowPrefs] = useState(false);
+	const [analitik, setAnalitik] = useState(false);
+	const titleRef = useRef<HTMLHeadingElement>(null);
+	const returnFocus = useRef<HTMLElement | null>(null);
+	const titleId = useId();
+	const panelId = useId();
+
+	// Footer link: open straight into the preferences, with the current choice.
+	useEffect(
+		() =>
+			onOpenCerezTercihleri(() => {
+				returnFocus.current = document.activeElement as HTMLElement | null;
+				setReopened(true);
+				setShowPrefs(true);
+			}),
+		[],
+	);
 
 	useEffect(() => {
-		// Check if user has already consented
-		const hasConsented: string | null = localStorage.getItem("cookieConsent");
-		if (!hasConsented) {
-			setIsVisible(true);
-		}
-	}, []);
+		if (showPrefs) setAnalitik(tercih?.analitik ?? false);
+	}, [showPrefs, tercih]);
 
-	const handleAccept = (): void => {
-		localStorage.setItem("cookieConsent", "accepted");
-		setIsVisible(false);
+	useEffect(() => {
+		if (reopened) titleRef.current?.focus();
+	}, [reopened]);
 
-		// Enable analytics/tracking here
-		const win = globalThis.window as (Window & { gtag?: (...args: unknown[]) => void }) | undefined;
-		if (win?.gtag) {
-			win.gtag("consent", "update", {
-				analytics_storage: "granted",
-			});
-		}
+	const visible = tercih === null || reopened;
+	const canClose = Boolean(tercih);
+
+	const close = () => {
+		setReopened(false);
+		setShowPrefs(false);
+		returnFocus.current?.focus();
+		returnFocus.current = null;
 	};
 
-	const handleDecline = (): void => {
-		localStorage.setItem("cookieConsent", "declined");
-		setIsVisible(false);
+	const save = (value: boolean) => {
+		close();
+		saveCerezTercihi(value);
 	};
 
-	if (!isVisible) return null;
+	useEffect(() => {
+		if (!visible || !canClose) return;
+		const onKey = (event: KeyboardEvent) => {
+			if (event.key === "Escape") close();
+		};
+		window.addEventListener("keydown", onKey);
+		return () => window.removeEventListener("keydown", onKey);
+	});
 
 	return (
-		<div className="fixed right-4 bottom-4 left-4 z-50 md:right-4 md:left-auto md:max-w-md">
-			<Card className="shadow-lg">
-				<CardContent className="p-4">
-					<div className="mb-3 flex items-start justify-between">
-						<h3 className="text-sm font-semibold">Çerez Bildirimi</h3>
-						<Button
-							variant="ghost"
-							size="sm"
-							onClick={handleDecline}
-							className="hover:bg-secondary h-6 w-6 p-0"
+		<AnimatePresence>
+			{visible && (
+				<m.section
+					key="cerez"
+					aria-labelledby={titleId}
+					variants={kart}
+					custom={reopened ? 0 : 0.8}
+					initial="hidden"
+					animate="show"
+					exit="exit"
+					className="bg-card fixed inset-x-4 bottom-4 z-[60] mx-auto max-h-[calc(100dvh-2rem)] max-w-xl overflow-y-auto overscroll-contain rounded-3xl border p-5 shadow-[0_24px_60px_-24px_rgb(15_23_42/0.45)] sm:inset-x-6 sm:bottom-6 sm:p-6"
+				>
+					<m.div variants={parca} className="flex items-start gap-4">
+						<m.span
+							aria-hidden="true"
+							className="bg-accent/15 text-accent-foreground dark:text-accent flex size-11 shrink-0 items-center justify-center rounded-2xl"
+							animate={{ rotate: [0, -16, 12, -6, 0] }}
+							transition={{ delay: (reopened ? 0 : 0.8) + 0.6, duration: 0.9, ease: "easeInOut" }}
 						>
-							<X className="h-4 w-4" />
-						</Button>
+							<Cookie className="size-6" />
+						</m.span>
+						<div className="min-w-0 flex-1">
+							<p className="text-primary font-mono text-[0.65rem] font-medium tracking-[0.2em] uppercase">
+								Çerez tercihleri
+							</p>
+							<h2
+								id={titleId}
+								ref={titleRef}
+								tabIndex={-1}
+								className="font-display mt-1 text-lg font-bold tracking-[-0.02em] outline-none"
+							>
+								Çerezler senin kontrolünde
+							</h2>
+						</div>
+						{canClose && (
+							<Button
+								type="button"
+								variant="ghost"
+								size="icon"
+								onClick={close}
+								aria-label="Kapat"
+								className="-mt-1 -mr-2 size-9"
+							>
+								<X />
+							</Button>
+						)}
+					</m.div>
+
+					<m.p variants={parca} className="text-muted-foreground mt-4 text-sm leading-relaxed">
+						Siteyi çalıştırmak için gereken çerezleri her zaman kullanırız. Ziyaretleri ölçen Google
+						Analytics çerezlerini ise yalnızca sen izin verirsen açarız. Seçimini sayfanın altındaki
+						“Çerez tercihleri” bağlantısından istediğin zaman değiştirebilirsin.{" "}
+						<Link href="/gizlilik-politikasi" className="accent-link text-primary inline-block">
+							Gizlilik Politikası
+						</Link>
+					</m.p>
+
+					<div
+						id={panelId}
+						inert={!showPrefs}
+						className={cn(
+							"grid transition-[grid-template-rows,opacity] duration-500 ease-[cubic-bezier(0.16,1,0.3,1)]",
+							showPrefs ? "grid-rows-[1fr] opacity-100" : "grid-rows-[0fr] opacity-0",
+						)}
+					>
+						<div className="min-h-0 overflow-hidden">
+							<div className="mt-5 flex flex-col gap-3">
+								<Kategori
+									icon={Lock}
+									baslik="Zorunlu"
+									aciklama="Giriş, tema ve deneme ilerlemen gibi sitenin çalışması için gerekenler. Yalnızca KetaLearn kullanır; kapatılamaz."
+									kayitlar={ZORUNLU}
+									kontrol={
+										<span className="bg-secondary text-secondary-foreground rounded-full px-3 py-1 text-xs font-semibold whitespace-nowrap">
+											Her zaman açık
+										</span>
+									}
+								/>
+								<Kategori
+									icon={ChartColumn}
+									baslik="Analitik"
+									aciklama="Hangi sayfaların ve denemelerin kullanıldığını sayar. Google Analytics 4 ve Google Tag Manager ile çalışır; veriler Google'ın yurt dışındaki sunucularına gider. Reklam için kullanılmaz."
+									kayitlar={ANALITIK}
+									kontrol={
+										<Anahtar checked={analitik} onChange={setAnalitik} label="Analitik çerezler" />
+									}
+								/>
+							</div>
+						</div>
 					</div>
 
-					<p className="text-muted-foreground mb-4 text-sm">
-						Çerezleri kullanarak deneyiminizi ve site kullanımınızı iyileştirmek için kullanıyoruz.{" "}
-						<a href="/gizlilik-politikasi" className="accent-link inline-block">
-							Daha fazla bilgi al
-						</a>
-					</p>
-
-					<div className="flex gap-2">
-						<Button onClick={handleAccept} size="sm" className="flex-1">
-							Kabul Et
-						</Button>
-						<Button onClick={handleDecline} variant="outline" size="sm" className="flex-1">
+					<m.div variants={parca} className="mt-5 grid grid-cols-3 gap-2">
+						<Button type="button" variant="outline" className="px-3" onClick={() => save(false)}>
 							Reddet
 						</Button>
-					</div>
-				</CardContent>
-			</Card>
+						{showPrefs ? (
+							<Button
+								type="button"
+								variant="outline"
+								className="px-3"
+								onClick={() => save(analitik)}
+							>
+								Kaydet
+							</Button>
+						) : (
+							<Button
+								type="button"
+								variant="outline"
+								className="px-3"
+								aria-expanded={false}
+								aria-controls={panelId}
+								onClick={() => setShowPrefs(true)}
+							>
+								Tercihler
+							</Button>
+						)}
+						<Button type="button" variant="outline" className="px-3" onClick={() => save(true)}>
+							Kabul et
+						</Button>
+					</m.div>
+				</m.section>
+			)}
+		</AnimatePresence>
+	);
+}
+
+function Kategori({
+	icon: Icon,
+	baslik,
+	aciklama,
+	kayitlar,
+	kontrol,
+}: Readonly<{
+	icon: ComponentType<{ className?: string }>;
+	baslik: string;
+	aciklama: string;
+	kayitlar: Kayit[];
+	kontrol: ReactNode;
+}>) {
+	return (
+		<div className="bg-background/60 rounded-2xl border p-4">
+			<div className="flex items-start gap-3">
+				<Icon className="text-primary mt-0.5 size-4 shrink-0" aria-hidden="true" />
+				<div className="min-w-0 flex-1">
+					<p className="text-sm font-semibold">{baslik}</p>
+					<p className="text-muted-foreground mt-1 text-xs leading-relaxed">{aciklama}</p>
+				</div>
+				{kontrol}
+			</div>
+			<details className="group mt-3">
+				<summary className="text-primary flex cursor-pointer list-none items-center gap-1 text-xs font-semibold [&::-webkit-details-marker]:hidden">
+					<ChevronDown
+						className="size-3.5 transition-transform duration-300 group-open:rotate-180"
+						aria-hidden="true"
+					/>
+					Kayıtları göster ({kayitlar.length})
+				</summary>
+				<ul className="mt-3 flex flex-col gap-2">
+					{kayitlar.map((kayit) => (
+						<li key={kayit.ad} className="bg-card rounded-xl border px-3 py-2.5 text-xs">
+							<p className="font-mono font-medium break-all">{kayit.ad}</p>
+							<p className="text-muted-foreground mt-1 leading-relaxed">{kayit.amac}</p>
+							<p className="text-muted-foreground mt-1.5 flex flex-wrap gap-x-3 gap-y-0.5">
+								<span>Süre: {kayit.sure}</span>
+								<span>Sağlayıcı: {kayit.taraf}</span>
+							</p>
+						</li>
+					))}
+				</ul>
+			</details>
 		</div>
+	);
+}
+
+function Anahtar({
+	checked,
+	onChange,
+	label,
+}: Readonly<{ checked: boolean; onChange: (value: boolean) => void; label: string }>) {
+	return (
+		<button
+			type="button"
+			role="switch"
+			aria-checked={checked}
+			aria-label={label}
+			onClick={() => onChange(!checked)}
+			className={cn(
+				"focus-visible:ring-ring/40 relative inline-flex h-7 w-12 shrink-0 cursor-pointer items-center rounded-full border transition-colors duration-300 outline-none focus-visible:ring-[3px]",
+				checked ? "bg-primary border-primary" : "bg-muted",
+			)}
+		>
+			<span
+				aria-hidden="true"
+				className={cn(
+					"bg-background size-5 rounded-full shadow-sm transition-transform duration-300 ease-[cubic-bezier(0.16,1,0.3,1)]",
+					checked ? "translate-x-6" : "translate-x-1",
+				)}
+			/>
+		</button>
 	);
 }

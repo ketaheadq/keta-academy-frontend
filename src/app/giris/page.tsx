@@ -4,6 +4,7 @@ import { BookOpen, Loader2, Shield, Users } from "lucide-react";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { Suspense, useEffect, useState } from "react";
+import { AccountConsentFields, useAccountConsent } from "@/components/onboarding/account-consent";
 import { FormLoadingSkeleton } from "@/components/shared/loading-skeletons";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { GoogleIcon } from "@/components/ui/brand-icons";
@@ -37,6 +38,9 @@ function LoginContent() {
 	const error = useAuthError();
 	const [isSigningIn, setIsSigningIn] = useState(false);
 	const [demoError, setDemoError] = useState(false);
+	// Google creates the account on a first sign-in, so the login page asks too; a browser
+	// that already agreed to the current texts is not asked again.
+	const consent = useAccountConsent({ remember: true });
 
 	const redirect = searchParams.get("redirect");
 	const mobile = searchParams.get("mobile");
@@ -60,6 +64,7 @@ function LoginContent() {
 	}, [isMobileFlow, redirect, clearError]);
 
 	const handleGoogleSignIn = () => {
+		if (!consent.require()) return;
 		setIsSigningIn(true);
 		clearError();
 		try {
@@ -237,6 +242,10 @@ function LoginContent() {
 								</Alert>
 							)}
 
+							<AccountConsentFields
+								consent={consent}
+								note="Google ile ilk girişinde hesabın oluşturulur. Devam etmeden önce:"
+							/>
 							<Button
 								type="button"
 								onClick={handleGoogleSignIn}
@@ -283,18 +292,6 @@ function LoginContent() {
 							</div>
 						</CardContent>
 					</Card>
-
-					<p className="text-muted-foreground mt-6 text-center text-xs leading-relaxed">
-						Giriş yaparak{" "}
-						<Link href="/hizmet-sartlari" className="accent-link text-primary inline-block">
-							Hizmet Şartlarımızı
-						</Link>{" "}
-						ve{" "}
-						<Link href="/gizlilik-politikasi" className="accent-link text-primary inline-block">
-							Gizlilik Politikamızı
-						</Link>{" "}
-						kabul etmiş olursunuz
-					</p>
 				</div>
 			</div>
 		</div>

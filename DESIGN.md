@@ -172,6 +172,7 @@ Sizes: `sm` h-9, `default` h-10, `lg` h-12, `icon` 40×40.
 | `BrandMark`                                                                          | `ui/brand-mark.tsx`                               | The blue "K" mark                                       |
 | `ThemeToggle`                                                                        | `theme/theme-toggle.tsx`                          | Light/dark switch                                       |
 | `Toaster` (sonner)                                                                   | `ui/sonner.tsx`                                   | Toast messages                                          |
+| `CookieConsent`                                                                      | `shared/feedback/cookie-consent.tsx`              | Cookie banner and preferences                           |
 | `JsonLd`                                                                             | `shared/json-ld.tsx`                              | Structured data                                         |
 
 ### CSS utilities (`globals.css`)

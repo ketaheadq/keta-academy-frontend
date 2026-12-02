@@ -1,0 +1,154 @@
+"use client";
+
+import { useSyncExternalStore } from "react";
+
+/**
+ * Visitor choices the KVKK cookie guide and decision 2026/347 require us to ask for, kept in
+ * this browser only:
+ *
+ * - Cookie preference: analytics (Google Analytics 4 through Tag Manager) is off until the
+ *   visitor turns it on. Asked again when the texts change (new version) or after a year.
+ * - Account texts: accepting the Hizmet Şartları and having read the aydınlatma metni, before
+ *   an account is created (email sign-up, or Google sign-in, which creates the account on
+ *   first use).
+ *
+ * Bump a version whenever its text changes, and keep the old text: the version says which
+ * text a visitor saw.
+ */
+const CEREZ_METNI_SURUMU = "2026-12";
+export const HESAP_METNI_SURUMU = "2026-12";
+
+const CEREZ_KEY = "keta-cerez-tercihi";
+const HESAP_KEY = "keta-hesap-onayi";
+const YIL_MS = 365 * 24 * 60 * 60 * 1000;
+const CHANGE_EVENT = "keta:onay-degisti";
+const OPEN_EVENT = "keta:cerez-tercihlerini-ac";
+
+type CerezTercihi = { analitik: boolean; tarih: string; surum: string };
+type HesapOnayi = { tarih: string; surum: string };
+
+function readJson<T>(key: string): T | null {
+	try {
+		return JSON.parse(localStorage.getItem(key) ?? "null") as T | null;
+	} catch {
+		return null;
+	}
+}
+
+function writeJson(key: string, value: unknown) {
+	try {
+		localStorage.setItem(key, JSON.stringify(value));
+	} catch {
+		// Private mode or storage full: the choice holds for this page view only.
+	}
+	cache.clear();
+	window.dispatchEvent(new Event(CHANGE_EVENT));
+}
+
+function isCurrent(value: { tarih?: unknown; surum?: unknown } | null, surum: string) {
+	if (value?.surum !== surum || typeof value.tarih !== "string") return false;
+	const age = Date.now() - Date.parse(value.tarih);
+	return age >= 0 && age < YIL_MS;
+}
+
+// useSyncExternalStore needs the same object back while nothing changed.
+const cache = new Map<string, unknown>();
+
+function readCerezTercihi(): CerezTercihi | null {
+	if (!cache.has(CEREZ_KEY)) {
+		const value = readJson<CerezTercihi>(CEREZ_KEY);
+		cache.set(CEREZ_KEY, isCurrent(value, CEREZ_METNI_SURUMU) ? value : null);
+	}
+	return cache.get(CEREZ_KEY) as CerezTercihi | null;
+}
+
+function readHesapOnayi(): boolean {
+	if (!cache.has(HESAP_KEY)) {
+		cache.set(HESAP_KEY, isCurrent(readJson<HesapOnayi>(HESAP_KEY), HESAP_METNI_SURUMU));
+	}
+	return cache.get(HESAP_KEY) as boolean;
+}
+
+function subscribe(listener: () => void) {
+	const onStorage = (event: StorageEvent) => {
+		if (event.key !== CEREZ_KEY && event.key !== HESAP_KEY) return;
+		cache.clear();
+		listener();
+	};
+	window.addEventListener(CHANGE_EVENT, listener);
+	window.addEventListener("storage", onStorage);
+	return () => {
+		window.removeEventListener(CHANGE_EVENT, listener);
+		window.removeEventListener("storage", onStorage);
+	};
+}
+
+/**
+ * The visitor's cookie choice: `undefined` while rendering on the server and during hydration
+ * (nothing is known yet), `null` when they have not chosen, or the choice.
+ */
+export function useCerezTercihi(): CerezTercihi | null | undefined {
+	return useSyncExternalStore(subscribe, readCerezTercihi, () => undefined);
+}
+
+/** Whether this browser already accepted the current account texts. */
+export function useHesapOnayi(): boolean {
+	return useSyncExternalStore(subscribe, readHesapOnayi, () => false);
+}
+
+export function saveHesapOnayi() {
+	writeJson(HESAP_KEY, { tarih: new Date().toISOString(), surum: HESAP_METNI_SURUMU });
+}
+
+type Gtag = (...args: unknown[]) => void;
+type AnalyticsWindow = Window & { dataLayer?: unknown[]; gtag?: Gtag };
+
+/** gtag() as Google defines it: the queue only understands the `arguments` object. */
+export function gtag(..._args: unknown[]) {
+	const win = window as AnalyticsWindow;
+	win.dataLayer = win.dataLayer ?? [];
+	// biome-ignore lint/complexity/noArguments: gtag commands must be pushed as an Arguments object.
+	win.dataLayer.push(arguments);
+}
+
+/** Deletes Google Analytics cookies on this host and on its parent domains. */
+function clearAnalyticsCookies() {
+	const names = document.cookie
+		.split(";")
+		.map((part) => part.split("=")[0].trim())
+		.filter((name) => /^(_ga|_gid|_gat)/.test(name));
+	const labels = window.location.hostname.split(".");
+	const domains = labels.map((_, index) => labels.slice(index).join("."));
+	for (const name of names) {
+		document.cookie = `${name}=; Max-Age=0; path=/`;
+		for (const domain of domains) {
+			document.cookie = `${name}=; Max-Age=0; path=/; domain=.${domain}`;
+		}
+	}
+}
+
+export function saveCerezTercihi(analitik: boolean) {
+	const before = readCerezTercihi();
+	writeJson(CEREZ_KEY, {
+		analitik,
+		tarih: new Date().toISOString(),
+		surum: CEREZ_METNI_SURUMU,
+	} satisfies CerezTercihi);
+	if (before?.analitik && !analitik) {
+		// Withdrawn: stop the tags and remove what they stored. A loaded script cannot be
+		// unloaded, so the page reloads without it.
+		gtag("consent", "update", { analytics_storage: "denied" });
+		clearAnalyticsCookies();
+		window.location.reload();
+	}
+}
+
+/** Opens the cookie preferences (footer link). */
+export function openCerezTercihleri() {
+	window.dispatchEvent(new Event(OPEN_EVENT));
+}
+
+export function onOpenCerezTercihleri(listener: () => void) {
+	window.addEventListener(OPEN_EVENT, listener);
+	return () => window.removeEventListener(OPEN_EVENT, listener);
+}

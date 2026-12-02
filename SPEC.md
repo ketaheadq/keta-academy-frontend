@@ -92,8 +92,8 @@ sign out). Detail pages show a breadcrumb. The footer links the CMS pages and le
 | `/sayfalar`                                | static, 5 min             | Index of CMS pages                                                                                                                                                                                      |
 | `/sayfalar/[slug]`                         | SSG + ISR, 5 min          | A CMS page: blogs, videos and admission-score tables attached to it                                                                                                                                     |
 | `/sayfalar/[slug]/[subSlug]`               | SSG + ISR, 5 min          | A blog post, video or admission-score table under its page. Also served as Markdown at `<address>.md`                                                                                                   |
-| `/giris`                                   | dynamic (client form)     | Sign in: e-mail/password, Google, optional demo account                                                                                                                                                 |
-| `/kayit-ol`                                | static, client form       | Sign up (Strapi local register); grade and goal picked here are kept through a Google sign-up                                                                                                           |
+| `/giris`                                   | dynamic (client form)     | Sign in: Google (account texts asked first, once per browser), optional demo account                                                                                                                    |
+| `/kayit-ol`                                | static, client form       | Sign up (Strapi local register or Google, after the account texts); grade and goal are kept through Google                                                                                              |
 | `/auth/callback`                           | static, client            | Google OAuth return: stores the JWT, sends the user on                                                                                                                                                  |
 | `/hosgeldin`                               | static, client            | Welcome step for accounts without a grade: grade, then goal                                                                                                                                             |
 | `/iletisim`                                | static, 5 min             | Contact info from Strapi and the contact form (see §5.7)                                                                                                                                                |
@@ -185,9 +185,17 @@ form data after the retention period.
 
 ## 6. Analytics and consent
 
-- Google Tag Manager (`GTM-MZMPBMCF`) and GA4 (ID from Strapi settings).
-- Cookie banner stores `cookieConsent` (`accepted` / `declined`) in localStorage and updates
-  GA consent.
+- Google Tag Manager (`GTM-MZMPBMCF`) and GA4 (ID from Strapi settings), loaded only after the
+  visitor allows analytics cookies. Consent Mode default: analytics granted, all ad signals
+  denied.
+- Cookie banner (`CookieConsent`): Reddet / Tercihler / Kabul et with equal weight; the
+  preferences list every key the site stores. The choice is kept in localStorage
+  (`keta-cerez-tercihi`, text version `CEREZ_METNI_SURUMU`) and asked again after 12 months or a
+  new version. The footer's "Çerez tercihleri" reopens it; withdrawing deletes the `_ga*` cookies
+  and reloads the page.
+- Account texts: e-mail sign-up and Google sign-in first need "Hizmet Şartları'nı okudum ve kabul
+  ediyorum" and "aydınlatma metnini okudum ve anladım" (`HESAP_METNI_SURUMU`, kept in
+  `keta-hesap-onayi`). The login page does not ask a browser that already agreed.
 - Exam funnel events, each with exam name and traffic source: `deneme_sayfasi_goruntuleme`,
   `deneme_baslat`, `deneme_bitir`, `analiz_sorusu`, `ornek_rapor_tiklama`, `rapor_talebi`,
   `rapor_ac_tiklama`, `rapor_paylas`. Source = first landing's `utm_source`, else referrer,

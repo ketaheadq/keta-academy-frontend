@@ -179,6 +179,7 @@ Kaynaklar: [Elektronik ticaret yönetmeliği](https://www.mevzuat.gov.tr/mevzuat
 - Ön kayıt formunun ilk kutusu "aydınlatma metnini okudum ve anladım" diyor: karara uygun.
 - Arama için rıza kutusu yok. İlk tasarımdaki zorunlu "aranmayı kabul ediyorum" kutusu, velinin kendi istediği arama için zorunlu rıza anlamına geldiğinden kaldırıldı; yerinde bir bilgilendirme cümlesi var.
 - Deneme raporu ve veli formlarındaki kutu "okudum, onaylıyorum" diyor: kararın açıkça hatalı saydığı kalıp.
+- Kayıt (e-posta ya da Google) ve Google ile giriş iki zorunlu kutu istiyor: "Hizmet Şartları'nı okudum ve kabul ediyorum" (sözleşme) ve "aydınlatma metnini okudum ve anladım". Açık rıza istenmiyor. Onay yalnızca tarayıcıda tutuluyor (`HESAP_METNI_SURUMU`); Strapi'de kullanıcıyla birlikte saklanmıyor.
 
 **Yapılacaklar.**
 
@@ -244,10 +245,11 @@ Yıllık çalışan sayısı 50'den az **ve** yıllık mali bilanço toplamı 10
 
 **Kural.** Kurul'un güncel Çerez Uygulamaları Rehberi (Temmuz 2025) reklam ve davranışsal çerezler için her durumda önceden açık rıza ister. Birinci taraf analitik, katı koşullarla (IP maskeleme, yalnızca anonim istatistik, verinin üçüncü tarafa iletilmemesi) rızadan muaf sayılabilir; yurt dışındaki bir üçüncü tarafın barındırdığı analitik bu koşulları büyük olasılıkla karşılamaz ve ayrıca yurt dışına aktarımdır. Rıza gereken çerezler varsayılan olarak kapalı olmalı; "kabul et", "reddet" ve "tercihler" düğmeleri eşit görünürlükte sunulmalıdır.
 
-**Sitedeki durum.** Gizlilik politikası analitik çerezlerin yalnızca açık rızayla kullanıldığını söylüyor. Kodda bir onay kutusu var (`src/components/shared/feedback/cookie-consent.tsx`) ama hiçbir sayfaya eklenmemiş; Google Tag Manager ve Analytics `src/app/layout.tsx` içinde koşulsuz yükleniyor.
+**Sitedeki durum (Aralık 2026).** Her sayfada bir çerez bildirimi var (`src/components/shared/feedback/cookie-consent.tsx`): "Reddet", "Tercihler" ve "Kabul et" eşit görünürlükte. Google Tag Manager ve Analytics yalnızca "Analitik" açıldıktan sonra yükleniyor; o zamana kadar Google'a hiçbir istek gitmiyor. Tercihler bölümü sitenin tarayıcıda tuttuğu her kaydı adı, amacı, süresi ve sağlayıcısıyla listeliyor. Seçim 12 ay ya da metin sürümü (`CEREZ_METNI_SURUMU`) değişene kadar saklanıyor. Sayfa altındaki "Çerez tercihleri" bağlantısı bildirimi yeniden açıyor; onayı geri almak `_ga` çerezlerini siliyor.
 
-- [ ] Analitik etiketini, ziyaretçi onay verene kadar çalıştırmayacak biçimde düzelttirin; onay kutusunu sayfaya ekletin.
-- [ ] Çerez adı, amacı, süresi ve birinci/üçüncü taraf bilgisini içeren ayrı bir çerez bildirimi yayımlayın.
+- [x] Analitik etiketini, ziyaretçi onay verene kadar çalıştırmayacak biçimde düzelttirin; onay kutusunu sayfaya ekletin.
+- [ ] Çerez adı, amacı, süresi ve birinci/üçüncü taraf bilgisini içeren ayrı bir çerez bildirimi yayımlayın. Liste şimdilik bildirimin "Tercihler" bölümünde; gizlilik politikasına ya da ayrı bir sayfaya da eklenmeli.
+- [ ] Deneme sınavına geliş kaynağını ve oturum numarasını (`keta-deneme-kaynak`, `keta-deneme-oturum`) tutan sekme kayıtlarının onaysız kullanılabileceğini avukata teyit ettirin; bildirimde "zorunlu" grubunda listeleniyor.
 - [ ] Alternatif: Türkiye'de barındırılan, IP maskeleyen birinci taraf analitik.
 
 ### 8.8 Veri ihlali, başvurular ve cezalar

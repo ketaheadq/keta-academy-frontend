@@ -1,5 +1,6 @@
 import { ArrowRight } from "lucide-react";
 import Link from "next/link";
+import { CookiePreferencesButton } from "@/components/shared/feedback/cookie-preferences-button";
 import { InstagramIcon, YoutubeIcon } from "@/components/ui/brand-icons";
 import { BrandMark } from "@/components/ui/brand-mark";
 import { getSettings } from "@/lib/strapi";
@@ -101,7 +102,7 @@ export default async function Footer() {
 				<p>
 					© {new Date().getFullYear()} {settings.siteName}. Tüm hakları saklıdır.
 				</p>
-				<ul className="flex gap-5">
+				<ul className="flex flex-wrap gap-x-5">
 					{legalLinks.map((link) => (
 						<li key={link.href}>
 							<Link
@@ -112,6 +113,9 @@ export default async function Footer() {
 							</Link>
 						</li>
 					))}
+					<li>
+						<CookiePreferencesButton className="hover:text-foreground inline-flex min-h-11 cursor-pointer items-center" />
+					</li>
 				</ul>
 			</div>
 		</footer>
