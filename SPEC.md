@@ -199,6 +199,9 @@ form data after the retention period.
   goes to Strapi (`onaySurumu` on register, `onay` on `/api/auth/google`), which stores it on the
   user with its own timestamp (`onayTarihi`). The mobile app asks the same boxes with the same
   version.
+- Mobile app: Firebase Analytics into the same GA4 property, same event names (plus
+  `screen_view` and `platform: app`), only after the student allows it in an in-app prompt; see
+  the app's README. Off until the Firebase config files are added.
 - Exam funnel events, each with exam name and traffic source: `deneme_sayfasi_goruntuleme`,
   `deneme_baslat`, `deneme_bitir`, `analiz_sorusu`, `ornek_rapor_tiklama`, `rapor_talebi`,
   `rapor_ac_tiklama`, `rapor_paylas`. Source = first landing's `utm_source`, else referrer,

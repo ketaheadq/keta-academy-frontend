@@ -253,6 +253,7 @@ Yıllık çalışan sayısı 50'den az **ve** yıllık mali bilanço toplamı 10
 - [ ] Ders sayfaları ve mobil uygulamadaki ders ekranı YouTube oynatıcısını sayfa açılır açılmaz yüklüyor (`youtube.com`); YouTube (Google, ABD) kendi çerezlerini kullanıyor. Bildirimde "Ders videoları" olarak listeleniyor ama onaya bağlı değil. Avukata sorun: hizmetin parçası sayılıp onaysız kalabilir mi, yoksa oynatıcı yalnızca dokununca ve `youtube-nocookie.com` ile mi yüklenmeli?
 - [ ] Deneme sınavına geliş kaynağını ve oturum numarasını (`keta-deneme-kaynak`, `keta-deneme-oturum`) tutan sekme kayıtlarının onaysız kullanılabileceğini avukata teyit ettirin; bildirimde "zorunlu" grubunda listeleniyor.
 - [ ] Alternatif: Türkiye'de barındırılan, IP maskeleyen birinci taraf analitik.
+- [ ] Mobil uygulama: kullanım istatistiği Firebase Analytics (Google, ABD) ile, sitedekiyle aynı GA4 mülküne gidiyor. Açılışta bir kez soruluyor ("İzin verme" ve "İzin ver" eşit), izin verilmeden hiçbir şey gönderilmiyor; reklam kimliği ve reklam sinyalleri hiç açılmıyor; Profil → Cihazda Saklananlar'dan kapatılınca cihazın analitik kimliği siliniyor. Avukata sorun: istem metni yeterli mi; aydınlatma metnine uygulamadaki analitiği ve yurt dışı aktarımı (bölüm 8.4) ekletin. App Store ve Google Play veri formlarında da beyan edin.
 
 ### 8.8 Veri ihlali, başvurular ve cezalar
 
