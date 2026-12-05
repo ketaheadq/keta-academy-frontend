@@ -90,10 +90,10 @@ export default function AuthSection({ mobile = false, onNavigate }: Readonly<Aut
 	}
 
 	return (
-		<div className="flex items-center space-x-4">
+		<div className="flex items-center">
 			{isAuthenticated && user ? (
 				// User is logged in - show user info and logout
-				<div className="flex items-center space-x-4">
+				<div className="flex items-center">
 					{/* User Profile Dropdown */}
 					<div className="relative">
 						<button
@@ -105,10 +105,10 @@ export default function AuthSection({ mobile = false, onNavigate }: Readonly<Aut
 							onFocus={keepOpen}
 							onBlur={scheduleClose}
 							onKeyDown={handleKeyDown}
-							className="accent-link text-muted-foreground flex items-center space-x-2 rounded"
+							className="text-foreground/80 hover:bg-secondary hover:text-foreground aria-expanded:bg-secondary flex items-center gap-2 rounded-full py-1 pr-3 pl-1 text-[0.95rem] transition-colors"
 						>
 							{avatar}
-							<span className="max-w-32 truncate font-medium" title={user.name}>
+							<span className="max-w-32 truncate font-semibold" title={user.name}>
 								{user.name}
 							</span>
 							<m.span
@@ -135,7 +135,7 @@ export default function AuthSection({ mobile = false, onNavigate }: Readonly<Aut
 									onFocus={keepOpen}
 									onBlur={scheduleClose}
 									onKeyDown={handleKeyDown}
-									className="bg-popover text-popover-foreground absolute top-full right-0 z-50 mt-2 w-64 overflow-hidden rounded-xl border p-1.5 shadow-[var(--shadow-float)]"
+									className="bg-popover text-popover-foreground absolute top-full right-0 z-50 mt-2 w-64 overflow-hidden rounded-2xl border p-1.5 shadow-[var(--shadow-float)]"
 								>
 									<div className="py-2">
 										<div className="border-border border-b px-4 py-2">
@@ -149,7 +149,7 @@ export default function AuthSection({ mobile = false, onNavigate }: Readonly<Aut
 												setMenuOpen(false);
 												handleLinkClick();
 											}}
-											className="dropdown-item text-muted-foreground block px-4 py-2 text-sm"
+											className="dropdown-item text-foreground block rounded-lg px-4 py-2.5 text-sm font-medium"
 										>
 											Derslerim
 										</Link>
@@ -157,7 +157,7 @@ export default function AuthSection({ mobile = false, onNavigate }: Readonly<Aut
 											type="button"
 											role="menuitem"
 											onClick={handleSignOut}
-											className="text-muted-foreground hover:bg-secondary hover:text-destructive flex w-full items-center space-x-2 px-4 py-2 text-left text-sm transition-colors"
+											className="text-muted-foreground hover:bg-secondary hover:text-destructive flex w-full items-center gap-2 rounded-lg px-4 py-2.5 text-left text-sm font-medium transition-colors"
 										>
 											<LogOut className="h-4 w-4" />
 											<span>Çıkış Yap</span>
@@ -170,18 +170,23 @@ export default function AuthSection({ mobile = false, onNavigate }: Readonly<Aut
 				</div>
 			) : (
 				// User is not logged in - show login/signup buttons
-				<>
-					<Link href="/giris" onClick={handleLinkClick}>
-						<Button variant="ghost" size="sm" className="text-foreground font-semibold">
+				<div className={mobile ? "grid w-full grid-cols-2 gap-2" : "flex items-center gap-1.5"}>
+					<Button
+						asChild
+						variant={mobile ? "outline" : "ghost"}
+						size={mobile ? "lg" : "sm"}
+						className="text-foreground font-semibold"
+					>
+						<Link href="/giris" onClick={handleLinkClick}>
 							Giriş Yap
-						</Button>
-					</Link>
-					<Link href="/kayit-ol" onClick={handleLinkClick}>
-						<Button size="sm" variant="glow">
+						</Link>
+					</Button>
+					<Button asChild size={mobile ? "lg" : "sm"} variant="glow">
+						<Link href="/kayit-ol" onClick={handleLinkClick}>
 							Üye Ol
-						</Button>
-					</Link>
-				</>
+						</Link>
+					</Button>
+				</div>
 			)}
 		</div>
 	);

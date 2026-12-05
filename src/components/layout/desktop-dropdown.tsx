@@ -3,8 +3,10 @@
 import { ChevronDown } from "lucide-react";
 import { AnimatePresence, m } from "motion/react";
 import Link from "next/link";
+import { usePathname } from "next/navigation";
 import { useEffect, useId, useRef, useState } from "react";
 import { dropdownDown } from "@/lib/motion";
+import { isActivePath, navItemClass } from "@/lib/navbar-page-links";
 import type { StrapiPageCategory } from "@/lib/strapi";
 
 interface DesktopDropdownProps {
@@ -19,6 +21,10 @@ export default function DesktopDropdown({ category }: Readonly<DesktopDropdownPr
 	const closeTimer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
 	const triggerRef = useRef<HTMLButtonElement>(null);
 	const menuId = useId();
+	const pathname = usePathname();
+	const hasCurrentPage = category.pages.some((page) =>
+		isActivePath(pathname, `/sayfalar/${page.slug}`),
+	);
 
 	const keepOpen = () => {
 		clearTimeout(closeTimer.current);
@@ -54,7 +60,8 @@ export default function DesktopDropdown({ category }: Readonly<DesktopDropdownPr
 				onMouseLeave={scheduleClose}
 				onFocus={keepOpen}
 				onBlur={scheduleClose}
-				className="hover:bg-secondary aria-expanded:bg-secondary flex items-center gap-1 rounded-lg px-3 py-2.5 text-[0.95rem] font-semibold whitespace-nowrap transition-colors"
+				data-active={hasCurrentPage}
+				className={`${navItemClass} aria-expanded:bg-secondary aria-expanded:text-foreground`}
 			>
 				<span>{category.title}</span>
 				<m.span
@@ -63,7 +70,7 @@ export default function DesktopDropdown({ category }: Readonly<DesktopDropdownPr
 					aria-hidden="true"
 					className="flex"
 				>
-					<ChevronDown className="h-4 w-4" />
+					<ChevronDown className="size-4 opacity-70" />
 				</m.span>
 			</button>
 			<AnimatePresence>
@@ -97,14 +104,14 @@ export default function DesktopDropdown({ category }: Readonly<DesktopDropdownPr
 							else nextIndex = (currentIndex - 1 + items.length) % items.length;
 							items[nextIndex]?.focus();
 						}}
-						className="bg-popover text-popover-foreground absolute top-full left-0 z-50 mt-2 w-64 overflow-hidden rounded-xl border p-1.5 shadow-[var(--shadow-float)]"
+						className="bg-popover text-popover-foreground absolute top-full left-0 z-50 mt-2 w-64 overflow-hidden rounded-2xl border p-1.5 shadow-[var(--shadow-float)]"
 					>
 						<m.div
 							variants={{
 								animate: { transition: { staggerChildren: 0.03, delayChildren: 0.04 } },
 								initial: {},
 							}}
-							className="py-2"
+							className="py-1"
 						>
 							{category.pages.map((page) => (
 								<m.div
@@ -117,8 +124,11 @@ export default function DesktopDropdown({ category }: Readonly<DesktopDropdownPr
 									<Link
 										role="menuitem"
 										href={`/sayfalar/${page.slug}`}
+										aria-current={
+											isActivePath(pathname, `/sayfalar/${page.slug}`) ? "page" : undefined
+										}
 										onClick={() => setOpen(false)}
-										className="dropdown-item block px-3 py-2.5 text-[0.95rem] font-medium"
+										className="dropdown-item aria-[current=page]:text-primary block rounded-lg px-3 py-2.5 text-[0.95rem] font-medium"
 									>
 										{page.title}
 									</Link>

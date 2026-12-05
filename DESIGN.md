@@ -190,7 +190,22 @@ Sizes: `sm` h-9, `default` h-10, `lg` h-12, `icon` 40×40.
 | `.skeleton-shimmer`                             | Loading shimmer                                                                                         |
 | `.text-holo`, `.text-holo-console`              | Gradient text (on paper / on console)                                                                   |
 | `.marquee-mask`, `.no-scrollbar`, `.hairline-x` | Layout helpers                                                                                          |
+| `.site-header`                                  | Frosted sticky header; its hairline and soft shadow fade in over the first 72px of scroll              |
+| `.hero-wash`                                    | Faint blue light behind the home hero, masked at every edge (host must be positioned and isolated)      |
 | `.meter-fill`                                   | Fill animation for bars                                                                                 |
+
+### Navigation
+
+- Header (`layout/navbar.tsx`): logo, the menu right after it, then search, account and theme
+  on the right. Menu items are pills; the current page gets `aria-current="page"` and a light
+  blue fill (`navItemClass` in `lib/navbar-page-links.ts`, which also lists the paths that
+  belong to each item).
+- Search in the header is `SiteSearch size="nav"`. Between `lg` and `xl` it shrinks to its
+  icon and opens over the menu while focused. "/" focuses it from anywhere (`SearchHotkey`).
+- Mobile menu: the same items with the current page marked, then sign-in and sign-up side
+  by side, then SSS and İletişim.
+- Footer: CTA band, then brand with a one-line description and four link columns (two
+  columns on phones).
 
 ## Motion
 

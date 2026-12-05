@@ -14,6 +14,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { SiteSearch } from "@/components/layout/site-search";
+import { GRADE_CHOICES } from "@/lib/subject-style";
 import { cn } from "@/lib/utils";
 
 export type Slide = {
@@ -122,12 +123,23 @@ export function HomeSlider({ slides }: Readonly<{ slides: Slide[] }>) {
 	const track = useRef<HTMLUListElement>(null);
 	const [canPrev, setCanPrev] = useState(false);
 	const [canNext, setCanNext] = useState(false);
+	const [active, setActive] = useState(0);
 
 	const update = useCallback(() => {
 		const element = track.current;
 		if (!element) return;
 		setCanPrev(element.scrollLeft > 4);
 		setCanNext(element.scrollLeft + element.clientWidth < element.scrollWidth - 4);
+		const card = element.querySelector("li");
+		if (card) {
+			const gap = Number.parseFloat(getComputedStyle(element).columnGap) || 0;
+			const atEnd = element.scrollLeft + element.clientWidth >= element.scrollWidth - 4;
+			setActive(
+				atEnd
+					? element.children.length - 1
+					: Math.round(element.scrollLeft / (card.clientWidth + gap)),
+			);
+		}
 	}, []);
 
 	useEffect(() => {
@@ -142,6 +154,20 @@ export function HomeSlider({ slides }: Readonly<{ slides: Slide[] }>) {
 			element.removeEventListener("scroll", update);
 		};
 	}, [update]);
+
+	const scrollToCard = (index: number) => {
+		const element = track.current;
+		const card = element?.children[index] as HTMLElement | undefined;
+		if (!element || !card) return;
+		const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+		element.scrollTo({
+			left:
+				card.offsetLeft -
+				element.offsetLeft -
+				Number.parseFloat(getComputedStyle(element).scrollPaddingLeft || "0"),
+			behavior: reduce ? "auto" : "smooth",
+		});
+	};
 
 	const scrollByCard = (direction: 1 | -1) => {
 		const element = track.current;
@@ -158,26 +184,53 @@ export function HomeSlider({ slides }: Readonly<{ slides: Slide[] }>) {
 	const showArrows = canPrev || canNext;
 
 	return (
-		<section aria-labelledby="hero-title" className="pt-6 pb-12 sm:pt-12 sm:pb-16">
-			<div className="mx-auto flex max-w-3xl flex-col items-center gap-4 text-center">
+		<section aria-labelledby="hero-title" className="relative isolate pt-6 pb-14 sm:pt-14 sm:pb-20">
+			<div
+				aria-hidden="true"
+				className="hero-wash -inset-x-4 -top-6 bottom-0 sm:-inset-x-6 sm:-top-8 lg:-inset-x-10"
+			/>
+			<div className="mx-auto flex max-w-5xl flex-col items-center text-center">
+				<p className="bg-card/80 text-foreground/80 inline-flex items-center gap-2 rounded-full border px-3.5 py-1.5 text-sm font-semibold shadow-[var(--shadow-float)]">
+					<span className="signal-dot" aria-hidden="true" />
+					5–12. sınıf · Tamamen ücretsiz
+				</p>
 				<h1
 					id="hero-title"
-					className="font-display text-[clamp(2.2rem,5.5vw,3.75rem)] leading-[1.05] font-extrabold tracking-[-0.035em] text-balance"
+					className="font-display mt-5 text-[clamp(2.4rem,6vw,4.25rem)] leading-[1.02] font-extrabold tracking-[-0.04em] text-balance"
 				>
-					Bugün ne yapmak istersin?
+					Bugün ne yapmak <span className="text-primary">istersin?</span>
 				</h1>
-				<p className="text-muted-foreground text-lg text-balance">
-					5–12. sınıf için ücretsiz dersler ve denemeler. Kayıt gerekmez.
+				<p className="text-muted-foreground mt-4 max-w-2xl text-lg leading-relaxed text-balance sm:text-xl">
+					Konu anlatımlarını izle, deneme çöz, eksiğini gör. Kayıt gerekmez.
 				</p>
 				<SiteSearch
 					id="hero-search"
 					size="lg"
 					placeholder="Bir konu ara: üslü ifadeler, fotosentez…"
-					className="mt-2 w-full max-w-2xl"
+					className="mt-8 w-full max-w-2xl"
 				/>
+				<nav
+					aria-label="Sınıfına göre dersler"
+					className="mt-6 flex w-full max-w-4xl flex-col items-center gap-2.5 sm:flex-row sm:flex-wrap sm:justify-center"
+				>
+					<span className="text-muted-foreground text-sm font-medium">Sınıfına git:</span>
+					{/* One swipeable row on phones; wraps on wider screens. */}
+					<ul className="no-scrollbar -mx-4 flex w-[calc(100%+2rem)] gap-2 overflow-x-auto px-4 pb-1 sm:mx-0 sm:w-auto sm:flex-wrap sm:justify-center sm:overflow-visible sm:px-0 sm:pb-0">
+						{GRADE_CHOICES.map((grade) => (
+							<li key={grade} className="shrink-0">
+								<Link
+									href={`/kurslar?sinif=${grade}`}
+									className="bg-card/80 hover:border-primary hover:text-primary flex h-10 items-center justify-center rounded-full border px-4 text-sm font-semibold tabular-nums transition-colors"
+								>
+									{grade}. sınıf
+								</Link>
+							</li>
+						))}
+					</ul>
+				</nav>
 			</div>
 
-			<div className="relative mt-10 sm:mt-12">
+			<div className="relative mt-12 sm:mt-16">
 				{/* scroll-px matches px: without it the first card snaps flush to the screen edge on
 				    load, and that load-time scroll also stops Chrome from recording the page's LCP. */}
 				<ul
@@ -194,6 +247,28 @@ export function HomeSlider({ slides }: Readonly<{ slides: Slide[] }>) {
 						</li>
 					))}
 				</ul>
+
+				{slides.length > 1 ? (
+					<div className="mt-1 flex justify-center gap-1.5 sm:hidden">
+						{slides.map((slide, index) => (
+							<button
+								key={slide.id}
+								type="button"
+								onClick={() => scrollToCard(index)}
+								aria-label={`${index + 1}. kart: ${slide.baslik}`}
+								aria-current={active === index ? "true" : undefined}
+								className="flex h-6 items-center justify-center px-1"
+							>
+								<span
+									className={cn(
+										"block h-1.5 rounded-full transition-all duration-300",
+										active === index ? "bg-primary w-6" : "bg-foreground/20 w-1.5",
+									)}
+								/>
+							</button>
+						))}
+					</div>
+				) : null}
 
 				{showArrows ? (
 					<div className="mt-2 hidden justify-end gap-2 sm:flex">

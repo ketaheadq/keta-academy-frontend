@@ -6,7 +6,7 @@ import { type DenemeSummary, SINAV_TURU_LABEL } from "@/lib/deneme";
 export function DenemeCard({ deneme }: Readonly<{ deneme: DenemeSummary }>) {
 	return (
 		<article className="interactive-card glass group relative flex h-full flex-col rounded-3xl p-5 transition-[transform,border-color,box-shadow] duration-500 ease-[cubic-bezier(0.16,1,0.3,1)] hover:-translate-y-1 sm:p-6">
-			<div className="mb-6 flex items-start justify-between gap-3">
+			<div className="mb-5 flex items-start justify-between gap-3">
 				<div className="flex flex-wrap gap-1.5">
 					<Badge>{SINAV_TURU_LABEL[deneme.sinavTuru]}</Badge>
 					{deneme.sinif && <Badge variant="secondary">{deneme.sinif.title}</Badge>}
@@ -18,7 +18,7 @@ export function DenemeCard({ deneme }: Readonly<{ deneme: DenemeSummary }>) {
 					/>
 				</span>
 			</div>
-			<h3 className="font-display text-foreground text-lg leading-[1.2] font-semibold tracking-[-0.03em]">
+			<h3 className="font-display text-foreground text-lg leading-[1.25] font-bold tracking-[-0.02em]">
 				<Link href={`/deneme-sinavlari/${deneme.slug}`} className="after:absolute after:inset-0">
 					{deneme.baslik}
 				</Link>
@@ -28,23 +28,23 @@ export function DenemeCard({ deneme }: Readonly<{ deneme: DenemeSummary }>) {
 					{deneme.aciklama}
 				</p>
 			)}
-			<div className="text-muted-foreground mt-6 flex flex-wrap gap-x-4 gap-y-2 font-mono text-[0.65rem]">
+			<div className="text-muted-foreground mt-5 mb-5 flex flex-wrap gap-x-4 gap-y-2 text-xs font-medium">
 				<span className="flex items-center gap-1.5">
-					<FileQuestion className="size-3.5" aria-hidden="true" /> {deneme.soruSayisi} soru
+					<FileQuestion className="size-4" aria-hidden="true" /> {deneme.soruSayisi} soru
 				</span>
 				<span className="flex items-center gap-1.5">
-					<Clock className="size-3.5" aria-hidden="true" /> {deneme.sureDakika} dk
+					<Clock className="size-4" aria-hidden="true" /> {deneme.sureDakika} dk
 				</span>
 				{deneme.cozenSayisi !== null && (
 					<span className="flex items-center gap-1.5">
-						<Users className="size-3.5" aria-hidden="true" />
+						<Users className="size-4" aria-hidden="true" />
 						{deneme.cozenSayisi.toLocaleString("tr-TR")} kişi
 					</span>
 				)}
 			</div>
 			<div className="border-border mt-auto flex items-center justify-between border-t pt-4">
 				<span className="text-sm font-semibold">Ücretsiz çöz</span>
-				<span className="text-muted-foreground font-mono text-[0.58rem] tracking-[0.12em] uppercase">
+				<span className="text-primary text-sm font-semibold transition-transform group-hover:translate-x-0.5">
 					Başla →
 				</span>
 			</div>

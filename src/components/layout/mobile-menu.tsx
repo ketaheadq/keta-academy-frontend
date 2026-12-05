@@ -3,8 +3,9 @@
 import { ChevronDown, Menu, X } from "lucide-react";
 import { AnimatePresence, m } from "motion/react";
 import Link from "next/link";
+import { usePathname } from "next/navigation";
 import { useCallback, useEffect, useState } from "react";
-import { pages } from "@/lib/navbar-page-links";
+import { isActivePage, isActivePath, pages } from "@/lib/navbar-page-links";
 import type { StrapiPageCategory } from "@/lib/strapi";
 import AuthSection from "./auth-section";
 import { SiteSearch } from "./site-search";
@@ -22,6 +23,7 @@ const linkRow = {
 export default function MobileMenu({ pageCategories }: Readonly<MobileMenuProps>) {
 	const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
 	const [openCategory, setOpenCategory] = useState<number | null>(null);
+	const pathname = usePathname();
 
 	const closeMobileMenu = useCallback(() => {
 		setIsMobileMenuOpen(false);
@@ -119,7 +121,8 @@ export default function MobileMenu({ pageCategories }: Readonly<MobileMenuProps>
 										<Link
 											href={page.href}
 											onClick={closeMobileMenu}
-											className="text-foreground hover:bg-secondary font-display flex items-center rounded-2xl px-3 py-3.5 text-xl font-bold tracking-[-0.02em]"
+											aria-current={isActivePage(pathname, page) ? "page" : undefined}
+											className="text-foreground hover:bg-secondary aria-[current=page]:bg-primary/10 aria-[current=page]:text-primary font-display flex items-center rounded-2xl px-3 py-3.5 text-xl font-bold tracking-[-0.02em]"
 										>
 											{page.displayName}
 										</Link>
@@ -161,7 +164,12 @@ export default function MobileMenu({ pageCategories }: Readonly<MobileMenuProps>
 															key={page.id}
 															href={`/sayfalar/${page.slug}`}
 															onClick={closeMobileMenu}
-															className="dropdown-item block rounded-lg py-2.5 pr-3 pl-4 text-base font-medium"
+															aria-current={
+																isActivePath(pathname, `/sayfalar/${page.slug}`)
+																	? "page"
+																	: undefined
+															}
+															className="dropdown-item aria-[current=page]:text-primary block rounded-lg py-2.5 pr-3 pl-4 text-base font-medium"
 														>
 															{page.title}
 														</Link>
@@ -175,6 +183,25 @@ export default function MobileMenu({ pageCategories }: Readonly<MobileMenuProps>
 
 							<m.div variants={linkRow} className="border-border mt-6 border-t pt-5">
 								<AuthSection mobile onNavigate={closeMobileMenu} />
+							</m.div>
+							<m.div
+								variants={linkRow}
+								className="text-muted-foreground mt-4 flex flex-wrap gap-x-5 px-1 text-sm font-medium"
+							>
+								<Link
+									href="/sikca-sorulan-sorular"
+									onClick={closeMobileMenu}
+									className="hover:text-foreground inline-flex min-h-11 items-center"
+								>
+									Sıkça sorulan sorular
+								</Link>
+								<Link
+									href="/iletisim"
+									onClick={closeMobileMenu}
+									className="hover:text-foreground inline-flex min-h-11 items-center"
+								>
+									İletişim
+								</Link>
 							</m.div>
 						</div>
 					</m.div>

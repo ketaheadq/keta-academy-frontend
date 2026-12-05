@@ -5,7 +5,7 @@ import type * as React from "react";
 import { cn } from "@/lib/utils";
 
 const badgeVariants = cva(
-	"focus-visible:border-ring focus-visible:ring-ring/50 aria-invalid:ring-destructive/20 aria-invalid:border-destructive inline-flex w-fit shrink-0 items-center justify-center gap-1.5 overflow-hidden rounded-full border px-2.5 py-1 font-mono text-[0.62rem] font-medium tracking-[0.1em] whitespace-nowrap uppercase backdrop-blur-md transition-[color,background-color,border-color] focus-visible:ring-[3px] [&>svg]:pointer-events-none [&>svg]:size-3",
+	"focus-visible:border-ring focus-visible:ring-ring/50 aria-invalid:ring-destructive/20 aria-invalid:border-destructive inline-flex w-fit shrink-0 items-center justify-center gap-1.5 overflow-hidden rounded-full border px-2.5 py-1 font-mono text-[0.68rem] font-semibold tracking-[0.06em] whitespace-nowrap uppercase backdrop-blur-md transition-[color,background-color,border-color] focus-visible:ring-[3px] [&>svg]:pointer-events-none [&>svg]:size-3",
 	{
 		variants: {
 			variant: {

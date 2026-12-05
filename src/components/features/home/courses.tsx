@@ -24,11 +24,11 @@ export default async function Courses({ preview = false }: Readonly<{ preview?: 
 	}
 
 	return (
-		<section aria-label="Kurs listesi" className={preview ? "py-12 sm:py-16" : "py-4"}>
+		<section aria-label="Kurs listesi" className={preview ? "mt-20 sm:mt-28" : "py-4"}>
 			{preview && (
 				<Reveal>
 					<SectionHeader
-						eyebrow="02 · Ders arşivi"
+						eyebrow="Konu anlatımları"
 						title="Merak ettiğin yere başla."
 						description="Konu anlatımlarını izle, quizlerle pekiştir ve kendi öğrenme ritmini oluştur."
 						action={

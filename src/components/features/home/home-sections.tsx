@@ -1,4 +1,13 @@
-import { ArrowRight, ArrowUpRight, CalendarDays, MessageCircle } from "lucide-react";
+import {
+	ArrowRight,
+	ArrowUpRight,
+	CalendarDays,
+	ClipboardList,
+	type LucideIcon,
+	MessageCircle,
+	PencilLine,
+	Target,
+} from "lucide-react";
 import Link from "next/link";
 import { DenemeCard } from "@/components/features/deneme/deneme-card";
 import { MeterBar } from "@/components/motion/meter-bar";
@@ -16,34 +25,93 @@ import {
 	sinifEtiketi,
 } from "@/lib/programlar";
 
+/** What happens after a student opens a deneme; every step is something the runner really does. */
+const DENEME_ADIMLARI: { icon: LucideIcon; baslik: string; metin: string }[] = [
+	{
+		icon: PencilLine,
+		baslik: "Süreyle çöz",
+		metin: "Kayıt olmadan başla. Süre, sen başla dediğinde işler.",
+	},
+	{
+		icon: ClipboardList,
+		baslik: "Netini hemen gör",
+		metin: "Bitirdiğin an netin ve konu konu başarı oranın hazır.",
+	},
+	{
+		icon: Target,
+		baslik: "Eksiğini kapat",
+		metin: "Eksik konuların için izlemen gereken dersler listelenir.",
+	},
+];
+
+const seeAllArrow = (
+	<ArrowRight
+		className="size-4 transition-transform group-hover:translate-x-1"
+		aria-hidden="true"
+	/>
+);
+
 export function HomeDenemeler({ denemeler }: Readonly<{ denemeler: DenemeSummary[] }>) {
 	if (!denemeler.length) return null;
+	const shown = denemeler.slice(0, 3);
+	// The "all exams" tile fills the grid: it takes a full row when it would otherwise sit alone.
+	const tileSpansRow = shown.length % 2 === 0;
 	return (
-		<section aria-labelledby="home-denemeler" className="mt-4 sm:mt-8">
-			<Reveal>
-				<SectionHeader
-					id="home-denemeler"
-					eyebrow="01 · Deneme laboratuvarı"
-					title="Hazır olduğunda, sınava gir."
-					description="Kayıt olmadan çöz. Netini hemen gör ve çalışman gereken konuları keşfet."
-					action={
-						<Link href="/deneme-sinavlari" className={sectionActionClass}>
-							Tüm denemeler
-							<ArrowRight
-								className="size-4 transition-transform group-hover:translate-x-1"
-								aria-hidden="true"
-							/>
+		<section aria-labelledby="home-denemeler" className="mt-4 sm:mt-6">
+			<div className="grid gap-10 lg:grid-cols-[minmax(0,0.85fr)_minmax(0,1.4fr)] lg:gap-14">
+				<Reveal>
+					<SectionHeader
+						id="home-denemeler"
+						eyebrow="Deneme sınavları"
+						title="Hazır olduğunda, sınava gir."
+						description="LGS ve okul sınavlarına göre hazırlanmış denemeler. Hepsi ücretsiz."
+						className="mb-8 sm:mb-8"
+					/>
+					<ol className="space-y-5">
+						{DENEME_ADIMLARI.map((adim, index) => (
+							<li key={adim.baslik} className="flex gap-4">
+								<span className="bg-primary/10 text-primary relative flex size-11 shrink-0 items-center justify-center rounded-2xl">
+									<adim.icon className="size-5" aria-hidden="true" />
+									<span className="bg-accent text-accent-foreground absolute -top-1.5 -right-1.5 flex size-5 items-center justify-center rounded-full text-[0.7rem] font-bold">
+										{index + 1}
+									</span>
+								</span>
+								<span className="flex flex-col pt-0.5">
+									<span className="font-display font-bold tracking-[-0.01em]">{adim.baslik}</span>
+									<span className="text-muted-foreground text-sm leading-relaxed">
+										{adim.metin}
+									</span>
+								</span>
+							</li>
+						))}
+					</ol>
+				</Reveal>
+				<RevealGroup className="grid content-start gap-4 sm:grid-cols-2">
+					{shown.map((deneme) => (
+						<RevealItem key={deneme.documentId}>
+							<DenemeCard deneme={deneme} />
+						</RevealItem>
+					))}
+					<RevealItem className={tileSpansRow ? "sm:col-span-2" : undefined}>
+						<Link
+							href="/deneme-sinavlari"
+							className="group border-primary/30 bg-primary/[0.04] hover:border-primary hover:bg-primary/[0.07] flex h-full min-h-40 flex-col justify-between gap-6 rounded-3xl border border-dashed p-6 transition-colors"
+						>
+							<span className="bg-primary text-primary-foreground flex size-11 items-center justify-center rounded-2xl">
+								<ClipboardList className="size-5" aria-hidden="true" />
+							</span>
+							<span>
+								<span className="font-display block text-lg font-bold tracking-[-0.02em]">
+									Tüm denemeler
+								</span>
+								<span className="text-primary mt-1 inline-flex items-center gap-1.5 text-sm font-semibold">
+									Sınıfına uygun olanı seç {seeAllArrow}
+								</span>
+							</span>
 						</Link>
-					}
-				/>
-			</Reveal>
-			<RevealGroup className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-				{denemeler.slice(0, 4).map((deneme) => (
-					<RevealItem key={deneme.documentId}>
-						<DenemeCard deneme={deneme} />
 					</RevealItem>
-				))}
-			</RevealGroup>
+				</RevealGroup>
+			</div>
 		</section>
 	);
 }
@@ -52,7 +120,7 @@ export function HomeDenemeler({ denemeler }: Readonly<{ denemeler: DenemeSummary
 export function HomeKamplar({ kamplar }: Readonly<{ kamplar: Program[] }>) {
 	if (!kamplar.length) return null;
 	return (
-		<section aria-labelledby="home-kamplar" className="mt-16 sm:mt-24">
+		<section aria-labelledby="home-kamplar" className="mt-20 sm:mt-28">
 			<Reveal>
 				<SectionHeader
 					id="home-kamplar"
@@ -62,10 +130,7 @@ export function HomeKamplar({ kamplar }: Readonly<{ kamplar: Program[] }>) {
 					action={
 						<Link href="/programlar?tur=kamp" className={sectionActionClass}>
 							Tüm kamplar
-							<ArrowRight
-								className="size-4 transition-transform group-hover:translate-x-1"
-								aria-hidden="true"
-							/>
+							{seeAllArrow}
 						</Link>
 					}
 				/>
@@ -75,7 +140,7 @@ export function HomeKamplar({ kamplar }: Readonly<{ kamplar: Program[] }>) {
 					<RevealItem key={kamp.id}>
 						<Link
 							href={programPath(kamp)}
-							className="bg-card hover:border-primary/60 group flex h-full flex-col rounded-2xl border p-6 transition-colors"
+							className="bg-card hover:border-primary/60 group flex h-full flex-col rounded-3xl border p-6 shadow-[var(--shadow-float)] transition-[border-color,transform] duration-300 hover:-translate-y-1"
 						>
 							<span className="flex flex-wrap items-center gap-2 text-xs font-semibold">
 								<span className="bg-secondary text-secondary-foreground rounded-full px-2.5 py-1">
@@ -135,7 +200,7 @@ export function HomeVeliler() {
 	return (
 		<section
 			aria-labelledby="home-veliler"
-			className="bg-card relative mt-16 mb-4 overflow-hidden rounded-[2rem] border p-6 shadow-[var(--shadow-float)] sm:mt-24 sm:rounded-[2.5rem] sm:p-10 lg:p-14"
+			className="bg-card relative mt-20 mb-4 overflow-hidden rounded-[2rem] border p-6 shadow-[var(--shadow-float)] sm:mt-28 sm:rounded-[2.5rem] sm:p-10 lg:p-14"
 		>
 			<div className="relative grid items-center gap-10 lg:grid-cols-[0.95fr_1.05fr] lg:gap-16">
 				<Reveal>
