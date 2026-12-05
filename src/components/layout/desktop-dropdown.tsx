@@ -55,7 +55,10 @@ export default function DesktopDropdown({ category }: Readonly<DesktopDropdownPr
 				aria-expanded={open}
 				aria-haspopup="menu"
 				aria-controls={menuId}
-				onClick={() => setOpen((current) => !current)}
+				// Hover and focus open the menu too, so a toggling click would shut it again at once
+				// (and a tap, which focuses and then clicks, would never open it). Escape, moving
+				// away or focusing elsewhere closes it.
+				onClick={keepOpen}
 				onMouseEnter={keepOpen}
 				onMouseLeave={scheduleClose}
 				onFocus={keepOpen}

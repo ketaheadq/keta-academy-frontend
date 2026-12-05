@@ -190,7 +190,7 @@ Sizes: `sm` h-9, `default` h-10, `lg` h-12, `icon` 40×40.
 | `.skeleton-shimmer`                             | Loading shimmer                                                                                         |
 | `.text-holo`, `.text-holo-console`              | Gradient text (on paper / on console)                                                                   |
 | `.marquee-mask`, `.no-scrollbar`, `.hairline-x` | Layout helpers                                                                                          |
-| `.site-header`                                  | Frosted sticky header; its hairline and soft shadow fade in over the first 72px of scroll              |
+| `.site-header`                                  | Frosted sticky header; its hairline and soft shadow fade in over the first 72px of scroll               |
 | `.hero-wash`                                    | Faint blue light behind the home hero, masked at every edge (host must be positioned and isolated)      |
 | `.meter-fill`                                   | Fill animation for bars                                                                                 |
 
