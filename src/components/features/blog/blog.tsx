@@ -68,10 +68,6 @@ export default function BlogPage({ blog, page, more }: Readonly<BlogPageProps>) 
 
 					<div className="mt-8 flex flex-col gap-4 border-t pt-5 sm:flex-row sm:items-center sm:justify-between">
 						<div className="text-muted-foreground flex flex-wrap items-center gap-x-5 gap-y-2 text-sm">
-							<span className="text-foreground inline-flex items-center gap-2 font-semibold">
-								<BrandMark className="size-7" />
-								KetaLearn
-							</span>
 							<span className={metaItemClass}>
 								<CalendarDays className="size-4" aria-hidden="true" />
 								<time dateTime={blog.publishedAt}>{published}</time>
