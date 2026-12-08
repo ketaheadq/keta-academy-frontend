@@ -10,6 +10,7 @@ sunucusu çalıştırmak gerekmiyor: Vercel'in ücretsiz planında tek proje ola
 | --- | --- |
 | Strapi admin paneli | `/admin` (tek ortak şifre: `ADMIN_PASSWORD`) |
 | Strapi REST (`/api/courses?populate=…`) | Sunucu bileşenleri veriyi `src/lib/content.ts` ile doğrudan okur |
+| Strapi REST (`/api/courses`, `/api/lessons`…, skill'lerin yazdığı yer) | `/api/icerik/*` (aynı sorgu biçimi, `ICERIK_API_TOKEN` ile) |
 | Özel uçlar (`/api/learning/*`, `/api/denemeler/*`, `/api/raporlar/*`, `/api/tutor-reviews/*`, `/api/iletisim-mesajlari`, `/api/soru-yazari/*`) | Aynı adreslerle `src/app/api/*` altında |
 | users-permissions (giriş, kayıt, `/api/users/me`, Google) | `src/app/api/auth/*`, `src/app/api/users/me`, `src/app/api/profil` |
 | Medya kütüphanesi | `files` tablosu + Cloudinary (`/api/admin/upload`) |
@@ -93,7 +94,8 @@ Cloudinary ayarı yoksa yerelde yüklenen dosyalar `public/uploads`'a yazılır 
    `https://ketalearn.cloud/api/auth/google/callback` ekleyin (eski Strapi adresi kalabilir).
 5. **Mobil uygulama:** API adresi `https://ketalearn.cloud`. Google girişi `/api/mobile-auth`
    üzerinden aynı şekilde çalışır.
-6. **Soru yazarı skill'i:** `KETA_API_URL` artık sitenin adresi; `SORU_YAZARI_TOKEN` Vercel'de tanımlı olmalı.
+6. **Skill'ler** (`.claude/skills`): hepsinde `KETA_API_URL` artık sitenin adresi (canlı: `https://ketalearn.cloud`).
+   deneme-yazari `SORU_YAZARI_TOKEN`, playlist-aktar ve quiz-yazari `ICERIK_API_TOKEN` kullanır; ikisi de Vercel'de tanımlı olmalı.
 7. Alan adını Vercel'e yönlendirip birkaç gün izledikten sonra Strapi sunucusunu kapatın.
 
 ## Strapi'den farklar

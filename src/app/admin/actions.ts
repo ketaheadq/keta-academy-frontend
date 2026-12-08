@@ -4,8 +4,8 @@ import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { adminType, COMPONENT_DEFS } from "@/server/admin/catalog";
 import { endSession, passwordMatches, requireAdmin, startSession } from "@/server/admin/session";
+import { withComponentIds } from "@/server/content/components";
 import { contentType, create, type Doc, idOf, remove, update } from "@/server/content/repo";
-import type { FieldDef } from "@/server/content/types";
 import { db } from "@/server/db";
 import { hashPassword } from "@/server/members";
 import { forgetPdf } from "@/server/printable-pdf/cache";
@@ -25,20 +25,6 @@ export async function signIn(_state: { error: string } | null, form: FormData) {
 export async function signOut() {
 	await endSession();
 	redirect("/admin/giris");
-}
-
-/** Component items need a stable numeric id (quiz answers are keyed by question and option id). */
-function withIds(value: unknown, fields: readonly FieldDef[]): unknown {
-	if (Array.isArray(value)) return value.map((v) => withIds(v, fields));
-	if (!value || typeof value !== "object") return value;
-	const item = { ...(value as Doc) };
-	if (typeof item.id !== "number") item.id = Math.floor(Math.random() * 2_000_000_000) + 1;
-	for (const field of fields) {
-		if (field.type === "component" && field.component) {
-			item[field.name] = withIds(item[field.name], COMPONENT_DEFS[field.component]?.fields ?? []);
-		}
-	}
-	return item;
 }
 
 export type SaveResult = { ok: true; id: number } | { ok: false; error: string };
@@ -73,7 +59,7 @@ export async function saveDocument(
 			if (String(value).length < 6) return { ok: false, error: "Şifre en az 6 karakter olmalı" };
 			value = await hashPassword(String(value));
 		} else if (field.type === "component" && field.component) {
-			value = withIds(value, COMPONENT_DEFS[field.component]?.fields ?? []);
+			value = withComponentIds(value, COMPONENT_DEFS[field.component]?.fields ?? []);
 		} else if (["integer", "biginteger", "decimal", "float"].includes(field.type)) {
 			value = value === "" || value == null ? null : Number(value);
 		} else if ((field.type === "datetime" || field.type === "date") && value === "") {

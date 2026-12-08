@@ -58,9 +58,14 @@ next-env.d.ts
 .kiro
 
 # AI coding tools
-.claude/
+# Local Claude settings stay out; the project's skills are shared.
+.claude/*
+!.claude/skills/
 .qodo/
 .antigravity/
 .qoder/
 .qoder-office-*-locks/
 /public/uploads
+
+# Python
+__pycache__/
