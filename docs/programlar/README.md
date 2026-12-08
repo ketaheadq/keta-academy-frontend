@@ -1,5 +1,7 @@
 # Programlar: yapılanlar ve yapılacaklar
 
+> **Kaldırıldı (8 Aralık 2026).** Ücretli grup programları, Millî Eğitim izni sorusu nedeniyle ([2-hukuki-yapilacaklar.md](2-hukuki-yapilacaklar.md), bölüm 2) siteden kaldırıldı. `/programlar` adresleri `/ozel-ders`'e yönlenir. Bu klasör geçmiş kayıt olarak duruyor; aşağıdakiler kaldırılmadan önceki durumu anlatır.
+
 Bu klasör, KetaLearn'ün ücretli grup programları (tek ders, paket, kamp) için yapılan ilk parçayı ve bundan sonra yapılması gerekenleri anlatır. Terimler [GLOSSARY.md](../../GLOSSARY.md) ile aynıdır.
 
 | Belge                                                  | Ne zaman okunur                                                                       |

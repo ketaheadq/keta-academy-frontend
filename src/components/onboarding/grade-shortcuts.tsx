@@ -1,10 +1,9 @@
 "use client";
 
-import { ArrowRight, CalendarDays, ClipboardCheck, GraduationCap, Play } from "lucide-react";
+import { ArrowRight, ClipboardCheck, GraduationCap, Play } from "lucide-react";
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { hedefTitle } from "@/lib/onboarding";
-import { cn } from "@/lib/utils";
 import { useAuthStore } from "@/stores/auth-store";
 
 /** The student's saved grade and goal, read after hydration so server and client render alike. */
@@ -16,14 +15,10 @@ function useProfile() {
 	return { sinif: user.sinif, hedef: user.hedef ?? null };
 }
 
-/** A camp that takes ön kayıt, slimmed down for the grade shortcuts. */
-type SinifKampi = { ad: string; href: string; siniflar: number[]; tarih: string };
-
-/** Home, under the hero: shortcuts to the student's own grade, plus a camp open to it. */
-export function ForYourGrade({ kamplar = [] }: Readonly<{ kamplar?: SinifKampi[] }>) {
+/** Home, under the hero: shortcuts to the student's own grade. */
+export function ForYourGrade() {
 	const profile = useProfile();
 	if (!profile) return null;
-	const kamp = kamplar.find((k) => k.siniflar.includes(profile.sinif));
 	const exam =
 		profile.hedef === "lgs" || profile.hedef === "yks" ? hedefTitle(profile.hedef) : null;
 	return (
@@ -31,7 +26,7 @@ export function ForYourGrade({ kamplar = [] }: Readonly<{ kamplar?: SinifKampi[]
 			<h2 id="for-your-grade" className="font-display text-2xl font-extrabold tracking-[-0.02em]">
 				Senin için
 			</h2>
-			<div className={cn("mt-4 grid gap-3 sm:grid-cols-2", kamp && "lg:grid-cols-3")}>
+			<div className="mt-4 grid gap-3 sm:grid-cols-2">
 				<Link
 					href={`/kurslar?sinif=${profile.sinif}`}
 					className="bg-card hover:border-primary/60 group flex items-center gap-4 rounded-2xl border p-5 transition-colors"
@@ -66,24 +61,6 @@ export function ForYourGrade({ kamplar = [] }: Readonly<{ kamplar?: SinifKampi[]
 						aria-hidden="true"
 					/>
 				</Link>
-				{kamp && (
-					<Link
-						href={kamp.href}
-						className="bg-card hover:border-primary/60 group flex items-center gap-4 rounded-2xl border p-5 transition-colors sm:col-span-2 lg:col-span-1"
-					>
-						<span className="bg-secondary text-primary flex size-12 shrink-0 items-center justify-center rounded-xl">
-							<CalendarDays className="size-5" aria-hidden="true" />
-						</span>
-						<span className="flex min-w-0 grow flex-col">
-							<span className="font-semibold">{kamp.ad}</span>
-							<span className="text-muted-foreground text-sm">Kayıtlar açık · {kamp.tarih}</span>
-						</span>
-						<ArrowRight
-							className="text-muted-foreground size-5 shrink-0 transition-transform group-hover:translate-x-1"
-							aria-hidden="true"
-						/>
-					</Link>
-				)}
 			</div>
 		</section>
 	);

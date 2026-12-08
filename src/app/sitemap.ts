@@ -1,7 +1,6 @@
 import type { MetadataRoute } from "next";
 import { blogPath, lastModified } from "@/lib/blog";
 import { getDenemeler } from "@/lib/deneme";
-import { getProgramlar, programPath } from "@/lib/programlar";
 import {
 	getAllBlogs,
 	getPageCategories,
@@ -26,7 +25,6 @@ const STATIC_PAGES: {
 	{ path: "", changeFrequency: "daily", priority: 1 },
 	{ path: "/kurslar", changeFrequency: "daily", priority: 0.9 },
 	{ path: "/deneme-sinavlari", changeFrequency: "weekly", priority: 0.9 },
-	{ path: "/programlar", changeFrequency: "weekly", priority: 0.8 },
 	{ path: "/ozel-ders", changeFrequency: "weekly", priority: 0.8 },
 	{ path: "/sayfalar", changeFrequency: "weekly", priority: 0.7 },
 	{ path: "/sikca-sorulan-sorular", changeFrequency: "monthly", priority: 0.5 },
@@ -46,7 +44,7 @@ async function settled<T>(promise: Promise<T[]>): Promise<T[]> {
 }
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
-	const [courses, subjects, tutors, exams, pageCategories, programs, blogs] = await Promise.all([
+	const [courses, subjects, tutors, exams, pageCategories, blogs] = await Promise.all([
 		// A long revalidate keeps /sitemap.xml prerenderable; `revalidate: 0` would
 		// force it dynamic and make the build-time render throw DYNAMIC_SERVER_USAGE.
 		settled(getPublishedCourses(undefined, 3600)),
@@ -54,7 +52,6 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
 		settled(getTutoringProfiles()),
 		settled(getDenemeler()),
 		settled(getPageCategories()),
-		settled(getProgramlar()),
 		settled(getAllBlogs()),
 	]);
 
@@ -104,13 +101,6 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
 		})),
 	);
 
-	const programEntries: MetadataRoute.Sitemap = programs.map((program) => ({
-		url: `${baseUrl}${programPath(program)}`,
-		lastModified: program.updatedAt ? new Date(program.updatedAt) : now,
-		changeFrequency: "weekly",
-		priority: 0.7,
-	}));
-
 	// Blog posts live under their page: /sayfalar/[page]/[slug].
 	const blogEntries: MetadataRoute.Sitemap = blogs.map((blog) => ({
 		url: `${baseUrl}${blogPath(blog)}`,
@@ -125,7 +115,6 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
 		...courseEntries,
 		...subjectEntries,
 		...examEntries,
-		...programEntries,
 		...tutorEntries,
 		...pageEntries,
 		...blogEntries,

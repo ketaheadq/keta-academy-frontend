@@ -1,6 +1,8 @@
 # KetaLearn
 
-5–12. sınıf öğrencileri ve velileri için ücretsiz dersler ve denemeler ile ücretli grup programları sunan eğitim platformu.
+5–12. sınıf öğrencileri ve velileri için ücretsiz dersler, denemeler ve özel ders vitrini sunan eğitim platformu.
+
+> **Program**, **Kamp**, **Grup**, **Ön kayıt** ve **Kesin kayıt** terimleri, 8 Aralık 2026'da siteden kaldırılan ücretli grup programlarına aittir; geçmiş belgeler için tutuluyor.
 
 ## Language
 

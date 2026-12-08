@@ -19,11 +19,6 @@ export const pages: Ipages[] = [
 		id: "denemeler",
 	},
 	{
-		displayName: "Grup Dersleri",
-		href: "/programlar",
-		id: "programlar",
-	},
-	{
 		displayName: "Özel Ders",
 		href: "/ozel-ders",
 		id: "ozel-ders",

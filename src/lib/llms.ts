@@ -23,11 +23,6 @@ const SECTIONS: { title: string; path: string; note: string }[] = [
 		path: "/deneme-sinavlari",
 		note: "Ücretsiz çevrim içi denemeler; bitince net ve konu raporu",
 	},
-	{
-		title: "Grup dersleri",
-		path: "/programlar",
-		note: "Küçük gruplarla işlenen ücretli programlar, paketler ve kamplar",
-	},
 	{ title: "Özel ders", path: "/ozel-ders", note: "Birebir özel ders veren öğretmenler" },
 	{ title: "Tüm içerik sayfaları", path: "/sayfalar", note: "Yazılar, videolar ve taban puanları" },
 	{ title: "Sıkça sorulan sorular", path: "/sikca-sorulan-sorular", note: "Platform hakkında" },

@@ -1,7 +1,6 @@
 import {
 	ArrowRight,
 	ArrowUpRight,
-	CalendarDays,
 	ClipboardList,
 	type LucideIcon,
 	MessageCircle,
@@ -12,18 +11,9 @@ import Link from "next/link";
 import { DenemeCard } from "@/components/features/deneme/deneme-card";
 import { MeterBar } from "@/components/motion/meter-bar";
 import { Reveal, RevealGroup, RevealItem } from "@/components/motion/reveal";
-import { SectionHeader, sectionActionClass } from "@/components/shared/page-header";
+import { SectionHeader } from "@/components/shared/page-header";
 import { Button } from "@/components/ui/button";
 import type { DenemeSummary } from "@/lib/deneme";
-import {
-	formatTarih,
-	formatTL,
-	kampTarihMetni,
-	type Program,
-	programPath,
-	SINAV_ADI,
-	sinifEtiketi,
-} from "@/lib/programlar";
 
 /** What happens after a student opens a deneme; every step is something the runner really does. */
 const DENEME_ADIMLARI: { icon: LucideIcon; baslik: string; metin: string }[] = [
@@ -112,74 +102,6 @@ export function HomeDenemeler({ denemeler }: Readonly<{ denemeler: DenemeSummary
 					</RevealItem>
 				</RevealGroup>
 			</div>
-		</section>
-	);
-}
-
-/** Camps that take ön kayıt right now; the section disappears when there are none. */
-export function HomeKamplar({ kamplar }: Readonly<{ kamplar: Program[] }>) {
-	if (!kamplar.length) return null;
-	return (
-		<section aria-labelledby="home-kamplar" className="mt-20 sm:mt-28">
-			<Reveal>
-				<SectionHeader
-					id="home-kamplar"
-					eyebrow="Kamplar · Kayıtlar açık"
-					title="Kısa sürede yoğun tekrar."
-					description="Belirli tarihlerde başlayan, küçük gruplarla işlenen kamplar. Ön kayıt ücretsiz."
-					action={
-						<Link href="/programlar?tur=kamp" className={sectionActionClass}>
-							Tüm kamplar
-							{seeAllArrow}
-						</Link>
-					}
-				/>
-			</Reveal>
-			<RevealGroup className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-				{kamplar.slice(0, 3).map((kamp) => (
-					<RevealItem key={kamp.id}>
-						<Link
-							href={programPath(kamp)}
-							className="bg-card hover:border-primary/60 group flex h-full flex-col rounded-3xl border p-6 shadow-[var(--shadow-float)] transition-[border-color,transform] duration-300 hover:-translate-y-1"
-						>
-							<span className="flex flex-wrap items-center gap-2 text-xs font-semibold">
-								<span className="bg-secondary text-secondary-foreground rounded-full px-2.5 py-1">
-									{sinifEtiketi(kamp)} · {SINAV_ADI[kamp.sinav]}
-								</span>
-								{kamp.etiket && (
-									<span className="bg-primary text-primary-foreground rounded-full px-2.5 py-1">
-										{kamp.etiket}
-									</span>
-								)}
-							</span>
-							<span className="font-display mt-4 text-xl font-bold tracking-[-0.02em]">
-								{kamp.ad}
-							</span>
-							<span className="text-muted-foreground mt-2 flex items-center gap-2 text-sm">
-								<CalendarDays className="text-primary size-4 shrink-0" aria-hidden="true" />
-								{kampTarihMetni(kamp)}
-							</span>
-							{kamp.sonKayitTarihi && (
-								<span className="text-muted-foreground mt-1 text-sm">
-									Son kayıt: {formatTarih(kamp.sonKayitTarihi)}
-								</span>
-							)}
-							<span className="mt-auto flex items-end justify-between gap-3 pt-6">
-								<span className="font-display text-2xl font-extrabold tracking-[-0.03em]">
-									{formatTL(kamp.fiyat)}
-								</span>
-								<span className="text-primary inline-flex items-center gap-1.5 text-sm font-semibold">
-									Ön kayıt yap
-									<ArrowRight
-										className="size-4 transition-transform group-hover:translate-x-1"
-										aria-hidden="true"
-									/>
-								</span>
-							</span>
-						</Link>
-					</RevealItem>
-				))}
-			</RevealGroup>
 		</section>
 	);
 }

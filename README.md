@@ -13,7 +13,7 @@ An interactive education platform designed to help students succeed in universit
 | [GLOSSARY.md](GLOSSARY.md)                    | Domain terms (Program, Kamp, Ön kayıt, Veli, …)                                                     |
 | [docs/VERSIONS.md](docs/VERSIONS.md)          | Every direct dependency, its version and why it is here; the last update and how to run one         |
 | [docs/adr/](docs/adr/)                        | Architecture decisions                                                                              |
-| [docs/programlar/](docs/programlar/README.md) | Paid group programs: launch, legal, next phases                                                     |
+| [docs/programlar/](docs/programlar/README.md) | Paid group programs (removed 8 Dec 2026): history, legal notes                                      |
 
 ## 🎨 Design System
 

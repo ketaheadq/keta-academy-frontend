@@ -56,6 +56,13 @@ const nextConfig: NextConfig = {
 			},
 		];
 	},
+	redirects() {
+		return [
+			// Group programs (tek ders, paket, kamp) were taken off the site; old links go to private tutoring.
+			{ source: "/programlar", destination: "/ozel-ders", permanent: true },
+			{ source: "/programlar/:slug*", destination: "/ozel-ders", permanent: true },
+		];
+	},
 	rewrites() {
 		const api = process.env.STRAPI_INTERNAL_URL || process.env.NEXT_PUBLIC_STRAPI_URL;
 		return [

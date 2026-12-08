@@ -2,8 +2,9 @@
 
 What ketalearn.cloud does, for whom, and how each part behaves. This describes the system as
 built (December 2026). Terms follow [GLOSSARY.md](GLOSSARY.md); visual rules are in
-[DESIGN.md](DESIGN.md); decisions are recorded in [docs/adr/](docs/adr/); the paid programs
-have their own folder, [docs/programlar/](docs/programlar/).
+[DESIGN.md](DESIGN.md); decisions are recorded in [docs/adr/](docs/adr/). The paid group
+programs were taken off the site on 8 December 2026; their history is in
+[docs/programlar/](docs/programlar/).
 
 ## 1. Product
 
@@ -14,8 +15,6 @@ KetaLearn is an education platform for **5–12. sınıf** students in Turkey an
   and progress tracking.
 - **Free mock exams** (deneme sınavları) for LGS and lise, with an instant score (net) and a
   detailed PDF report unlocked with a phone number.
-- **Paid group programs** (Programlar): tek ders, paket and kamp, sold through an ön kayıt
-  that the team follows up by phone.
 - **Private tutoring** (Özel ders): tutor profiles with reviews and WhatsApp/phone contact.
 - **Content**: blog posts, videos and university admission scores (taban puanları) on CMS
   pages.
@@ -68,7 +67,7 @@ Mobile app (../expo) ──► same Strapi API
 ## 3. Navigation
 
 Main menu (`src/lib/navbar-page-links.ts`): **Dersler** `/kurslar`, **Denemeler**
-`/deneme-sinavlari`, **Grup Dersleri** `/programlar`, **Özel Ders** `/ozel-ders`. The navbar
+`/deneme-sinavlari`, **Özel Ders** `/ozel-ders`. The navbar
 also has site search, the theme toggle and the account section (sign in / my courses /
 sign out). Detail pages show a breadcrumb. The footer links the CMS pages and legal pages.
 
@@ -76,7 +75,7 @@ sign out). Detail pages show a breadcrumb. The footer links the CMS pages and le
 
 | Route                                      | Rendering                 | What it does                                                                                                                                                                                            |
 | ------------------------------------------ | ------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `/`                                        | static, 1 min             | Home: CMS slider, "continue where you left off", this term's exams, camps (only while one is open), courses by subject, parents' section                                                                |
+| `/`                                        | static, 1 min             | Home: CMS slider, "continue where you left off", this term's exams, courses by subject, parents' section                                                                                                |
 | `/kurslar`                                 | dynamic                   | Course catalog, filter by grade and subject; also the target of site search                                                                                                                             |
 | `/kurslar/[slug]`                          | dynamic                   | Course player: lesson list, YouTube lesson (`?video=`), quizzes, progress, "mini deneme" link when an exam covers the lesson's topic. Unknown course → redirect `/` with `error_message=courseNotFound` |
 | `/konular/[slug]`                          | dynamic                   | Subject page: courses and quizzes of one subject. There is no `/konular` index                                                                                                                          |
@@ -85,8 +84,7 @@ sign out). Detail pages show a breadcrumb. The footer links the CMS pages and le
 | `/deneme-sinavlari/[slug]`                 | dynamic                   | The exam runner (see §5.2)                                                                                                                                                                              |
 | `/rapor/[key]`                             | dynamic route handler     | Streams the PDF report from Strapi; small HTML page while it is being prepared or for an unknown key. `noindex`; `?onizleme=1` is not counted as an open                                                |
 | `/rapor/[key]/veli`                        | dynamic                   | Add a parent's number so the report also goes to them                                                                                                                                                   |
-| `/programlar`                              | static, 5 min             | Program list, filters by grade and type; the member's own grade preselected                                                                                                                             |
-| `/programlar/[slug]`                       | dynamic                   | Program detail: price, ders planı, camp dates, FAQ, ön kayıt form                                                                                                                                       |
+| `/programlar`, `/programlar/*`             | redirect (308)            | Group programs were removed; old links go to `/ozel-ders` (`next.config.ts`)                                                                                                                            |
 | `/ozel-ders`                               | dynamic                   | Tutor list with rating summaries                                                                                                                                                                        |
 | `/ozel-ders/[slug]`                        | dynamic                   | Tutor profile, reviews, contact buttons; signed-in users can write one review                                                                                                                           |
 | `/sayfalar`                                | static, 5 min             | Index of CMS pages                                                                                                                                                                                      |
@@ -138,18 +136,13 @@ roadmap before changing caching.
 6. A sample report (`public/ornek-deneme-raporu.pdf`) is shown on the result screen; regenerate
    it when the Strapi PDF template changes.
 
-### 5.3 Programs and ön kayıt
+### 5.3 Programs and ön kayıt (removed)
 
-Defined in [docs/programlar/](docs/programlar/README.md); summary:
-
-- Program types: **tek ders** and **paket** (monthly price), **kamp** (one-off price, start
-  date, last enrolment date, duration). Prices only come from Strapi.
-- **Ön kayıt** needs no account and no payment: student name and grade, parent name and phone,
-  optional note, consent statement (versioned, `ON_KAYIT_ONAY_SURUMU`). Strapi marks it
-  "Aranacak" and e-mails the teacher; the team calls the parent.
-- Duplicate protection and rate limits (same phone + program + student; max 3 per phone per
-  day) and the 365-day retention are enforced in Strapi.
-- A WhatsApp "Soru sor" button sits next to the main action.
+Paid group programs (tek ders, paket, kamp) and their ön kayıt form were taken off the site on
+8 December 2026 because of the Millî Eğitim permit question (see
+[docs/programlar/2-hukuki-yapilacaklar.md](docs/programlar/2-hukuki-yapilacaklar.md), bölüm 2).
+`/programlar` redirects to `/ozel-ders`. The earlier design is kept in
+[docs/programlar/](docs/programlar/README.md) and in git history.
 
 ### 5.4 Private tutoring
 
@@ -239,5 +232,5 @@ form data after the retention period.
 
 ## 10. Out of scope (for now)
 
-Online payment, live lessons, parent dashboard, capacity counters, automatic SMS/e-mail
-campaigns — see [docs/programlar/3-sonraki-asamalar.md](docs/programlar/3-sonraki-asamalar.md).
+Paid group programs, online payment, live lessons, parent dashboard, automatic SMS/e-mail
+campaigns.
