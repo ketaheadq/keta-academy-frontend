@@ -72,12 +72,31 @@ export async function getGrades(): Promise<StrapiGrade[]> {
 }
 
 /** Published courses with the given documentIds, in the same order as `documentIds`. */
+/**
+ * Courses for cards and lists: subject and grades, plus `course_lessons` as bare { id, order }
+ * links (cards only count them). The full links would be hundreds of rows per page.
+ */
+async function courseCards(options: Parameters<typeof findMany>[1]) {
+	const courses = await findMany("api::course.course", {
+		...options,
+		populate: { subject: true, grades: true },
+	});
+	if (!courses.length) return courses;
+	const sql = db();
+	const links = await sql`select cl.id, cl."order", cl.course_id from course_lessons cl
+		join lessons l on l.id = cl.lesson_id and l.published_at is not null
+		where cl.course_id in ${sql(courses.map((c) => c.id as number))} order by cl."order"`;
+	for (const course of courses) {
+		course.course_lessons = links
+			.filter((l) => l.course_id === course.id)
+			.map((l) => ({ id: l.id, order: l.order }));
+	}
+	return courses;
+}
+
 export async function getCoursesByDocumentIds(documentIds: string[]): Promise<StrapiCourse[]> {
 	if (!documentIds.length) return [];
-	const courses = await findMany("api::course.course", {
-		where: { documentId: documentIds },
-		populate: "*",
-	});
+	const courses = await courseCards({ where: { documentId: documentIds } });
 	const position = new Map(documentIds.map((id, index) => [id, index]));
 	return as(
 		courses.sort((a, b) => (position.get(a.documentId) ?? 0) - (position.get(b.documentId) ?? 0)),
@@ -88,15 +107,13 @@ export async function getPublishedCourses(
 	limit?: number,
 	_revalidate?: number,
 ): Promise<StrapiCourse[]> {
-	return as(await findMany("api::course.course", { populate: "*", orderBy: "title", limit }));
+	return as(await courseCards({ orderBy: "title", limit }));
 }
 
 export async function getCoursesBySubject(subjectSlug: string): Promise<StrapiCourse[]> {
 	const subject = await findOne("api::subject.subject", { where: { slug: subjectSlug } });
 	if (!subject) return [];
-	return as(
-		await findMany("api::course.course", { where: { subject: subject.id }, populate: "*" }),
-	);
+	return as(await courseCards({ where: { subject: subject.id } }));
 }
 
 export async function getSubjectBySlug(slug: string): Promise<StrapiSubject | undefined> {

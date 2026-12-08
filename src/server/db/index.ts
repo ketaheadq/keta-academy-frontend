@@ -17,6 +17,11 @@ function connect() {
 		// Supabase needs TLS; a local Docker Postgres does not.
 		ssl: /localhost|127\.0\.0\.1|@db[:/]/.test(url) ? false : "require",
 		transform: { undefined: null },
+		// KETA_DB_DEBUG=1 logs every query (counting round trips when tuning a page).
+		...(process.env.KETA_DB_DEBUG === "1" && {
+			debug: (_connection: number, query: string) =>
+				console.log(`[sql] ${query.replace(/\s+/g, " ").slice(0, 140)}`),
+		}),
 	});
 }
 

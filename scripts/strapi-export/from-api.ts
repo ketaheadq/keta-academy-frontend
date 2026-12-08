@@ -48,7 +48,10 @@ const TOKEN = env("STRAPI_API_TOKEN");
 const SORU_TOKEN = process.env.SORU_YAZARI_TOKEN ?? "";
 const SCHEMAS = env("STRAPI_SCHEMAS", "../keta-academy-strapi");
 const RESET = process.argv.includes("--reset");
+/** Supabase and other hosted databases need TLS; a local Docker Postgres does not. */
+const tls = (url: string) => (/localhost|127\.0\.0\.1/.test(url) ? false : ("require" as const));
 const dst = postgres(env("DATABASE_URL"), {
+	ssl: tls(env("DATABASE_URL")),
 	prepare: false,
 	max: 4,
 	onnotice: () => {},

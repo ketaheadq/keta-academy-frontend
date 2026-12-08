@@ -44,12 +44,20 @@ const args = new Set(process.argv.slice(2));
 const DRY = args.has("--dry-run");
 const RESET = args.has("--reset");
 
+/** Supabase and other hosted databases need TLS; a local Docker Postgres does not. */
+const tls = (url: string) => (/localhost|127\.0\.0\.1/.test(url) ? false : ("require" as const));
 const src = postgres(required("SOURCE_DATABASE_URL"), {
 	prepare: false,
 	max: 4,
+	ssl: tls(required("SOURCE_DATABASE_URL")),
 	onnotice: () => {},
 });
-const dst = postgres(required("DATABASE_URL"), { prepare: false, max: 4, onnotice: () => {} });
+const dst = postgres(required("DATABASE_URL"), {
+	prepare: false,
+	max: 4,
+	ssl: tls(required("DATABASE_URL")),
+	onnotice: () => {},
+});
 
 function required(name: string) {
 	const value = process.env[name];

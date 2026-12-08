@@ -162,67 +162,78 @@ function normalizePopulate(
 	return out;
 }
 
-/** Fills relation fields on already-loaded documents. */
+/**
+ * Fills relation fields on already-loaded documents. Fields load in parallel, and each costs
+ * one query per level (rows of a to-many relation come joined with their link), so a page's
+ * round trips to the database stay few even when the database is far away.
+ */
 async function populateDocs(type: ContentType, docs: Doc[], rows: Row[], options: FindOptions) {
 	const sql = db();
 	const wanted = normalizePopulate(type, options.populate);
 	const ids = rows.map((r) => r.id as number);
 	if (!ids.length) return;
-	for (const [name, nested] of Object.entries(wanted)) {
-		const field = type.fields.find((f) => f.name === name) as FieldDef;
-		const target = contentType(field.target as string);
-		const sub: FindOptions = {
-			...options,
-			populate: nested,
-			where: undefined,
-			orderBy: undefined,
-			limit: undefined,
-			offset: undefined,
-		};
-		const toMany = field.relation === "oneToMany" || field.relation === "manyToMany";
+	const published = (options.status ?? "published") === "published";
+	await Promise.all(
+		Object.entries(wanted).map(async ([name, nested]) => {
+			const field = type.fields.find((f) => f.name === name) as FieldDef;
+			const target = contentType(field.target as string);
+			const sub: FindOptions = {
+				...options,
+				populate: nested,
+				where: undefined,
+				orderBy: undefined,
+				limit: undefined,
+				offset: undefined,
+			};
+			const toMany = field.relation === "oneToMany" || field.relation === "manyToMany";
+			const onlyPublished =
+				published && target.draftAndPublish ? sql`and t.published_at is not null` : sql``;
 
-		if (field.storage === "column") {
-			const fk = [
-				...new Set(rows.map((r) => r[field.column as string]).filter((v) => v != null)),
-			] as number[];
-			const related = await findByIds(target, fk, sub);
-			rows.forEach((r, i) => {
-				docs[i][name] = related.get(r[field.column as string] as number) ?? null;
-			});
-			continue;
-		}
-
-		// Join table, either owned here or (inverse) by the other side.
-		let pairs: { source: number; target: number }[] = [];
-		if (field.storage === "join") {
-			pairs =
-				await sql`select source_id as source, target_id as target from ${sql(field.joinTable as string)}
-				where source_id in ${sql(ids)} order by position, target_id`;
-		} else {
-			const owner = target.fields.find((f) => f.name === field.mappedBy) as FieldDef;
-			if (owner.storage === "join") {
-				pairs =
-					await sql`select target_id as source, source_id as target from ${sql(owner.joinTable as string)}
-					where target_id in ${sql(ids)} order by source_id`;
-			} else {
-				const fkRows =
-					await sql`select id, ${sql(owner.column as string)} as fk from ${sql(target.table)}
-					where ${sql(owner.column as string)} in ${sql(ids)} order by id`;
-				pairs = fkRows.map((r) => ({ source: r.fk as number, target: r.id as number }));
+			if (field.storage === "column") {
+				const fk = [
+					...new Set(rows.map((r) => r[field.column as string]).filter((v) => v != null)),
+				] as number[];
+				const related = await findByIds(target, fk, sub);
+				rows.forEach((r, i) => {
+					docs[i][name] = related.get(r[field.column as string] as number) ?? null;
+				});
+				return;
 			}
-		}
-		const related = await findByIds(target, [...new Set(pairs.map((p) => p.target))], sub);
-		const grouped = new Map<number, Doc[]>();
-		for (const pair of pairs) {
-			const doc = related.get(pair.target);
-			if (!doc) continue;
-			grouped.set(pair.source, [...(grouped.get(pair.source) ?? []), doc]);
-		}
-		rows.forEach((r, i) => {
-			const list = grouped.get(r.id as number) ?? [];
-			docs[i][name] = toMany ? list : (list[0] ?? null);
-		});
-	}
+
+			// Target rows together with the id of the document each belongs to (`_source`).
+			let targetRows: Row[];
+			if (field.storage === "join") {
+				targetRows =
+					await sql`select t.*, j.source_id as _source from ${sql(field.joinTable as string)} j
+					join ${sql(target.table)} t on t.id = j.target_id
+					where j.source_id in ${sql(ids)} ${onlyPublished} order by j.position, j.target_id`;
+			} else {
+				const owner = target.fields.find((f) => f.name === field.mappedBy) as FieldDef;
+				targetRows =
+					owner.storage === "join"
+						? await sql`select t.*, j.target_id as _source from ${sql(owner.joinTable as string)} j
+							join ${sql(target.table)} t on t.id = j.source_id
+							where j.target_id in ${sql(ids)} ${onlyPublished} order by j.source_id`
+						: await sql`select t.*, t.${sql(owner.column as string)} as _source from ${sql(target.table)} t
+							where t.${sql(owner.column as string)} in ${sql(ids)} ${onlyPublished} order by t.id`;
+			}
+			// One document per target row id (a target can belong to several sources).
+			const unique = [...new Map(targetRows.map((r) => [r.id as number, r])).values()];
+			const targetDocs = unique.map((r) => toDoc(target, r, options.includePrivate ?? false));
+			await populateDocs(target, targetDocs, unique, sub);
+			const byId = new Map(targetDocs.map((d) => [d.id as number, d]));
+			const grouped = new Map<number, Doc[]>();
+			for (const r of targetRows) {
+				const doc = byId.get(r.id as number);
+				if (doc)
+					grouped.set(r._source as number, [...(grouped.get(r._source as number) ?? []), doc]);
+			}
+			rows.forEach((r, i) => {
+				const list = grouped.get(r.id as number) ?? [];
+				docs[i][name] = toMany ? list : (list[0] ?? null);
+			});
+		}),
+	);
 }
 
 async function findByIds(
