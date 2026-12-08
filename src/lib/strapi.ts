@@ -692,15 +692,14 @@ export function submitQuiz(
 }
 
 /**
- * The quiz's printable PDF (questions only, no answer key), members only. The server keeps a
- * stored copy and rebuilds it when the quiz changes, so this is usually instant.
+ * Downloads a members-only printable PDF (quiz or mock exam: questions only, no answer key).
+ * The server keeps a stored copy and rebuilds it when the content changes, so this is usually instant.
  */
-export async function downloadQuizPdf(documentId: string, fileName: string, token: string) {
-	const response = await fetch(
-		`${STRAPI_URL}/api/learning/quizzes/${encodeURIComponent(documentId)}/pdf`,
-		{ headers: { Authorization: `Bearer ${token}` } },
-	);
-	if (!response.ok) throw new Error(`Quiz PDF request failed: ${response.status}`);
+export async function downloadPrintablePdf(path: string, fileName: string, token: string) {
+	const response = await fetch(`${STRAPI_URL}/api/${path}`, {
+		headers: { Authorization: `Bearer ${token}` },
+	});
+	if (!response.ok) throw new Error(`PDF request failed: ${response.status}`);
 	const url = URL.createObjectURL(await response.blob());
 	const link = document.createElement("a");
 	link.href = url;
@@ -709,6 +708,14 @@ export async function downloadQuizPdf(documentId: string, fileName: string, toke
 	link.click();
 	link.remove();
 	setTimeout(() => URL.revokeObjectURL(url), 10_000);
+}
+
+export function downloadQuizPdf(documentId: string, fileName: string, token: string) {
+	return downloadPrintablePdf(
+		`learning/quizzes/${encodeURIComponent(documentId)}/pdf`,
+		fileName,
+		token,
+	);
 }
 
 export async function getAdmissionScoreBySlug(slug: string): Promise<StrapiAdmissionScore | null> {

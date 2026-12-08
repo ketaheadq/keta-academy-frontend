@@ -5,6 +5,7 @@ import {
 	ChevronLeft,
 	ChevronRight,
 	Clock,
+	FileDown,
 	FileQuestion,
 	FileText,
 	Users,
@@ -12,6 +13,7 @@ import {
 import { AnimatePresence, m } from "motion/react";
 import Image from "next/image";
 import Link from "next/link";
+import { usePathname, useRouter } from "next/navigation";
 import { useCallback, useEffect, useRef, useState } from "react";
 import RichTextRenderer from "@/components/shared/content/rich-text-renderer";
 import { Button } from "@/components/ui/button";
@@ -27,6 +29,7 @@ import {
 import { getSessionId, getTrafficSource, trackDeneme } from "@/lib/deneme-tracking";
 import { DURATION, EASE_OUT, slideQuestion } from "@/lib/motion";
 import { saveReport } from "@/lib/saved-reports";
+import { downloadPrintablePdf } from "@/lib/strapi";
 import { cn } from "@/lib/utils";
 import { useJWT } from "@/stores/auth-store";
 import { RaporHazir } from "./rapor-hazir";
@@ -380,13 +383,16 @@ function Intro({ deneme, onStart }: Readonly<{ deneme: DenemeDetail; onStart: ()
 							</ul>
 						</div>
 					)}
-					<Button
-						size="lg"
-						onClick={onStart}
-						className="mt-6 w-full transition-transform hover:scale-[1.01] active:scale-[0.98] sm:w-auto"
-					>
-						Kayıt gerekmez, hemen başla
-					</Button>
+					<div className="mt-6 flex flex-col gap-3 sm:flex-row sm:items-center">
+						<Button
+							size="lg"
+							onClick={onStart}
+							className="w-full transition-transform hover:scale-[1.01] active:scale-[0.98] sm:w-auto"
+						>
+							Kayıt gerekmez, hemen başla
+						</Button>
+						<PdfDownloadButton deneme={deneme} />
+					</div>
 					<p className="text-muted-foreground mt-2 text-sm">
 						Süre başla dediğinde başlar. Bitirince netin hemen görünür.
 					</p>
@@ -394,6 +400,58 @@ function Intro({ deneme, onStart }: Readonly<{ deneme: DenemeDetail; onStart: ()
 				<SampleReport />
 			</m.div>
 		</>
+	);
+}
+
+/**
+ * Printable copy of the exam (questions only, no answer key), for members: signed-out
+ * visitors are sent to sign in first, so the file is always taken from the site.
+ */
+function PdfDownloadButton({ deneme }: Readonly<{ deneme: DenemeDetail }>) {
+	const jwt = useJWT();
+	const router = useRouter();
+	const pathname = usePathname();
+	const [state, setState] = useState<"idle" | "loading" | "error">("idle");
+
+	const download = async () => {
+		if (!jwt) {
+			router.push(`/giris?redirect=${encodeURIComponent(pathname)}`);
+			return;
+		}
+		setState("loading");
+		try {
+			await downloadPrintablePdf(
+				`denemeler/${encodeURIComponent(deneme.slug)}/pdf`,
+				`ketalearn-${deneme.slug}.pdf`,
+				jwt,
+			);
+			trackDeneme("pdf_indir", deneme.baslik);
+			setState("idle");
+		} catch (error) {
+			console.error("Deneme PDF could not be downloaded", error);
+			setState("error");
+			setTimeout(() => setState("idle"), 3000);
+		}
+	};
+
+	return (
+		<Button
+			size="lg"
+			variant="outline"
+			onClick={download}
+			disabled={state === "loading"}
+			className="w-full sm:w-auto"
+			title="Soruları yazdırmak için PDF olarak indir (cevap anahtarı yok)"
+		>
+			<FileDown className="h-4 w-4" />
+			{state === "loading"
+				? "PDF hazırlanıyor..."
+				: state === "error"
+					? "PDF indirilemedi"
+					: jwt
+						? "PDF olarak indir"
+						: "Giriş yap, PDF indir"}
+		</Button>
 	);
 }
 
