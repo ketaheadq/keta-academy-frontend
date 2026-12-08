@@ -1,5 +1,4 @@
 import type { BlocksContent } from "@strapi/blocks-react-renderer";
-import { unstable_rethrow } from "next/navigation";
 
 export interface StrapiImage {
 	id: number;
@@ -24,19 +23,6 @@ export interface StrapiImage {
 	createdAt: string;
 	updatedAt: string;
 	publishedAt: string;
-}
-
-interface StrapiSettings {
-	id: number;
-	documentId: string;
-	createdAt: string;
-	updatedAt: string;
-	publishedAt: string;
-	siteName: string;
-	defaultSEODescription: string | null;
-	analyticsID: string | null;
-	logo: StrapiImage;
-	favicon: StrapiImage;
 }
 
 export interface StrapiPageCategory {
@@ -252,11 +238,6 @@ export interface StrapiGrade {
 	order: number;
 }
 
-interface StrapiResponse<T> {
-	data: T;
-	meta: unknown;
-}
-
 // Strapi Block Content Type (for rich text fields)
 export type StrapiBlock = BlocksContent[number];
 
@@ -320,298 +301,30 @@ export interface StrapiQuiz {
 	grades?: StrapiGrade[];
 }
 
-// Privacy Policy and Terms of Service Types
-interface StrapiPrivacyPolicy {
-	id: number;
-	documentId: string;
-	text: StrapiBlock[];
-	createdAt: string;
-	updatedAt: string;
-	publishedAt: string;
-}
-
-interface StrapiTermsOfService {
-	id: number;
-	documentId: string;
-	text: StrapiBlock[];
-	createdAt: string;
-	updatedAt: string;
-	publishedAt: string;
-}
-
-// Collection Response Type for paginated results
-interface StrapiCollectionResponse<T> {
-	data: T[];
-	meta: {
-		pagination: {
-			page: number;
-			pageSize: number;
-			pageCount: number;
-			total: number;
-		};
-	};
-}
-
-const STRAPI_URL =
-	(typeof window === "undefined" ? process.env.STRAPI_INTERNAL_URL : undefined) ||
-	process.env.NEXT_PUBLIC_STRAPI_URL;
-
-async function fetchStrapiDataUsingToken<T>(endpoint: string, token: string): Promise<T> {
-	try {
-		const response = await fetch(`${STRAPI_URL}/api/${endpoint}`, {
-			headers: {
-				Authorization: `Bearer ${token}`,
-				"Content-Type": "application/json",
-			},
-		});
-
-		if (!response.ok) {
-			throw new Error(`Failed to fetch data: ${response.statusText}`);
-		}
-
-		return await response.json();
-	} catch (error) {
-		console.error("Error fetching Strapi data:", error);
-		throw error;
-	}
-}
-/** Longest wait for one Strapi request; without it a request to a restarting Strapi can hang the page. */
-const STRAPI_TIMEOUT_MS = 8_000;
 /**
- * Waits before each retry. A Strapi restart (deploy) refuses or 502s requests for ~20 s; retrying
- * for about that long lets a page that renders during a deploy load instead of failing.
+ * API calls the browser makes. They go to this site's own route handlers (`src/app/api`),
+ * which replaced Strapi; server components read content through `lib/content.ts` instead.
  */
-const STRAPI_RETRY_DELAYS_MS = [1_000, 3_000, 6_000, 10_000];
-/**
- * `next build` pre-renders pages, often with no Strapi reachable (e.g. inside `docker build`).
- * There a failed request must fail at once: retrying would push pages past the 60 s build limit.
- */
-const IS_BUILD = process.env.NEXT_PHASE === "phase-production-build";
-/** Statuses that mean "Strapi is down or restarting", worth another try. */
-const RETRYABLE_STATUS = new Set([502, 503, 504]);
+const API = "/api";
 
-const sleep = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
-
-/**
- * GET with a timeout, retrying network errors and 502/503/504. Other responses are returned as is.
- * A request that keeps failing throws, so Next.js shows the error page and caches nothing.
- */
-async function fetchWithRetry(url: string, init: RequestInit & { next?: { revalidate?: number } }) {
-	let lastError: unknown;
-	const retries = IS_BUILD ? 0 : STRAPI_RETRY_DELAYS_MS.length;
-	for (let attempt = 0; attempt <= retries; attempt++) {
-		if (attempt > 0) await sleep(STRAPI_RETRY_DELAYS_MS[attempt - 1]);
-		try {
-			const response = await fetch(url, {
-				...init,
-				signal: AbortSignal.timeout(STRAPI_TIMEOUT_MS),
-			});
-			if (!RETRYABLE_STATUS.has(response.status)) return response;
-			lastError = new Error(`Strapi ${response.status} ${response.statusText}`);
-		} catch (error) {
-			lastError = error;
-		}
-	}
-	throw lastError;
-}
-
-export async function fetchStrapiData<T>(
-	endpoint: string,
-	{ revalidate = 300, allowForbidden = true, quiet = false } = {},
-): Promise<T> {
-	try {
-		const fullUrl = `${STRAPI_URL}/api/${endpoint}`;
-
-		const response = await fetchWithRetry(fullUrl, {
-			headers: {
-				"Content-Type": "application/json",
-			},
-			next: { revalidate },
-		});
-
-		if (response.status === 403 && allowForbidden) {
-			console.warn(
-				`⚠️ Permission denied for endpoint: ${endpoint}. Please check Strapi permissions.`,
-			);
-			// Return empty data structure for 403 errors
-			return { data: [] } as T;
-		}
-
-		if (!response.ok) {
-			if (!quiet) {
-				console.error(`❌ Strapi API error: ${response.status} ${response.statusText}`);
-				console.error(`Endpoint: ${endpoint}`);
-			}
-			throw new Error(`Failed to fetch data: ${response.statusText}`);
-		}
-
-		return await response.json();
-	} catch (error) {
-		// Next.js signals a dynamic (revalidate: 0) fetch during prerendering by throwing; that is not a failure.
-		unstable_rethrow(error);
-		if (!quiet) console.error("Error fetching Strapi data:", error);
-		throw error;
-	}
-}
-
-export async function getSettings(): Promise<StrapiSettings> {
-	// Every caller already falls back to defaults, so a missing Setting entry is
-	// reported once by the caller instead of dumping a stack trace per request.
-	const response = await fetchStrapiData<StrapiResponse<StrapiSettings>>("setting?populate=*", {
-		quiet: true,
-	});
-	if (!response.data?.siteName) {
-		throw new Error("Site settings have not been published or are unavailable");
-	}
-	return response.data;
-}
-
-export async function getPageCategories() {
-	const response = await fetchStrapiData<StrapiResponse<StrapiPageCategory[]>>(
-		"page-categories?populate=*",
-	);
-	return response.data;
-}
-
-/**
- * The page, or null when there is no such page. A failed request throws instead of returning
- * null: answering 404 for it would be cached and drop the page from Google's index, while a
- * thrown error keeps serving the last good copy.
- */
-export async function getPageBySlug(slug: string): Promise<StrapiPage | null> {
-	const response = await fetchStrapiData<StrapiResponse<StrapiPage[]>>(
-		`pages?filters[slug][$eq]=${encodeURIComponent(slug)}&populate=*`,
-	);
-	return response.data.length > 0 ? response.data[0] : null;
-}
-
-// `populate=*` only goes one level deep, so the SEO image would be missing.
-const COURSE_POPULATE = ["thumbnail", "image", "icon", "subject", "grades", "course_lessons"]
-	.map((field) => `populate[${field}]=true`)
-	.concat("populate[SEO][populate]=metaImage")
-	.join("&");
-
-export async function getCourse(slug: string) {
-	const response = await fetchStrapiData<StrapiResponse<StrapiCourse[]>>(
-		`courses?${COURSE_POPULATE}&filters[slug][$eq]=${encodeURIComponent(slug)}`,
-	);
-	return response.data[0];
-}
-
-async function fetchAllStrapiPages<T>(
-	fetchPage: (page: number) => Promise<StrapiCollectionResponse<T>>,
-): Promise<T[]> {
-	// pageCount comes from the first response; later pages can then load concurrently.
-	const firstPage = await fetchPage(1);
-	const pageCount = firstPage.meta?.pagination?.pageCount ?? 1;
-	const remainingPages = await Promise.all(
-		Array.from({ length: pageCount - 1 }, (_, index) => fetchPage(index + 2)),
-	);
-	return [firstPage, ...remainingPages].flatMap((response) => response.data);
-}
-
-export async function getLessonsByCourseId(courseId: number) {
-	// Strapi returns 25 rows per page by default (100 is the max page size).
-	const courseLessons = await fetchAllStrapiPages((page) =>
-		fetchStrapiData<StrapiCollectionResponse<StrapiCourseLesson>>(
-			`course-lessons?populate[lesson][populate][quiz][populate][questions][populate][options]=true&populate[lesson][populate][attachments]=true&populate[lesson][populate][SEO][populate]=metaImage&filters[course][id][$eq]=${courseId}&sort=order:asc&pagination[page]=${page}&pagination[pageSize]=100`,
-		),
-	);
-	// Unpublished (or deleted) lessons come back as `lesson: null`; skip those links.
-	return courseLessons.filter((link) => link.lesson).sort((a, b) => a.order - b.order);
-}
-
-export async function getAllCourseLessons(token: string) {
-	const lessons = await fetchAllStrapiPages((page) =>
-		fetchStrapiDataUsingToken<StrapiCollectionResponse<StrapiCourseLesson>>(
-			`course-lessons?populate=*&sort=id:asc&pagination[page]=${page}&pagination[pageSize]=50`,
-			token,
-		),
-	);
-	return lessons.filter((link) => link.course && link.lesson).sort((a, b) => a.order - b.order);
-}
-
-export async function getSubjects() {
-	const response = await fetchStrapiData<StrapiResponse<StrapiSubject[]>>(
-		"subjects?populate[icon]=true&populate[SEO][populate]=metaImage",
-	);
-	return response.data;
-}
-
-export async function getGrades() {
-	const response = await fetchStrapiData<StrapiResponse<StrapiGrade[]>>("grades");
-	return response.data;
-}
-
-/** Published courses with the given documentIds, in the same order as `documentIds`. */
+/** Courses with the given documentIds, in that order (for client components). */
 export async function getCoursesByDocumentIds(documentIds: string[]): Promise<StrapiCourse[]> {
 	if (!documentIds.length) return [];
-	// Chunk to keep the query string short and within the 100-row page size.
-	const responses = await Promise.all(
-		Array.from({ length: Math.ceil(documentIds.length / 50) }, (_, index) => {
-			const offset = index * 50;
-			const filters = documentIds
-				.slice(offset, offset + 50)
-				.map(
-					(id, filterIndex) => `filters[documentId][$in][${filterIndex}]=${encodeURIComponent(id)}`,
-				)
-				.join("&");
-			return fetchStrapiData<StrapiResponse<StrapiCourse[]>>(
-				`courses?${filters}&populate=*&pagination[pageSize]=100`,
-				{ revalidate: 0 },
-			);
-		}),
+	const response = await fetch(
+		`${API}/courses?ids=${documentIds.map(encodeURIComponent).join(",")}`,
+		{
+			cache: "no-store",
+		},
 	);
-	const courses = responses.flatMap((response) => response.data);
-	const position = new Map(documentIds.map((id, index) => [id, index]));
-	return courses.sort(
-		(a, b) => (position.get(a.documentId) ?? 0) - (position.get(b.documentId) ?? 0),
-	);
+	if (!response.ok) throw new Error(`Courses request failed: ${response.status}`);
+	return (await response.json()).data;
 }
 
-/**
- * The course list is the same for every visitor, so it is cached for a minute: pages that
- * show it can be served from cache instead of waiting on Strapi for each request, and a
- * newly published course still appears within a minute.
- */
-export async function getPublishedCourses(
-	limit?: number,
-	revalidate = 60,
-): Promise<StrapiCourse[]> {
-	const fetchCourses = (page: number) =>
-		fetchStrapiData<StrapiCollectionResponse<StrapiCourse>>(
-			`courses?status=published&populate=*&sort=title:asc&pagination[page]=${page}&pagination[pageSize]=${limit ?? 50}`,
-			{ revalidate, allowForbidden: false },
-		);
-	if (limit) {
-		const response = await fetchCourses(1);
-		return response.data;
-	}
-	return fetchAllStrapiPages(fetchCourses);
-}
-
-export async function getCoursesBySubject(subjectSlug: string) {
-	const response = await fetchStrapiData<StrapiResponse<StrapiCourse[]>>(
-		`courses?filters[subject][slug][$eq]=${encodeURIComponent(subjectSlug)}&populate=*`,
-	);
-	return response.data;
-}
-
-export async function getSubjectBySlug(slug: string) {
-	const subjects = await getSubjects();
-	return subjects.find((subject: StrapiSubject) => subject.slug === slug);
-}
-
-// Privacy Policy and Terms API functions
-export async function getPrivacyPolicy(): Promise<StrapiPrivacyPolicy> {
-	const response = await fetchStrapiData<StrapiResponse<StrapiPrivacyPolicy>>("privacy-policy");
-	return response.data;
-}
-
-export async function getTermsAndCondition(): Promise<StrapiTermsOfService> {
-	const response =
-		await fetchStrapiData<StrapiResponse<StrapiTermsOfService>>("term-and-condition");
-	return response.data;
+/** Every course-lesson link with its course and lesson (progress overview). */
+export async function getAllCourseLessons(_token?: string): Promise<StrapiCourseLesson[]> {
+	const response = await fetch(`${API}/course-lessons`, { cache: "no-store" });
+	if (!response.ok) throw new Error(`Course lessons request failed: ${response.status}`);
+	return (await response.json()).data;
 }
 
 type CourseStatus = "not_started" | "in_progress" | "completed";
@@ -639,7 +352,7 @@ export interface QuizResult {
 }
 
 async function learningRequest<T>(path: string, token: string, options?: RequestInit): Promise<T> {
-	const response = await fetch(`${STRAPI_URL}/api/learning/${path}`, {
+	const response = await fetch(`${API}/learning/${path}`, {
 		...options,
 		headers: { Authorization: `Bearer ${token}`, "Content-Type": "application/json" },
 	});
@@ -696,7 +409,7 @@ export function submitQuiz(
  * The server keeps a stored copy and rebuilds it when the content changes, so this is usually instant.
  */
 export async function downloadPrintablePdf(path: string, fileName: string, token: string) {
-	const response = await fetch(`${STRAPI_URL}/api/${path}`, {
+	const response = await fetch(`${API}/${path}`, {
 		headers: { Authorization: `Bearer ${token}` },
 	});
 	if (!response.ok) throw new Error(`PDF request failed: ${response.status}`);
@@ -716,144 +429,6 @@ export function downloadQuizPdf(documentId: string, fileName: string, token: str
 		fileName,
 		token,
 	);
-}
-
-export async function getAdmissionScoreBySlug(slug: string): Promise<StrapiAdmissionScore | null> {
-	try {
-		const response = await fetchStrapiData<StrapiResponse<StrapiAdmissionScore[]>>(
-			`admission-scores?filters[slug][$eq]=${encodeURIComponent(slug)}&populate[university][populate]=*&populate[department][populate]=*&populate[page][populate]=*&populate[related_datas][populate]=*&populate[SEO][populate]=*&fields[0]=id&fields[1]=documentId&fields[2]=title&fields[3]=slug&fields[4]=content&fields[5]=isPopular&fields[6]=createdAt&fields[7]=updatedAt&fields[8]=publishedAt`,
-		);
-		return response.data.length > 0 ? response.data[0] : null;
-	} catch (error) {
-		console.error("Error fetching admission score by slug - check Strapi permissions:", error);
-		return null;
-	}
-}
-
-export async function getAdmissionScoresByPage(pageSlug: string): Promise<StrapiAdmissionScore[]> {
-	try {
-		const response = await fetchStrapiData<StrapiResponse<StrapiAdmissionScore[]>>(
-			`admission-scores?filters[page][slug][$eq]=${encodeURIComponent(pageSlug)}&populate[university][populate]=*&populate[department][populate]=*&fields[0]=id&fields[1]=documentId&fields[2]=title&fields[3]=slug&fields[5]=isPopular&fields[6]=createdAt&fields[7]=updatedAt&fields[8]=publishedAt&pagination[pageSize]=100`,
-		);
-		return response.data;
-	} catch (error) {
-		console.error(
-			"Error fetching admission scores by page - check Strapi permissions for admission-scores collection:",
-			error,
-		);
-		return [];
-	}
-}
-
-export async function getAdmissionScoreTableDataBySlug(slug: string): Promise<string | null> {
-	try {
-		const fullUrl = `${STRAPI_URL}/api/admission-scores?filters[slug][$eq]=${encodeURIComponent(slug)}&fields[0]=tableData`;
-
-		const response = await fetch(fullUrl, {
-			headers: {
-				"Content-Type": "application/json",
-			},
-			next: { revalidate: 3600 }, // Cache for 1 hour
-		});
-
-		if (response.status === 403) {
-			console.warn(
-				`⚠️ Permission denied for table data endpoint: ${slug}. Please check Strapi permissions.`,
-			);
-			return null;
-		}
-
-		if (!response.ok) {
-			console.error(`❌ Strapi API error: ${response.status} ${response.statusText}`);
-			throw new Error(`Failed to fetch table data: ${response.statusText}`);
-		}
-
-		const data = await response.json();
-		return data.data && data.data.length > 0 ? data.data[0].tableData : null;
-	} catch (error) {
-		console.error(
-			"Error fetching admission score table data by slug - check Strapi permissions:",
-			error,
-		);
-		return null;
-	}
-}
-
-// Video API functions
-export async function getVideoBySlug(slug: string): Promise<StrapiVideo | null> {
-	try {
-		const response = await fetchStrapiData<StrapiResponse<StrapiVideo[]>>(
-			`videos?filters[slug][$eq]=${encodeURIComponent(slug)}&populate=*`,
-		);
-		return response.data.length > 0 ? response.data[0] : null;
-	} catch (error) {
-		console.error("Error fetching video by slug - check Strapi permissions:", error);
-		return null;
-	}
-}
-
-export async function getVideosByPage(pageSlug: string): Promise<StrapiVideo[]> {
-	try {
-		const response = await fetchStrapiData<StrapiResponse<StrapiVideo[]>>(
-			`videos?filters[page][slug][$eq]=${encodeURIComponent(pageSlug)}&populate=*&pagination[pageSize]=100`,
-		);
-		return response.data;
-	} catch (error) {
-		console.error(
-			"Error fetching videos by page - check Strapi permissions for videos collection:",
-			error,
-		);
-		return [];
-	}
-}
-
-// Blog API functions
-
-// `populate=*` stops one level down: no SEO image, and related posts without their covers.
-const BLOG_POPULATE = ["image", "page"]
-	.map((field) => `populate[${field}]=true`)
-	.concat("populate[SEO][populate]=metaImage")
-	.join("&");
-const BLOG_DETAIL_POPULATE = `${BLOG_POPULATE}&populate[related_datas][populate][image]=true`;
-
-/**
- * Every published post that belongs to a page, newest first: for the sitemap, the feed and
- * /llms.txt. A post without a page has no URL, so it is left out.
- */
-export async function getAllBlogs(): Promise<StrapiBlog[]> {
-	const blogs = await fetchAllStrapiPages((page) =>
-		fetchStrapiData<StrapiCollectionResponse<StrapiBlog>>(
-			`blogs?${BLOG_POPULATE}&sort=publishedAt:desc&pagination[page]=${page}&pagination[pageSize]=100`,
-		),
-	);
-	return blogs.filter((blog) => blog.page?.slug && blog.page.pageType === "Bloglar");
-}
-
-export async function getBlogBySlug(slug: string): Promise<StrapiBlog | null> {
-	try {
-		const response = await fetchStrapiData<StrapiResponse<StrapiBlog[]>>(
-			`blogs?filters[slug][$eq]=${encodeURIComponent(slug)}&${BLOG_DETAIL_POPULATE}`,
-		);
-		return response.data.length > 0 ? response.data[0] : null;
-	} catch (error) {
-		console.error("Error fetching blog by slug - check Strapi permissions:", error);
-		return null;
-	}
-}
-
-export async function getBlogsByPage(pageSlug: string): Promise<StrapiBlog[]> {
-	try {
-		const response = await fetchStrapiData<StrapiResponse<StrapiBlog[]>>(
-			`blogs?filters[page][slug][$eq]=${encodeURIComponent(pageSlug)}&populate=*&pagination[pageSize]=100`,
-		);
-		return response.data;
-	} catch (error) {
-		console.error(
-			"Error fetching blogs by page - check Strapi permissions for blogs collection:",
-			error,
-		);
-		return [];
-	}
 }
 
 // Tutoring Profile Types
@@ -881,38 +456,9 @@ export interface StrapiTutoringProfile {
 	SEO?: StrapiSEO | null;
 }
 
-// Tutoring Profile API functions
-const TUTOR_POPULATE =
-	"populate[subjects]=true&populate[profilePicture]=true&populate[SEO][populate]=metaImage";
-
-export async function getTutoringProfiles(): Promise<StrapiTutoringProfile[]> {
-	try {
-		const response = await fetchStrapiData<StrapiResponse<StrapiTutoringProfile[]>>(
-			`tutoring-profiles?${TUTOR_POPULATE}&pagination[pageSize]=100`,
-		);
-		return response.data;
-	} catch (error) {
-		console.error("Error fetching tutoring profiles - check Strapi permissions:", error);
-		return [];
-	}
-}
-
 /** URL segment for a tutor's page: the slug, or the documentId when no slug is set. */
 export function tutorPath(tutor: Pick<StrapiTutoringProfile, "slug" | "documentId">) {
 	return `/ozel-ders/${encodeURIComponent(tutor.slug || tutor.documentId)}`;
-}
-
-/** Finds a tutor by slug, falling back to documentId (for tutors without a slug). */
-export async function getTutoringProfile(slugOrId: string): Promise<StrapiTutoringProfile | null> {
-	const value = encodeURIComponent(slugOrId);
-	const fetchProfile = (field: "slug" | "documentId") =>
-		fetchStrapiData<StrapiResponse<StrapiTutoringProfile[]>>(
-			`tutoring-profiles?filters[${field}][$eq]=${value}&${TUTOR_POPULATE}`,
-		);
-	const slugMatch = await fetchProfile("slug");
-	if (slugMatch.data?.length) return slugMatch.data[0];
-	const documentIdMatch = await fetchProfile("documentId");
-	return documentIdMatch.data?.[0] ?? null;
 }
 
 // Tutor reviews
@@ -927,24 +473,8 @@ type MyTutorReview = { rating: number; comment: string };
 
 export const EMPTY_RATING: TutorRatingSummary = { count: 0, average: 0, satisfaction: null };
 
-/** Rating summary of every tutor, keyed by tutor documentId. */
-export async function getTutorRatingSummaries(): Promise<Record<string, TutorRatingSummary>> {
-	try {
-		const response = await fetchStrapiData<{
-			data: (TutorRatingSummary & { tutorDocumentId: string })[];
-		}>("tutor-reviews/summary", { revalidate: 0 }); // fresh, so a new review shows up right away
-		return Object.fromEntries(
-			(response.data ?? []).map(({ tutorDocumentId, ...summary }) => [tutorDocumentId, summary]),
-		);
-	} catch (error) {
-		unstable_rethrow(error);
-		console.error("Error fetching tutor rating summaries:", error);
-		return {};
-	}
-}
-
 async function reviewRequest<T>(path: string, options: RequestInit = {}, token?: string) {
-	const response = await fetch(`${STRAPI_URL}/api/tutor-reviews/${path}`, {
+	const response = await fetch(`${API}/tutor-reviews/${path}`, {
 		cache: "no-store",
 		...options,
 		headers: {
@@ -993,16 +523,4 @@ export interface StrapiContactPage {
 	phone: string;
 	email: string;
 	address: string;
-}
-
-// Contact Page API functions
-export async function getContactPage(): Promise<StrapiContactPage> {
-	try {
-		const response =
-			await fetchStrapiData<StrapiResponse<StrapiContactPage>>("contact-page?populate=*");
-		return response.data;
-	} catch (error) {
-		console.error("Error fetching contact page - check Strapi permissions:", error);
-		throw error;
-	}
 }

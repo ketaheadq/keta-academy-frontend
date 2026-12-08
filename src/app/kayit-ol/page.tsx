@@ -99,7 +99,7 @@ export default function SignUpPage() {
 				hedef,
 			};
 			const register = (extra: object) =>
-				fetch(`${process.env.NEXT_PUBLIC_STRAPI_URL ?? ""}/api/auth/local/register`, {
+				fetch("/api/auth/local/register", {
 					method: "POST",
 					headers: { "Content-Type": "application/json" },
 					body: JSON.stringify({ ...fields, ...extra }),

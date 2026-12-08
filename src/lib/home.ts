@@ -1,5 +1,5 @@
 import type { Slide } from "@/components/features/home/home-slider";
-import { fetchStrapiData } from "@/lib/strapi";
+import { findMany } from "@/server/content/repo";
 
 type StrapiSlide = {
 	id: number;
@@ -13,7 +13,6 @@ type StrapiSlide = {
 function resolveSlideImageUrl(image: StrapiSlide["gorsel"]): string | null {
 	const url = image?.url;
 	if (!url) return null;
-	if (url.startsWith("/")) return `${process.env.NEXT_PUBLIC_STRAPI_URL ?? ""}${url}`;
 	return url;
 }
 
@@ -44,11 +43,12 @@ const DEFAULT_SLIDES: Slide[] = [
 
 export async function getHomeSlides(): Promise<Slide[]> {
 	try {
-		const response = await fetchStrapiData<{ data: StrapiSlide[] }>(
-			"anasayfa-slaytlari?filters[aktif][$eq]=true&sort[0]=sira:asc&populate[gorsel][fields][0]=url&pagination[pageSize]=10",
-			{ revalidate: 300 },
-		);
-		const slides = (response.data ?? []).map((s) => ({
+		const rows = (await findMany("api::anasayfa-slayti.anasayfa-slayti", {
+			where: { aktif: true },
+			orderBy: "sira",
+			limit: 10,
+		})) as StrapiSlide[];
+		const slides = rows.map((s) => ({
 			id: s.id,
 			baslik: s.baslik,
 			altMetin: s.altMetin,

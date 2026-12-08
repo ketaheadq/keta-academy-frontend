@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { DenemeList } from "@/components/features/deneme/deneme-list";
 import { BreadcrumbNav } from "@/components/layout/breadcrum-nav";
 import { PageHeader } from "@/components/shared/page-header";
-import { getDenemeler } from "@/lib/deneme";
+import { getDenemeler } from "@/lib/deneme-server";
 
 const PAGE_URL = `${process.env.NEXT_PUBLIC_FRONTEND_URL || "https://ketalearn.cloud"}/deneme-sinavlari`;
 

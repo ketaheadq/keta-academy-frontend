@@ -1,11 +1,9 @@
 import type { StrapiBlock } from "@/lib/strapi";
-import { fetchStrapiData } from "@/lib/strapi";
 
 /** Free mock exams ("deneme sınavları"): types and API calls. */
 
-const STRAPI_URL =
-	(typeof window === "undefined" ? process.env.STRAPI_INTERNAL_URL : undefined) ||
-	process.env.NEXT_PUBLIC_STRAPI_URL;
+/** Browser calls go to this site's own API; server components use `deneme-server.ts`. */
+const STRAPI_URL = "";
 
 export type Media = { url: string; alt: string; width?: number; height?: number } | null;
 
@@ -53,7 +51,7 @@ export type SonucOzeti = {
 export type Yakinlik = "Veli" | "Ogrenci" | "Diger";
 
 /** What the parent-number page needs; the report itself is a PDF (`/rapor/<key>`). */
-type RaporOzeti = {
+export type RaporOzeti = {
 	hazir: boolean;
 	ad: string;
 	yakinlik: Yakinlik;
@@ -67,51 +65,6 @@ export const SINAV_TURU_LABEL: Record<DenemeSummary["sinavTuru"], string> = {
 	AYT: "AYT",
 	Okul: "Okul sınavı",
 };
-
-/** Server components: exam list (empty when the backend isn't reachable). */
-export async function getDenemeler(): Promise<DenemeSummary[]> {
-	try {
-		const response = await fetchStrapiData<{ data: DenemeSummary[] }>("denemeler", {
-			revalidate: 60,
-		});
-		return response.data ?? [];
-	} catch (error) {
-		console.error("Error fetching denemeler:", error);
-		return [];
-	}
-}
-
-export async function getDeneme(slug: string): Promise<DenemeDetail | null> {
-	try {
-		const response = await fetchStrapiData<{ data: DenemeDetail }>(
-			`denemeler/${encodeURIComponent(slug)}`,
-			{
-				revalidate: 60,
-				allowForbidden: false,
-			},
-		);
-		return response.data ?? null;
-	} catch {
-		return null;
-	}
-}
-
-/** Lesson documentId → an exam covering one of its topics ("mini deneme" link). */
-export async function getLessonExams(
-	lessonDocumentIds: string[],
-): Promise<Record<string, { baslik: string; slug: string }>> {
-	if (!lessonDocumentIds.length) return {};
-	try {
-		const response = await fetchStrapiData<{
-			data: Record<string, { baslik: string; slug: string }>;
-		}>(`denemeler/ders-eslesme?dersler=${lessonDocumentIds.map(encodeURIComponent).join(",")}`, {
-			revalidate: 300,
-		});
-		return response.data ?? {};
-	} catch {
-		return {};
-	}
-}
 
 export class DenemeApiError extends Error {
 	constructor(

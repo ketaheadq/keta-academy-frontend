@@ -1,6 +1,6 @@
 import { absoluteUrl, blogExcerpt, blogPath } from "@/lib/blog";
+import { getAllBlogs } from "@/lib/content";
 import { SITE_ORIGIN } from "@/lib/seo";
-import { getAllBlogs } from "@/lib/strapi";
 
 /** /feed.xml: RSS 2.0 feed of the newest blog posts, for feed readers and aggregators. */
 export const revalidate = 300;

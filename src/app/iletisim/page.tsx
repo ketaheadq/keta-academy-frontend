@@ -3,8 +3,9 @@ import type { Metadata } from "next";
 import ContactForm from "@/components/forms/contact-form";
 import { PageHeader } from "@/components/shared/page-header";
 import { BrandMark } from "@/components/ui/brand-mark";
+import { getContactPage } from "@/lib/content";
 import { canonicalUrl } from "@/lib/seo";
-import { getContactPage, type StrapiContactPage } from "@/lib/strapi";
+import type { StrapiContactPage } from "@/lib/strapi";
 
 export const metadata: Metadata = {
 	title: "İletişim | KetaLearn",

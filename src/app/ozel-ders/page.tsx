@@ -15,8 +15,8 @@ import { Reveal } from "@/components/motion/reveal";
 import { PageHeader } from "@/components/shared/page-header";
 import { Button } from "@/components/ui/button";
 import ScrollToSectionButton from "@/components/ui/scroll-to-section-button";
+import { getContactPage, getTutoringProfiles, getTutorRatingSummaries } from "@/lib/content";
 import { generateTutoringStructuredData } from "@/lib/seo";
-import { getContactPage, getTutoringProfiles, getTutorRatingSummaries } from "@/lib/strapi";
 
 const PAGE_URL = `${process.env.NEXT_PUBLIC_FRONTEND_URL || "https://ketalearn.cloud"}/ozel-ders`;
 
@@ -87,6 +87,9 @@ const steps = [
 		iconClassName: "bg-primary text-primary-foreground",
 	},
 ];
+
+/** Member ratings change often: refresh at most every minute. */
+export const revalidate = 60;
 
 export default async function TutoringPage() {
 	const [tutoringProfiles, ratings, contactPage] = await Promise.all([

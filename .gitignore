@@ -63,3 +63,4 @@ next-env.d.ts
 .antigravity/
 .qoder/
 .qoder-office-*-locks/
+/public/uploads

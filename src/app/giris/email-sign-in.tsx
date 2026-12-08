@@ -9,7 +9,8 @@ import { Button } from "@/components/ui/button";
 import { convertStrapiUser, type StrapiAuthResponse } from "@/lib/auth";
 import { useAuthStore } from "@/stores/auth-store";
 
-const STRAPI_URL = process.env.NEXT_PUBLIC_STRAPI_URL ?? "";
+/** Sign-in goes to this site's own API. */
+const STRAPI_URL = "";
 
 const input =
 	"bg-background focus-visible:border-primary focus-visible:ring-primary/20 h-12 w-full rounded-xl border px-4 text-base outline-none focus-visible:ring-[3px]";

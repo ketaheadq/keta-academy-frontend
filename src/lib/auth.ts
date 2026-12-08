@@ -57,19 +57,12 @@ export function getGoogleAuthUrl(
 	mobile?: boolean,
 	onay?: string,
 ): string {
-	const strapiUrl = process.env.NEXT_PUBLIC_STRAPI_URL;
-
-	if (!strapiUrl) {
-		throw new Error("NEXT_PUBLIC_STRAPI_URL environment variable is required");
-	}
-
-	const url = new URL(`${strapiUrl}/api/auth/google`);
-	if (redirect) url.searchParams.set("redirect", redirect);
-	if (mobile) url.searchParams.set("mobile", "true");
-	if (onay) url.searchParams.set("onay", onay);
-
-	// Your custom Google OAuth endpoint
-	return url.toString();
+	const params = new URLSearchParams();
+	if (redirect) params.set("redirect", redirect);
+	if (mobile) params.set("mobile", "true");
+	if (onay) params.set("onay", onay);
+	const query = params.toString();
+	return `/api/auth/google${query ? `?${query}` : ""}`;
 }
 
 // Handle auth result when user is redirected back from your custom implementation
@@ -137,17 +130,7 @@ export async function handleAuthRedirect(
 
 		// If user data is not in URL, fetch it using the token
 		if (!user) {
-			const strapiUrl = process.env.NEXT_PUBLIC_STRAPI_URL;
-
-			if (!strapiUrl) {
-				return {
-					error: {
-						status: 500,
-						name: "ConfigError",
-						message: "NEXT_PUBLIC_STRAPI_URL environment variable is not set",
-					},
-				};
-			}
+			const strapiUrl = "";
 
 			const response = await fetch(`${strapiUrl}/api/users/me`, {
 				headers: {
@@ -203,17 +186,7 @@ export async function handleStrapiAuthCallback(
 	jwt: string,
 ): Promise<StrapiAuthResponse | AuthError> {
 	try {
-		const strapiUrl = process.env.NEXT_PUBLIC_STRAPI_URL;
-
-		if (!strapiUrl) {
-			return {
-				error: {
-					status: 500,
-					name: "ConfigError",
-					message: "NEXT_PUBLIC_STRAPI_URL environment variable is not set",
-				},
-			};
-		}
+		const strapiUrl = "";
 
 		// Get user info with the JWT token
 		const response = await fetch(`${strapiUrl}/api/users/me`, {
@@ -256,12 +229,7 @@ export async function handleStrapiAuthCallback(
 // Get current user from Strapi with JWT
 export async function getCurrentUser(jwt: string): Promise<StrapiUser | null> {
 	try {
-		const strapiUrl = process.env.NEXT_PUBLIC_STRAPI_URL;
-
-		if (!strapiUrl) {
-			console.error("NEXT_PUBLIC_STRAPI_URL environment variable is not set");
-			return null;
-		}
+		const strapiUrl = "";
 
 		const response = await fetch(`${strapiUrl}/api/users/me`, {
 			headers: {
@@ -308,7 +276,7 @@ export async function updateProfile(
 	jwt: string,
 	data: { sinif?: number | null; hedef?: Hedef | null },
 ): Promise<{ sinif: number | null; hedef: Hedef | null }> {
-	const response = await fetch(`${process.env.NEXT_PUBLIC_STRAPI_URL ?? ""}/api/profil`, {
+	const response = await fetch("/api/profil", {
 		method: "PUT",
 		headers: { Authorization: `Bearer ${jwt}`, "Content-Type": "application/json" },
 		body: JSON.stringify(data),

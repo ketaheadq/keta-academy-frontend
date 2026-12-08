@@ -1,5 +1,6 @@
-import { fetchStrapiData } from "@/lib/strapi";
+import "server-only";
 import { courseGradeNumbers } from "@/lib/subject-style";
+import { db } from "@/server/db";
 
 /** One lesson that matched a search, with the course it is taught in. */
 export type LessonHit = {
@@ -53,23 +54,31 @@ export async function searchLessons(query: string): Promise<LessonHit[]> {
 	const text = query.trim();
 	if (text.length < 2) return [];
 
-	const params = new URLSearchParams();
-	params.set("filters[$or][0][lesson][title][$containsi]", text);
 	const slug = toSlug(text);
-	if (slug) params.set("filters[$or][1][lesson][slug][$containsi]", slug);
-	params.set("populate[lesson][fields][0]", "title");
-	params.set("populate[lesson][fields][1]", "slug");
-	params.set("populate[course][fields][0]", "title");
-	params.set("populate[course][fields][1]", "slug");
-	params.set("populate[course][populate][grades][fields][0]", "title");
-	params.set("populate[course][populate][subject][fields][0]", "title");
-	params.set("populate[course][populate][subject][fields][1]", "slug");
-	params.set("pagination[pageSize]", String(LESSON_HIT_LIMIT));
-
-	const response = await fetchStrapiData<{ data: CourseLessonRow[] }>(
-		`course-lessons?${params.toString()}`,
-		{ revalidate: 300 },
-	);
+	const sql = db();
+	const rows = await sql`
+		select cl.id, l.title as lesson_title, l.slug as lesson_slug, c.title as course_title, c.slug as course_slug,
+			s.title as subject_title, s.slug as subject_slug,
+			coalesce((select json_agg(json_build_object('title', g.title)) from courses_grades j join grades g on g.id = j.target_id
+				where j.source_id = c.id), '[]') as grades
+		from course_lessons cl
+		join lessons l on l.id = cl.lesson_id and l.published_at is not null
+		join courses c on c.id = cl.course_id and c.published_at is not null
+		left join subjects s on s.id = c.subject_id
+		where l.title ilike ${`%${text}%`} ${slug ? sql`or l.slug ilike ${`%${slug}%`}` : sql``}
+		limit ${LESSON_HIT_LIMIT}`;
+	const response = {
+		data: rows.map((r) => ({
+			id: r.id,
+			lesson: { title: r.lesson_title, slug: r.lesson_slug },
+			course: {
+				title: r.course_title,
+				slug: r.course_slug,
+				grades: r.grades,
+				subject: r.subject_slug ? { title: r.subject_title, slug: r.subject_slug } : null,
+			},
+		})) as CourseLessonRow[],
+	};
 
 	const hits = new Map<string, LessonHit>();
 	for (const row of response.data ?? []) {

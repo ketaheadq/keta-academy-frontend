@@ -35,7 +35,8 @@ export function trackTutorContact(method: "whatsapp" | "phone", tutorName: strin
 	}
 }
 
-const STRAPI_URL = process.env.NEXT_PUBLIC_STRAPI_URL ?? "";
+/** The contact form posts to this site's own API. */
+const STRAPI_URL = "";
 
 export type IletisimKategori =
 	| "genel"

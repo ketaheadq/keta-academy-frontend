@@ -1,24 +1,5 @@
 import type { NextConfig } from "next";
 
-/** Uploads served by the configured Strapi itself (local Docker, or a server without Cloudinary). */
-function strapiUploadPattern() {
-	const raw = process.env.NEXT_PUBLIC_STRAPI_URL;
-	if (!raw) return [];
-	try {
-		const url = new URL(raw);
-		return [
-			{
-				protocol: url.protocol.replace(":", "") as "http" | "https",
-				hostname: url.hostname,
-				port: url.port,
-				pathname: "/uploads/**",
-			},
-		];
-	} catch {
-		return [];
-	}
-}
-
 /**
  * Crawlers that read the HTML as sent and never run its scripts. For these Next.js finishes
  * the page's metadata before it starts the response, so the title, description, canonical
@@ -39,6 +20,13 @@ const HTML_LIMITED_BOTS = new RegExp(
 const nextConfig: NextConfig = {
 	output: "standalone",
 	poweredByHeader: false,
+	// PDFKit reads its font metrics from its own folder at run time, so it must not be bundled.
+	serverExternalPackages: ["pdfkit", "sharp"],
+	// The PDF routes load these fonts from disk; make sure they are deployed with them.
+	outputFileTracingIncludes: {
+		"/api/**": ["./assets/fonts/**"],
+		"/rapor/**": ["./assets/fonts/**"],
+	},
 	htmlLimitedBots: HTML_LIMITED_BOTS,
 	headers() {
 		return [
@@ -64,16 +52,12 @@ const nextConfig: NextConfig = {
 		];
 	},
 	rewrites() {
-		const api = process.env.STRAPI_INTERNAL_URL || process.env.NEXT_PUBLIC_STRAPI_URL;
 		return [
 			// A blog post's Markdown copy lives at its own address plus ".md".
 			{ source: "/sayfalar/:slug/:subSlug.md", destination: "/sayfalar/:slug/:subSlug/md" },
-			...(api ? [{ source: "/uploads/:path*", destination: `${api}/uploads/:path*` }] : []),
 		];
 	},
 	images: {
-		// Local Strapi (localhost) uploads in `next dev` only; production keeps Next's default block.
-		dangerouslyAllowLocalIP: process.env.NODE_ENV === "development",
 		remotePatterns: [
 			{
 				protocol: "https",
@@ -87,7 +71,6 @@ const nextConfig: NextConfig = {
 				port: "",
 				pathname: "/vi/**",
 			},
-			...strapiUploadPattern(),
 		],
 	},
 };

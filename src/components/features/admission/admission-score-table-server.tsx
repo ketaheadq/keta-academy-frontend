@@ -1,4 +1,4 @@
-import { getAdmissionScoreTableDataBySlug } from "@/lib/strapi";
+import { getAdmissionScoreTableDataBySlug } from "@/lib/content";
 import AdmissionScoreTable from "./admission-score-table";
 
 interface AdmissionScoreTableServerProps {
