@@ -3,7 +3,7 @@
  *
  * Kullanım:
  *   STRAPI_URL=https://admin.ketalearn.cloud STRAPI_TOKEN=xxx \
- *     node --experimental-strip-types scripts/import-lessons.mts --course <kurs-slug> --csv dersler.csv [--draft] [--dry-run]
+ *     node --experimental-strip-types scripts/import-lessons.ts --course <kurs-slug> --csv dersler.csv [--draft] [--dry-run]
  *
  *   --course   Derslerin ekleneceği kursun slug'ı (kurs taslakta olabilir).
  *   --csv      CSV dosyası. Satır sırası = ders sırası.
@@ -44,7 +44,7 @@ const STRAPI_URL = process.env.STRAPI_URL?.replace(/\/$/, "");
 const TOKEN = process.env.STRAPI_TOKEN;
 if (!STRAPI_URL || !TOKEN || !args.course || !args.csv) {
 	console.error(
-		"Kullanım: STRAPI_URL=... STRAPI_TOKEN=... node --experimental-strip-types scripts/import-lessons.mts --course <slug> --csv <dosya> [--draft] [--dry-run]",
+		"Kullanım: STRAPI_URL=... STRAPI_TOKEN=... node --experimental-strip-types scripts/import-lessons.ts --course <slug> --csv <dosya> [--draft] [--dry-run]",
 	);
 	process.exit(1);
 }
