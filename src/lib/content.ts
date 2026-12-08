@@ -63,15 +63,6 @@ export async function getLessonsByCourseId(courseId: number): Promise<StrapiCour
 	return as(links.filter((link) => link.lesson));
 }
 
-/** Every course-lesson link with its course and lesson (progress pages). */
-export async function getAllCourseLessons(): Promise<StrapiCourseLesson[]> {
-	const links = await findMany("api::course-lesson.course-lesson", {
-		populate: { course: true, lesson: true },
-		orderBy: "order",
-	});
-	return as(links.filter((link) => link.course && link.lesson));
-}
-
 export async function getSubjects(): Promise<StrapiSubject[]> {
 	return as(await findMany("api::subject.subject", { orderBy: "id" }));
 }
