@@ -42,6 +42,17 @@ export default async function PanelLayout({ children }: { children: React.ReactN
 							</ul>
 						</div>
 					))}
+					<div className="shrink-0">
+						<p className="text-muted-foreground px-2 pb-1 text-xs font-semibold tracking-wider uppercase">
+							Medya
+						</p>
+						<Link
+							href="/admin/dosyalar"
+							className="hover:bg-muted block rounded-md px-2 py-1 whitespace-nowrap"
+						>
+							Dosyalar
+						</Link>
+					</div>
 					<form action={signOut} className="px-2">
 						<button type="submit" className="text-muted-foreground text-xs hover:underline">
 							Çıkış yap

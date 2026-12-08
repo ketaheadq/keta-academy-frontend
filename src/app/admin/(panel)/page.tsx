@@ -11,7 +11,8 @@ export default async function AdminHome() {
 		(select count(*)::int from sinav_sonuclari where created_at > now() - interval '7 days') as deneme_7g,
 		(select count(*)::int from courses where published_at is not null) as kurs,
 		(select count(*)::int from lessons where published_at is not null) as ders,
-		(select count(*)::int from denemeler where published_at is not null) as deneme`;
+		(select count(*)::int from denemeler where published_at is not null) as deneme,
+		(select count(*)::int from files) as dosya`;
 	const cards = [
 		{ label: "Aranacak rapor talebi", value: counts.aranacak, href: "/admin/rapor-talebi" },
 		{ label: "Yeni iletişim mesajı", value: counts.yeni_mesaj, href: "/admin/iletisim-mesaji" },
@@ -20,6 +21,7 @@ export default async function AdminHome() {
 		{ label: "Yayındaki kurs", value: counts.kurs, href: "/admin/course" },
 		{ label: "Yayındaki ders", value: counts.ders, href: "/admin/lesson" },
 		{ label: "Yayındaki deneme", value: counts.deneme, href: "/admin/deneme" },
+		{ label: "Yüklenen dosya", value: counts.dosya, href: "/admin/dosyalar" },
 	];
 	return (
 		<div className="space-y-6">

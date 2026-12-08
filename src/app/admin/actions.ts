@@ -135,3 +135,11 @@ export async function documentIdToId(key: string, documentId: string) {
 	const type = adminType(key);
 	return type ? idOf(type.uid, documentId) : null;
 }
+
+export async function removeFile(id: number) {
+	await requireAdmin();
+	const { deleteFile } = await import("@/server/admin/files");
+	const result = await deleteFile(id);
+	if (result.ok) revalidatePath("/admin/dosyalar");
+	return result;
+}
