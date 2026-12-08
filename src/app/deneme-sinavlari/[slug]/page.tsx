@@ -4,13 +4,14 @@ import { DenemeRunner } from "@/components/features/deneme/deneme-runner";
 import { BreadcrumbNav } from "@/components/layout/breadcrum-nav";
 import { Badge } from "@/components/ui/badge";
 import { getDeneme, SINAV_TURU_LABEL } from "@/lib/deneme";
+import { decodeSlug } from "@/lib/utils";
 
 const FRONTEND_URL = process.env.NEXT_PUBLIC_FRONTEND_URL || "https://ketalearn.cloud";
 
 type PageProps = Readonly<{ params: Promise<{ slug: string }> }>;
 
 export async function generateMetadata({ params }: PageProps): Promise<Metadata> {
-	const { slug } = await params;
+	const slug = decodeSlug((await params).slug);
 	const deneme = await getDeneme(slug);
 	if (!deneme) return { title: "Deneme bulunamadı | KetaLearn" };
 	const title = deneme.SEO?.metaTitle || `${deneme.baslik} – Ücretsiz Çöz | KetaLearn`;
@@ -36,7 +37,7 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
 }
 
 export default async function DenemePage({ params }: PageProps) {
-	const { slug } = await params;
+	const slug = decodeSlug((await params).slug);
 	const deneme = await getDeneme(slug);
 	if (!deneme) notFound();
 

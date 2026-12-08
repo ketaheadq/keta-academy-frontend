@@ -9,6 +9,7 @@ import { toCourseCardData } from "@/lib/course-card";
 import { getCourseIcon } from "@/lib/icons";
 import { generateSEOMetadata } from "@/lib/seo";
 import { getCoursesBySubject, getGrades, getSubjectBySlug } from "@/lib/strapi";
+import { decodeSlug } from "@/lib/utils";
 import Continue from "@/sections/continue-wrapper";
 import CourseListing from "@/sections/course-listing-wrapper";
 
@@ -17,7 +18,7 @@ const FRONTEND_URL = process.env.NEXT_PUBLIC_FRONTEND_URL || "https://ketalearn.
 export async function generateMetadata(
 	props: Readonly<{ params: Promise<{ slug: string }> }>,
 ): Promise<Metadata> {
-	const { slug } = await props.params;
+	const slug = decodeSlug((await props.params).slug);
 	const subject = await getSubjectBySlug(slug);
 	if (!subject) return { title: "Konu bulunamadı | KetaLearn" };
 
@@ -28,7 +29,7 @@ export async function generateMetadata(
 }
 
 export default async function SubjectPage(props: Readonly<{ params: Promise<{ slug: string }> }>) {
-	const { slug } = await props.params;
+	const slug = decodeSlug((await props.params).slug);
 	const [subject, grades] = await Promise.all([getSubjectBySlug(slug), getGrades()]);
 	const courses = subject?.slug
 		? (await getCoursesBySubject(subject.slug)).map(toCourseCardData)

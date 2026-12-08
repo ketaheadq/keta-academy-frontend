@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { notFound } from "next/navigation";
+import { notFound, unstable_rethrow } from "next/navigation";
 import type { ReactNode } from "react";
 import BlogCollection from "@/components/features/blog/blog-collection";
 import { BreadcrumbNav } from "@/components/layout/breadcrum-nav";
@@ -10,6 +10,7 @@ import { PageHeader } from "@/components/shared/page-header";
 import { Badge } from "@/components/ui/badge";
 import { canonicalUrl, generateSEOMetadata, generateStructuredData } from "@/lib/seo";
 import { getAdmissionScoresByPage, getPageBySlug, getVideosByPage } from "@/lib/strapi";
+import { decodeSlug } from "@/lib/utils";
 import AdmissionListing from "@/sections/admission-listing-wrapper";
 import VideoListing from "@/sections/video-listing-wrapper";
 
@@ -26,7 +27,7 @@ export function generateStaticParams() {
 
 // Generate metadata for SEO using the reusable utility
 export async function generateMetadata({ params }: PageProps): Promise<Metadata> {
-	const { slug } = await params;
+	const slug = decodeSlug((await params).slug);
 
 	try {
 		const page = await getPageBySlug(slug);
@@ -156,7 +157,7 @@ async function loadPageContent(
 }
 
 export default async function Page({ params }: Readonly<PageProps>) {
-	const { slug } = await params;
+	const slug = decodeSlug((await params).slug);
 
 	try {
 		const page = await getPageBySlug(slug);
@@ -221,7 +222,10 @@ export default async function Page({ params }: Readonly<PageProps>) {
 			</>
 		);
 	} catch (error) {
+		// notFound() is rethrown as is. Any other failure (Strapi unreachable) must not become a
+		// cached 404: thrown, it keeps the last good copy and Google sees a retryable 5xx.
+		unstable_rethrow(error);
 		console.error("Error fetching page:", error);
-		notFound();
+		throw error;
 	}
 }

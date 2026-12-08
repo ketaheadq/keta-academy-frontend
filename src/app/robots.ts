@@ -1,7 +1,10 @@
 import type { MetadataRoute } from "next";
 
-/** Per-user and internal paths, kept out of every index. */
-const DISALLOW = ["/api/", "/admin/", "/_next/", "/private/", "/dashboard/", "/derslerim"];
+/**
+ * Per-user and internal paths, kept out of every index. `/_next/` stays crawlable: it holds the
+ * scripts and styles Google needs to render the pages.
+ */
+const DISALLOW = ["/api/", "/admin/", "/private/", "/dashboard/", "/derslerim"];
 
 /**
  * AI crawlers and answer engines, welcomed by name. The `*` group already lets them in; naming

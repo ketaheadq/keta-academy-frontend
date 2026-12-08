@@ -33,6 +33,15 @@ const STATIC_PAGES: {
 	{ path: "/hizmet-sartlari", changeFrequency: "yearly", priority: 0.3 },
 ];
 
+/** Percent-encodes non-ASCII characters; already-encoded URLs are left as they are. */
+function encodeUrl(url: string) {
+	try {
+		return encodeURI(decodeURI(url));
+	} catch {
+		return encodeURI(url);
+	}
+}
+
 /** Runs every source independently: one unreachable collection must not empty the sitemap. */
 async function settled<T>(promise: Promise<T[]>): Promise<T[]> {
 	try {
@@ -110,6 +119,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
 		...(blog.image?.url?.startsWith("http") && { images: [blog.image.url] }),
 	}));
 
+	// Slugs with Turkish letters ("ders-kitapları") are percent-encoded, as Google expects.
 	return [
 		...staticEntries,
 		...courseEntries,
@@ -118,5 +128,5 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
 		...tutorEntries,
 		...pageEntries,
 		...blogEntries,
-	];
+	].map((entry) => ({ ...entry, url: encodeUrl(entry.url) }));
 }

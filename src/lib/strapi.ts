@@ -473,16 +473,16 @@ export async function getPageCategories() {
 	return response.data;
 }
 
+/**
+ * The page, or null when there is no such page. A failed request throws instead of returning
+ * null: answering 404 for it would be cached and drop the page from Google's index, while a
+ * thrown error keeps serving the last good copy.
+ */
 export async function getPageBySlug(slug: string): Promise<StrapiPage | null> {
-	try {
-		const response = await fetchStrapiData<StrapiResponse<StrapiPage[]>>(
-			`pages?filters[slug][$eq]=${encodeURIComponent(slug)}&populate=*`,
-		);
-		return response.data.length > 0 ? response.data[0] : null;
-	} catch (error) {
-		console.error("Error fetching page by slug:", error);
-		return null;
-	}
+	const response = await fetchStrapiData<StrapiResponse<StrapiPage[]>>(
+		`pages?filters[slug][$eq]=${encodeURIComponent(slug)}&populate=*`,
+	);
+	return response.data.length > 0 ? response.data[0] : null;
 }
 
 // `populate=*` only goes one level deep, so the SEO image would be missing.

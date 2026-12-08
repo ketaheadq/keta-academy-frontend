@@ -96,3 +96,15 @@ export function parseCSVLine(line: string): string[] | null {
 
 	return result;
 }
+
+/**
+ * A dynamic route segment as stored in Strapi. Next.js hands non-ASCII segments over still
+ * percent-encoded ("ders-kitapla%C4%B1r"), so the lookup must decode them first or the page 404s.
+ */
+export function decodeSlug(segment: string): string {
+	try {
+		return decodeURIComponent(segment);
+	} catch {
+		return segment;
+	}
+}

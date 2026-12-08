@@ -4,6 +4,7 @@ import CoursePage from "@/components/features/course/course";
 import { getLessonExams } from "@/lib/deneme";
 import { generateSEOMetadata } from "@/lib/seo";
 import { getCourse, getLessonsByCourseId } from "@/lib/strapi";
+import { decodeSlug } from "@/lib/utils";
 
 const FRONTEND_URL = process.env.NEXT_PUBLIC_FRONTEND_URL || "https://ketalearn.cloud";
 
@@ -20,7 +21,7 @@ export async function generateMetadata({
 	params: Promise<{ slug: string }>;
 	searchParams: Promise<{ ders_ismi?: string }>;
 }>): Promise<Metadata> {
-	const { slug } = await params;
+	const slug = decodeSlug((await params).slug);
 	const { ders_ismi } = await searchParams;
 	const course = await getCourse(slug);
 	if (!course) return { title: "Ders bulunamadı | KetaLearn" };
@@ -65,7 +66,7 @@ export default async function DerslerPage({
 	params: Promise<{ slug: string }>;
 	searchParams: Promise<{ ders_ismi?: string }>;
 }>) {
-	const { slug } = await params;
+	const slug = decodeSlug((await params).slug);
 	const { ders_ismi } = await searchParams;
 
 	const course = await getCourse(slug);

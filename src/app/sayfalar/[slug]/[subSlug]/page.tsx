@@ -21,6 +21,7 @@ import {
 	getVideoBySlug,
 } from "@/lib/strapi";
 import { blogPostingGraph } from "@/lib/structured-data";
+import { decodeSlug } from "@/lib/utils";
 import RelatedDataSection from "@/sections/related-data-section";
 
 interface PageProps {
@@ -36,12 +37,17 @@ interface PageProps {
  */
 export const revalidate = 300;
 
+const decodeParams = (params: { slug: string; subSlug: string }) => ({
+	slug: decodeSlug(params.slug),
+	subSlug: decodeSlug(params.subSlug),
+});
+
 export function generateStaticParams() {
 	return [];
 }
 
 export async function generateMetadata({ params }: PageProps): Promise<Metadata> {
-	const { slug, subSlug } = await params;
+	const { slug, subSlug } = decodeParams(await params);
 
 	try {
 		const page = await getPageBySlug(slug);
@@ -118,7 +124,7 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
 }
 
 export default async function SayfaDetayi({ params }: Readonly<PageProps>) {
-	const { slug, subSlug } = await params;
+	const { slug, subSlug } = decodeParams(await params);
 
 	const page = await getPageBySlug(slug);
 	if (!page) {

@@ -1,6 +1,7 @@
 import { absoluteUrl, blogPath, blogToMarkdown } from "@/lib/blog";
 import { TEXT_HEADERS } from "@/lib/llms";
 import { getBlogBySlug } from "@/lib/strapi";
+import { decodeSlug } from "@/lib/utils";
 
 /**
  * A blog post as Markdown. Reached at `<post address>.md` through the rewrite in
@@ -10,7 +11,9 @@ export async function GET(
 	_request: Request,
 	{ params }: { params: Promise<{ slug: string; subSlug: string }> },
 ) {
-	const { slug, subSlug } = await params;
+	const raw = await params;
+	const slug = decodeSlug(raw.slug);
+	const subSlug = decodeSlug(raw.subSlug);
 	const blog = await getBlogBySlug(subSlug);
 	// Only under the page the post belongs to, so there is one Markdown address per post.
 	if (!blog || (blog.page?.slug ?? slug) !== slug) {
