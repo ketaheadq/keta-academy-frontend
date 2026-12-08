@@ -1,0 +1,39 @@
+# Local development. Production uses docker-compose.yml.
+# Start the backend (keta-academy-strapi) first, then:
+#   docker compose -f docker-compose.dev.yml up --build --watch
+name: keta-academy-dev-frontend
+
+services:
+  frontend:
+    build:
+      context: .
+      dockerfile: Dockerfile.dev
+    container_name: keta-academy-dev-nextjs
+    restart: unless-stopped
+    env_file: .env
+    environment:
+      NODE_ENV: development
+      # The browser uses NEXT_PUBLIC_STRAPI_URL; Next.js inside the container goes through the host.
+      STRAPI_INTERNAL_URL: "http://host.docker.internal:${DEV_STRAPI_PORT:-1437}"
+    ports:
+      - "127.0.0.1:${DEV_FRONTEND_PORT:-3100}:3000"
+    # Copies edits into the container, so hot reload works on Windows too.
+    develop:
+      watch:
+        - action: sync
+          path: ./src
+          target: /app/src
+        - action: sync
+          path: ./public
+          target: /app/public
+        - action: sync+restart
+          path: ./next.config.ts
+          target: /app/next.config.ts
+        - action: rebuild
+          path: ./package.json
+        - action: rebuild
+          path: ./pnpm-lock.yaml
+
+networks:
+  default:
+    name: keta-academy-dev-frontend
