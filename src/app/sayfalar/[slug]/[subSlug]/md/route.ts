@@ -1,6 +1,6 @@
 import { absoluteUrl, blogPath, blogToMarkdown } from "@/lib/blog";
+import { getBlogBySlug } from "@/lib/content";
 import { TEXT_HEADERS } from "@/lib/llms";
-import { getBlogBySlug } from "@/lib/strapi";
 import { decodeSlug } from "@/lib/utils";
 
 /**

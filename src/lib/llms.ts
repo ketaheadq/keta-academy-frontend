@@ -1,6 +1,7 @@
 import { absoluteUrl, blogExcerpt, blogPath, blogToMarkdown, formatBlogDate } from "./blog";
+import { getAllBlogs, getPageCategories } from "./content";
 import { SITE_ORIGIN } from "./seo";
-import { getAllBlogs, getPageCategories, type StrapiBlog } from "./strapi";
+import type { StrapiBlog } from "./strapi";
 
 /**
  * /llms.txt and /llms-full.txt (https://llmstxt.org): a plain-Markdown map of the site for AI

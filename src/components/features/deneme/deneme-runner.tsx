@@ -40,12 +40,9 @@ type Saved = { startedAt: number; answers: Record<number, string | null>; curren
 
 const storageKey = (slug: string) => `keta-deneme:${slug}`;
 
-/** Strapi local uploads are relative ("/uploads/…"); Cloudinary URLs are absolute. */
+/** Uploaded images: Cloudinary URLs are absolute, local ones ("/uploads/…") are served by this site. */
 function mediaUrl(media: Media) {
-	if (!media?.url) return null;
-	return media.url.startsWith("/")
-		? `${process.env.NEXT_PUBLIC_STRAPI_URL ?? ""}${media.url}`
-		: media.url;
+	return media?.url ?? null;
 }
 
 function MediaImage({ media, className }: Readonly<{ media: Media; className?: string }>) {

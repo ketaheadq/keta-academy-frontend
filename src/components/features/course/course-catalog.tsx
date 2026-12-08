@@ -2,9 +2,9 @@ import { ChevronRight, Search, X } from "lucide-react";
 import Link from "next/link";
 import CoursesError from "@/components/features/home/courses-error";
 import CourseCard from "@/components/shared/cards/course-card";
+import { getPublishedCourses } from "@/lib/content";
 import { type CourseCardData, toCourseCardData } from "@/lib/course-card";
 import { LESSON_HIT_LIMIT, type LessonHit, searchLessons } from "@/lib/lesson-search";
-import { getPublishedCourses } from "@/lib/strapi";
 import { courseGradeNumbers, GRADE_CHOICES, subjectColor } from "@/lib/subject-style";
 import { cn } from "@/lib/utils";
 

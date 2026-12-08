@@ -1,9 +1,9 @@
 import type { Metadata } from "next";
 import { RedirectType, redirect } from "next/navigation";
 import CoursePage from "@/components/features/course/course";
-import { getLessonExams } from "@/lib/deneme";
+import { getCourse, getLessonsByCourseId } from "@/lib/content";
+import { getLessonExams } from "@/lib/deneme-server";
 import { generateSEOMetadata } from "@/lib/seo";
-import { getCourse, getLessonsByCourseId } from "@/lib/strapi";
 import { decodeSlug } from "@/lib/utils";
 
 const FRONTEND_URL = process.env.NEXT_PUBLIC_FRONTEND_URL || "https://ketalearn.cloud";

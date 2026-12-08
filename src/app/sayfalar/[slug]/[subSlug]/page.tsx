@@ -11,15 +11,15 @@ import { JsonLd } from "@/components/shared/json-ld";
 import { DetailLoadingSkeleton } from "@/components/shared/loading-skeletons";
 import { PageHeader } from "@/components/shared/page-header";
 import { blogPath, lastModified, pickMorePosts } from "@/lib/blog";
-import { withNotFoundHandler } from "@/lib/errors";
-import { canonicalUrl, generateSEOMetadata, type SEOConfig, type SEOContent } from "@/lib/seo";
 import {
 	getAdmissionScoreBySlug,
 	getBlogBySlug,
 	getBlogsByPage,
 	getPageBySlug,
 	getVideoBySlug,
-} from "@/lib/strapi";
+} from "@/lib/content";
+import { withNotFoundHandler } from "@/lib/errors";
+import { canonicalUrl, generateSEOMetadata, type SEOConfig, type SEOContent } from "@/lib/seo";
 import { blogPostingGraph } from "@/lib/structured-data";
 import { decodeSlug } from "@/lib/utils";
 import RelatedDataSection from "@/sections/related-data-section";

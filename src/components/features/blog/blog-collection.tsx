@@ -4,7 +4,8 @@ import { BreadcrumbNav } from "@/components/layout/breadcrum-nav";
 import PermissionWarning from "@/components/shared/feedback/permission-warning";
 import { JsonLd } from "@/components/shared/json-ld";
 import { formatBlogDate, sortByNewest, toBlogSummary } from "@/lib/blog";
-import { getBlogsByPage, type StrapiPage } from "@/lib/strapi";
+import { getBlogsByPage } from "@/lib/content";
+import type { StrapiPage } from "@/lib/strapi";
 import { blogCollectionGraph } from "@/lib/structured-data";
 
 const DEFAULT_DESCRIPTION =

@@ -1,14 +1,14 @@
 import type { MetadataRoute } from "next";
 import { blogPath, lastModified } from "@/lib/blog";
-import { getDenemeler } from "@/lib/deneme";
 import {
 	getAllBlogs,
 	getPageCategories,
 	getPublishedCourses,
 	getSubjects,
 	getTutoringProfiles,
-	tutorPath,
-} from "@/lib/strapi";
+} from "@/lib/content";
+import { getDenemeler } from "@/lib/deneme-server";
+import { tutorPath } from "@/lib/strapi";
 
 const baseUrl = (process.env.NEXT_PUBLIC_FRONTEND_URL || "https://ketalearn.cloud").replace(
 	/\/$/,

@@ -1,0 +1,117 @@
+import "server-only";
+import { createHash } from "node:crypto";
+import { unlink } from "node:fs/promises";
+import path from "node:path";
+import { CONTENT_TYPES } from "@/server/content/model";
+import type { ContentType } from "@/server/content/types";
+import { db } from "@/server/db";
+import { fileJson } from "@/server/media";
+import { adminTypeByUid } from "./catalog";
+import { titleOf } from "./data";
+
+/** The admin panel's file library: uploaded files, where each one is used, and deleting them. */
+
+const PAGE_SIZE = 48;
+
+export type Usage = { key: string; label: string; id: number; title: string };
+
+/** Columns that can hold a file's URL: media, components (SEO images, question figures), rich text. */
+const FILE_COLUMNS = Object.entries(CONTENT_TYPES as Record<string, ContentType>)
+	.map(([uid, type]) => ({
+		uid,
+		table: type.table,
+		columns: type.fields
+			.filter((f) => ["media", "component", "blocks"].includes(f.type))
+			.map((f) => f.column as string),
+	}))
+	.filter((t) => t.columns.length);
+
+/** For each URL, the documents whose media, components or rich text contain it. */
+export async function usagesOf(urls: string[]): Promise<Map<string, Usage[]>> {
+	const result = new Map<string, Usage[]>(urls.map((u) => [u, []]));
+	if (!urls.length) return result;
+	const sql = db();
+	const patterns = urls.map((u) => `%${u.replace(/[\\%_]/g, (c) => `\\${c}`)}%`);
+	for (const { uid, table, columns } of FILE_COLUMNS) {
+		const type = adminTypeByUid(uid);
+		if (!type) continue;
+		const text = columns
+			.map((c) => sql`coalesce(${sql(c)}::text, '')`)
+			.reduce((a, b) => sql`${a} || ${b}`);
+		const rows =
+			await sql`select *, ${text} as _files from ${sql(table)} where ${text} like any(${patterns})`;
+		for (const row of rows) {
+			for (const url of urls) {
+				if (String(row._files).includes(url)) {
+					result
+						.get(url)
+						?.push({ key: type.key, label: type.label, id: row.id, title: titleOf(type, row) });
+				}
+			}
+		}
+	}
+	return result;
+}
+
+export async function listFiles({ q, page = 1 }: { q?: string; page?: number }) {
+	const sql = db();
+	const search = q?.trim()
+		? sql`where name ilike ${`%${q.trim()}%`} or alternative_text ilike ${`%${q.trim()}%`} or url ilike ${`%${q.trim()}%`}`
+		: sql``;
+	const rows = await sql`select * from files ${search} order by created_at desc, id desc
+		limit ${PAGE_SIZE} offset ${(page - 1) * PAGE_SIZE}`;
+	const [{ n }] = await sql`select count(*)::int as n from files ${search}`;
+	const files = rows.map((r) => ({
+		...fileJson(r),
+		createdAt: new Date(r.created_at).toISOString(),
+	}));
+	const usages = await usagesOf(files.map((f) => f.url));
+	return {
+		total: n as number,
+		pages: Math.max(1, Math.ceil((n as number) / PAGE_SIZE)),
+		files: files.map((f) => ({ ...f, usages: usages.get(f.url) ?? [] })),
+	};
+}
+
+/** Removes the file from Cloudinary (or public/uploads) and from the library. */
+export async function deleteFile(id: number): Promise<{ ok: boolean; error?: string }> {
+	const sql = db();
+	const [row] = await sql`select * from files where id = ${id}`;
+	if (!row) return { ok: true };
+	const used = (await usagesOf([row.url])).get(row.url) ?? [];
+	if (used.length)
+		return {
+			ok: false,
+			error: `Bu dosya ${used.length} içerikte kullanılıyor; önce oradan kaldırın.`,
+		};
+
+	if (row.provider === "cloudinary" && row.provider_metadata?.public_id) {
+		const cloud = process.env.CLOUDINARY_CLOUD_NAME;
+		const key = process.env.CLOUDINARY_API_KEY;
+		const secret = process.env.CLOUDINARY_API_SECRET || process.env.CLOUDINARY_ENCRYPTION_KEY;
+		if (!cloud || !key || !secret)
+			return { ok: false, error: "Cloudinary ayarları eksik; dosya silinemedi." };
+		const publicId = String(row.provider_metadata.public_id);
+		const resourceType = String(row.provider_metadata.resource_type || "image");
+		const timestamp = Math.floor(Date.now() / 1000).toString();
+		const signature = createHash("sha1")
+			.update(`public_id=${publicId}&timestamp=${timestamp}${secret}`)
+			.digest("hex");
+		const body = new URLSearchParams({ public_id: publicId, timestamp, api_key: key, signature });
+		const response = await fetch(
+			`https://api.cloudinary.com/v1_1/${cloud}/${resourceType}/destroy`,
+			{ method: "POST", body },
+		);
+		const result = await response.json().catch(() => ({}));
+		if (!response.ok || (result.result !== "ok" && result.result !== "not found")) {
+			return {
+				ok: false,
+				error: `Cloudinary dosyayı silmedi: ${result?.error?.message ?? result.result ?? response.status}`,
+			};
+		}
+	} else if (row.provider === "local" && String(row.url).startsWith("/uploads/")) {
+		await unlink(path.join(process.cwd(), "public", String(row.url))).catch(() => undefined);
+	}
+	await sql`delete from files where id = ${id}`;
+	return { ok: true };
+}

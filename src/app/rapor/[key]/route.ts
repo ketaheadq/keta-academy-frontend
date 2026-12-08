@@ -1,10 +1,10 @@
 import type { NextRequest } from "next/server";
+import { GET as reportPdf } from "@/app/api/raporlar/[key]/pdf/route";
 
 /**
- * The report link (`/rapor/<key>`, shown after the form) opens the PDF report straight away. The PDF is built by
- * Strapi on each request; this route passes it through so the link stays on our domain.
+ * The report link (`/rapor/<key>`, shown after the form) opens the PDF report straight away.
+ * The PDF is built on each request by the report API route; this page adds friendly messages.
  */
-const STRAPI_URL = process.env.STRAPI_INTERNAL_URL || process.env.NEXT_PUBLIC_STRAPI_URL;
 
 export const dynamic = "force-dynamic";
 
@@ -13,9 +13,14 @@ export async function GET(request: NextRequest, { params }: { params: Promise<{ 
 	const onizleme = request.nextUrl.searchParams.get("onizleme") === "1";
 	let response: Response;
 	try {
-		response = await fetch(
-			`${STRAPI_URL}/api/raporlar/${encodeURIComponent(key)}/pdf${onizleme ? "?onizleme=1" : ""}`,
-			{ cache: "no-store" },
+		response = await reportPdf(
+			new Request(
+				new URL(
+					`/api/raporlar/${encodeURIComponent(key)}/pdf${onizleme ? "?onizleme=1" : ""}`,
+					request.url,
+				),
+			),
+			{ params: Promise.resolve({ key }) },
 		);
 	} catch {
 		return message(502, "Rapor şu an açılamadı", "Birkaç dakika sonra linki tekrar açın.");

@@ -1,0 +1,39 @@
+import { db } from "@/server/db";
+import { body, error, json } from "@/server/http";
+import { createMember, session } from "@/server/members";
+
+const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
+
+/**
+ * POST /api/auth/local/register { username, email, password, sinif?, hedef?, onaySurumu? }
+ * → { jwt, user }. Accounts are active right away (no e-mail confirmation step).
+ */
+export async function POST(request: Request) {
+	const input = await body<Record<string, unknown>>(request);
+	const username = typeof input.username === "string" ? input.username.trim() : "";
+	const email = typeof input.email === "string" ? input.email.trim().toLowerCase() : "";
+	const password = typeof input.password === "string" ? input.password : "";
+	if (username.length < 3) return error(400, "username must be at least 3 characters");
+	if (!EMAIL.test(email)) return error(400, "email must be a valid email");
+	if (password.length < 6) return error(400, "password must be at least 6 characters");
+	const sinif = input.sinif == null ? null : Number(input.sinif);
+	if (sinif !== null && !(Number.isInteger(sinif) && sinif >= 5 && sinif <= 12))
+		return error(400, "Invalid sinif");
+	const hedef = input.hedef == null ? null : String(input.hedef);
+	if (hedef !== null && !["okul", "lgs", "yks"].includes(hedef)) return error(400, "Invalid hedef");
+
+	const sql = db();
+	const [taken] =
+		await sql`select 1 from users where lower(email) = ${email} or lower(username) = ${username.toLowerCase()}`;
+	if (taken) return error(400, "Email or Username are already taken");
+	const member = await createMember({
+		username,
+		email,
+		password,
+		provider: "local",
+		sinif,
+		hedef,
+		onaySurumu: input.onaySurumu as string | null,
+	});
+	return json(await session(member));
+}

@@ -7,8 +7,8 @@ import { Analytics } from "@/components/shared/analytics";
 import { CookieConsent } from "@/components/shared/feedback/cookie-consent";
 import { JsonLd } from "@/components/shared/json-ld";
 import { ThemeScript } from "@/components/theme/theme-provider";
+import { getSettings } from "@/lib/content";
 import { SITE_ORIGIN } from "@/lib/seo";
-import { getSettings } from "@/lib/strapi";
 import { siteGraph } from "@/lib/structured-data";
 import "./globals.css";
 import { Providers } from "./provider";
@@ -81,6 +81,13 @@ export async function generateMetadata(): Promise<Metadata> {
 		description: settings?.defaultSEODescription || DEFAULT_DESCRIPTION,
 	};
 }
+
+/**
+ * Pages read the database directly, so without this they would be built once and never
+ * refreshed. Every page is served from cache and rebuilt in the background at most every five
+ * minutes; saving in /admin refreshes the whole site right away (revalidatePath).
+ */
+export const revalidate = 300;
 
 export default async function RootLayout({
 	children,

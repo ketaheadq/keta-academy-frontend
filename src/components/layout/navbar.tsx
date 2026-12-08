@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { ThemeToggle } from "@/components/theme/theme-toggle";
 import { BrandMark } from "@/components/ui/brand-mark";
-import { getPageCategories, getSettings } from "@/lib/strapi";
+import { getPageCategories, getSettings } from "@/lib/content";
 import AuthSection from "./auth-section";
 import DesktopDropdown from "./desktop-dropdown";
 import MobileMenu from "./mobile-menu";

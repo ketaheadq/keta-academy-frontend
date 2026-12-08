@@ -1,18 +1,11 @@
 import { type NextRequest, NextResponse } from "next/server";
 
-const STRAPI_URL = "https://admin.ketalearn.cloud";
-
+/** The app opens this page; it forwards to Google sign-in with the app's redirect. */
 export function GET(request: NextRequest) {
 	const { searchParams } = new URL(request.url);
-
+	const target = new URL("/api/auth/google", request.url);
 	const appRedirect = searchParams.get("redirect");
-	const mobile = searchParams.get("mobile") ?? "true";
-
-	// Build the Strapi Google OAuth URL with the mobile params
-	const strapiUrl = new URL(`${STRAPI_URL}/api/auth/google`);
-	if (appRedirect) strapiUrl.searchParams.set("redirect", appRedirect);
-	strapiUrl.searchParams.set("mobile", mobile);
-
-	// Server-side 302 redirect — no JavaScript needed, works in any browser
-	return NextResponse.redirect(strapiUrl.toString());
+	if (appRedirect) target.searchParams.set("redirect", appRedirect);
+	target.searchParams.set("mobile", searchParams.get("mobile") ?? "true");
+	return NextResponse.redirect(target);
 }

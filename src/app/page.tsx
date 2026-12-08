@@ -4,7 +4,7 @@ import Courses from "@/components/features/home/courses";
 import { HomeDenemeler, HomeVeliler } from "@/components/features/home/home-sections";
 import { HomeSlider } from "@/components/features/home/home-slider";
 import { ForYourGrade } from "@/components/onboarding/grade-shortcuts";
-import { getDenemeler } from "@/lib/deneme";
+import { getDenemeler } from "@/lib/deneme-server";
 import { getHomeSlides } from "@/lib/home";
 import { canonicalUrl } from "@/lib/seo";
 

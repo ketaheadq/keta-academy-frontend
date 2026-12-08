@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { LegalPage } from "@/components/features/legal/legal-page";
-import { getContactPage, getPrivacyPolicy } from "@/lib/strapi";
+import { getContactPage, getPrivacyPolicy } from "@/lib/content";
 
 export const metadata: Metadata = {
 	title: "Gizlilik Politikası ve KVKK Aydınlatma Metni | KetaLearn",

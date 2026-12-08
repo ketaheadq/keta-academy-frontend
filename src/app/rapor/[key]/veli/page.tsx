@@ -3,7 +3,7 @@ import Link from "next/link";
 import { VeliForm } from "@/components/features/deneme/veli-form";
 import { PageHeader } from "@/components/shared/page-header";
 import { Button } from "@/components/ui/button";
-import { getRaporOzeti } from "@/lib/deneme";
+import { getRaporOzeti } from "@/lib/deneme-server";
 
 export const metadata: Metadata = {
 	title: "Raporu velinle paylaş | KetaLearn",

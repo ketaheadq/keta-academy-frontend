@@ -3,7 +3,8 @@ import { notFound } from "next/navigation";
 import { DenemeRunner } from "@/components/features/deneme/deneme-runner";
 import { BreadcrumbNav } from "@/components/layout/breadcrum-nav";
 import { Badge } from "@/components/ui/badge";
-import { getDeneme, SINAV_TURU_LABEL } from "@/lib/deneme";
+import { SINAV_TURU_LABEL } from "@/lib/deneme";
+import { getDeneme } from "@/lib/deneme-server";
 import { decodeSlug } from "@/lib/utils";
 
 const FRONTEND_URL = process.env.NEXT_PUBLIC_FRONTEND_URL || "https://ketalearn.cloud";

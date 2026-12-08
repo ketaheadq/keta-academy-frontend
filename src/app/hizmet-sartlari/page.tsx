@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { LegalPage } from "@/components/features/legal/legal-page";
-import { getContactPage, getTermsAndCondition } from "@/lib/strapi";
+import { getContactPage, getTermsAndCondition } from "@/lib/content";
 
 export const metadata: Metadata = {
 	title: "Hizmet Şartları | KetaLearn",

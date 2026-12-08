@@ -3,7 +3,7 @@ import Link from "next/link";
 import { CookiePreferencesButton } from "@/components/shared/feedback/cookie-preferences-button";
 import { InstagramIcon, YoutubeIcon } from "@/components/ui/brand-icons";
 import { BrandMark } from "@/components/ui/brand-mark";
-import { getSettings } from "@/lib/strapi";
+import { getSettings } from "@/lib/content";
 
 const linkGroups = [
 	{

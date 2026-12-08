@@ -3,8 +3,8 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { BreadcrumbNav } from "@/components/layout/breadcrum-nav";
 import { PageHeader } from "@/components/shared/page-header";
+import { getPageCategories } from "@/lib/content";
 import { canonicalUrl } from "@/lib/seo";
-import { getPageCategories } from "@/lib/strapi";
 
 export const metadata: Metadata = {
 	title: "Tüm Sayfalar | KetaLearn",
