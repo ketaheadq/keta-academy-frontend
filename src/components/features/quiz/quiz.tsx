@@ -9,6 +9,7 @@ import {
 	RotateCcw,
 	Target,
 	Trophy,
+	X,
 	XCircle,
 } from "lucide-react";
 import Image from "next/image";
@@ -134,7 +135,16 @@ export default function Quiz({ quiz, onSubmit, onClose }: Readonly<QuizProps>) {
 	if (showResults && quizResult) {
 		return (
 			<Card className="mx-auto w-full max-w-4xl">
-				<CardHeader className="text-center">
+				<CardHeader className="relative text-center">
+					<Button
+						variant="ghost"
+						size="sm"
+						aria-label="Quizi kapat"
+						onClick={onClose}
+						className="absolute top-0 right-4"
+					>
+						<X className="h-4 w-4" />
+					</Button>
 					<div className="mb-4 flex justify-center">
 						{quizResult.passed ? (
 							<div className="bg-primary/10 rounded-full p-3">
@@ -272,7 +282,7 @@ export default function Quiz({ quiz, onSubmit, onClose }: Readonly<QuizProps>) {
 						</CardTitle>
 						<CardDescription>{quiz.description}</CardDescription>
 					</div>
-					<div className="flex items-center space-x-4">
+					<div className="flex items-center gap-3">
 						{timeRemaining && (
 							<div className="text-muted-foreground flex items-center space-x-2 text-sm">
 								<Clock className="h-4 w-4" />
@@ -282,6 +292,9 @@ export default function Quiz({ quiz, onSubmit, onClose }: Readonly<QuizProps>) {
 						<Badge variant="outline">
 							{currentQuestionIndex + 1} / {totalQuestions}
 						</Badge>
+						<Button variant="ghost" size="sm" aria-label="Quizi kapat" onClick={onClose}>
+							<X className="h-4 w-4" />
+						</Button>
 					</div>
 				</div>
 				<Progress value={progress} className="h-2" />

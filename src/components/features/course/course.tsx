@@ -6,6 +6,7 @@ import {
 	CheckCircle,
 	Circle,
 	Clock,
+	FileDown,
 	GraduationCap,
 	Target,
 } from "lucide-react";
@@ -14,6 +15,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
+import { createPortal } from "react-dom";
 import Quiz from "@/components/features/quiz/quiz";
 import RichTextRenderer from "@/components/shared/content/rich-text-renderer";
 import { DetailLoadingSkeleton } from "@/components/shared/loading-skeletons";
@@ -26,7 +28,7 @@ import ShareButton from "@/components/ui/share-button";
 import { useLessonProgress } from "@/hooks/useLessonProgress";
 import { DURATION, EASE_IN, EASE_OUT } from "@/lib/motion";
 import type { StrapiCourse, StrapiGrade, StrapiLesson, StrapiQuiz } from "@/lib/strapi";
-import { startCourse, submitQuiz } from "@/lib/strapi";
+import { downloadQuizPdf, startCourse, submitQuiz } from "@/lib/strapi";
 import { extractYouTubeVideoId } from "@/lib/utils";
 import { useAuthStore } from "@/stores/auth-store";
 import LessonVideo from "./lesson-video";
@@ -175,6 +177,41 @@ export default function CoursePage({
 	const handleCloseQuiz = () => {
 		setShowQuiz(false);
 		setCurrentQuiz(null);
+	};
+
+	// Escape closes the quiz, and the page behind it doesn't scroll while it's open.
+	useEffect(() => {
+		if (!showQuiz) return;
+		const onKey = (event: KeyboardEvent) => {
+			if (event.key !== "Escape") return;
+			setShowQuiz(false);
+			setCurrentQuiz(null);
+		};
+		const previousOverflow = document.body.style.overflow;
+		document.body.style.overflow = "hidden";
+		document.addEventListener("keydown", onKey);
+		return () => {
+			document.body.style.overflow = previousOverflow;
+			document.removeEventListener("keydown", onKey);
+		};
+	}, [showQuiz]);
+
+	const [pdfState, setPdfState] = useState<"idle" | "loading" | "error">("idle");
+	const handleDownloadQuizPdf = async (quiz: StrapiQuiz) => {
+		if (!jwt) {
+			router.push("/giris");
+			return;
+		}
+		setPdfState("loading");
+		try {
+			const name = (currentLesson?.slug || quiz.documentId).replace(/[^a-z0-9-]/gi, "-");
+			await downloadQuizPdf(quiz.documentId, `ketalearn-${name}-quiz.pdf`, jwt);
+			setPdfState("idle");
+		} catch (error) {
+			console.error("Quiz PDF could not be downloaded", error);
+			setPdfState("error");
+			setTimeout(() => setPdfState("idle"), 3000);
+		}
 	};
 
 	if (extendedLessons.length === 0 || !currentLesson) {
@@ -349,6 +386,26 @@ export default function CoursePage({
 															<span>Quiz Çöz</span>
 														</Button>
 													) : null}
+													{currentLesson.quiz?.questions?.length ? (
+														<Button
+															variant="outline"
+															onClick={() =>
+																handleDownloadQuizPdf(currentLesson.quiz as StrapiQuiz)
+															}
+															disabled={pdfState === "loading"}
+															className="flex items-center space-x-2"
+															title="Soruları yazdırmak için PDF olarak indir (cevap anahtarı yok)"
+														>
+															<FileDown className="h-4 w-4" />
+															<span>
+																{pdfState === "loading"
+																	? "PDF hazırlanıyor..."
+																	: pdfState === "error"
+																		? "PDF indirilemedi"
+																		: "Quiz PDF"}
+															</span>
+														</Button>
+													) : null}
 												</div>
 											</div>
 										</div>
@@ -482,33 +539,40 @@ export default function CoursePage({
 					</div>
 				</div>
 
-				{/* Quiz Modal */}
-				<AnimatePresence>
-					{showQuiz && currentQuiz && jwt && (
-						<m.div
-							className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4 backdrop-blur-sm"
-							initial={{ opacity: 0 }}
-							animate={{ opacity: 1 }}
-							exit={{ opacity: 0 }}
-							transition={{ duration: DURATION.fast, ease: EASE_IN }}
-						>
-							<m.div
-								className="max-h-[90vh] overflow-y-auto"
-								initial={{ opacity: 0, scale: 0.97, y: 12 }}
-								animate={{ opacity: 1, scale: 1, y: 0 }}
-								transition={{ duration: DURATION.base, ease: EASE_OUT }}
-							>
-								<Quiz
-									quiz={currentQuiz}
-									onSubmit={(answers, submissionId) =>
-										submitQuiz(currentQuiz.documentId, answers, submissionId, jwt)
-									}
-									onClose={handleCloseQuiz}
-								/>
-							</m.div>
-						</m.div>
+				{/* Quiz Modal: rendered into <body> so no transformed parent can move it. */}
+				{typeof document !== "undefined" &&
+					createPortal(
+						<AnimatePresence>
+							{showQuiz && currentQuiz && jwt && (
+								<m.div
+									className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4 backdrop-blur-sm"
+									initial={{ opacity: 0 }}
+									animate={{ opacity: 1 }}
+									exit={{ opacity: 0 }}
+									transition={{ duration: DURATION.fast, ease: EASE_IN }}
+								>
+									<m.div
+										role="dialog"
+										aria-modal="true"
+										aria-label={currentQuiz.title}
+										className="max-h-[90vh] w-full max-w-4xl overflow-y-auto"
+										initial={{ opacity: 0, scale: 0.97, y: 12 }}
+										animate={{ opacity: 1, scale: 1, y: 0 }}
+										transition={{ duration: DURATION.base, ease: EASE_OUT }}
+									>
+										<Quiz
+											quiz={currentQuiz}
+											onSubmit={(answers, submissionId) =>
+												submitQuiz(currentQuiz.documentId, answers, submissionId, jwt)
+											}
+											onClose={handleCloseQuiz}
+										/>
+									</m.div>
+								</m.div>
+							)}
+						</AnimatePresence>,
+						document.body,
 					)}
-				</AnimatePresence>
 			</div>
 		</div>
 	);
