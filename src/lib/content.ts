@@ -199,6 +199,25 @@ export async function getBlogsByPage(pageSlug: string): Promise<StrapiBlog[]> {
 	);
 }
 
+/**
+ * Guides to link from the home page: the ones marked popular first, then the newest, so the
+ * section is full even before anything is marked. Posts without a page have no URL and are left out.
+ */
+export async function getFeaturedBlogs(count = 8): Promise<StrapiBlog[]> {
+	const blogs: StrapiBlog[] = as(
+		await findMany("api::blog.blog", {
+			populate: { page: true, image: true },
+			orderBy: "publishedAt:desc",
+			limit: 500,
+		}),
+	);
+	const linkable = blogs.filter((blog) => blog.page?.slug);
+	return [
+		...linkable.filter((blog) => blog.isPopular),
+		...linkable.filter((blog) => !blog.isPopular),
+	].slice(0, count);
+}
+
 export async function getTutoringProfiles(): Promise<StrapiTutoringProfile[]> {
 	return as(
 		await findMany("api::tutoring-profile.tutoring-profile", { populate: { subjects: true } }),

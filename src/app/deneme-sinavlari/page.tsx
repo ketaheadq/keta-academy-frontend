@@ -6,19 +6,13 @@ import { getDenemeler } from "@/lib/deneme-server";
 
 const PAGE_URL = `${process.env.NEXT_PUBLIC_FRONTEND_URL || "https://ketalearn.cloud"}/deneme-sinavlari`;
 
+// The title promises only what the page has (matematik denemeleri); widen it when LGS exams land.
+// No openGraph here: the root layout's share card and this title and description fill it.
 export const metadata: Metadata = {
-	title: "Ücretsiz Deneme Sınavları – LGS ve Lise Matematik | KetaLearn",
+	title: "Ücretsiz Matematik Deneme Sınavı – Kayıtsız Çöz, Netini Gör | KetaLearn",
 	description:
-		"Kayıt olmadan ücretsiz LGS ve lise matematik denemesi çöz, netini hemen gör, eksik konularını öğren.",
+		"Kayıt olmadan ücretsiz matematik deneme sınavı çöz, netini hemen gör, hangi konularda eksik olduğunu öğren.",
 	alternates: { canonical: PAGE_URL },
-	openGraph: {
-		title: "Ücretsiz Deneme Sınavları | KetaLearn",
-		description: "Kayıt olmadan ücretsiz deneme çöz, netini hemen gör.",
-		url: PAGE_URL,
-		siteName: "KetaLearn",
-		locale: "tr_TR",
-		type: "website",
-	},
 };
 
 export default async function DenemeSinavlariPage() {

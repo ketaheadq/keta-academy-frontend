@@ -9,7 +9,7 @@ import {
 	truncate,
 } from "./blog";
 import { SITE_ORIGIN } from "./seo";
-import type { StrapiBlog, StrapiImage, StrapiPage } from "./strapi";
+import type { StrapiBlog, StrapiCourse, StrapiImage, StrapiPage } from "./strapi";
 
 /**
  * schema.org descriptions of the site and its blog, as JSON-LD graphs.
@@ -215,6 +215,57 @@ export function blogCollectionGraph(page: StrapiPage, blogs: StrapiBlog[], descr
 			breadcrumbNode(`${url}#breadcrumb`, [
 				{ name: "Ana Sayfa", url: SITE_ORIGIN },
 				{ name: page.title, url },
+			]),
+		],
+	};
+}
+
+/**
+ * One course page: the free online course, who teaches it and where it sits on the site.
+ * `offers` and `hasCourseInstance` are what Google's course rich results ask for.
+ */
+export function courseGraph(course: StrapiCourse) {
+	const url = absoluteUrl(`/kurslar/${course.slug}`);
+	const description = truncate(
+		course.SEO?.metaDescription || course.description || `${course.title} ücretsiz konu anlatımı`,
+		300,
+	);
+	const image = course.SEO?.metaImage ?? course.image ?? course.thumbnail;
+	const grades = (course.grades ?? []).map((grade) => grade.title).filter(Boolean);
+
+	return {
+		"@context": "https://schema.org",
+		"@graph": [
+			organizationNode(),
+			{
+				"@type": "Course",
+				"@id": `${url}#course`,
+				url,
+				name: course.title,
+				description,
+				...(image?.url && { image: absoluteUrl(image.url) }),
+				provider: { "@id": ORGANIZATION_ID },
+				inLanguage: LANGUAGE,
+				isAccessibleForFree: true,
+				...(grades.length > 0 && { educationalLevel: grades.join(", ") }),
+				...(course.subject?.title && { about: course.subject.title }),
+				offers: {
+					"@type": "Offer",
+					category: "Free",
+					price: 0,
+					priceCurrency: "TRY",
+				},
+				hasCourseInstance: {
+					"@type": "CourseInstance",
+					courseMode: "Online",
+					// Self-paced videos: the workload is the total running time, in minutes.
+					...(course.duration > 0 && { courseWorkload: `PT${Math.round(course.duration)}M` }),
+				},
+			},
+			breadcrumbNode(`${url}#breadcrumb`, [
+				{ name: "Ana sayfa", url: SITE_ORIGIN },
+				{ name: "Dersler", url: absoluteUrl("/kurslar") },
+				{ name: course.title, url },
 			]),
 		],
 	};

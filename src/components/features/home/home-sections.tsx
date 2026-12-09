@@ -13,6 +13,7 @@ import { MeterBar } from "@/components/motion/meter-bar";
 import { Reveal, RevealGroup, RevealItem } from "@/components/motion/reveal";
 import { SectionHeader } from "@/components/shared/page-header";
 import { Button } from "@/components/ui/button";
+import type { BlogSummary } from "@/lib/blog";
 import type { DenemeSummary } from "@/lib/deneme";
 
 /** What happens after a student opens a deneme; every step is something the runner really does. */
@@ -206,6 +207,54 @@ export function HomeVeliler() {
 					</a>
 				</Reveal>
 			</div>
+		</section>
+	);
+}
+
+/**
+ * Plain links to the guides, in the server HTML: the navbar only reaches them through a menu,
+ * so this is how the home page passes its weight on to them.
+ */
+export function HomeRehberler({ posts }: Readonly<{ posts: BlogSummary[] }>) {
+	if (!posts.length) return null;
+	return (
+		<section aria-labelledby="home-rehberler" className="mt-20 sm:mt-28">
+			<SectionHeader
+				id="home-rehberler"
+				eyebrow="Rehberler"
+				title="Popüler rehberler"
+				description="LGS, YKS ve okul sınavlarına hazırlanırken en çok okunan yazılar."
+				action={
+					<Button asChild variant="outline" className="group rounded-xl shadow-none">
+						<Link href="/sayfalar">Tüm yazılar {seeAllArrow}</Link>
+					</Button>
+				}
+			/>
+			<ul className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+				{posts.map((post) => (
+					<li key={post.id}>
+						<Link
+							href={post.href}
+							className="bg-card hover:border-primary group flex h-full flex-col justify-between gap-4 rounded-2xl border p-5 transition-colors"
+						>
+							<span>
+								{post.category && (
+									<span className="text-primary mb-2 block text-xs font-semibold tracking-[0.08em] uppercase">
+										{post.category}
+									</span>
+								)}
+								<span className="font-display block text-base leading-snug font-bold tracking-[-0.02em] text-balance">
+									{post.title}
+								</span>
+							</span>
+							<span className="text-muted-foreground group-hover:text-primary flex items-center gap-1.5 text-sm font-medium transition-colors">
+								{post.minutes} dk okuma
+								<ArrowUpRight className="size-4" aria-hidden="true" />
+							</span>
+						</Link>
+					</li>
+				))}
+			</ul>
 		</section>
 	);
 }

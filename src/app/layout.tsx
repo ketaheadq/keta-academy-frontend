@@ -68,6 +68,15 @@ export async function generateMetadata(): Promise<Metadata> {
 		description: DEFAULT_DESCRIPTION,
 		icons: ICONS,
 		manifest: "/favicon/site.webmanifest",
+		// No title or description here: Next.js fills og:title/og:description from each page's
+		// own title and description, so every page gets a share preview without repeating them.
+		// The image comes from app/opengraph-image.tsx.
+		openGraph: {
+			siteName: SITE_NAME,
+			locale: "tr_TR",
+			type: "website",
+		},
+		twitter: { card: "summary_large_image" },
 	};
 
 	const settings = await getSettings().catch((error: Error) => {
