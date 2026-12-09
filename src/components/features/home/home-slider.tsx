@@ -57,7 +57,11 @@ function iconFor(link: string | null | undefined): LucideIcon {
 function SlideCard({ slide, index }: Readonly<{ slide: Slide; index: number }>) {
 	const tone = TONES[index % TONES.length];
 	const Icon = iconFor(slide.link);
-	const isExternal = slide.link ? /^https?:\/\//.test(slide.link) : false;
+	// Other sites and files (the sample report PDF) open in a new tab through a plain <a>: a
+	// <Link> would prefetch them as app routes, which 404s on a file.
+	const opensInNewTab = slide.link
+		? /^https?:\/\//.test(slide.link) || /\.(pdf|docx?|xlsx?|zip)$/i.test(slide.link)
+		: false;
 
 	const body = (
 		<>
@@ -103,7 +107,7 @@ function SlideCard({ slide, index }: Readonly<{ slide: Slide; index: number }>) 
 	);
 
 	if (!slide.link) return <div className={className}>{body}</div>;
-	return isExternal ? (
+	return opensInNewTab ? (
 		<a href={slide.link} target="_blank" rel="noopener noreferrer" className={className}>
 			{body}
 		</a>
