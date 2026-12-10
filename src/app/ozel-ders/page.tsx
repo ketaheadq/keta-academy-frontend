@@ -3,6 +3,7 @@ import {
 	ArrowRight,
 	Award,
 	CalendarCheck,
+	ClipboardCheck,
 	Gift,
 	GraduationCap,
 	MessageCircle,
@@ -10,6 +11,7 @@ import {
 	Users,
 } from "lucide-react";
 import type { Metadata } from "next";
+import Link from "next/link";
 import TutoringContent from "@/components/features/tutoring/tutoring-content";
 import { Reveal } from "@/components/motion/reveal";
 import { MetaViewContent } from "@/components/shared/meta-pixel";
@@ -21,19 +23,12 @@ import { generateTutoringStructuredData } from "@/lib/seo";
 
 const PAGE_URL = `${process.env.NEXT_PUBLIC_FRONTEND_URL || "https://ketalearn.cloud"}/ozel-ders`;
 
+// No openGraph here: the root layout's share card and this title and description fill it.
 export const metadata: Metadata = {
-	title: "Özel Ders | KetaLearn",
+	title: "Online Birebir Özel Ders – İlk Ders Ücretsiz | KetaLearn",
 	description:
-		"Alanında uzman öğretmenlerle birebir özel ders alın. Hedeflerinize özel, kişiselleştirilmiş öğrenme deneyimi.",
+		"Önce ücretsiz denemeyle eksik konuları bulun, sonra öğretmeninizle birebir online derste o konulara çalışın. İlk ders ücretsiz; WhatsApp'tan yazın.",
 	alternates: { canonical: PAGE_URL },
-	openGraph: {
-		title: "Özel Ders | KetaLearn",
-		description: "Alanında uzman öğretmenlerle birebir özel ders alın.",
-		url: PAGE_URL,
-		siteName: "KetaLearn",
-		locale: "tr_TR",
-		type: "website",
-	},
 };
 
 const howItWorksId = "nasil-calisir";
@@ -54,8 +49,8 @@ const highlights = [
 	},
 	{
 		icon: CalendarCheck,
-		title: "Kişisel program",
-		text: "Seviyenize ve hedefinize göre size özel çalışma planı.",
+		title: "Rapora göre plan",
+		text: "Ders, ücretsiz deneme raporundaki eksik konulardan başlar.",
 	},
 	{
 		icon: Gift,
@@ -83,7 +78,8 @@ const steps = [
 	{
 		number: "03",
 		title: "Deneme Dersiyle Başla",
-		description: "Ücretsiz deneme dersinde seviyenizi belirleyin, size özel programla devam edin.",
+		description:
+			"İlk ders ücretsiz. Deneme raporunuz varsa öğretmeninize gönderin; ders doğrudan eksik konulardan başlasın.",
 		icon: GraduationCap,
 		iconClassName: "bg-primary text-primary-foreground",
 	},
@@ -151,6 +147,29 @@ export default async function TutoringPage() {
 				))}
 			</ul>
 
+			{/* The order we recommend: measure first (free deneme), then teach the weak topics. */}
+			<aside className="bg-secondary/60 mt-6 flex flex-col gap-4 rounded-2xl border p-5 sm:flex-row sm:items-center sm:p-6">
+				<span className="bg-primary/10 text-primary flex size-11 shrink-0 items-center justify-center rounded-xl">
+					<ClipboardCheck className="size-5" aria-hidden="true" />
+				</span>
+				<div className="min-w-0 flex-1">
+					<p className="font-display font-bold">Önce ölçelim: hangi konuda eksik?</p>
+					<p className="text-muted-foreground mt-1 text-sm leading-relaxed">
+						Ücretsiz denemeyi kayıt olmadan çözün, konu konu raporu alın. Öğretmeniniz ilk derse
+						raporunuzla hazırlanır.
+					</p>
+				</div>
+				<Button asChild variant="outline" className="group shrink-0 rounded-xl shadow-none">
+					<Link href="/deneme-sinavlari">
+						Ücretsiz deneme çöz
+						<ArrowRight
+							className="size-4 transition-transform group-hover:translate-x-1"
+							aria-hidden="true"
+						/>
+					</Link>
+				</Button>
+			</aside>
+
 			{/* Interactive Content */}
 			<div className="mt-10">
 				<TutoringContent
@@ -170,11 +189,11 @@ export default async function TutoringPage() {
 					<div>
 						<p className="eyebrow">Nasıl çalışır / 03 adım</p>
 						<h2 id="how-it-works-title" className="section-title mt-3 max-w-xl sm:text-4xl">
-							Geleceğinizi 3 Adımda Planlayın
+							3 adımda başlayın
 						</h2>
 					</div>
 					<p className="text-muted-foreground max-w-xl text-base leading-relaxed sm:text-lg lg:justify-self-end">
-						Öğrenme yolculuğunuzu başlatmak hiç bu kadar kolay olmamıştı
+						Eksik konuyu bulun, doğru öğretmenle kapatın.
 					</p>
 				</div>
 
