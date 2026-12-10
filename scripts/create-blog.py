@@ -104,6 +104,8 @@ import uuid
 from pathlib import Path
 from typing import Any, Callable, Dict, List, Optional, Tuple
 
+from safe_path import path_argument, safe_path
+
 SITE_NAME = "KetaLearn"
 DEFAULT_API_URL = "https://ketalearn.cloud"
 CATEGORIES = ["Lise", "Üniversite", "Mezun", "Doktora", "Üniversite Hazırlık"]
@@ -220,10 +222,10 @@ MODIFIER_GROUPS = {
     "bold_italic": {"bold": True, "italic": True},
 }
 
-LIST_ITEM_RE = re.compile(r"^(?P<indent>[ \t]*)(?P<marker>[-*+]|\d+[.)])[ \t]+(?P<text>.*)$")
-HEADING_RE = re.compile(r"^(?P<hashes>#{1,6})[ \t]+(?P<text>.*?)[ \t]*#*$")
+LIST_ITEM_RE = re.compile(r"^(?P<indent>[ \t]*)(?P<marker>[-*+]|\d+[.)])[ \t](?P<text>.*)$")
+HEADING_RE = re.compile(r"^(?P<hashes>#{1,6})[ \t](?P<text>.*)$")
 IMAGE_RE = re.compile(r"^!\[(?P<alt>[^\]]*)\]\((?P<src>[^)\s]+)(?:[ \t]+\"(?P<title>[^\"]*)\")?\)$")
-FENCE_RE = re.compile(r"^(?P<fence>`{3,}|~{3,})[ \t]*(?P<syntax>[A-Za-z0-9_+-]*)[ \t]*$")
+FENCE_RE = re.compile(r"^(?P<fence>`{3,}|~{3,})[ \t]*(?P<syntax>[A-Za-z0-9_+-]*)$")
 HR_RE = re.compile(r"^([ \t]*)(-{3,}|\*{3,}|_{3,})[ \t]*$")
 
 
@@ -337,7 +339,7 @@ def parse_frontmatter(raw: str) -> Tuple[Dict[str, Any], str]:
             value = value.strip("\"'")
         else:
             # YAML'daki gibi satır sonu yorumlarını at: "slug: ornek  # yorum"
-            value = re.split(r"\s+#", value, maxsplit=1)[0].strip().strip("\"'")
+            value = re.split(r"\s#", value, maxsplit=1)[0].strip().strip("\"'")
         lowered = value.lower()
         if lowered in ("true", "yes"):
             meta[key.strip()] = True
@@ -410,7 +412,8 @@ def markdown_to_blocks(
         heading = HEADING_RE.match(stripped)
         if heading:
             flush_paragraph(paragraph)
-            text = heading.group("text").strip()
+            # "## Başlık ##" biçimindeki kapanış işaretleri metne girmez
+            text = heading.group("text").strip().rstrip("#").strip()
             if text:
                 blocks.append({
                     "type": "heading",
@@ -705,9 +708,9 @@ def save_local_image(image_dir: Optional[Path], slug: str, raw: bytes, mime: str
     if not image_dir:
         return None
     try:
-        image_dir.mkdir(parents=True, exist_ok=True)
+        image_dir.mkdir(parents=True, exist_ok=True)  # NOSONAR safe_path() denetledi
         path = image_dir / f"{slug}{ext_from_mime(mime)}"
-        path.write_bytes(raw)
+        path.write_bytes(raw)  # NOSONAR safe_path() denetledi
         return path
     except OSError:
         return None
@@ -738,10 +741,11 @@ def load_image_source(source: str, base_dir: Path) -> Tuple[bytes, str, str]:
         name = Path(urllib.parse.urlparse(source).path).name or "gorsel"
         return raw, guess_mime(source, raw), name
 
-    path = (base_dir / source).resolve() if not Path(source).is_absolute() else Path(source)
+    path = safe_path(source, IMAGE_EXTENSIONS, base=base_dir)
     if not path.is_file():
         raise RuntimeError(f"Görsel dosyası bulunamadı: {path}")
-    return path.read_bytes(), guess_mime(str(path), path.read_bytes()[:16]), path.name
+    raw = path.read_bytes()  # NOSONAR safe_path() denetledi
+    return raw, guess_mime(str(path), raw[:16]), path.name
 
 
 # ─── Açık Lisanslı (Ücretsiz Kullanılabilir) Görsel Arama ────────────────────
@@ -944,7 +948,7 @@ def read_markdown(args: argparse.Namespace) -> Tuple[Dict[str, Any], str, Path]:
         path = Path(args.markdown_file)
         if not path.is_file():
             raise RuntimeError(f"Markdown dosyası bulunamadı: {path}")
-        raw = path.read_text(encoding="utf-8")
+        raw = path.read_text(encoding="utf-8")  # NOSONAR safe_path() denetledi
         meta, body = parse_frontmatter(raw)
         return meta, body, path.parent
 
@@ -953,7 +957,7 @@ def read_markdown(args: argparse.Namespace) -> Tuple[Dict[str, Any], str, Path]:
         body_path = Path(args.body_file)
         if not body_path.is_file():
             raise RuntimeError(f"Gövde dosyası bulunamadı: {body_path}")
-        raw = body_path.read_text(encoding="utf-8")
+        raw = body_path.read_text(encoding="utf-8")  # NOSONAR safe_path() denetledi
         meta_from_file, body = parse_frontmatter(raw)
     elif args.body:
         meta_from_file, body = parse_frontmatter(args.body)
@@ -1206,10 +1210,11 @@ def main() -> None:
             "İçeriği başlıklar, paragraflar, listeler, alıntılar ve görsellerle anlat."
         ),
     )
-    parser.add_argument("markdown_file", nargs="?", default=None, help="Ön bilgi bloğu içerebilen markdown dosyası")
+    markdown = path_argument(".md", ".markdown", ".txt")
+    parser.add_argument("markdown_file", nargs="?", default=None, type=markdown, help="Ön bilgi bloğu içerebilen markdown dosyası")
     parser.add_argument("--title", help="Yazı başlığı")
     parser.add_argument("--body", help="Markdown gövde metni (dosya yerine)")
-    parser.add_argument("--body-file", help="Markdown gövde dosyası")
+    parser.add_argument("--body-file", type=markdown, help="Markdown gövde dosyası")
     parser.add_argument("--slug", help="URL slug'ı (varsayılan: başlıktan üretilir)")
     parser.add_argument("--category", choices=CATEGORIES, help="Blog kategorisi")
     parser.add_argument("--page", help="İlişkilendirilecek Page slug'ı (örn: bloglar)")
@@ -1248,6 +1253,7 @@ def main() -> None:
     parser.add_argument(
         "--image-dir",
         default=None,
+        type=path_argument(folder=True),
         help=(
             "Web'den bulunan/üretilen kapak görsellerinin kaydedileceği klasör "
             f"(varsayılan: {DEFAULT_IMAGE_DIR})"
@@ -1259,7 +1265,7 @@ def main() -> None:
     parser.add_argument("--update", action="store_true", default=False, help="Aynı slug varsa güncelle")
     parser.add_argument("--draft", action="store_true", default=False, help="Yayınlama, taslak bırak")
     parser.add_argument("--dry-run", action="store_true", default=False, help="Siteye yazmadan dönüştürmeyi göster")
-    parser.add_argument("--save-json", help="Üretilen payload'ı JSON olarak kaydet")
+    parser.add_argument("--save-json", type=path_argument(".json"), help="Üretilen payload'ı JSON olarak kaydet")
     parser.add_argument(
         "--api-url",
         default=None,
@@ -1412,8 +1418,9 @@ def main() -> None:
 
     if args.save_json:
         out_path = Path(args.save_json)
-        out_path.parent.mkdir(parents=True, exist_ok=True)
-        out_path.write_text(json.dumps(payload, ensure_ascii=False, indent=2), encoding="utf-8")
+        out_text = json.dumps(payload, ensure_ascii=False, indent=2)
+        out_path.parent.mkdir(parents=True, exist_ok=True)  # NOSONAR safe_path() denetledi
+        out_path.write_text(out_text, encoding="utf-8")  # NOSONAR safe_path() denetledi
         print(f"\n💾 Payload kaydedildi: {out_path}")
 
     # 3. Oluştur veya güncelle

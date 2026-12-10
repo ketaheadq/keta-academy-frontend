@@ -59,12 +59,11 @@ function textToBlocks(text: string | null | undefined) {
 	// biome-ignore lint/suspicious/noExplicitAny: Strapi blocks are a loose JSON tree
 	const blocks: any[] = [];
 	for (const line of lines) {
-		const item = /^[-•]\s+(.*)$/.exec(line);
-		if (item) {
+		if (/^[-•]\s/.test(line)) {
 			const last = blocks.at(-1);
 			const li = {
 				type: "list-item",
-				children: [{ type: "text", text: item[1] }],
+				children: [{ type: "text", text: line.slice(1).trim() }],
 			};
 			if (last?.type === "list") last.children.push(li);
 			else blocks.push({ type: "list", format: "unordered", children: [li] });
@@ -117,7 +116,7 @@ export function slugify(text: string) {
 		.replace(/[çğıöşüâîû]/g, (c) => TURKISH[c] ?? c)
 		.normalize("NFKD")
 		.replace(/[^a-z0-9]+/g, "-")
-		.replace(/^-+|-+$/g, "")
+		.replace(/^-|-$/g, "")
 		.slice(0, 80);
 }
 

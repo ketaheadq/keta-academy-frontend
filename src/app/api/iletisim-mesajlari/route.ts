@@ -1,4 +1,5 @@
 import { after } from "next/server";
+import { isEmail } from "@/lib/email";
 import { db } from "@/server/db";
 import { sendTeacherEmail } from "@/server/deneme/notify";
 import { body, currentMember, error, json } from "@/server/http";
@@ -22,7 +23,6 @@ type Kategori = keyof typeof KATEGORILER;
 const MAX_MESSAGES_PER_EMAIL_PER_DAY = 5;
 const MAX_MESAJ_LENGTH = 5000;
 const MAX_KONU_LENGTH = 150;
-const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
 
 /** Trimmed text with single spaces, or "" when it isn't a string. */
 const text = (value: unknown): string =>
@@ -41,8 +41,7 @@ export async function POST(request: Request) {
 	const adSoyad = text(input.adSoyad);
 	if (adSoyad.length < 3 || adSoyad.length > 100) return error(400, "Adınızı ve soyadınızı girin.");
 	const eposta = text(input.eposta).toLowerCase();
-	if (!EMAIL_PATTERN.test(eposta) || eposta.length > 254)
-		return error(400, "Geçerli bir e-posta adresi girin.");
+	if (!isEmail(eposta)) return error(400, "Geçerli bir e-posta adresi girin.");
 	const telefon = text(input.telefon);
 	if (telefon && !/^[+\d][\d\s()-]{6,19}$/.test(telefon))
 		return error(400, "Telefon numarasını kontrol edin ya da boş bırakın.");

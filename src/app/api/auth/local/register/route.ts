@@ -1,8 +1,7 @@
+import { isEmail } from "@/lib/email";
 import { db } from "@/server/db";
 import { body, error, json } from "@/server/http";
 import { createMember, session } from "@/server/members";
-
-const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
 
 /**
  * POST /api/auth/local/register { username, email, password, sinif?, hedef?, onaySurumu? }
@@ -14,7 +13,7 @@ export async function POST(request: Request) {
 	const email = typeof input.email === "string" ? input.email.trim().toLowerCase() : "";
 	const password = typeof input.password === "string" ? input.password : "";
 	if (username.length < 3) return error(400, "username must be at least 3 characters");
-	if (!EMAIL.test(email)) return error(400, "email must be a valid email");
+	if (!isEmail(email)) return error(400, "email must be a valid email");
 	if (password.length < 6) return error(400, "password must be at least 6 characters");
 	const sinif = input.sinif == null ? null : Number(input.sinif);
 	if (sinif !== null && !(Number.isInteger(sinif) && sinif >= 5 && sinif <= 12))

@@ -201,7 +201,7 @@ export function HomeSlider({ slides }: Readonly<{ slides: Slide[] }>) {
 					className="bg-card/80 text-foreground/80 inline-flex items-center gap-2 rounded-full border px-3.5 py-1.5 text-sm font-semibold text-balance shadow-[var(--shadow-float)]"
 				>
 					<span className="signal-dot" aria-hidden="true" />
-					Ücretsiz 5–12. sınıf dersleri ve deneme sınavları
+					<span>Ücretsiz 5–12. sınıf dersleri ve deneme sınavları</span>
 				</h1>
 				<p className="font-display mt-5 text-[clamp(2.4rem,6vw,4.25rem)] leading-[1.02] font-extrabold tracking-[-0.04em] text-balance">
 					Bugün ne yapmak <span className="text-primary">istersin?</span>

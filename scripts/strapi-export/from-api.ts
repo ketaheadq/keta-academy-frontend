@@ -71,10 +71,9 @@ function restPath(uid: string) {
 	return schema.kind === "singleType" ? schema.info.singularName : schema.info.pluralName;
 }
 
-async function get(
-	pathAndQuery: string,
-	headers: Record<string, string> = { Authorization: `Bearer ${TOKEN}` },
-) {
+const AUTH_HEADERS: Record<string, string> = { Authorization: `Bearer ${TOKEN}` };
+
+async function get(pathAndQuery: string, headers = AUTH_HEADERS) {
 	for (let attempt = 0; attempt < 4; attempt++) {
 		const response = await fetch(`${API}/api/${pathAndQuery}`, { headers });
 		if (response.ok) return response.json();

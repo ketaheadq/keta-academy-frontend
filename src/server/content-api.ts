@@ -153,10 +153,11 @@ function condition(type: ContentType, filters: Q, alias: string): any {
 	const parts: any[] = [];
 	for (const [key, value] of Object.entries(filters ?? {})) {
 		if (key === "$and" || key === "$or") {
-			const subs = asList(value).map((v) => condition(type, v as Q, alias));
-			if (!subs.length) continue;
-			const joined = subs.reduce((a, b) =>
-				key === "$and" ? sql`(${a}) and (${b})` : sql`(${a}) or (${b})`,
+			const [first, ...others] = asList(value).map((v) => condition(type, v as Q, alias));
+			if (!first) continue;
+			const joined = others.reduce(
+				(a, b) => (key === "$and" ? sql`(${a}) and (${b})` : sql`(${a}) or (${b})`),
+				first,
 			);
 			parts.push(sql`(${joined})`);
 			continue;
@@ -194,8 +195,9 @@ function condition(type: ContentType, filters: Q, alias: string): any {
 		}
 		throw new ApiError(400, `Invalid key ${key}`);
 	}
-	if (!parts.length) return sql`true`;
-	return parts.reduce((a, b) => sql`${a} and ${b}`);
+	const [first, ...others] = parts;
+	if (!first) return sql`true`;
+	return others.reduce((a, b) => sql`${a} and ${b}`, first);
 }
 
 // biome-ignore lint/suspicious/noExplicitAny: postgres fragment

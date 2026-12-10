@@ -40,6 +40,8 @@ import urllib.request
 from pathlib import Path
 from typing import Any, Dict, List, Optional, Set, Tuple
 
+from safe_path import path_argument
+
 try:
     import yt_dlp
 except ImportError:
@@ -96,6 +98,21 @@ def truncate(text: str, max_len: int = 155) -> str:
     return cut[:split_point].strip() + "…"
 
 
+def is_channel_suffix(text: str) -> bool:
+    """Başlığın bir ayraçtan sonraki bölümü yalnızca yıl ya da öğretmen adı mı?"""
+    # Baştaki harf ve boşluklar: "- 2026" için "", " Ali Hoca | Kanal" için " Ali Hoca "
+    name = re.match(r"[A-Za-zÇĞİÖŞÜçğıöşü\s]*", text).group()
+    rest = text[len(name):].strip()
+    if not name.strip() and re.match(r"20\d\d", rest):
+        return True
+    if re.match(r"yavuz\s*kabul", text.strip(), flags=re.IGNORECASE):
+        return True
+    # En az bir karakterden sonra gelen "Hoca": "Ali Hoca", "| Hoca"
+    if "hoca" in name.lower()[1:]:
+        return True
+    return bool(name) and re.fullmatch(r"[-–—]\s*20\d\d", rest) is not None
+
+
 def clean_youtube_title(title: str) -> str:
     """
     YouTube başlıklarındaki sıra numarası, sınıf/ders adı, öğretmen adı veya yıl
@@ -104,15 +121,18 @@ def clean_youtube_title(title: str) -> str:
     """
     t = title.strip()
     # 0. Kanal etiketleri: '📌 9.SINIF KİMYA ...' gibi işaretten sonrası, '+ PDF', emoji ve semboller
-    t = re.split(r"\s*[📌📍🔴🔥⭐✅📕📗📘📙]", t, maxsplit=1)[0]
-    t = re.sub(r"\s*\+\s*PDF\b", "", t, flags=re.IGNORECASE)
+    t = re.split(r"[📌📍🔴🔥⭐✅📕📗📘📙]", t, maxsplit=1)[0]
+    t = re.sub(r"\+\s*PDF\b", " ", t, flags=re.IGNORECASE)
     t = "".join(c for c in t if unicodedata.category(c)[0] != "S" or c in "+%=<>")
     # 1. Sıra numarası: '1) ', '12) ', '#1 ', '1. ' (8. Sınıf hariç)
     t = re.sub(r"^\s*(?:\d+[\)]|\d+\.(?!\s*sınıf)|\#\d+)\s*", "", t, flags=re.IGNORECASE)
     # 2. Sınıf ve ders ön eki: '8.Sınıf - Matematik -', '8. Sınıf -'
     t = re.sub(r"^\s*\d+\s*\.\s*Sınıf\s*[-–—:]?\s*(?:[A-Za-zÇĞİÖŞÜçğıöşü\s]+[-–—:])?\s*", "", t, flags=re.IGNORECASE)
     # 3. Öğretmen ve yıl son eki: '- Yavuz KABUL - 2026', '| Hoca', '- 2026'
-    t = re.sub(r"\s*[-–—|]\s*(?:20\d\d|[A-Za-zÇĞİÖŞÜçğıöşü\s]+[-–—]\s*20\d\d|[A-Za-zÇĞİÖŞÜçğıöşü\s]+Hoca.*|Yavuz\s*KABUL.*|20\d\d.*)$", "", t, flags=re.IGNORECASE)
+    for separator in re.finditer(r"[-–—|]", t):
+        if is_channel_suffix(t[separator.end():]):
+            t = t[:separator.start()]
+            break
     t = re.sub(r"\s+", " ", t).strip(" -–—|")
     return t if t else title.strip()
 
@@ -296,7 +316,7 @@ def read_topic_map(csv_path: str) -> Dict[str, List[str]]:
     files = sorted(path.glob("*.csv")) if path.is_dir() else [path]
     mapping: Dict[str, List[str]] = {}
     for f in files:
-        with open(f, "r", encoding="utf-8") as fh:
+        with open(f, "r", encoding="utf-8") as fh:  # NOSONAR path_argument() denetledi
             for row in csv.DictReader(fh):
                 konular = parse_konular(row.get("konu", ""))
                 if row.get("url") and konular:
@@ -426,7 +446,7 @@ def reject_playlist(problems: List[str]) -> None:
 def read_csv_videos(csv_path: str) -> List[Dict[str, str]]:
     """CSV dosyasından videoları okur."""
     videos = []
-    with open(csv_path, "r", encoding="utf-8") as f:
+    with open(csv_path, "r", encoding="utf-8") as f:  # NOSONAR path_argument() denetledi
         reader = csv.DictReader(f)
         for row in reader:
             url = row.get("url") or row.get("link") or ""
@@ -451,8 +471,8 @@ def read_csv_videos(csv_path: str) -> List[Dict[str, str]]:
 def write_csv(path: str, videos: List[Dict[str, str]], course_title: str) -> None:
     """Videoları düzenlenebilir CSV olarak yazar (raw_title yalnızca bilgi içindir)."""
     csv_path = Path(path)
-    csv_path.parent.mkdir(parents=True, exist_ok=True)
-    with open(csv_path, "w", encoding="utf-8", newline="") as f:
+    csv_path.parent.mkdir(parents=True, exist_ok=True)  # NOSONAR path_argument() denetledi
+    with open(csv_path, "w", encoding="utf-8", newline="") as f:  # NOSONAR path_argument() denetledi
         writer = csv.writer(f, lineterminator="\n")
         writer.writerow(["url", "raw_title", "title", "slug", "description", "metaTitle", "metaDescription", "keywords", "embeddable", "konu"])
         for v in videos:
@@ -490,8 +510,8 @@ def main():
     parser.add_argument("playlist_pos", nargs="?", default=None, help="YouTube çalma listesi URL'si (isteğe bağlı konumsal)")
     parser.add_argument("--course", help="Derslerin ekleneceği kursun slug'ı (örn: 8-sinif-matematik)")
     parser.add_argument("--playlist", help="YouTube çalma listesi URL'si")
-    parser.add_argument("--csv", help="Alternatif olarak mevcut bir CSV dosyasından yükleme")
-    parser.add_argument("--save-csv", help="Üretilen verileri CSV olarak diske kaydetme yolu")
+    parser.add_argument("--csv", type=path_argument(".csv", folder=True), help="Alternatif olarak mevcut bir CSV dosyasından yükleme")
+    parser.add_argument("--save-csv", type=path_argument(".csv"), help="Üretilen verileri CSV olarak diske kaydetme yolu")
     parser.add_argument("--fetch-only", action="store_true", default=False, help="Yalnızca çalma listesini okuyup --save-csv dosyasına yazar; siteye bağlanmaz")
     parser.add_argument("--list-courses", action="store_true", default=False, help="sitedeki kursları (slug, başlık, ders sayısı) listeler ve çıkar")
     parser.add_argument("--draft", action="store_true", default=False, help="Dersleri taslak (draft) olarak oluşturur")

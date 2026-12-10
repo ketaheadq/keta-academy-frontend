@@ -73,31 +73,78 @@ export function blocksToMarkdown(blocks: unknown): string {
 
 // ─── Markdown → blocks ───────────────────────────────────────────────────────
 
-const INLINE =
-	/(\*\*([^*]+)\*\*|\*([^*]+)\*|~~([^~]+)~~|`([^`]+)`|<u>(.+?)<\/u>|\[([^\]]+)\]\(([^)\s]+)\))/;
+/** Styles written with the same mark on both sides; "**" must come before "*". */
+const STYLES: { mark: string; style: Partial<Inline> }[] = [
+	{ mark: "**", style: { bold: true } },
+	{ mark: "*", style: { italic: true } },
+	{ mark: "~~", style: { strikethrough: true } },
+	{ mark: "`", style: { code: true } },
+];
+
+type Span = { nodes: Inline[]; end: number };
+
+/** `**text**` and the like at `start`. The mark's own character can't be inside the text. */
+function styledAt(text: string, start: number, marks: Partial<Inline>): Span | null {
+	for (const { mark, style } of STYLES) {
+		if (!text.startsWith(mark, start)) continue;
+		const from = start + mark.length;
+		const to = text.indexOf(mark[0], from);
+		if (to <= from || !text.startsWith(mark, to)) continue;
+		const inner = text.slice(from, to);
+		const styled = { ...marks, ...style };
+		return {
+			// Code is taken as it is; the others can hold more Markdown.
+			nodes: style.code ? [{ type: "text", text: inner, ...styled }] : parseInline(inner, styled),
+			end: to + mark.length,
+		};
+	}
+	return null;
+}
+
+const UNDERLINE = { open: "<u>", close: "</u>" };
+
+/** `<u>text</u>` at `start`, on one line. */
+function underlinedAt(text: string, start: number, marks: Partial<Inline>): Span | null {
+	if (!text.startsWith(UNDERLINE.open, start)) return null;
+	const from = start + UNDERLINE.open.length;
+	const to = text.indexOf(UNDERLINE.close, from + 1);
+	if (to < 0) return null;
+	const inner = text.slice(from, to);
+	if (inner.includes("\n")) return null;
+	return {
+		nodes: parseInline(inner, { ...marks, underline: true }),
+		end: to + UNDERLINE.close.length,
+	};
+}
+
+/** `[text](url)` at `start`. */
+function linkAt(text: string, start: number, marks: Partial<Inline>): Span | null {
+	if (text[start] !== "[") return null;
+	const textEnd = text.indexOf("]", start);
+	if (textEnd <= start + 1 || text[textEnd + 1] !== "(") return null;
+	const urlEnd = text.indexOf(")", textEnd);
+	const url = text.slice(textEnd + 2, urlEnd);
+	if (urlEnd < 0 || !url || /\s/.test(url)) return null;
+	const children = parseInline(text.slice(start + 1, textEnd), marks);
+	return { nodes: [{ type: "link", url, children }], end: urlEnd + 1 };
+}
 
 function parseInline(text: string, marks: Partial<Inline> = {}): Inline[] {
 	const out: Inline[] = [];
-	let rest = text;
-	while (rest) {
-		const match = INLINE.exec(rest);
-		if (!match) {
-			out.push({ type: "text", text: rest, ...marks });
-			break;
+	let plainFrom = 0;
+	let i = 0;
+	while (i < text.length) {
+		const span = styledAt(text, i, marks) ?? underlinedAt(text, i, marks) ?? linkAt(text, i, marks);
+		if (!span) {
+			i++;
+			continue;
 		}
-		if (match.index > 0) out.push({ type: "text", text: rest.slice(0, match.index), ...marks });
-		const [whole, , bold, italic, strike, code, underline, linkText, linkUrl] = match;
-		if (bold !== undefined) out.push(...parseInline(bold, { ...marks, bold: true }));
-		else if (italic !== undefined) out.push(...parseInline(italic, { ...marks, italic: true }));
-		else if (strike !== undefined)
-			out.push(...parseInline(strike, { ...marks, strikethrough: true }));
-		else if (code !== undefined) out.push({ type: "text", text: code, ...marks, code: true });
-		else if (underline !== undefined)
-			out.push(...parseInline(underline, { ...marks, underline: true }));
-		else if (linkText !== undefined)
-			out.push({ type: "link", url: linkUrl, children: parseInline(linkText, marks) });
-		rest = rest.slice(match.index + whole.length);
+		if (i > plainFrom) out.push({ type: "text", text: text.slice(plainFrom, i), ...marks });
+		out.push(...span.nodes);
+		i = span.end;
+		plainFrom = i;
 	}
+	if (plainFrom < text.length) out.push({ type: "text", text: text.slice(plainFrom), ...marks });
 	return out.length ? out : [{ type: "text", text: "" }];
 }
 
@@ -128,9 +175,13 @@ export function markdownToBlocks(markdown: string, previous?: unknown): Block[] 
 			blocks.push({ type: "code", children: [{ type: "text", text: code.join("\n") }] });
 			continue;
 		}
-		const heading = /^(#{1,6})\s+(.*)$/.exec(line);
+		const heading = /^(#{1,6})\s(.*)$/.exec(line);
 		if (heading) {
-			blocks.push({ type: "heading", level: heading[1].length, children: parseInline(heading[2]) });
+			blocks.push({
+				type: "heading",
+				level: heading[1].length,
+				children: parseInline(heading[2].trimStart()),
+			});
 			i++;
 			continue;
 		}
@@ -154,19 +205,21 @@ export function markdownToBlocks(markdown: string, previous?: unknown): Block[] 
 			blocks.push({ type: "quote", children: parseInline(quote.join("\n")) });
 			continue;
 		}
-		const listItem = /^(\s*)([-*]|\d+[.)])\s+(.*)$/;
+		const listItem = /^\s*(?:[-*]|\d+[.)])\s(.*)$/;
 		if (listItem.test(line)) {
 			const ordered = /^\s*\d/.test(line);
 			const items: Block[] = [];
 			while (i < lines.length && listItem.test(lines[i]) && /^\s*\d/.test(lines[i]) === ordered) {
-				const [, , , text] = listItem.exec(lines[i]) as RegExpExecArray;
-				items.push({ type: "list-item", children: parseInline(text) });
+				const [, text] = listItem.exec(lines[i]) as RegExpExecArray;
+				items.push({ type: "list-item", children: parseInline(text.trimStart()) });
 				i++;
 			}
 			blocks.push({ type: "list", format: ordered ? "ordered" : "unordered", children: items });
 			continue;
 		}
-		const paragraph: string[] = [];
+		// The first line is taken whatever it looks like: an unfinished image ("![") is plain text,
+		// and leaving it would repeat this line forever.
+		const paragraph = [lines[i++]];
 		while (
 			i < lines.length &&
 			lines[i].trim() &&

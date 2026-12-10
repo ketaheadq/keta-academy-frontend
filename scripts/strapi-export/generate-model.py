@@ -27,7 +27,7 @@ def snake(name: str) -> str:
 
 
 def load(path: Path):
-    return json.loads(path.read_text(encoding="utf8"))
+    return json.loads(path.read_text(encoding="utf8"))  # NOSONAR a schema folder the developer names
 
 
 types = {}

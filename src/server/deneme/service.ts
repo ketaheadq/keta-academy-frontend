@@ -83,7 +83,7 @@ type Row = Record<string, any>;
 
 async function publishedDenemeRows(where: { slug?: string; documentId?: string } = {}) {
 	const sql = db();
-	return sql`
+	return await sql`
 		select d.*, g.title as sinif_title, g.slug as sinif_slug, s.title as ders_title, s.slug as ders_slug,
 			coalesce((select json_agg(json_build_object('ad', k.ad, 'slug', k.slug) order by j.position)
 				from denemeler_konular j join konular k on k.id = j.target_id where j.source_id = d.id), '[]') as konular,

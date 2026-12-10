@@ -5,6 +5,16 @@ import path from "node:path";
 import { db } from "@/server/db";
 
 /**
+ * Signs a request to Cloudinary: its parameters in alphabetical order, then the account's secret.
+ * SHA-1 is the algorithm Cloudinary checks signatures with; nothing of ours depends on it.
+ */
+export function cloudinarySignature(params: Record<string, string>, secret: string) {
+	const names = Object.keys(params).sort((a, b) => (a < b ? -1 : 1));
+	const text = names.map((name) => `${name}=${params[name]}`).join("&") + secret;
+	return createHash("sha1").update(text).digest("hex"); // NOSONAR Cloudinary's own scheme
+}
+
+/**
  * Stores an uploaded file and records it in the `files` table. With Cloudinary configured
  * (CLOUDINARY_CLOUD_NAME, CLOUDINARY_API_KEY, CLOUDINARY_API_SECRET) the file goes there;
  * without it (local development only) it is written to public/uploads.
@@ -38,9 +48,7 @@ export async function storeFile(input: {
 	if (cloud && key && secret) {
 		const timestamp = Math.floor(Date.now() / 1000).toString();
 		const folder = "ketalearn";
-		const signature = createHash("sha1")
-			.update(`folder=${folder}&timestamp=${timestamp}${secret}`)
-			.digest("hex");
+		const signature = cloudinarySignature({ folder, timestamp }, secret);
 		const body = new FormData();
 		body.set("file", new Blob([new Uint8Array(input.buffer)], { type: input.mime }), input.name);
 		body.set("api_key", key);

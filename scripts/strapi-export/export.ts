@@ -198,7 +198,7 @@ function fileJson(f: Row) {
 }
 
 let mediaLinks: Row[] = [];
-async function media(relatedType: string, relatedId: number, field: string, multiple: boolean) {
+function media(relatedType: string, relatedId: number, field: string, multiple: boolean) {
 	const links = mediaLinks
 		.filter(
 			(l) => l.related_type === relatedType && l.related_id === relatedId && l.field === field,

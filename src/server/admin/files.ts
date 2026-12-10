@@ -1,11 +1,10 @@
 import "server-only";
-import { createHash } from "node:crypto";
 import { unlink } from "node:fs/promises";
 import path from "node:path";
 import { CONTENT_TYPES } from "@/server/content/model";
 import type { ContentType } from "@/server/content/types";
 import { db } from "@/server/db";
-import { fileJson } from "@/server/media";
+import { cloudinarySignature, fileJson } from "@/server/media";
 import { adminTypeByUid } from "./catalog";
 import { titleOf } from "./data";
 
@@ -35,9 +34,8 @@ export async function usagesOf(urls: string[]): Promise<Map<string, Usage[]>> {
 	for (const { uid, table, columns } of FILE_COLUMNS) {
 		const type = adminTypeByUid(uid);
 		if (!type) continue;
-		const text = columns
-			.map((c) => sql`coalesce(${sql(c)}::text, '')`)
-			.reduce((a, b) => sql`${a} || ${b}`);
+		const [first, ...others] = columns.map((c) => sql`coalesce(${sql(c)}::text, '')`);
+		const text = others.reduce((a, b) => sql`${a} || ${b}`, first);
 		const rows =
 			await sql`select *, ${text} as _files from ${sql(table)} where ${text} like any(${patterns})`;
 		for (const row of rows) {
@@ -94,9 +92,7 @@ export async function deleteFile(id: number): Promise<{ ok: boolean; error?: str
 		const publicId = String(row.provider_metadata.public_id);
 		const resourceType = String(row.provider_metadata.resource_type || "image");
 		const timestamp = Math.floor(Date.now() / 1000).toString();
-		const signature = createHash("sha1")
-			.update(`public_id=${publicId}&timestamp=${timestamp}${secret}`)
-			.digest("hex");
+		const signature = cloudinarySignature({ public_id: publicId, timestamp }, secret);
 		const body = new URLSearchParams({ public_id: publicId, timestamp, api_key: key, signature });
 		const response = await fetch(
 			`https://api.cloudinary.com/v1_1/${cloud}/${resourceType}/destroy`,

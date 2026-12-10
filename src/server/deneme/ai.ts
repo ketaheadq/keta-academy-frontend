@@ -137,11 +137,19 @@ function cleanText(value: unknown, max: number): string {
  * Hints that would fit any question ("read carefully", "revise the topic"). They add nothing to
  * the report, so a hint that is short or built only from such advice is dropped.
  */
-const GENERIC_HINT =
-	/^(?:[^.!?]*\b(?:dikkatli(?:ce)? oku|soruyu (?:iyi|dikkatle)|işlemleri(?:ni)? kontrol|konuyu tekrar|pratik yap|daha fazla soru çöz|acele etme)\b[^.!?]*[.!?]?\s*)+$/i;
+const GENERIC_ADVICE =
+	/\b(?:dikkatli(?:ce)? oku|soruyu (?:iyi|dikkatle)|işlemleri(?:ni)? kontrol|konuyu tekrar|pratik yap|daha fazla soru çöz|acele etme)\b/i;
 
 function isSpecificHint(hint: string) {
-	return hint.length >= 30 && !GENERIC_HINT.test(hint);
+	if (hint.length < 30) return false;
+	const sentences = hint.split(/[.!?]/).filter((sentence) => sentence.trim());
+	return !sentences.every((sentence) => GENERIC_ADVICE.test(sentence));
+}
+
+/** The text inside a Markdown code fence, which the AI sometimes puts around its JSON. */
+function withoutFence(raw: string) {
+	const text = raw.trim().replace(/^```(?:json)?/i, "");
+	return (text.endsWith("```") ? text.slice(0, -3) : text).trim();
 }
 
 /**
@@ -149,10 +157,7 @@ function isSpecificHint(hint: string) {
  * strips any link, and fails when the essential parts are missing.
  */
 function parseComment(raw: string, input: CommentInput): ReportComment {
-	const json = raw
-		.trim()
-		.replace(/^```(?:json)?\s*/i, "")
-		.replace(/\s*```$/, "");
+	const json = withoutFence(raw);
 	let data: Record<string, unknown>;
 	try {
 		data = JSON.parse(json);

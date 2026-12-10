@@ -16,8 +16,6 @@ export function SignInForm({ next }: { next: string }) {
 					type="password"
 					autoComplete="current-password"
 					required
-					// biome-ignore lint/a11y/noAutofocus: the only field on the page
-					autoFocus
 					className="bg-background focus-visible:border-primary w-full rounded-lg border px-3 py-2 outline-none"
 				/>
 			</label>

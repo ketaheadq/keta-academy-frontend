@@ -137,7 +137,7 @@ async function selectRows(type: ContentType, options: FindOptions): Promise<Row[
 	const published = (options.status ?? "published") === "published";
 	const limit = options.limit ? sql`limit ${options.limit}` : sql``;
 	const offset = options.offset ? sql`offset ${options.offset}` : sql``;
-	return sql`select * from ${sql(type.table)} ${whereClause(type, options.where, published)}
+	return await sql`select * from ${sql(type.table)} ${whereClause(type, options.where, published)}
 		${orderClause(type, options.orderBy)} ${limit} ${offset}`;
 }
 

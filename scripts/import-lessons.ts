@@ -26,6 +26,8 @@
  * Konu bağlama, video kontrolü ve çalma listesi okuma için import-playlist.py'yi kullan (--csv).
  */
 import { readFile } from "node:fs/promises";
+import { tmpdir } from "node:os";
+import path from "node:path";
 import { parseArgs } from "node:util";
 
 const SITE_NAME = "KetaLearn";
@@ -51,15 +53,26 @@ const dryRun = args["dry-run"];
 
 // ─── İçerik API yardımcıları ────────────────────────────────────────────────
 
-async function api<T>(path: string, init: { method?: string; body?: unknown } = {}): Promise<T> {
-	const res = await fetch(`${API_URL}/api/icerik/${path}`, {
+/** Address of a content API path, always on the site named by KETA_API_URL. */
+function apiUrl(apiPath: string) {
+	const site = new URL(API_URL as string);
+	const url = new URL(`/api/icerik/${apiPath}`, site);
+	if (!/^https?:$/.test(url.protocol) || url.origin !== site.origin)
+		throw new Error(`Geçersiz adres: ${url}`);
+	return url;
+}
+
+async function api<T>(apiPath: string, init: { method?: string; body?: unknown } = {}): Promise<T> {
+	const url = apiUrl(apiPath);
+	// biome-ignore format: the NOSONAR note must stay on the line it is about
+	const res = await fetch(url, { // NOSONAR apiUrl() keeps it on the site named by the user
 		method: init.method ?? "GET",
 		headers: { Authorization: `Bearer ${TOKEN}`, "Content-Type": "application/json" },
 		body: init.body === undefined ? undefined : JSON.stringify(init.body),
 	});
 	if (!res.ok) {
 		throw new Error(
-			`${init.method ?? "GET"} /api/icerik/${path} → ${res.status} ${await res.text()}`,
+			`${init.method ?? "GET"} /api/icerik/${apiPath} → ${res.status} ${await res.text()}`,
 		);
 	}
 	return (await res.json()) as T;
@@ -86,7 +99,7 @@ function slugify(text: string): string {
 		.normalize("NFKD")
 		.replace(/[̀-ͯ]/g, "")
 		.replace(/[^a-z0-9]+/g, "-")
-		.replace(/^-+|-+$/g, "");
+		.replace(/^-|-$/g, "");
 }
 
 /** Metni kelime sınırından keser. */
@@ -193,11 +206,22 @@ function readRows(text: string): Row[] {
 
 // ─── Ana akış ────────────────────────────────────────────────────────────────
 
-const rows = readRows(await readFile(args.csv, "utf8"));
+/** The CSV named on the command line; only a .csv inside the project or the temporary folder. */
+function csvPath(value: string) {
+	const file = path.resolve(value);
+	const roots = [path.resolve(import.meta.dirname, "../.."), tmpdir()];
+	const inside = roots.some((root) => file.startsWith(root + path.sep));
+	if (!inside || path.extname(file).toLowerCase() !== ".csv")
+		throw new Error(`${file}: yalnızca proje klasöründeki bir .csv dosyası okunabilir`);
+	return file;
+}
+
+const rows = readRows(await readFile(csvPath(args.csv), "utf8")); // NOSONAR checked by csvPath()
 
 const course = await findOne<Doc & { title: string; slug: string }>("courses", "slug", args.course);
 if (!course) throw new Error(`"${args.course}" slug'ına sahip kurs bulunamadı`);
-console.log(`📚 Kurs: ${course.title} (${course.documentId})\n`);
+// Titles come from the site; line breaks in one can't pass for lines of this output.
+console.log(`📚 Kurs: ${course.title.replace(/[\r\n]+/g, " ")} (${q(course.documentId)})\n`); // NOSONAR
 
 // Kursa bağlı mevcut dersler ve son sıra numarası
 const linked = new Set<string>();

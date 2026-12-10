@@ -40,7 +40,7 @@ function secret() {
 const SESSION_DAYS = 30;
 
 export async function issueJwt(userId: number) {
-	return new SignJWT({ id: userId })
+	return await new SignJWT({ id: userId })
 		.setProtectedHeader({ alg: "HS256", typ: "JWT" })
 		.setIssuedAt()
 		.setExpirationTime(`${SESSION_DAYS}d`)
