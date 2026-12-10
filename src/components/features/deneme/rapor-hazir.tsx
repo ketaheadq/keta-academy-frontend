@@ -85,29 +85,35 @@ export function RaporHazir({
 				Linki kaydetmek için kendine ya da veline WhatsApp'tan gönderebilirsin.
 			</p>
 			{/* The step after the report: the weak topics, one to one with a teacher. */}
-			<div className="bg-secondary/60 mt-6 flex flex-col gap-4 rounded-2xl border p-5 sm:flex-row sm:items-center">
-				<span
-					aria-hidden="true"
-					className="bg-primary/10 text-primary flex size-11 shrink-0 items-center justify-center rounded-2xl"
-				>
-					<GraduationCap className="size-5" />
-				</span>
-				<div className="min-w-0 flex-1">
-					<p className="font-semibold">Eksik konuları birebir çalışmak ister misin?</p>
-					<p className="text-muted-foreground mt-1 text-sm">
-						Raporundaki konulara göre ders veren öğretmenlerimizi tanı, WhatsApp'tan yaz.
-					</p>
-				</div>
-				<Link
-					href="/ozel-ders"
-					className={cn(buttonVariants({ variant: "outline" }), "group shrink-0")}
-				>
-					Öğretmenleri gör
-					<ArrowRight
-						className="size-4 transition-transform group-hover:translate-x-1"
+			{/* Container query: this sits in a narrow column on the results page. */}
+			<div className="@container mt-6">
+				<div className="bg-secondary/60 flex flex-col gap-4 rounded-2xl border p-5 @md:flex-row @md:items-center">
+					<span
 						aria-hidden="true"
-					/>
-				</Link>
+						className="bg-primary/10 text-primary flex size-11 shrink-0 items-center justify-center rounded-2xl"
+					>
+						<GraduationCap className="size-5" />
+					</span>
+					<div className="min-w-0 flex-1">
+						<p className="font-semibold">Eksik konuları birebir çalışmak ister misin?</p>
+						<p className="text-muted-foreground mt-1 text-sm">
+							Raporundaki konulara göre ders veren öğretmenlerimizi tanı, WhatsApp'tan yaz.
+						</p>
+					</div>
+					<Link
+						href="/ozel-ders"
+						className={cn(
+							buttonVariants({ variant: "outline" }),
+							"group w-full shrink-0 @md:w-auto",
+						)}
+					>
+						Öğretmenleri gör
+						<ArrowRight
+							className="size-4 transition-transform group-hover:translate-x-1"
+							aria-hidden="true"
+						/>
+					</Link>
+				</div>
 			</div>
 		</div>
 	);
