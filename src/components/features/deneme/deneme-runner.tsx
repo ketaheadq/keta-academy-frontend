@@ -18,9 +18,12 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import RichTextRenderer from "@/components/shared/content/rich-text-renderer";
 import { Button } from "@/components/ui/button";
 import {
+	ARAMA_IZNI_METNI,
 	DenemeApiError,
 	type DenemeDetail,
+	ILETISIM_ONAY_SURUMU,
 	type Media,
+	PAZARLAMA_IZNI_METNI,
 	requestReport,
 	type SonucOzeti,
 	submitDeneme,
@@ -704,6 +707,7 @@ function ReportRequestForm({
 	const [yakinlik, setYakinlik] = useState<Yakinlik | "">("");
 	const [raporIzni, setRaporIzni] = useState(false);
 	const [aramaIzni, setAramaIzni] = useState(false);
+	const [pazarlamaIzni, setPazarlamaIzni] = useState(false);
 	const [status, setStatus] = useState<"idle" | "sending" | "error">("idle");
 	const [error, setError] = useState<string | null>(null);
 	const [raporKey, setRaporKey] = useState<string | null>(null);
@@ -727,11 +731,17 @@ function ReportRequestForm({
 					yakinlik,
 					raporIzni,
 					aramaIzni,
+					pazarlamaIzni,
+					onaySurumu: ILETISIM_ONAY_SURUMU,
 					kaynak: getTrafficSource().kaynak,
 				},
 				jwt,
 			);
-			trackDeneme("rapor_talebi", deneme.baslik, { yakinlik, arama_izni: aramaIzni });
+			trackDeneme("rapor_talebi", deneme.baslik, {
+				yakinlik,
+				arama_izni: aramaIzni,
+				pazarlama_izni: pazarlamaIzni,
+			});
 			setRaporKey(response.raporAnahtari);
 			// Keep the link on this device so the home page can show it again later.
 			saveReport({
@@ -868,10 +878,16 @@ function ReportRequestForm({
 						onChange={(e) => setAramaIzni(e.target.checked)}
 						className="accent-primary mt-1 size-4 shrink-0"
 					/>
-					<span>
-						Rapor hakkında bilgi verilmesi ve kampanyalar için bu numaradan aranmak ve mesaj almak
-						istiyorum.
-					</span>
+					<span>{ARAMA_IZNI_METNI}</span>
+				</label>
+				<label className="flex items-start gap-2 text-sm">
+					<input
+						type="checkbox"
+						checked={pazarlamaIzni}
+						onChange={(e) => setPazarlamaIzni(e.target.checked)}
+						className="accent-primary mt-1 size-4 shrink-0"
+					/>
+					<span className="text-muted-foreground">{PAZARLAMA_IZNI_METNI}</span>
 				</label>
 				{status === "error" && error && (
 					<m.p

@@ -1085,6 +1085,17 @@ export const CONTENT_TYPES = {
 				column: "arama_izni",
 			},
 			{
+				name: "pazarlamaIzni",
+				type: "boolean",
+				default: false,
+				column: "pazarlama_izni",
+			},
+			{
+				name: "onaySurumu",
+				type: "string",
+				column: "onay_surumu",
+			},
+			{
 				name: "aramaNotlari",
 				type: "component",
 				repeatable: true,

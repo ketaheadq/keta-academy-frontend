@@ -5,7 +5,13 @@ import Link from "next/link";
 import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { addParentNumber, DenemeApiError } from "@/lib/deneme";
+import {
+	ARAMA_IZNI_METNI,
+	addParentNumber,
+	DenemeApiError,
+	ILETISIM_ONAY_SURUMU,
+	PAZARLAMA_IZNI_METNI,
+} from "@/lib/deneme";
 import { getTrafficSource, trackDeneme } from "@/lib/deneme-tracking";
 import { RaporHazir } from "./rapor-hazir";
 
@@ -18,6 +24,7 @@ export function VeliForm({
 	const [telefon, setTelefon] = useState("");
 	const [raporIzni, setRaporIzni] = useState(false);
 	const [aramaIzni, setAramaIzni] = useState(false);
+	const [pazarlamaIzni, setPazarlamaIzni] = useState(false);
 	const [sending, setSending] = useState(false);
 	const [error, setError] = useState<string | null>(null);
 	const [sent, setSent] = useState(false);
@@ -32,11 +39,14 @@ export function VeliForm({
 				telefon,
 				raporIzni,
 				aramaIzni,
+				pazarlamaIzni,
+				onaySurumu: ILETISIM_ONAY_SURUMU,
 				kaynak: getTrafficSource().kaynak,
 			});
 			trackDeneme("rapor_talebi", denemeBaslik, {
 				yakinlik: "Veli",
 				arama_izni: aramaIzni,
+				pazarlama_izni: pazarlamaIzni,
 				rapordan: true,
 			});
 			setSent(true);
@@ -112,10 +122,16 @@ export function VeliForm({
 					onChange={(e) => setAramaIzni(e.target.checked)}
 					className="accent-primary mt-1 size-4 shrink-0"
 				/>
-				<span>
-					Rapor hakkında bilgi verilmesi ve kampanyalar için bu numaradan aranmak ve mesaj almak
-					istiyorum.
-				</span>
+				<span>{ARAMA_IZNI_METNI}</span>
+			</label>
+			<label className="flex items-start gap-2 text-sm">
+				<input
+					type="checkbox"
+					checked={pazarlamaIzni}
+					onChange={(e) => setPazarlamaIzni(e.target.checked)}
+					className="accent-primary mt-1 size-4 shrink-0"
+				/>
+				<span className="text-muted-foreground">{PAZARLAMA_IZNI_METNI}</span>
 			</label>
 			{error && (
 				<p role="alert" className="text-destructive text-sm">

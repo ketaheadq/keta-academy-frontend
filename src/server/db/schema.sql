@@ -278,6 +278,8 @@ create table rapor_talepleri (
   kaynak text,
   rapor_izni boolean default false,
   arama_izni boolean default false,
+  pazarlama_izni boolean default false,
+  onay_surumu text,
   arama_notlari jsonb,
   yapay_zeka_yorumu jsonb,
   hoca_notu text,

@@ -115,12 +115,25 @@ export function submitDeneme(
 	return post<SonucOzeti>(`denemeler/${encodeURIComponent(slug)}/sonuc`, body, jwt);
 }
 
+/**
+ * The two call/message consents on the report forms, kept apart (Ticari İleti Yönetmeliği:
+ * marketing consent is separate, optional and never pre-ticked). The version is stored with
+ * each request; bump it whenever a text changes, and keep the old text in git history.
+ */
+export const ILETISIM_ONAY_SURUMU = "2026-12-10";
+export const ARAMA_IZNI_METNI =
+	"Raporun benimle birlikte değerlendirilmesi için bu numaradan aranmak istiyorum.";
+export const PAZARLAMA_IZNI_METNI =
+	"İsteğe bağlı: Özel ders önerileri ve kampanyalar için bu numaradan aranmak, SMS ve WhatsApp mesajı almak istiyorum.";
+
 type RaporTalebiInput = {
 	adSoyad: string;
 	telefon: string;
 	yakinlik: Yakinlik;
 	raporIzni: boolean;
 	aramaIzni: boolean;
+	pazarlamaIzni: boolean;
+	onaySurumu: string;
 	kaynak: string;
 };
 

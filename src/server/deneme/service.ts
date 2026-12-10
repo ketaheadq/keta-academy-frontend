@@ -467,7 +467,8 @@ async function notifyTeacher(talepId: number) {
 		`Deneme: ${talep.deneme_baslik} — net ${talep.net}`,
 		`En zayıf konular: ${talep.zayif_konular || "—"}`,
 		`Kaynak: ${talep.kaynak || "doğrudan"}`,
-		`Arama izni: ${talep.arama_izni ? "var" : "YOK (aranmayacak)"}`,
+		`Rapor için arama izni: ${talep.arama_izni ? "var" : "YOK (aranmayacak)"}`,
+		`Pazarlama izni (özel ders önerisi, kampanya): ${talep.pazarlama_izni ? "var" : "YOK, satış/kampanya araması ve mesajı yapılmaz"}`,
 		`Durum: ${talep.durum}`,
 		talep.yapay_zeka_hatasi
 			? `\nYapay zeka yorumu yazılamadı (${talep.yapay_zeka_hatasi}). Rapor yorumsuz açılıyor; panelden 'Hoca notu' ekleyebilirsiniz.`
@@ -494,6 +495,8 @@ type NewRequest = {
 	telefon: string;
 	yakinlik: "Veli" | "Ogrenci" | "Diger";
 	aramaIzni: boolean;
+	pazarlamaIzni: boolean;
+	onaySurumu: string | null;
 	kaynak: string;
 	kullanici?: number | null;
 };
@@ -504,7 +507,8 @@ type NewRequest = {
  */
 async function createRequest(sonuc: Row, input: NewRequest) {
 	const sql = db();
-	const callable = input.aramaIzni && input.yakinlik !== "Ogrenci";
+	// Either consent allows a call: about the report, or (marketing) about lessons.
+	const callable = (input.aramaIzni || input.pazarlamaIzni) && input.yakinlik !== "Ogrenci";
 	const raporAnahtari = newKey();
 	const notlar = callable
 		? []
@@ -523,6 +527,9 @@ async function createRequest(sonuc: Row, input: NewRequest) {
 		yakinlik: input.yakinlik,
 		rapor_izni: true,
 		arama_izni: input.aramaIzni,
+		// Marketing consent is the parent's own: never taken from a student's number.
+		pazarlama_izni: input.pazarlamaIzni && input.yakinlik !== "Ogrenci",
+		onay_surumu: input.onaySurumu,
 		durum: callable ? "Aranacak" : "Uygun_degil",
 		arama_notlari: sql.json(notlar as never),
 		sinav_sonucu_id: sonuc.id,
@@ -578,6 +585,8 @@ export async function handleNewRequest(sonuc: Row, body: Record<string, unknown>
 		telefon,
 		yakinlik: body.yakinlik as NewRequest["yakinlik"],
 		aramaIzni: body.aramaIzni === true,
+		pazarlamaIzni: body.pazarlamaIzni === true,
+		onaySurumu: typeof body.onaySurumu === "string" ? body.onaySurumu.slice(0, 40) : null,
 		kaynak: typeof body.kaynak === "string" ? body.kaynak.slice(0, 100) : "dogrudan",
 		kullanici: (sonuc.kullanici_id as number | null) ?? null,
 	});
