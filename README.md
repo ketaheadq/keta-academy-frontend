@@ -48,12 +48,10 @@ pnpm install
 Create a `.env.local` file in the root directory:
 
 ```env
-# Public, inlined at build time. Changing either requires a rebuild, not a restart.
-NEXT_PUBLIC_STRAPI_URL=https://admin.ketalearn.cloud
+# Public, inlined at build time. Changing it requires a rebuild, not a restart.
 NEXT_PUBLIC_FRONTEND_URL=https://ketalearn.cloud
 
 # Optional: server-only Strapi address used for /uploads/* rewrites inside Docker.
-# Falls back to NEXT_PUBLIC_STRAPI_URL when unset.
 STRAPI_INTERNAL_URL=
 
 # Optional: "true" shows the demo login on /giris (inlined at build time).
