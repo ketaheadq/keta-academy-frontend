@@ -12,14 +12,18 @@ import { db } from "@/server/db";
  */
 export async function storeFile(input: {
 	buffer: Buffer;
+	/** Name in the library. */
 	name: string;
+	/** The file's own name, when `name` is a title without an extension. */
+	fileName?: string;
 	mime: string;
 	alternativeText?: string | null;
+	caption?: string | null;
 	width?: number;
 	height?: number;
 }) {
 	const ext = path
-		.extname(input.name)
+		.extname(input.fileName ?? input.name)
 		.toLowerCase()
 		.replace(/[^.\w]/g, "");
 	let url: string;
@@ -69,6 +73,7 @@ export async function storeFile(input: {
 	const [row] = await sql`insert into files ${sql({
 		name: input.name,
 		alternative_text: input.alternativeText ?? null,
+		caption: input.caption ?? null,
 		width: width ?? null,
 		height: height ?? null,
 		ext,

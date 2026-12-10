@@ -2,8 +2,8 @@
  * CSV'deki YouTube videolarını bir kursa ders (lesson) olarak yükler.
  *
  * Kullanım:
- *   STRAPI_URL=https://admin.ketalearn.cloud STRAPI_TOKEN=xxx \
- *     node --experimental-strip-types scripts/import-lessons.ts --course <kurs-slug> --csv dersler.csv [--draft] [--dry-run]
+ *   KETA_API_URL=https://ketalearn.cloud ICERIK_API_TOKEN=xxx \
+ *     node scripts/import-lessons.ts --course <kurs-slug> --csv dersler.csv [--draft] [--dry-run]
  *
  *   --course   Derslerin ekleneceği kursun slug'ı (kurs taslakta olabilir).
  *   --csv      CSV dosyası. Satır sırası = ders sırası.
@@ -21,10 +21,9 @@
  *   2. Bu slug kursa zaten bağlıysa satır atlanır (script tekrar çalıştırılabilir).
  *   3. Aynı slug'lı ders varsa yenisi oluşturulmaz, o ders kursa bağlanır.
  *   4. Başlık başka bir derste kullanılıyorsa sonuna " (Kurs Adı)" eklenir.
- *   5. POST /api/lessons (SEO ile) → POST /api/course-lessons (sıra ile).
+ *   5. POST /api/icerik/lessons (SEO ile) → POST /api/icerik/course-lessons (sıra ile).
  *
- * Token izinleri (Settings → API Tokens → Custom):
- *   Course: find · Lesson: find, create · Course-lesson: find, create
+ * Konu bağlama, video kontrolü ve çalma listesi okuma için import-playlist.py'yi kullan (--csv).
  */
 import { readFile } from "node:fs/promises";
 import { parseArgs } from "node:util";
@@ -40,26 +39,28 @@ const { values: args } = parseArgs({
 	},
 });
 
-const STRAPI_URL = process.env.STRAPI_URL?.replace(/\/$/, "");
-const TOKEN = process.env.STRAPI_TOKEN;
-if (!STRAPI_URL || !TOKEN || !args.course || !args.csv) {
+const API_URL = process.env.KETA_API_URL?.replace(/\/$/, "");
+const TOKEN = process.env.ICERIK_API_TOKEN;
+if (!API_URL || !TOKEN || !args.course || !args.csv) {
 	console.error(
-		"Kullanım: STRAPI_URL=... STRAPI_TOKEN=... node --experimental-strip-types scripts/import-lessons.ts --course <slug> --csv <dosya> [--draft] [--dry-run]",
+		"Kullanım: KETA_API_URL=... ICERIK_API_TOKEN=... node scripts/import-lessons.ts --course <slug> --csv <dosya> [--draft] [--dry-run]",
 	);
 	process.exit(1);
 }
 const dryRun = args["dry-run"];
 
-// ─── Strapi REST yardımcıları ────────────────────────────────────────────────
+// ─── İçerik API yardımcıları ────────────────────────────────────────────────
 
 async function api<T>(path: string, init: { method?: string; body?: unknown } = {}): Promise<T> {
-	const res = await fetch(`${STRAPI_URL}/api/${path}`, {
+	const res = await fetch(`${API_URL}/api/icerik/${path}`, {
 		method: init.method ?? "GET",
 		headers: { Authorization: `Bearer ${TOKEN}`, "Content-Type": "application/json" },
 		body: init.body === undefined ? undefined : JSON.stringify(init.body),
 	});
 	if (!res.ok) {
-		throw new Error(`${init.method ?? "GET"} /api/${path} → ${res.status} ${await res.text()}`);
+		throw new Error(
+			`${init.method ?? "GET"} /api/icerik/${path} → ${res.status} ${await res.text()}`,
+		);
 	}
 	return (await res.json()) as T;
 }
@@ -67,7 +68,7 @@ async function api<T>(path: string, init: { method?: string; body?: unknown } = 
 type Doc = { documentId: string };
 const q = encodeURIComponent;
 
-// status=draft: yayınlanmamış kayıtları da bulur (her yayınlanmış kaydın bir taslağı vardır).
+// status=draft: yayınlanmamış kayıtları da bulur.
 async function findOne<T extends Doc>(collection: string, field: string, value: string) {
 	const res = await api<{ data: T[] }>(
 		`${collection}?filters[${field}][$eq]=${q(value)}&status=draft&pagination[pageSize]=1`,

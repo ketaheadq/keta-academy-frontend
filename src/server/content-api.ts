@@ -29,6 +29,7 @@ import { forgetPdf } from "@/server/printable-pdf/cache";
  * - PUT    /api/icerik/lessons/<documentId> { data: {…} }  (only the fields sent change)
  * - DELETE /api/icerik/lessons/<documentId>
  * - POST   /api/icerik/upload             multipart: files (+ fileInfo JSON)
+ * - GET    /api/icerik/upload/files?filters[name][$eq]=…  (or url): uploaded files, newest first
  *
  * Relations take documentIds (or ids), a list of them, or { connect, disconnect, set }.
  * Every request needs `Authorization: Bearer <ICERIK_API_TOKEN>` (at least 32 characters;
@@ -306,6 +307,18 @@ export async function getOne(uid: string, documentId: string | null, q: Q) {
 	return { data: (await load(uid, [row.id], q, true))[0], meta: {} };
 }
 
+/** GET /api/icerik/upload/files: lets a script reuse a file it uploaded before (by name or URL). */
+export async function listFiles(q: Q) {
+	const sql = db();
+	const { name, url } = q.filters ?? {};
+	const limit = Math.min(100, Math.max(1, Number(q.pagination?.pageSize) || 25));
+	const rows = await sql`select * from files
+		where ${name?.$eq ? sql`name = ${name.$eq}` : sql`true`}
+		and ${url?.$eq ? sql`url = ${url.$eq}` : sql`true`}
+		order by id desc limit ${limit}`;
+	return rows.map(fileJson);
+}
+
 // ─── Writes ──────────────────────────────────────────────────────────────────
 
 /** documentIds / ids / { connect, disconnect, set } → ids of `targetUid`. */
@@ -409,7 +422,6 @@ async function afterWrite(uid: string, documentId: string) {
 
 export async function createDoc(uid: string, body: Q, q: Q) {
 	const type = contentType(uid);
-	if (type.kind === "singleType") throw new ApiError(405, "Use PUT for a single type");
 	const data = await toRepoData(type, null, body?.data ?? {});
 	if (type.draftAndPublish) data.publishedAt = q.status === "draft" ? null : new Date();
 	const created = await create(uid, data);

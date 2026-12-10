@@ -1,4 +1,5 @@
 ---
+
 name: playlist-aktar
 description: KetaLearn'e YouTube çalma listesi aktarır. Use when asked to import, add or upload a YouTube playlist or videos as lessons into a KetaLearn course ("playlist aktar", "çalma listesini kursa ekle", "videoları ders olarak yükle", "import playlist"), or to add missing topics (konu) to lessons already imported ("derslere konu ekle", "konusuz dersler"). Reads the playlist with scripts/import-playlist.py, rewrites each raw YouTube title into a clean lesson title, slug, description, SEO fields and MEB topic (konu), shows the plan for approval, dry-runs, then creates the lessons, links them to the course and to their topics (selecting an existing topic or creating it) through the site's content API.
 ---
@@ -33,15 +34,19 @@ Betik sitenin içerik API'siyle (`/api/icerik/...`) konuşur; Strapi yok.
 1. **İsteği netleştir.** Gerekenler: çalma listesi URL'si, hedef kurs ve ortam (yerel ya da canlı). Bir de derslerin yayında mı yoksa taslak (`--draft`) mı oluşturulacağı. Canlıda varsayılan taslaktır; yerelde yayında olabilir.
 
 2. **Kursu bul.** Şu komutu çalıştır:
+
    ```
    py scripts/import-playlist.py --list-courses
    ```
+
    Kurslar slug, başlık ve ders sayısıyla listelenir. Kurs yoksa **sen oluşturma**. Kursun kapak görseli ve açıklaması zorunludur ve bunlar hocanın işidir. Kullanıcıya admin panelinde Course'u başlık, açıklama, kapak görseli ve slug ile oluşturmasını söyle; slug'ı da öner (ör. `9-sinif-kimya`). Kurs oluşunca devam et. Kursun **Konu (subject)** ve **Sınıf (grades)** alanları da dolu olmalı. Boşsa kurs ana sayfadaki konu ve sınıf filtrelerinde görünmez; kullanıcıya bunları admin panelinden seçmesini hatırlat.
 
 3. **Listeyi oku.** Siteye dokunmadan ham CSV'yi çıkar:
+
    ```
    py scripts/import-playlist.py --fetch-only --keep-titles --playlist "<URL>" --save-csv <çalışma>/ham.csv
    ```
+
    Çalışma klasörü olarak repo dışında bir klasör kullan (ör. oturumun scratchpad'i). CSV sütunları şunlardır: `url, raw_title, title, slug, description, metaTitle, metaDescription, keywords, embeddable, konu`.
 
    **Liste kuralı, her şeyden önce: listenin tamamı temiz değilse aktarma.** Betik her videonun sitede oynatılıp oynatılamayacağını (YouTube gömme izni) kontrol eder ve sonucu `embeddable` sütununa yazar (`evet` / `hayır` / `kaldırılmış` / `bilinmiyor`). Listede gizli ya da silinmiş video varsa onu da sayar.
@@ -63,9 +68,11 @@ Betik sitenin içerik API'siyle (`/api/icerik/...`) konuşur; Strapi yok.
    Kullanıcının düzeltmelerini CSV'ye işle. Onay gelmeden 6. adıma geçme.
 
 6. **Kuru çalıştır.**
+
    ```
    py scripts/import-playlist.py --course <slug> --csv <çalışma>/dersler.csv --dry-run
    ```
+
    Her satır `oluşturulacak`, `mevcut ders bağlanıyor` ya da `zaten bu kursta` diye gelir; altında `🏷` ile konu işi yazar (`konu oluşturuldu`, `… konusuna bağlandı`, `zaten … konusunda`). Başlığın sonuna `(<kurs adı>)` eklenmişse o başlık başka bir derste zaten kullanılıyordur (ders başlıkları sitede tekil olmalı); başlığı farklılaştırmayı öner. `başka bir derse ait` hatası, o konu adının başka bir dersin (ör. Fen Bilimleri) konusu olduğunu söyler: bu kurs için konuya ayırt edici bir ad ver. Sonunda `0 hata` görmeden gerçek aktarıma geçme.
 
 7. **Aktar.** 6. adımdaki komutu `--dry-run` olmadan çalıştır. Taslak istendiyse `--draft` ekle; uzak sunucuda, onay alındıysa `--yes` ekle. Betik aynı listeyi ikinci kez çalıştırınca derse dokunmaz, `zaten bu kursta` der. Yarıda kalan bir aktarımı aynı komutla güvenle sürdürebilirsin.

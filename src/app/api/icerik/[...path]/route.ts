@@ -7,6 +7,7 @@ import {
 	guard,
 	handle,
 	list,
+	listFiles,
 	parseQuery,
 	updateDoc,
 } from "@/server/content-api";
@@ -33,6 +34,10 @@ async function target(request: Request, { params }: Params) {
 }
 
 export async function GET(request: Request, context: Params) {
+	if ((await context.params).path.join("/") === "upload/files") {
+		const denied = guard(request);
+		return denied ?? handle(() => listFiles(parseQuery(new URL(request.url).searchParams)));
+	}
 	const t = await target(request, context);
 	if (t.denied) return t.denied;
 	return handle(() =>
@@ -45,6 +50,7 @@ export async function POST(request: Request, context: Params) {
 	if (first === "upload") return upload(request);
 	const t = await target(request, context);
 	if (t.denied) return t.denied;
+	if (t.single) return error(405, "Use PUT for a single type");
 	return handle(async () => createDoc(t.uid, await body(request), t.q));
 }
 
@@ -89,8 +95,10 @@ async function upload(request: Request) {
 			await storeFile({
 				buffer,
 				name: (info.name as string) || file.name,
+				fileName: file.name,
 				mime: file.type,
 				alternativeText: (info.alternativeText as string) ?? null,
+				caption: (info.caption as string) ?? null,
 				...size,
 			}),
 		);

@@ -1,0 +1,182 @@
+# Backend
+
+This Next.js app is the whole backend: the site's content, members, mock exams, the admin panel
+and the mobile app's API. Strapi is gone (its repo, `keta-academy-strapi`, is history only).
+
+|             | Where                                                                                |
+| ----------- | ------------------------------------------------------------------------------------ |
+| Code        | `src/app/api/**` (endpoints), `src/server/**` (logic), `src/lib/content.ts` (reads)  |
+| Database    | Postgres: Supabase in production, Docker locally. Schema: `src/server/db/schema.sql` |
+| Files       | Cloudinary; without its settings (local only) `public/uploads`                       |
+| Admin panel | `/admin`                                                                             |
+| Production  | Vercel, <https://ketalearn.cloud>. The API is the same address plus `/api`           |
+
+How the move from Strapi was done: [docs/strapi-free.md](docs/strapi-free.md) (Turkish).
+
+## Run it locally
+
+Needs Node 22+, pnpm and Docker.
+
+```powershell
+pnpm install
+docker compose -f docker-compose.dev.yml up -d db   # Postgres on localhost:55432, schema included
+```
+
+Create `.env.local` (every setting is explained in `.env.example`; these are the minimum):
+
+```env
+DATABASE_URL=postgres://keta:keta@localhost:55432/keta
+NEXT_PUBLIC_FRONTEND_URL=http://localhost:3000
+JWT_SECRET=any-long-random-text
+ADMIN_PASSWORD=at-least-8-characters
+ADMIN_SESSION_SECRET=any-random-text-of-at-least-32-characters
+ICERIK_API_TOKEN=any-random-text-of-at-least-32-characters
+```
+
+```powershell
+pnpm dev        # site http://localhost:3000, panel http://localhost:3000/admin
+```
+
+The database starts empty: add content in the panel or with the [scripts](#scripts). To start over:
+`docker compose -f docker-compose.dev.yml down -v`.
+
+Put the production database's address in `DATABASE_URL` only when you mean to: local edits would be live.
+
+## Admin panel
+
+`/admin`, one shared password (`ADMIN_PASSWORD`), no roles. Every content type can be listed,
+searched, created, edited, deleted and switched between draft and "Yayında". A document has a
+single copy: editing a published one changes the site immediately, and drafting it takes it off the site.
+
+## API
+
+Answers are `{ "data": … }`; errors are `{ "data": null, "error": { status, name, message } }`.
+
+### Signing in
+
+| Endpoint                               | What it does                                                                           |
+| -------------------------------------- | -------------------------------------------------------------------------------------- |
+| `POST /api/auth/local`                 | `{ identifier, password }` → `{ jwt, user }`                                           |
+| `POST /api/auth/local/register`        | `{ username, email, password, … }` → `{ jwt, user }`; no e-mail confirmation           |
+| `GET /api/auth/google`                 | Starts Google sign-in. The app adds `mobile=true&redirect=ketaakademi://…`             |
+| `GET /api/auth/google/callback`        | Google returns here; the site continues to `/auth/callback`, the app to its `redirect` |
+| `POST /api/auth/change-password`       | `{ currentPassword, password, passwordConfirmation }` → `{ jwt, user }`                |
+| `GET /api/users/me`, `PUT /api/profil` | The signed-in member; their grade and goal                                             |
+
+Send the token as `Authorization: Bearer <jwt>`. It lasts 30 days and is signed with `JWT_SECRET`
+(changing that signs everyone out). Google's console must list
+`https://ketalearn.cloud/api/auth/google/callback` as a redirect address.
+
+### Members (token needed)
+
+| Endpoint                                                 | What it does                                                           |
+| -------------------------------------------------------- | ---------------------------------------------------------------------- |
+| `GET /api/learning/courses`                              | Courses the member started                                             |
+| `POST /api/learning/courses/:documentId/start`           | Starts a course                                                        |
+| `GET /api/learning/course-progress/:documentId`          | Completed lessons, status, last quiz score                             |
+| `GET /api/learning/lesson-progress`, `PUT …/:documentId` | Finished lessons; `{ isCompleted }`                                    |
+| `POST /api/learning/quizzes/:documentId/attempts`        | `{ answers, submissionId }` → the scored result                        |
+| `GET` / `PUT` / `DELETE /api/tutor-reviews/:id[/mine]`   | Reading reviews is public; `mine`, PUT and DELETE are the member's own |
+| `GET /api/denemeler/benim`                               | The member's exam results                                              |
+
+### Public
+
+| Endpoint                                           | What it does                                |
+| -------------------------------------------------- | ------------------------------------------- |
+| `GET /api/mobile/…`                                | Content for the mobile app, below           |
+| `GET /api/denemeler`, `GET /api/denemeler/:slug`   | Mock exams, without the answer key          |
+| `POST /api/denemeler/:slug/sonuc`                  | Scores an exam                              |
+| `POST /api/denemeler/rapor-talebi`                 | Name, phone and consent open the report     |
+| `GET /api/raporlar/:key[/pdf]`, `POST …/:key/veli` | The report, its PDF; adds a parent's number |
+| `GET /api/tutor-reviews/summary`                   | Every tutor's rating                        |
+| `POST /api/iletisim-mesajlari`                     | The contact form                            |
+
+#### Mobile content: `GET /api/mobile/<path>`
+
+The app has no server of its own, so what web pages read in server components is offered here as
+JSON. Read-only, published documents only, no private fields (quiz answers, explanations).
+Code: `src/server/mobile-api.ts`; add a line to `ROUTES` there for anything new the app needs.
+
+| Path                                                     | Returns                                                     |
+| -------------------------------------------------------- | ----------------------------------------------------------- |
+| `courses` (`?limit=3`, `?subject=<slug>`, `?ids=a,b`)    | Course cards                                                |
+| `courses/:slug`, `courses/:slug/lessons`                 | A course; its lessons in order with their quizzes           |
+| `subjects`, `page-categories`                            | Lists                                                       |
+| `pages/:slug` + `/admission-scores`, `/videos`, `/blogs` | A page; what it lists                                       |
+| `admission-scores/:slug[/table]`, `videos/:slug`         | One document; the score table as CSV                        |
+| `blogs`, `blogs/:slug`                                   | Posts (lists carry only the first paragraphs); a whole post |
+| `tutors`, `tutors/:slug`                                 | Tutors                                                      |
+| `slides`, `contact-page`, `privacy-policy`, `terms`      | Site content                                                |
+
+Vercel caches these answers for a minute, so an edit in the panel reaches the app after that.
+The app's endpoints also send CORS headers (`next.config.ts`), for its web build.
+
+### Scripts and Claude skills (secret needed)
+
+| Endpoint             | Secret                                     | Used by                                            |
+| -------------------- | ------------------------------------------ | -------------------------------------------------- |
+| `/api/icerik/…`      | `Authorization: Bearer <ICERIK_API_TOKEN>` | The scripts below, `playlist-aktar`, `quiz-yazari` |
+| `/api/soru-yazari/…` | `x-soru-yazari-token: <SORU_YAZARI_TOKEN>` | `deneme-yazari`                                    |
+
+`/api/icerik/<collection>` speaks the part of Strapi's REST API the scripts use (filters, populate,
+sort, pagination, `status=draft`), for GET, POST, PUT and DELETE. Collections and syntax are at the top
+of `src/server/content-api.ts`. Both secrets have at least 32 characters; without one, that API is off.
+They can read drafts and write anything, so never put one in the app, the site's client code or a chat.
+
+```powershell
+$h = @{ Authorization = "Bearer $env:ICERIK_API_TOKEN" }
+Invoke-RestMethod "http://localhost:3000/api/icerik/courses?status=draft&sort=title" -Headers $h
+```
+
+## Scripts
+
+Run from this folder. The Python ones read `.env.local` and `.env`, here or in the
+parent folder; `import-lessons.ts` needs its settings in the shell.
+
+| Setting                                       | Used for                                                                         |
+| --------------------------------------------- | -------------------------------------------------------------------------------- |
+| `KETA_API_URL` + `ICERIK_API_TOKEN`           | Local site (`http://localhost:3000`)                                             |
+| `KETA_API_URL_PROD` + `ICERIK_API_TOKEN_PROD` | Live site. The address may be left out; the token is Vercel's `ICERIK_API_TOKEN` |
+
+| Script                                                  | What it does                                                                                                     | Target                                                       |
+| ------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------ |
+| `py scripts/create-blog.py post.md`                     | Markdown → blog post, with cover image and SEO (`scripts/blog-template.md` is an example)                        | **Live** unless `KETA_API_URL` or `--api-url` says otherwise |
+| `py scripts/import-playlist.py --course … --playlist …` | YouTube playlist (or `--csv`) → lessons; also `--list-courses`, `--check-course`, `--konular`                    | Local; live with `--canli --yes`                             |
+| `py scripts/aktar-canli.py`                             | Every `<course-slug>.csv` in `../content/ders-listeleri` → live lessons ([notes](scripts/README-aktar-canli.md)) | **Live**                                                     |
+| `node scripts/import-lessons.ts --course … --csv …`     | A simple CSV → lessons                                                                                           | `KETA_API_URL`                                               |
+
+Every one of them has a trial run: `--dry-run` (for `aktar-canli.py`, `--sadece-kontrol`). Use it first.
+The Python scripts need Python 3.10+; the playlist ones also `pip install yt-dlp`.
+
+```powershell
+py scripts/create-blog.py ..\content\blogs\yazim.md --dry-run
+py scripts/create-blog.py ..\content\blogs\yazim.md --draft
+py scripts/create-blog.py ..\content\blogs\yazim.md --update     # publishes it
+```
+
+## Changing the content model
+
+1. Add the column to `src/server/db/schema.sql`, and the `alter table` for existing databases to a
+   dated file in `src/server/db/migrations/`. Run that file on Supabase **before** deploying.
+2. Add the field to `src/server/content/model.ts`. The panel's form and the content API follow it.
+   Mark it `private: true` if it must never reach the site or the app.
+
+## Deploying
+
+Pushing to `main` deploys on Vercel. The build reads the database. Settings (`.env.example`) live in Vercel → Project → Settings →
+Environment Variables; a changed one needs a new deployment. `NEXT_PUBLIC_*` values are public.
+A nightly job (`vercel.json` → `/api/cron/temizlik`, needs `CRON_SECRET`) deletes old personal data.
+
+The mobile app is released apart from the site: an installed app keeps calling the endpoints it was
+built with. Add to them freely, but don't rename or remove what a released app uses.
+
+## When something is wrong
+
+| What you see                                              | Likely cause                                                                         |
+| --------------------------------------------------------- | ------------------------------------------------------------------------------------ |
+| `DATABASE_URL is not set`                                 | No `.env.local`, or the variable is missing in Vercel                                |
+| App lists say "yüklenemedi", `/api/mobile/courses` is 404 | The site's deployed version is older than `/api/mobile`                              |
+| `403 İçerik API'si kapalı`                                | `ICERIK_API_TOKEN` is missing or shorter than 32 characters on the server            |
+| `401 Missing or invalid credentials`                      | Wrong token; for a member, an expired sign-in or a changed `JWT_SECRET`              |
+| Google shows `redirect_uri_mismatch`                      | The callback address isn't listed in Google Cloud, or `GOOGLE_REDIRECT_URI` is wrong |
+| "Panel kapalı" at `/admin`                                | `ADMIN_PASSWORD` is missing or shorter than 8 characters                             |

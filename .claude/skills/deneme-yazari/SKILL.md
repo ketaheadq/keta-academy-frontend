@@ -1,4 +1,5 @@
 ---
+
 name: deneme-yazari
 description: KetaLearn deneme sınavı yazar. Use when asked to write, generate, extend or fix a mock exam ("deneme sınavı", "deneme oluştur", "soru yaz", "LGS/TYT/AYT denemesi") for KetaLearn. Reads the catalogue (subjects, grades, topics, linked lesson videos, existing exams) from the site's soru-yazari API, writes original multiple-choice questions with solutions, draws question figures as SVG, uploads them, and saves the exam as a draft for the teacher to review.
 ---
@@ -23,6 +24,7 @@ CLI bunları sırayla şuradan okur: terminaldeki ortam değişkeni → `--env <
 ### Yerel mi, canlı mı
 
 Varsayılan hedef **yerel** sunucudur. **Canlı** sunucuya (ketalearn.cloud) yazmak için her komuta `--canli` ekle. O zaman CLI şu iki ayarı kullanır:
+
 - `KETA_API_URL_PROD`: varsayılanı `https://ketalearn.cloud`,
 - `SORU_YAZARI_TOKEN_PROD`: canlı sunucunun token'ı.
 
@@ -138,15 +140,15 @@ Grafik çizerken (fonksiyon, sütun grafiği) eksenleri, birimleri ve ızgara ç
 
 `keta.mjs` bu uçları kullanır; doğrudan çağırmak gerekirse hepsi `x-soru-yazari-token` başlığı ister:
 
-| Uç | Ne yapar |
-|---|---|
-| `GET /api/soru-yazari/katalog` | Sınav türleri, zorluklar, dersler, sınıflar, konular (+ bağlı dersler, kullanım sayısı) |
-| `GET /api/soru-yazari/dersler?q=&konu=&kurs=&konusuz=1&icerik=1&sayfa=&limit=` | Dersler, kursları ve konularıyla |
-| `GET /api/soru-yazari/dersler/:documentId` | Bir dersin tüm metni |
-| `GET /api/soru-yazari/denemeler?q=` | Denemeler (taslaklar dahil) |
-| `GET /api/soru-yazari/denemeler/:documentId` | Bir deneme, cevap anahtarı ve çözümlerle |
-| `POST /api/soru-yazari/denemeler[?kontrol=1]` | Taslak deneme oluşturur (`kontrol=1`: yalnızca doğrular) |
-| `PUT /api/soru-yazari/denemeler/:documentId[?kontrol=1]` | Taslağı verilen denemeyle değiştirir |
-| `POST /api/soru-yazari/gorseller` | multipart `file` + `alt` → `{ id, url, width, height }` |
+| Uç                                                                             | Ne yapar                                                                                |
+| ------------------------------------------------------------------------------ | --------------------------------------------------------------------------------------- |
+| `GET /api/soru-yazari/katalog`                                                 | Sınav türleri, zorluklar, dersler, sınıflar, konular (+ bağlı dersler, kullanım sayısı) |
+| `GET /api/soru-yazari/dersler?q=&konu=&kurs=&konusuz=1&icerik=1&sayfa=&limit=` | Dersler, kursları ve konularıyla                                                        |
+| `GET /api/soru-yazari/dersler/:documentId`                                     | Bir dersin tüm metni                                                                    |
+| `GET /api/soru-yazari/denemeler?q=`                                            | Denemeler (taslaklar dahil)                                                             |
+| `GET /api/soru-yazari/denemeler/:documentId`                                   | Bir deneme, cevap anahtarı ve çözümlerle                                                |
+| `POST /api/soru-yazari/denemeler[?kontrol=1]`                                  | Taslak deneme oluşturur (`kontrol=1`: yalnızca doğrular)                                |
+| `PUT /api/soru-yazari/denemeler/:documentId[?kontrol=1]`                       | Taslağı verilen denemeyle değiştirir                                                    |
+| `POST /api/soru-yazari/gorseller`                                              | multipart `file` + `alt` → `{ id, url, width, height }`                                 |
 
 Doğrulama hataları `{ hatalar: [{ yol, hata }], uyarilar: [...] }` olarak döner. Hepsini düzeltip tekrar dene.

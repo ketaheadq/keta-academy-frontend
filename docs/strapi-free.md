@@ -6,20 +6,20 @@ sunucusu çalıştırmak gerekmiyor: Vercel'in ücretsiz planında tek proje ola
 
 ## Ne nereye taşındı
 
-| Önce (Strapi) | Şimdi |
-| --- | --- |
-| Strapi admin paneli | `/admin` (tek ortak şifre: `ADMIN_PASSWORD`) |
-| Strapi REST (`/api/courses?populate=…`) | Sunucu bileşenleri veriyi `src/lib/content.ts` ile doğrudan okur |
-| Strapi REST (`/api/courses`, `/api/lessons`…, skill'lerin yazdığı yer) | `/api/icerik/*` (aynı sorgu biçimi, `ICERIK_API_TOKEN` ile) |
-| Özel uçlar (`/api/learning/*`, `/api/denemeler/*`, `/api/raporlar/*`, `/api/tutor-reviews/*`, `/api/iletisim-mesajlari`, `/api/soru-yazari/*`) | Aynı adreslerle `src/app/api/*` altında |
-| users-permissions (giriş, kayıt, `/api/users/me`, Google) | `src/app/api/auth/*`, `src/app/api/users/me`, `src/app/api/profil` |
-| Medya kütüphanesi | `files` tablosu + Cloudinary (`/api/admin/upload`) |
-| Strapi cron (veri saklama süresi) | `/api/cron/temizlik` + `vercel.json` |
-| `strapi.documents.use` (PDF önbelleği) | Admin kaydı PDF'i siler; indirmede içerik özeti kontrol edilir |
+| Önce (Strapi)                                                                                                                                  | Şimdi                                                              |
+| ---------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------ |
+| Strapi admin paneli                                                                                                                            | `/admin` (tek ortak şifre: `ADMIN_PASSWORD`)                       |
+| Strapi REST (`/api/courses?populate=…`)                                                                                                        | Sunucu bileşenleri veriyi `src/lib/content.ts` ile doğrudan okur   |
+| Strapi REST (`/api/courses`, `/api/lessons`…, skill'lerin yazdığı yer)                                                                         | `/api/icerik/*` (aynı sorgu biçimi, `ICERIK_API_TOKEN` ile)        |
+| Özel uçlar (`/api/learning/*`, `/api/denemeler/*`, `/api/raporlar/*`, `/api/tutor-reviews/*`, `/api/iletisim-mesajlari`, `/api/soru-yazari/*`) | Aynı adreslerle `src/app/api/*` altında                            |
+| users-permissions (giriş, kayıt, `/api/users/me`, Google)                                                                                      | `src/app/api/auth/*`, `src/app/api/users/me`, `src/app/api/profil` |
+| Medya kütüphanesi                                                                                                                              | `files` tablosu + Cloudinary (`/api/admin/upload`)                 |
+| Strapi cron (veri saklama süresi)                                                                                                              | `/api/cron/temizlik` + `vercel.json`                               |
+| `strapi.documents.use` (PDF önbelleği)                                                                                                         | Admin kaydı PDF'i siler; indirmede içerik özeti kontrol edilir     |
 
 Uçlar Strapi ile aynı JSON'u döndürür (`{ data }`, hatalarda `{ error: { status, name, message } }`),
-bu yüzden mobil uygulama ve tarayıcı tarafı kod değişmeden çalışır. Mobil uygulama adresi
-`https://admin.ketalearn.cloud/api/...` yerine `https://ketalearn.cloud/api/...` olmalı.
+bu yüzden tarayıcı tarafı kod değişmeden çalışır. Mobil uygulamanın içerik uçları (`/api/courses?populate=…`
+gibi herkese açık Strapi adresleri) ise taşınmadı; yerlerini `/api/mobile/*` aldı (bkz. [BACKEND.md](../BACKEND.md)).
 
 ## Veri modeli
 
@@ -67,8 +67,8 @@ node scripts/strapi-export/export.ts --reset     # şemayı kurar ve aktarır
 
 ## Yerelde çalıştırma
 
-1. Postgres: mevcut Docker konteyneri (`keta-academy-dev-postgres`, port 55432) ya da herhangi bir Postgres.
-2. Boş bir veritabanı oluşturun ve şemayı kurun ya da aktarma aracını `--reset` ile çalıştırın:
+1. Postgres: `docker compose -f docker-compose.dev.yml up -d db` (port 55432; şemayı kendisi kurar) ya da herhangi bir Postgres.
+2. Başka bir Postgres kullanıyorsanız şemayı kurun ya da aktarma aracını `--reset` ile çalıştırın:
    `psql "$DATABASE_URL" -f src/server/db/schema.sql`
 3. `.env.local`: en az `DATABASE_URL`, `JWT_SECRET`, `ADMIN_PASSWORD`, `ADMIN_SESSION_SECRET`,
    `NEXT_PUBLIC_FRONTEND_URL` (tamamı `.env.example`'da).
@@ -92,7 +92,7 @@ Cloudinary ayarı yoksa yerelde yüklenen dosyalar `public/uploads`'a yazılır 
    - `NEXT_PUBLIC_FRONTEND_URL=https://ketalearn.cloud`
 4. **Google girişi:** Google Cloud Console → OAuth istemcisi → yetkili yönlendirme adreslerine
    `https://ketalearn.cloud/api/auth/google/callback` ekleyin (eski Strapi adresi kalabilir).
-5. **Mobil uygulama:** API adresi `https://ketalearn.cloud`. Google girişi `/api/mobile-auth`
+5. **Mobil uygulama:** API adresi `https://ketalearn.cloud`; içerik `/api/mobile/*` üzerinden okunur. Google girişi `/api/mobile-auth`
    üzerinden aynı şekilde çalışır.
 6. **Skill'ler** (`.claude/skills`): hepsinde `KETA_API_URL` artık sitenin adresi (canlı: `https://ketalearn.cloud`).
    deneme-yazari `SORU_YAZARI_TOKEN`, playlist-aktar ve quiz-yazari `ICERIK_API_TOKEN` kullanır; ikisi de Vercel'de tanımlı olmalı.

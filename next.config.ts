@@ -42,6 +42,18 @@ const nextConfig: NextConfig = {
 					{ key: "Permissions-Policy", value: "camera=(), microphone=(), geolocation=()" },
 				],
 			},
+			{
+				// What the mobile app calls, so its web build (`npm run web` in ../expo) works from
+				// another origin. These take a Bearer token, never a cookie; the admin panel and the
+				// content and question-writer APIs are left out on purpose.
+				source:
+					"/api/:area(mobile|learning|denemeler|raporlar|tutor-reviews|users|iletisim-mesajlari)/:path*",
+				headers: [
+					{ key: "Access-Control-Allow-Origin", value: "*" },
+					{ key: "Access-Control-Allow-Methods", value: "GET, POST, PUT, DELETE, OPTIONS" },
+					{ key: "Access-Control-Allow-Headers", value: "Authorization, Content-Type" },
+				],
+			},
 		];
 	},
 	redirects() {

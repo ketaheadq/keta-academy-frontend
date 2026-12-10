@@ -1,4 +1,5 @@
 ---
+
 name: quiz-yazari
 description: KetaLearn ders quizi yazar ve yayınlar. Use when asked to create, write, add, fix or publish a quiz for one or more lessons ("quiz oluştur", "derse quiz ekle", "bu kursun derslerine quiz yaz", "lesson quiz"). Reads the lesson from the site's content API, pulls the video's Turkish YouTube captions as a transcript, writes multiple-choice and true/false questions with explanations based on what the video teaches, validates them, publishes the quiz and links it to the lesson.
 ---
@@ -22,15 +23,19 @@ Bütün işlemler `scripts/quiz.py` ile yapılır (Python 3.10+, transkript içi
    - zorluk karışık: yaklaşık 3 kolay, 4 orta, 1 zor.
 
 2. **Dersleri bul.**
+
    ```
    Q dersler --course <kurs-slug>
    ```
+
    Her dersin slug'ını, başlığını ve quizi olup olmadığını listeler. Kurs slug'ını bilmiyorsan `py scripts/import-playlist.py --list-courses` kullan.
 
 3. **Dersi ve transkripti oku.** Çalışma klasörü olarak repo dışında bir klasör kullan (ör. scratchpad'de `quiz/`).
+
    ```
    Q ders <ders-slug> --transkript <çalışma>/<ders-slug>.txt
    ```
+
    Ders başlığı, açıklaması, videosu ve varsa mevcut quizi gelir. Transkript, YouTube'un **otomatik Türkçe altyazısından** çıkarılır.
    - Uzun bir ders 8–10 bin kelime tutar. Önce konunun anahtar terimlerini ara (ör. `Dalton`, `Thomson`, `absorpsiyon`), sonra o bölümleri bağlamıyla oku. Gerekirse bütün metni parça parça oku.
    - Otomatik altyazıda özel adlar ve terimler bozuk gelir: `Daltın` → Dalton, `Cedwick` → Chadwick, `Marif` → Maarif. Bunları kendi bilginle düzelt.
@@ -47,15 +52,19 @@ Bütün işlemler `scripts/quiz.py` ile yapılır (Python 3.10+, transkript içi
    Hesap gerektiren soruları Python ile hesapla. Transkriptte hocanın söylediğiyle bilimsel doğru çelişirse bilimsel doğruyu kullan ve kullanıcıya not düş.
 
 6. **Denetle.**
+
    ```
    Q kontrol <dosya>
    ```
+
    Soru sayısını, şık kurallarını ve doğru şık dağılımını denetler. Doğru şıklar hep aynı harfteyse karıştır.
 
 7. **Göster ve yayınla.** Kullanıcıya soruları kısa bir listeyle göster: soru, doğru cevap, zorluk. Ardından yayınla:
+
    ```
    Q gonder <dosya>
    ```
+
    Kullanıcı "önce bakayım" dediyse onay bekle. "Yayınla" dediyse ya da birden fazla ders için toplu iş istediyse, ilk quizi gösterip onay aldıktan sonra kalanları aynı tarzda yazıp yayınla.
    - `gonder` quizi oluşturur, yayınlar ve derse bağlar. Yayındaki ders yayında, taslak ders taslak kalır.
    - Dönen `quizDocumentId` dosyaya yazılır. Aynı dosyayı tekrar göndermek **aynı quizi günceller**, yeni quiz açmaz.
@@ -67,24 +76,29 @@ Bütün işlemler `scripts/quiz.py` ile yapılır (Python 3.10+, transkript içi
 
 ```json
 {
-  "lesson": "9-sinif-kimya-maarif-atom-modelleri",
-  "title": "Atom Modelleri Quizi",
-  "description": "Dalton'dan Bohr'a atom modellerini 8 soruyla pekiştir.",
-  "questions": [
-    {
-      "type": "multipleChoice",
-      "text": "İlk bilimsel atom modeli kabul edilen ve atomu bilardo topuna benzeten model hangisidir?",
-      "options": ["Thomson atom modeli", "Dalton atom modeli", "Rutherford atom modeli", "Bohr atom modeli"],
-      "correct": 1,
-      "explanation": "Dalton atom modeli gözleme dayandığı için ilk bilimsel modeldir; Dalton atomları bilardo topuna benzetir."
-    },
-    {
-      "type": "trueFalse",
-      "text": "Dalton atom modelinde atomun içinde proton, nötron ve elektron bulunduğu belirtilir.",
-      "correct": false,
-      "explanation": "Dalton atom altı tanecikleri gözlemleyemezdi; modelinde bunlar yoktur."
-    }
-  ]
+	"lesson": "9-sinif-kimya-maarif-atom-modelleri",
+	"title": "Atom Modelleri Quizi",
+	"description": "Dalton'dan Bohr'a atom modellerini 8 soruyla pekiştir.",
+	"questions": [
+		{
+			"type": "multipleChoice",
+			"text": "İlk bilimsel atom modeli kabul edilen ve atomu bilardo topuna benzeten model hangisidir?",
+			"options": [
+				"Thomson atom modeli",
+				"Dalton atom modeli",
+				"Rutherford atom modeli",
+				"Bohr atom modeli"
+			],
+			"correct": 1,
+			"explanation": "Dalton atom modeli gözleme dayandığı için ilk bilimsel modeldir; Dalton atomları bilardo topuna benzetir."
+		},
+		{
+			"type": "trueFalse",
+			"text": "Dalton atom modelinde atomun içinde proton, nötron ve elektron bulunduğu belirtilir.",
+			"correct": false,
+			"explanation": "Dalton atom altı tanecikleri gözlemleyemezdi; modelinde bunlar yoktur."
+		}
+	]
 }
 ```
 

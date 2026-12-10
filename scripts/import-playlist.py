@@ -52,10 +52,9 @@ SITE_NAME = "KetaLearn"
 # ─── .env ve Ortam Değişkenleri ──────────────────────────────────────────────
 
 def load_dotenv():
-    """Çalışma dizini veya üst dizinlerdeki .env dosyasını ortam değişkenlerine ekler."""
+    """Çalışma dizini veya üst dizinlerdeki .env.local / .env dosyalarını ortama ekler."""
     search_dirs = [Path.cwd(), Path.cwd().parent, Path(__file__).resolve().parent.parent, Path(__file__).resolve().parent.parent.parent]
-    for d in search_dirs:
-        env_file = d / ".env"
+    for env_file in (d / name for d in search_dirs for name in (".env.local", ".env")):
         if env_file.is_file():
             try:
                 with open(env_file, "r", encoding="utf-8") as f:
@@ -69,7 +68,6 @@ def load_dotenv():
                             os.environ[k] = v
             except Exception:
                 pass
-            break
 
 
 # ─── Metin ve Slug Yardımcıları ─────────────────────────────────────────────

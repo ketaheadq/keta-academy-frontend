@@ -38,31 +38,30 @@ KetaLearn is an education platform for **5–12. sınıf** students in Turkey an
 ## 2. System overview
 
 ```
-Browser ──► Next.js 16 (App Router, standalone, Docker) ──► Strapi 5 (admin.ketalearn.cloud)
-              │  server components read public content anonymously
-              │  client components call Strapi with the user's JWT
-              └─ /uploads/* rewritten to Strapi; images from Cloudinary
-Mobile app (../expo) ──► same Strapi API
+Browser ────────────────► Next.js 16 on Vercel ──► Postgres (Supabase)
+                            │  server components read content straight from the database
+Mobile app (../expo) ─────► │  /api: members, progress, exams, reviews, app content
+Editors ──► /admin ───────► └─ images on Cloudinary
 ```
 
 - **Frontend**: Next.js 16, React 19, TypeScript 7, Tailwind CSS 4, shadcn/ui (Radix),
   `motion`, Zustand, sonner. Package manager pnpm. Lint/format with Biome.
-- **Backend**: Strapi, a separate repository. It owns all data, auth (local + Google OAuth),
-  report PDF generation, ön kayıt rules and e-mails.
-- **No server-side API token.** Public content is read anonymously; per-user calls forward the
-  signed-in user's JWT.
-- **Hosting**: Docker on a server, deployed over SSH by GitHub Actions after lint, typecheck
-  and build pass (`.github/workflows/`).
+- **Backend**: in the same app (Strapi is gone). It owns all data, auth (local + Google OAuth),
+  report PDF generation and e-mails. See [BACKEND.md](BACKEND.md).
+- **Per-user calls** send the signed-in user's JWT.
+- **Hosting**: Vercel. GitHub Actions runs lint, typecheck and build (`.github/workflows/`).
 
 ### Environment
 
-| Variable                                  | Scope           | Purpose                                                                  |
-| ----------------------------------------- | --------------- | ------------------------------------------------------------------------ |
-| `NEXT_PUBLIC_STRAPI_URL`                  | build           | Strapi base URL                                                          |
-| `NEXT_PUBLIC_FRONTEND_URL`                | build           | Canonical site URL                                                       |
-| `STRAPI_INTERNAL_URL`                     | server          | Strapi address inside Docker for rewrites (falls back to the public URL) |
-| `NEXT_PUBLIC_KETA_DEMO_LOGIN`             | build           | `"true"` shows the demo sign-in on `/giris`                              |
-| `DEMO_LOGIN_EMAIL`, `DEMO_LOGIN_PASSWORD` | server, runtime | The demo account; never sent to the browser                              |
+| Variable                                  | Scope           | Purpose                                     |
+| ----------------------------------------- | --------------- | ------------------------------------------- |
+| `DATABASE_URL`                            | server          | Postgres connection string                  |
+| `NEXT_PUBLIC_FRONTEND_URL`                | build           | Canonical site URL                          |
+| `JWT_SECRET`                              | server          | Signs members' sessions                     |
+| `NEXT_PUBLIC_KETA_DEMO_LOGIN`             | build           | `"true"` shows the demo sign-in on `/giris` |
+| `DEMO_LOGIN_EMAIL`, `DEMO_LOGIN_PASSWORD` | server, runtime | The demo account; never sent to the browser |
+
+The rest are in `.env.example`.
 
 ## 3. Navigation
 

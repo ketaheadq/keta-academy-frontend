@@ -8,6 +8,7 @@ An interactive education platform designed to help students succeed in universit
 
 | File                                          | What it covers                                                                                      |
 | --------------------------------------------- | --------------------------------------------------------------------------------------------------- |
+| [BACKEND.md](BACKEND.md)                      | The backend: running it, the admin panel, every API endpoint, the content scripts, deploying        |
 | [SPEC.md](SPEC.md)                            | What the site does: audiences, routes, features, analytics, non-functional requirements, known gaps |
 | [DESIGN.md](DESIGN.md)                        | Design system "Gece Mavisi": tokens, type, components, motion, theming                              |
 | [GLOSSARY.md](GLOSSARY.md)                    | Domain terms (Program, Kamp, Ön kayıt, Veli, …)                                                     |
@@ -24,11 +25,11 @@ Palette **"Gece Mavisi"**: action blue `#2952e3`, amber highlight `#f5a524`, ink
 - **Core:** [Next.js 16](https://nextjs.org) (App Router, Turbopack), [React 19](https://react.dev)
 - **Language:** [TypeScript 7](https://devblogs.microsoft.com/typescript/typescript-native-port/) (`@typescript/native-preview`)
 - **Styling:** [Tailwind CSS 4](https://tailwindcss.com), [Shadcn UI](https://ui.shadcn.com)
-- **CMS:** [Strapi](https://strapi.io) (Headless)
+- **Backend:** in this app: Postgres (Supabase), an admin panel at `/admin` and the API; see [BACKEND.md](BACKEND.md)
 - **State Management:** [Zustand](https://docs.pmnd.rs/zustand/getting-started/introduction)
 - **Icons:** [Lucide React](https://lucide.dev)
 - **Quality Tools:** [Biome](https://biomejs.dev) (Linting/Formatting), [Husky](https://typicode.github.io/husky/) + lint-staged
-- **Deployment:** Docker (standalone output) & GitHub Actions
+- **Deployment:** [Vercel](https://vercel.com)
 
 ## 🛠️ Getting Started
 
@@ -45,25 +46,8 @@ pnpm install
 
 ### 3. Environment Variables
 
-Create a `.env.local` file in the root directory:
-
-```env
-# Public, inlined at build time. Changing it requires a rebuild, not a restart.
-NEXT_PUBLIC_FRONTEND_URL=https://ketalearn.cloud
-
-# Optional: server-only Strapi address used for /uploads/* rewrites inside Docker.
-STRAPI_INTERNAL_URL=
-
-# Optional: "true" shows the demo login on /giris (inlined at build time).
-NEXT_PUBLIC_KETA_DEMO_LOGIN=
-# The demo learner account it signs in to. Server-only and read at runtime, so in Docker
-# they go in the server's .env, which docker-compose passes to the container.
-DEMO_LOGIN_EMAIL=
-DEMO_LOGIN_PASSWORD=
-```
-
-There is no `STRAPI_API_TOKEN`: public content is read anonymously, and per-user
-calls (progress, quizzes, reviews) forward the signed-in user's own JWT.
+Create `.env.local` and start the local database: [BACKEND.md](BACKEND.md#run-it-locally) has the steps,
+`.env.example` explains every variable.
 
 ### 4. Development
 
@@ -101,7 +85,6 @@ Static pages are prerendered and refreshed every 5 minutes since the root layout
 - [ ] **Partial Prerendering (PPR):** serve the static shell instantly and stream the per-user parts (navbar auth state, progress). This is also the proper fix for the Suspense-fallback problem above.
 - [ ] **`generateStaticParams`:** `/kurslar/[slug]`, `/konular/[slug]` and `/deneme-sinavlari/[slug]` have no static params, so every visit is a server render. Course and subject slugs are a small, known set.
 - [ ] **Audit remaining `revalidate: 0` reads:** `getCoursesByDocumentIds` and `getTutorRatingSummaries` (`getPublishedCourses` is now cached for 60 s). Each one silently opts its whole route out of caching.
-- [ ] **Wire `STRAPI_INTERNAL_URL`** into `docker-compose.yml` (the Dockerfile declares the ARG, compose never passes it), so `/uploads/*` rewrites and server-side fetches stay inside the Docker network instead of round-tripping the public internet.
 
 ### 📍 Phase 2: Correctness & Observability
 
@@ -109,7 +92,7 @@ Static pages are prerendered and refreshed every 5 minutes since the root layout
 - [ ] **Error tracking ([Sentry](https://sentry.io) / GlitchTip):** failures are only `console.error`-ed into Docker logs today — there is no visibility into production errors.
 - [ ] **`global-error.tsx`:** missing. `error.tsx` cannot catch a throw in the root layout, which is exactly where the Strapi settings fetch lives.
 - [ ] **Tests:** there are none. Start with [Vitest](https://vitest.dev) + React Testing Library for `lib/` (progress maths, net/score calculation, `seo.ts` URL derivation), then [Playwright](https://playwright.dev) for the exam flow: start → answer → submit → phone form → report.
-- [ ] **Fail-fast env validation:** a missing `NEXT_PUBLIC_STRAPI_URL` currently produces empty pages rather than a build error.
+- [ ] **Fail-fast env validation:** a missing `DATABASE_URL` currently shows up as failing pages rather than a build error.
 
 ### 📍 Phase 3: SEO & Content Discovery
 
@@ -140,17 +123,17 @@ This project is proprietary. All rights reserved.
 
 ## Deneme sınavları
 
-Free mock exams that unlock a detailed report for a phone number. Backend, settings and decisions: see the Strapi repo README ("Deneme sınavları").
+Free mock exams that unlock a detailed report for a phone number. Endpoints: [BACKEND.md](BACKEND.md). The decisions behind them (scoring, consent, retention) are in the old [Strapi repo's README](https://github.com/ketaheadq/keta-academy-strapi#readme), "Alınan kararlar".
 
-| Page                       | What it does                                                                                                                                                                                                                                                       |
-| -------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| `/deneme-sinavlari`        | Exam list with filters by exam type (LGS, TYT…) and grade                                                                                                                                                                                                          |
-| `/deneme-sinavlari/[slug]` | Exam page: no sign-up, timer, question navigator; resumes after a refresh, submits when time is up. The net shows right away; the topic report is locked behind the phone form (name, phone, relation, KVKK consent, separate call consent)                        |
-| `/rapor/[key]`             | The report link (shown after the form, shareable on WhatsApp): streams the PDF report from Strapi (`/api/raporlar/:key/pdf`, noindex, `?onizleme=1` doesn't count as an open). While the report is being prepared or for an unknown key it shows a small HTML page |
-| `/rapor/[key]/veli`        | Linked from a student's PDF: add a parent's number so the report goes to them too                                                                                                                                                                                  |
-| Home                       | Slider from the panel (Anasayfa Slaytı), "Bu dönemin denemeleri", Çağlar Hoca and parents sections                                                                                                                                                                 |
-| Lesson pages               | "Bu konunun mini denemesini çöz" when an exam covers the lesson's topic                                                                                                                                                                                            |
+| Page                       | What it does                                                                                                                                                                                                                                           |
+| -------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `/deneme-sinavlari`        | Exam list with filters by exam type (LGS, TYT…) and grade                                                                                                                                                                                              |
+| `/deneme-sinavlari/[slug]` | Exam page: no sign-up, timer, question navigator; resumes after a refresh, submits when time is up. The net shows right away; the topic report is locked behind the phone form (name, phone, relation, KVKK consent, separate call consent)            |
+| `/rapor/[key]`             | The report link (shown after the form, shareable on WhatsApp): streams the PDF report (`/api/raporlar/:key/pdf`, noindex, `?onizleme=1` doesn't count as an open). While the report is being prepared or for an unknown key it shows a small HTML page |
+| `/rapor/[key]/veli`        | Linked from a student's PDF: add a parent's number so the report goes to them too                                                                                                                                                                      |
+| Home                       | Slider from the panel (Anasayfa Slaytı), "Bu dönemin denemeleri", Çağlar Hoca and parents sections                                                                                                                                                     |
+| Lesson pages               | "Bu konunun mini denemesini çöz" when an exam covers the lesson's topic                                                                                                                                                                                |
 
-GA4 events (each with the exam name and traffic source): `deneme_sayfasi_goruntuleme`, `deneme_baslat`, `deneme_bitir`, `analiz_sorusu` (`cevap`: evet/hayir, the "Geniş analiz raporunu ister misin?" question after the exam), `ornek_rapor_tiklama`, `rapor_talebi`, `rapor_ac_tiklama`, `rapor_paylas`. Clicks inside the PDF come in as visits with `utm_source=rapor&utm_medium=pdf`; opens are counted in Strapi (`raporAcilmaSayisi`). The sample report on the result screen is `public/ornek-deneme-raporu.pdf`; its two page images, `public/images/ornek-deneme-raporu-1.jpg` and `-2.jpg`, are not used by this site but are loaded from here by the mobile app's sample report. Regenerate all three when the PDF template changes. The source is the first landing's `utm_source`, else the referring site, else `dogrudan`; link Instagram posts and ads straight to an exam page with `?utm_source=…`.
+GA4 events (each with the exam name and traffic source): `deneme_sayfasi_goruntuleme`, `deneme_baslat`, `deneme_bitir`, `analiz_sorusu` (`cevap`: evet/hayir, the "Geniş analiz raporunu ister misin?" question after the exam), `ornek_rapor_tiklama`, `rapor_talebi`, `rapor_ac_tiklama`, `rapor_paylas`. Clicks inside the PDF come in as visits with `utm_source=rapor&utm_medium=pdf`; opens are counted on the report request (`raporAcilmaSayisi`). The sample report on the result screen is `public/ornek-deneme-raporu.pdf`; its two page images, `public/images/ornek-deneme-raporu-1.jpg` and `-2.jpg`, are not used by this site but are loaded from here by the mobile app's sample report. Regenerate all three when the PDF template changes. The source is the first landing's `utm_source`, else the referring site, else `dogrudan`; link Instagram posts and ads straight to an exam page with `?utm_source=…`.
 
 No new environment variables on the frontend.
