@@ -5,13 +5,18 @@ import { PageHeader } from "@/components/shared/page-header";
 import { BrandMark } from "@/components/ui/brand-mark";
 import { getContactPage } from "@/lib/content";
 import { canonicalUrl } from "@/lib/seo";
-import type { StrapiContactPage } from "@/lib/strapi";
 
 export const metadata: Metadata = {
 	title: "İletişim | KetaLearn",
 	description:
 		"Sorularınız, önerileriniz veya destek talepleriniz için bize ulaşın. En kısa sürede dönüş yapıyoruz.",
 	alternates: { canonical: canonicalUrl("/iletisim") },
+};
+
+/** Shown when the contact record is missing or can't be read. */
+const FALLBACK_CONTACT = {
+	phone: "05451304287",
+	email: "caglar_yildiz@outlook.com.tr",
 };
 
 const contactFaqs = [
@@ -35,24 +40,11 @@ const contactFaqs = [
 ];
 
 export default async function ContactPage() {
-	let contactData: StrapiContactPage;
-
-	try {
-		contactData = await getContactPage();
-	} catch (error) {
-		console.error("Failed to fetch contact data:", error);
-		// Fallback data in case of API failure
-		contactData = {
-			id: 2,
-			documentId: "ijs0djga6psca0romf43blrz",
-			createdAt: "2025-07-03T12:03:46.277Z",
-			updatedAt: "2025-07-03T12:03:46.277Z",
-			publishedAt: "2025-07-03T12:03:46.303Z",
-			phone: "05451304287",
-			email: "caglar_yildiz@outlook.com.tr",
-			address: "",
-		};
-	}
+	const contactData =
+		(await getContactPage().catch((error) => {
+			console.error("Failed to fetch contact data:", error);
+			return null;
+		})) ?? FALLBACK_CONTACT;
 
 	return (
 		<>

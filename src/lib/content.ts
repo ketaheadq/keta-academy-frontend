@@ -122,11 +122,11 @@ export async function getSubjectBySlug(slug: string): Promise<StrapiSubject | un
 
 type LegalText = { text: StrapiBlock[] | null; updatedAt: string };
 
-export async function getPrivacyPolicy(): Promise<LegalText> {
+export async function getPrivacyPolicy(): Promise<LegalText | null> {
 	return as(await findOne("api::privacy-policy.privacy-policy"));
 }
 
-export async function getTermsAndCondition(): Promise<LegalText> {
+export async function getTermsAndCondition(): Promise<LegalText | null> {
 	return as(await findOne("api::term-and-condition.term-and-condition"));
 }
 
@@ -267,7 +267,7 @@ export function ratingSummary(count: number, average: number): TutorRatingSummar
 	};
 }
 
-export async function getContactPage(): Promise<StrapiContactPage> {
+export async function getContactPage(): Promise<StrapiContactPage | null> {
 	return as(await findOne("api::contact-page.contact-page"));
 }
 

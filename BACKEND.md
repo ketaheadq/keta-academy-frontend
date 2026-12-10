@@ -163,7 +163,8 @@ py scripts/create-blog.py ..\content\blogs\yazim.md --update     # publishes it
 
 ## Deploying
 
-Pushing to `main` deploys on Vercel. The build reads the database. Settings (`.env.example`) live in Vercel → Project → Settings →
+Pushing to `main` deploys on Vercel. The build prerenders pages from the database, so it needs `DATABASE_URL`
+(GitHub's `verify` check builds against an empty one of its own). Settings (`.env.example`) live in Vercel → Project → Settings →
 Environment Variables; a changed one needs a new deployment. `NEXT_PUBLIC_*` values are public.
 A nightly job (`vercel.json` → `/api/cron/temizlik`, needs `CRON_SECRET`) deletes old personal data.
 

@@ -22,6 +22,24 @@ env:
 jobs:
   verify:
     runs-on: ubuntu-latest
+    # `next build` prerenders pages from the database, so the check gets one of its own:
+    # empty, with the tables from schema.sql. It never touches the real data.
+    services:
+      postgres:
+        image: postgres:17-alpine
+        env:
+          POSTGRES_DB: keta
+          POSTGRES_USER: keta
+          POSTGRES_PASSWORD: keta
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U keta -d keta"
+          --health-interval 5s
+          --health-timeout 3s
+          --health-retries 12
+    env:
+      DATABASE_URL: postgres://keta:keta@localhost:5432/keta
     steps:
       - name: Checkout code
         uses: actions/checkout@v7
@@ -43,6 +61,9 @@ jobs:
 
       - name: Type check
         run: pnpm run typecheck
+
+      - name: Create the database tables
+        run: psql "$DATABASE_URL" --quiet --set ON_ERROR_STOP=1 --file src/server/db/schema.sql
 
       - name: Build
         run: pnpm run build
