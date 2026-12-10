@@ -278,6 +278,10 @@ export async function renderReportPdf(input: PdfInput): Promise<Buffer> {
 		paragraph("Yanlış yaptığın ve boş bıraktığın sorular, doğru cevaplar ve çözümleriyle.", {
 			color: C.muted,
 		});
+		if (data.videoCozum) {
+			doc.moveDown(0.3);
+			link("▶ Denemenin videolu çözümünü izle", data.videoCozum);
+		}
 		doc.moveDown(0.5);
 		for (const q of data.sorular) {
 			// Keep the question header, text and image on one page.
@@ -342,6 +346,10 @@ export async function renderReportPdf(input: PdfInput): Promise<Buffer> {
 				doc.moveDown(0.4);
 				doc.font("bold").fontSize(10).fillColor(C.ink).text("Hocanın ipucu", left, doc.y);
 				paragraph(tip);
+			}
+			if (q.videoCozum) {
+				doc.moveDown(0.3);
+				link("▶ Bu sorunun video çözümünü izle", q.videoCozum);
 			}
 			if (q.video) {
 				doc.moveDown(0.3);

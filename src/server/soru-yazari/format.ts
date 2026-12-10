@@ -2,6 +2,7 @@ import "server-only";
 import { db } from "@/server/db";
 import { LETTERS } from "@/server/deneme/scoring";
 import { blocksToText } from "@/server/deneme/text";
+import { videoLink } from "@/server/deneme/video";
 import { fileJson } from "@/server/media";
 
 /**
@@ -27,6 +28,8 @@ type QuestionInput = {
 	zorluk?: string;
 	konu: string;
 	cozum?: string | null;
+	/** https link to a video solution. */
+	videoCozum?: string | null;
 };
 export type ExamInput = {
 	baslik: string;
@@ -241,6 +244,9 @@ export async function toDocumentData(
 				hata: "Çözüm yok: raporda çözüm ve hocanın ipucu çıkmaz",
 			});
 
+		if (isText(q.videoCozum) && !videoLink(q.videoCozum))
+			fail(`${at}.videoCozum`, "https:// ile başlayan bir video adresi olmalı");
+
 		const texts = options.map((o) => (isText(o?.metin) ? o.metin.trim() : ""));
 		const duplicate = texts.find((t, j) => t && texts.indexOf(t) !== j);
 		if (duplicate) fail(`${at}.secenekler`, `Aynı şık iki kez var: "${duplicate}"`);
@@ -260,6 +266,7 @@ export async function toDocumentData(
 			zorluk: q.zorluk ?? "Orta",
 			konu: topics.get(q.konu)?.documentId ?? null,
 			cozum: isText(q.cozum) ? textToBlocks(q.cozum) : null,
+			videoCozum: videoLink(q.videoCozum),
 		};
 	});
 
@@ -344,6 +351,7 @@ export function fromDocument(doc: any, topicSlugs: Map<string, string> = new Map
 			zorluk: q.zorluk,
 			konu: typeof q.konu === "string" ? (topicSlugs.get(q.konu) ?? null) : (q.konu?.slug ?? null),
 			cozum: blocksToPlain(q.cozum) || null,
+			videoCozum: q.videoCozum ?? null,
 		})),
 		SEO: doc.SEO
 			? {

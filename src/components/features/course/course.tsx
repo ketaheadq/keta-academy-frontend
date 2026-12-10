@@ -271,6 +271,11 @@ export default function CoursePage({
 													{currentLesson.title}
 												</h2>
 												<p className="text-muted-foreground">{currentLesson.description}</p>
+												{/* Most lesson videos belong to other teachers' channels. */}
+												<p className="text-muted-foreground mt-2 text-xs">
+													Video, yayınlandığı YouTube kanalından gösterilir; hakları kanal sahibine
+													aittir.
+												</p>
 											</div>
 
 											{currentLesson.content?.length ? (

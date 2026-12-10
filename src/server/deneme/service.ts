@@ -15,6 +15,7 @@ import { sendTeacherEmail } from "./notify";
 import { maskMobile, normalizeMobile } from "./phone";
 import { LETTERS, type QuestionForScoring, type TopicStat, weakestTopics } from "./scoring";
 import { blocksToText } from "./text";
+import { videoSolutions } from "./video";
 
 /**
  * Free mock exams (deneme sınavları): the answer key and solutions never leave the server.
@@ -36,6 +37,8 @@ export type Soru = {
 	/** documentId of the konu, resolved to { id, ad, slug } on load. */
 	konu?: string | { id: number; ad: string; slug: string } | null;
 	cozum?: unknown;
+	/** Link to the question's video solution. Never sent before the exam is finished. */
+	videoCozum?: string | null;
 };
 type Konu = { id: number; ad: string; slug: string; documentId: string };
 
@@ -209,6 +212,8 @@ export type QuestionReview = {
 	dogruCevap: string;
 	cozum: string;
 	video: Video | null;
+	/** The question's own video solution (missing in older saved reports). */
+	videoCozum?: string | null;
 };
 
 export type ReportData = {
@@ -221,6 +226,8 @@ export type ReportData = {
 	konular: TopicStat[];
 	zayifKonular: { ad: string; slug: string; oran: number; videolar: Video[] }[];
 	sorular: QuestionReview[];
+	/** One video solution for the whole exam (missing in older saved reports). */
+	videoCozum?: string | null;
 	siralama: { yuzde: number; katilimci: number } | null;
 };
 
@@ -389,6 +396,7 @@ async function prepareReport(talepId: number) {
 			}
 		}
 		const videos = await videosForTopics([...topicsNeedingVideos.values()]);
+		const solutions = videoSolutions(deneme?.sorular ?? []);
 
 		data = {
 			deneme: {
@@ -408,7 +416,12 @@ async function prepareReport(talepId: number) {
 				oran: t.oran,
 				videolar: videos.get(t.slug) ?? [],
 			})),
-			sorular: reviews.map((r) => ({ ...r, video: videos.get(r.konuSlug)?.[0] ?? null })),
+			sorular: reviews.map((r) => ({
+				...r,
+				video: videos.get(r.konuSlug)?.[0] ?? null,
+				videoCozum: solutions.sorular.find((s) => s.no === r.no)?.url ?? null,
+			})),
+			videoCozum: solutions.deneme,
 			siralama: sonuc.deneme_id ? await rank(sonuc.deneme_id, Number(sonuc.net)) : null,
 		};
 

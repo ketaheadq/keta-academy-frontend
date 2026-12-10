@@ -103,6 +103,7 @@ Dosya JSON biçimindedir. Aşağıdaki alanlar örnek bir denemenin içeriğini 
 - Şıklar sırayla A, B, C, D, E olur. Her şıkta `metin` ya da `gorsel` (ya da ikisi) olmalı.
 - `gorsel`: medya id'si (sayı), dosya yolu (`"s01.svg"`) ya da `{ "dosya": "...", "alt": "..." }`. Yollar JSON dosyasına göredir.
 - `zorluk`: `Kolay`, `Orta`, `Zor`.
+- `videoCozum` (soruda, isteğe bağlı): sorunun video çözümünün `https://` linki. Bütün deneme tek videoda çözülüyorsa linki yalnızca 1. soruya yaz. Linki uydurma; kullanıcı verdiyse ekle. Öğrenci linki yalnızca denemeyi bitirince görür.
 
 ## Soru yazım kuralları
 

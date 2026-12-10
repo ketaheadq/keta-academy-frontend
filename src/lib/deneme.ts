@@ -46,6 +46,8 @@ export type SonucOzeti = {
 	net: number;
 	soruSayisi: number;
 	konular: string[];
+	/** Video solutions: one for the whole exam, or one per question. */
+	videoCozumler?: { deneme: string | null; sorular: { no: number; url: string }[] };
 };
 
 export type Yakinlik = "Veli" | "Ogrenci" | "Diger";

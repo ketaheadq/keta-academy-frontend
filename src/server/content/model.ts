@@ -1765,6 +1765,12 @@ export const COMPONENTS = {
 				type: "blocks",
 				column: "cozum",
 			},
+			{
+				// Link to a video solution; the site shows it only after the exam is finished.
+				name: "videoCozum",
+				type: "string",
+				column: "video_cozum",
+			},
 		],
 	},
 	"rapor.arama-notu": {

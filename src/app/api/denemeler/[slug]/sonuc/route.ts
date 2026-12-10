@@ -1,5 +1,6 @@
 import { parseAnswers, scoreExam } from "@/server/deneme/scoring";
 import { publishedDeneme, saveResult } from "@/server/deneme/service";
+import { videoSolutions } from "@/server/deneme/video";
 import { body, currentMember, error, json } from "@/server/http";
 
 /**
@@ -40,6 +41,8 @@ export async function POST(request: Request, { params }: { params: Promise<{ slu
 			soruSayisi: score.soruSayisi,
 			// Names only: the per-topic percentages are in the report (locked until a number is given).
 			konular: score.konular.filter((k) => k.slug !== "diger").map((k) => k.ad),
+			// Only now: during the exam a video solution would give the answers away.
+			videoCozumler: videoSolutions(questions),
 		},
 	});
 }

@@ -66,7 +66,8 @@ type DenemeEvent =
 	| "rapor_talebi"
 	| "rapor_ac_tiklama"
 	| "rapor_paylas"
-	| "pdf_indir";
+	| "pdf_indir"
+	| "video_cozum";
 
 export function trackDeneme(
 	event: DenemeEvent,

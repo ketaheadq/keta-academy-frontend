@@ -8,6 +8,7 @@ import {
 	FileDown,
 	FileQuestion,
 	FileText,
+	PlayCircle,
 	Users,
 } from "lucide-react";
 import { AnimatePresence, m } from "motion/react";
@@ -572,6 +573,8 @@ function Result({ deneme, result }: Readonly<{ deneme: DenemeDetail; result: Son
 				</m.div>
 			</section>
 
+			<VideoSolutions deneme={deneme} result={result} />
+
 			<div className="grid gap-6 lg:grid-cols-2">
 				<div className="space-y-6">
 					<section
@@ -665,6 +668,54 @@ function Result({ deneme, result }: Readonly<{ deneme: DenemeDetail; result: Son
 				<SampleReport onOpen={() => trackDeneme("ornek_rapor_tiklama", deneme.baslik)} />
 			</div>
 		</m.div>
+	);
+}
+
+/** Links to the teacher's video solutions, when the exam has any. */
+function VideoSolutions({
+	deneme,
+	result,
+}: Readonly<{ deneme: DenemeDetail; result: SonucOzeti }>) {
+	const videos = result.videoCozumler;
+	if (!videos || (!videos.deneme && !videos.sorular.length)) return null;
+	const open = (soru: number | "tumu") => trackDeneme("video_cozum", deneme.baslik, { soru });
+	return (
+		<section aria-labelledby="video-cozum-baslik" className="bg-card rounded-2xl border p-5 sm:p-6">
+			<h2 id="video-cozum-baslik" className="text-foreground text-xl font-bold">
+				Video çözümler
+			</h2>
+			<p className="text-muted-foreground mt-1 text-sm">
+				{videos.deneme
+					? "Soruların çözümünü videodan adım adım izle."
+					: "İzlemek istediğin soruyu seç."}
+			</p>
+			<div className="mt-4 flex flex-wrap gap-2">
+				{videos.deneme && (
+					<Button asChild size="lg">
+						<a
+							href={videos.deneme}
+							target="_blank"
+							rel="noopener noreferrer"
+							onClick={() => open("tumu")}
+						>
+							<PlayCircle aria-hidden="true" /> Videolu çözümü izle
+						</a>
+					</Button>
+				)}
+				{videos.sorular.map((video) => (
+					<Button key={video.no} asChild variant="outline">
+						<a
+							href={video.url}
+							target="_blank"
+							rel="noopener noreferrer"
+							onClick={() => open(video.no)}
+						>
+							<PlayCircle aria-hidden="true" /> Soru {video.no}
+						</a>
+					</Button>
+				))}
+			</div>
+		</section>
 	);
 }
 
