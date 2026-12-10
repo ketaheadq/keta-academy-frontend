@@ -78,6 +78,12 @@ export async function generateMetadata(): Promise<Metadata> {
 			type: "website",
 		},
 		twitter: { card: "summary_large_image" },
+		// Proves to Meta that we own the domain (Business settings > Domains).
+		verification: {
+			other: {
+				"facebook-domain-verification": "gugehd06h71rtflt2in1zcrih0v3hl",
+			},
+		},
 	};
 
 	const settings = await getSettings().catch((error: Error) => {
