@@ -1,6 +1,7 @@
 "use client";
 
-import { FileText, Loader2 } from "lucide-react";
+import { ArrowRight, FileText, GraduationCap, Loader2 } from "lucide-react";
+import Link from "next/link";
 import { useEffect, useState } from "react";
 import { WhatsAppIcon } from "@/components/ui/brand-icons";
 import { buttonVariants } from "@/components/ui/button";
@@ -83,6 +84,31 @@ export function RaporHazir({
 			<p className="text-muted-foreground mt-3 text-sm">
 				Linki kaydetmek için kendine ya da veline WhatsApp'tan gönderebilirsin.
 			</p>
+			{/* The step after the report: the weak topics, one to one with a teacher. */}
+			<div className="bg-secondary/60 mt-6 flex flex-col gap-4 rounded-2xl border p-5 sm:flex-row sm:items-center">
+				<span
+					aria-hidden="true"
+					className="bg-primary/10 text-primary flex size-11 shrink-0 items-center justify-center rounded-2xl"
+				>
+					<GraduationCap className="size-5" />
+				</span>
+				<div className="min-w-0 flex-1">
+					<p className="font-semibold">Eksik konuları birebir çalışmak ister misin?</p>
+					<p className="text-muted-foreground mt-1 text-sm">
+						Raporundaki konulara göre ders veren öğretmenlerimizi tanı, WhatsApp'tan yaz.
+					</p>
+				</div>
+				<Link
+					href="/ozel-ders"
+					className={cn(buttonVariants({ variant: "outline" }), "group shrink-0")}
+				>
+					Öğretmenleri gör
+					<ArrowRight
+						className="size-4 transition-transform group-hover:translate-x-1"
+						aria-hidden="true"
+					/>
+				</Link>
+			</div>
 		</div>
 	);
 }

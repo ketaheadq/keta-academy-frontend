@@ -365,10 +365,10 @@ export async function renderReportPdf(input: PdfInput): Promise<Buffer> {
 		paragraph(yorum.kapanis);
 	}
 
-	ensureSpace(130);
+	ensureSpace(156);
 	doc.moveDown(1.2);
 	const ctaY = doc.y;
-	doc.roundedRect(left, ctaY, width, 112, 10).fill(C.soft);
+	doc.roundedRect(left, ctaY, width, 138, 10).fill(C.soft);
 	doc
 		.font("bold")
 		.fontSize(13)
@@ -402,7 +402,15 @@ export async function renderReportPdf(input: PdfInput): Promise<Buffer> {
 				underline: true,
 			});
 	}
-	doc.y = ctaY + 124;
+	// The way on to tutoring: the parent picks a teacher for the weak topics themselves.
+	doc
+		.font("bold")
+		.fillColor(C.link)
+		.text("→ Eksik konular için birebir ders: öğretmenlerimizi tanıyın", left + 16, ctaLinkY + 24, {
+			link: `${siteUrl()}/ozel-ders?utm_source=rapor&utm_medium=pdf&utm_campaign=ozel-ders`,
+			underline: true,
+		});
+	doc.y = ctaY + 150;
 
 	// ── Footer with page numbers ─────────────────────────────────────────────
 	const range = doc.bufferedPageRange();
