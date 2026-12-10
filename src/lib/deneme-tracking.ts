@@ -1,5 +1,7 @@
 "use client";
 
+import { metaTrack, metaTrackCustom } from "./meta-pixel";
+
 /**
  * Traffic source and GA4 events for the mock exam funnel.
  * Every event carries the exam name and the source (Instagram, ads, Google…), per the plan's
@@ -71,7 +73,16 @@ export function trackDeneme(
 	deneme: string,
 	extra: Record<string, unknown> = {},
 ) {
+	trackDenemeMeta(event, deneme);
 	const gtag = (window as { gtag?: (...args: unknown[]) => void }).gtag;
 	if (typeof gtag !== "function") return;
 	gtag("event", event, { deneme, kaynak: getTrafficSource().kaynak, ...extra });
+}
+
+/** The funnel steps Meta sees: no-op unless the Pixel is loaded (marketing cookies allowed). */
+function trackDenemeMeta(event: DenemeEvent, deneme: string) {
+	const params = { content_name: deneme, content_category: "deneme" };
+	if (event === "deneme_baslat") metaTrackCustom("DenemeBasladi", params);
+	else if (event === "deneme_bitir") metaTrackCustom("DenemeBitti", params);
+	else if (event === "rapor_talebi") metaTrack("Lead", params);
 }

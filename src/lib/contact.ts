@@ -1,3 +1,5 @@
+import { metaTrack } from "./meta-pixel";
+
 /**
  * Turns a phone number as typed in Strapi ("0555 123 45 67", "+90 555…", "555-123-45-67")
  * into international digits ("905551234567"). Returns null when it isn't a usable number.
@@ -29,6 +31,7 @@ export function tutorWhatsappMessage(tutorName: string) {
 
 /** GA4 "generate_lead" event for contact clicks; no-op when Analytics isn't loaded. */
 export function trackTutorContact(method: "whatsapp" | "phone", tutorName: string) {
+	metaTrack("Contact", { content_name: tutorName, content_category: "ozel_ders", method });
 	const gtag = (globalThis.window as { gtag?: (...args: unknown[]) => void } | undefined)?.gtag;
 	if (typeof gtag === "function") {
 		gtag("event", "generate_lead", { method, tutor: tutorName });
@@ -107,6 +110,7 @@ export async function sendContactMessage(
 
 /** GA4 "generate_lead" event for a message sent from the contact form. */
 export function trackContactMessage(kategori: IletisimKategori) {
+	metaTrack("Contact", { content_category: kategori, method: "iletisim_formu" });
 	const gtag = (globalThis.window as { gtag?: (...args: unknown[]) => void } | undefined)?.gtag;
 	if (typeof gtag === "function") {
 		gtag("event", "generate_lead", { method: "iletisim_formu", kategori });

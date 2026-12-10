@@ -1,11 +1,16 @@
 "use client";
 
-import { ChartColumn, ChevronDown, CirclePlay, Cookie, Lock, X } from "lucide-react";
+import { ChartColumn, ChevronDown, CirclePlay, Cookie, Lock, Megaphone, X } from "lucide-react";
 import { AnimatePresence, m, type Variants } from "motion/react";
 import Link from "next/link";
 import { type ComponentType, type ReactNode, useEffect, useId, useRef, useState } from "react";
 import { Button } from "@/components/ui/button";
-import { onOpenCerezTercihleri, saveCerezTercihi, useCerezTercihi } from "@/lib/consent";
+import {
+	onOpenCerezTercihleri,
+	PAZARLAMA_CEREZLERI_VAR,
+	saveCerezTercihi,
+	useCerezTercihi,
+} from "@/lib/consent";
 import { EASE_IN, EASE_OUT } from "@/lib/motion";
 import { cn } from "@/lib/utils";
 
@@ -66,6 +71,22 @@ const ANALITIK: Kayit[] = [
 	},
 ];
 
+/** Set by the Meta Pixel (lib/meta-pixel.ts), only when marketing cookies are allowed. */
+const PAZARLAMA: Kayit[] = [
+	{
+		ad: "_fbp",
+		amac: "Reklamı gören ve siteye gelen tarayıcıyı tanıyarak reklamın sonucunu ölçer.",
+		sure: "3 ay",
+		taraf: "Meta Platforms (İrlanda/ABD)",
+	},
+	{
+		ad: "_fbc",
+		amac: "Siteye bir Instagram ya da Facebook reklamına tıklanarak gelindiğini tutar.",
+		sure: "3 ay",
+		taraf: "Meta Platforms (İrlanda/ABD)",
+	},
+];
+
 /** Set by YouTube's player on lesson pages (lesson-video.tsx), not by this site. */
 const VIDEO: Kayit[] = [
 	{
@@ -98,12 +119,13 @@ const parca: Variants = {
 	show: { opacity: 1, y: 0, transition: { duration: 0.4, ease: EASE_OUT } },
 };
 
-/** Cookie notice and preferences (KVKK cookie guide: analytics off until allowed). */
+/** Cookie notice and preferences (KVKK cookie guide: analytics and marketing off until allowed). */
 export function CookieConsent() {
 	const tercih = useCerezTercihi();
 	const [reopened, setReopened] = useState(false);
 	const [showPrefs, setShowPrefs] = useState(false);
 	const [analitik, setAnalitik] = useState(false);
+	const [pazarlama, setPazarlama] = useState(false);
 	const titleRef = useRef<HTMLHeadingElement>(null);
 	const returnFocus = useRef<HTMLElement | null>(null);
 	const titleId = useId();
@@ -121,7 +143,9 @@ export function CookieConsent() {
 	);
 
 	useEffect(() => {
-		if (showPrefs) setAnalitik(tercih?.analitik ?? false);
+		if (!showPrefs) return;
+		setAnalitik(tercih?.analitik ?? false);
+		setPazarlama(tercih?.pazarlama ?? false);
 	}, [showPrefs, tercih]);
 
 	useEffect(() => {
@@ -138,9 +162,9 @@ export function CookieConsent() {
 		returnFocus.current = null;
 	};
 
-	const save = (value: boolean) => {
+	const save = (analitikIzni: boolean, pazarlamaIzni: boolean) => {
 		close();
-		saveCerezTercihi(value);
+		saveCerezTercihi(analitikIzni, pazarlamaIzni);
 	};
 
 	useEffect(() => {
@@ -203,8 +227,10 @@ export function CookieConsent() {
 
 					<m.p variants={parca} className="text-muted-foreground mt-4 text-sm leading-relaxed">
 						Siteyi çalıştırmak için gereken çerezleri her zaman kullanırız. Ziyaretleri ölçen Google
-						Analytics çerezlerini ise yalnızca sen izin verirsen açarız. Seçimini sayfanın altındaki
-						“Çerez tercihleri” bağlantısından istediğin zaman değiştirebilirsin.{" "}
+						Analytics çerezlerini
+						{PAZARLAMA_CEREZLERI_VAR && " ve reklamlarımızın sonucunu ölçen Meta çerezlerini"} ise
+						yalnızca sen izin verirsen açarız. Seçimini sayfanın altındaki “Çerez tercihleri”
+						bağlantısından istediğin zaman değiştirebilirsin.{" "}
 						<Link href="/gizlilik-politikasi" className="accent-link text-primary inline-block">
 							Gizlilik Politikası
 						</Link>
@@ -240,6 +266,21 @@ export function CookieConsent() {
 										<Anahtar checked={analitik} onChange={setAnalitik} label="Analitik çerezler" />
 									}
 								/>
+								{PAZARLAMA_CEREZLERI_VAR && (
+									<Kategori
+										icon={Megaphone}
+										baslik="Pazarlama"
+										aciklama="Instagram ve Facebook reklamlarımızdan gelenlerin deneme çözüp çözmediğini, rapor isteyip istemediğini ya da öğretmene yazıp yazmadığını Meta Pixel ile ölçer; reklamlarımızı buna göre gösteririz. Ad, telefon ya da e-posta gönderilmez. Veriler Meta'nın yurt dışındaki sunucularına gider."
+										kayitlar={PAZARLAMA}
+										kontrol={
+											<Anahtar
+												checked={pazarlama}
+												onChange={setPazarlama}
+												label="Pazarlama çerezleri"
+											/>
+										}
+									/>
+								)}
 								<Kategori
 									icon={CirclePlay}
 									baslik="Ders videoları"
@@ -256,7 +297,12 @@ export function CookieConsent() {
 					</div>
 
 					<m.div variants={parca} className="mt-5 grid grid-cols-3 gap-2">
-						<Button type="button" variant="outline" className="px-3" onClick={() => save(false)}>
+						<Button
+							type="button"
+							variant="outline"
+							className="px-3"
+							onClick={() => save(false, false)}
+						>
 							Reddet
 						</Button>
 						{showPrefs ? (
@@ -264,7 +310,7 @@ export function CookieConsent() {
 								type="button"
 								variant="outline"
 								className="px-3"
-								onClick={() => save(analitik)}
+								onClick={() => save(analitik, pazarlama)}
 							>
 								Kaydet
 							</Button>
@@ -280,7 +326,12 @@ export function CookieConsent() {
 								Tercihler
 							</Button>
 						)}
-						<Button type="button" variant="outline" className="px-3" onClick={() => save(true)}>
+						<Button
+							type="button"
+							variant="outline"
+							className="px-3"
+							onClick={() => save(true, true)}
+						>
 							Kabul et
 						</Button>
 					</m.div>

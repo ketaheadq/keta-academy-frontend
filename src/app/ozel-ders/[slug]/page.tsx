@@ -7,6 +7,7 @@ import { TutorContactButtons } from "@/components/features/tutoring/tutor-contac
 import { TutorReviews } from "@/components/features/tutoring/tutor-reviews";
 import { BreadcrumbNav } from "@/components/layout/breadcrum-nav";
 import RichTextRenderer from "@/components/shared/content/rich-text-renderer";
+import { MetaViewContent } from "@/components/shared/meta-pixel";
 import { BrandMark } from "@/components/ui/brand-mark";
 import { getContactPage, getTutoringProfile, getTutorRatingSummaries } from "@/lib/content";
 import { EMPTY_RATING, tutorPath } from "@/lib/strapi";
@@ -72,6 +73,7 @@ export default async function TutorPage({ params }: PageProps) {
 
 	return (
 		<>
+			<MetaViewContent name={tutor.name} category="ozel_ders" />
 			<BreadcrumbNav
 				breadcrumbs={[
 					{ label: "Özel Ders", href: "/ozel-ders" },

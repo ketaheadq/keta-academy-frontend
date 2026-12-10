@@ -6,6 +6,7 @@ import { PointerSpotlight } from "@/components/motion/pointer-spotlight";
 import { Analytics } from "@/components/shared/analytics";
 import { CookieConsent } from "@/components/shared/feedback/cookie-consent";
 import { JsonLd } from "@/components/shared/json-ld";
+import { MetaPixel } from "@/components/shared/meta-pixel";
 import { ThemeScript } from "@/components/theme/theme-provider";
 import { getSettings } from "@/lib/content";
 import { SITE_ORIGIN } from "@/lib/seo";
@@ -140,6 +141,7 @@ export default async function RootLayout({
 					{/* Nothing from Google loads until the visitor allows analytics cookies. */}
 					<CookieConsent />
 					<Analytics gtmId={GTM_ID} gaId={analyticsID || undefined} />
+					<MetaPixel />
 				</Providers>
 			</body>
 		</html>

@@ -12,6 +12,7 @@ import {
 import type { Metadata } from "next";
 import TutoringContent from "@/components/features/tutoring/tutoring-content";
 import { Reveal } from "@/components/motion/reveal";
+import { MetaViewContent } from "@/components/shared/meta-pixel";
 import { PageHeader } from "@/components/shared/page-header";
 import { Button } from "@/components/ui/button";
 import ScrollToSectionButton from "@/components/ui/scroll-to-section-button";
@@ -102,6 +103,7 @@ export default async function TutoringPage() {
 
 	return (
 		<>
+			<MetaViewContent name="Özel ders" category="ozel_ders" />
 			<script
 				type="application/ld+json"
 				dangerouslySetInnerHTML={{

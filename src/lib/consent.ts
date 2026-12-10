@@ -1,13 +1,15 @@
 "use client";
 
 import { useSyncExternalStore } from "react";
+import { META_PIXEL_ID } from "./meta-pixel";
 
 /**
  * Visitor choices the KVKK cookie guide and decision 2026/347 require us to ask for, kept in
  * this browser only:
  *
- * - Cookie preference: analytics (Google Analytics 4 through Tag Manager) is off until the
- *   visitor turns it on. Asked again when the texts change (new version) or after a year.
+ * - Cookie preference: analytics (Google Analytics 4 through Tag Manager) and, when the Meta
+ *   Pixel is configured, marketing are off until the visitor turns them on. Asked again when
+ *   the texts change (new version) or after a year.
  * - Account texts: accepting the Hizmet Şartları and having read the aydınlatma metni, before
  *   an account is created (email sign-up, or Google sign-in, which creates the account on
  *   first use).
@@ -15,7 +17,11 @@ import { useSyncExternalStore } from "react";
  * Bump a version whenever its text changes, and keep the old text: the version says which
  * text a visitor saw.
  */
-const CEREZ_METNI_SURUMU = "2026-12";
+// Turning the Meta Pixel on adds the marketing category to the notice: a new text, so everyone
+// is asked again.
+const CEREZ_METNI_SURUMU = META_PIXEL_ID ? "2026-12-pazarlama" : "2026-12";
+/** Whether the notice offers the marketing (Meta Pixel) category at all. */
+export const PAZARLAMA_CEREZLERI_VAR = Boolean(META_PIXEL_ID);
 export const HESAP_METNI_SURUMU = "2026-12";
 
 const CEREZ_KEY = "keta-cerez-tercihi";
@@ -24,7 +30,7 @@ const YIL_MS = 365 * 24 * 60 * 60 * 1000;
 const CHANGE_EVENT = "keta:onay-degisti";
 const OPEN_EVENT = "keta:cerez-tercihlerini-ac";
 
-type CerezTercihi = { analitik: boolean; tarih: string; surum: string };
+type CerezTercihi = { analitik: boolean; pazarlama?: boolean; tarih: string; surum: string };
 type HesapOnayi = { tarih: string; surum: string };
 
 function readJson<T>(key: string): T | null {
@@ -111,12 +117,12 @@ export function gtag(..._args: unknown[]) {
 	win.dataLayer.push(arguments);
 }
 
-/** Deletes Google Analytics cookies on this host and on its parent domains. */
-function clearAnalyticsCookies() {
+/** Deletes the cookies matching `pattern` on this host and on its parent domains. */
+function clearCookies(pattern: RegExp) {
 	const names = document.cookie
 		.split(";")
 		.map((part) => part.split("=")[0].trim())
-		.filter((name) => /^(_ga|_gid|_gat)/.test(name));
+		.filter((name) => pattern.test(name));
 	const labels = window.location.hostname.split(".");
 	const domains = labels.map((_, index) => labels.slice(index).join("."));
 	for (const name of names) {
@@ -127,20 +133,24 @@ function clearAnalyticsCookies() {
 	}
 }
 
-export function saveCerezTercihi(analitik: boolean) {
+export function saveCerezTercihi(analitik: boolean, pazarlama = false) {
 	const before = readCerezTercihi();
+	const pazarlamaIzni = PAZARLAMA_CEREZLERI_VAR && pazarlama;
 	writeJson(CEREZ_KEY, {
 		analitik,
+		pazarlama: pazarlamaIzni,
 		tarih: new Date().toISOString(),
 		surum: CEREZ_METNI_SURUMU,
 	} satisfies CerezTercihi);
-	if (before?.analitik && !analitik) {
-		// Withdrawn: stop the tags and remove what they stored. A loaded script cannot be
-		// unloaded, so the page reloads without it.
+	const analitikGeriAlindi = before?.analitik && !analitik;
+	const pazarlamaGeriAlindi = before?.pazarlama && !pazarlamaIzni;
+	if (analitikGeriAlindi) {
 		gtag("consent", "update", { analytics_storage: "denied" });
-		clearAnalyticsCookies();
-		window.location.reload();
+		clearCookies(/^(_ga|_gid|_gat)/);
 	}
+	if (pazarlamaGeriAlindi) clearCookies(/^(_fbp|_fbc)$/);
+	// Withdrawn: a loaded script cannot be unloaded, so the page reloads without it.
+	if (analitikGeriAlindi || pazarlamaGeriAlindi) window.location.reload();
 }
 
 /** Opens the cookie preferences (footer link). */
