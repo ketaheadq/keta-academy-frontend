@@ -21,7 +21,10 @@ export function DenemeList({ denemeler }: Readonly<{ denemeler: DenemeSummary[] 
 				.filter((d) => d.sinavTuru === "Okul" && d.sinif)
 				.map((d) => [d.sinif?.slug, d.sinif?.title]),
 		),
-	] as [string, string][];
+	].sort((a, b) => Number.parseInt(a[1] ?? "", 10) - Number.parseInt(b[1] ?? "", 10)) as [
+		string,
+		string,
+	][];
 	const options: { label: string; filter: Filter }[] = [
 		{ label: "Tümü", filter: { kind: "all" } },
 		...types.map((t) => ({
@@ -37,7 +40,8 @@ export function DenemeList({ denemeler }: Readonly<{ denemeler: DenemeSummary[] 
 	const matchesFilter = (deneme: DenemeSummary) => {
 		if (filter.kind === "all") return true;
 		if (filter.kind === "tur") return deneme.sinavTuru === filter.value;
-		return deneme.sinavTuru === "Okul" && deneme.sinif?.slug === filter.value;
+		// An LGS exam is also an 8th grade exam, so a grade shows every exam type.
+		return deneme.sinif?.slug === filter.value;
 	};
 	const visible = denemeler.filter(matchesFilter);
 

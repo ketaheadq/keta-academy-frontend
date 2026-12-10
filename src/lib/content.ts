@@ -254,10 +254,17 @@ export async function getTutorRatingSummaries(): Promise<Record<string, TutorRat
 	);
 }
 
+/** A satisfaction percentage from one or two reviews ("%100") would mislead parents. */
+const MIN_REVIEWS_FOR_SATISFACTION = 5;
+
 export function ratingSummary(count: number, average: number): TutorRatingSummary {
 	if (!count) return { count: 0, average: 0, satisfaction: null };
 	const rounded = Math.round(average * 10) / 10;
-	return { count, average: rounded, satisfaction: Math.round((average / 5) * 100) };
+	return {
+		count,
+		average: rounded,
+		satisfaction: count < MIN_REVIEWS_FOR_SATISFACTION ? null : Math.round((average / 5) * 100),
+	};
 }
 
 export async function getContactPage(): Promise<StrapiContactPage> {

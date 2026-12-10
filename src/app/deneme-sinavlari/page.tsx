@@ -27,7 +27,7 @@ export default async function DenemeSinavlariPage() {
 						Sınavdan önce, <span className="text-electric">kendini tanı.</span>
 					</>
 				}
-				description="Kayıt olmadan çöz, netini hemen gör. Hangi konularda eksik olduğunu gösteren detaylı raporu telefonuna gönderelim."
+				description="Kayıt olmadan çöz, netini hemen gör. Hangi konularda eksik olduğunu gösteren ayrıntılı rapor da ücretsiz."
 			/>
 			<h2 className="sr-only">Denemeler</h2>
 			<DenemeList denemeler={denemeler} />

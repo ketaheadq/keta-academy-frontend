@@ -13,37 +13,37 @@ const faqs = [
 		id: "item-1",
 		question: "KetaLearn nedir?",
 		answer:
-			"KetaLearn, üniversite sınavlarına (YKS, TYT, AYT) hazırlanan öğrencilere kapsamlı bir eğitim platformu sunar. Binlerce ücretsiz ders videosu, güncel taban puanları, blog yazıları ve interaktif içeriklerle öğrencilerin başarıya ulaşmasını hedefliyoruz.",
+			"KetaLearn, 5–12. sınıf öğrencileri için ücretsiz konu anlatımı videoları, konu quizleri ve deneme sınavları sunan bir eğitim sitesidir. İsteyen veliler öğretmenlerimizden birebir özel ders de alabilir.",
 	},
 	{
 		id: "item-2",
-		question: "Koçluk sistemi nasıl çalışır?",
+		question: "Deneme sınavları nasıl çalışır?",
 		answer:
-			"KetaLearn bünyesinde yer alan uzman rehberler ve eğitim koçları ile öğrencilerimizi birebir buluşturuyoruz. Kişiye özel çalışma programları, hedef belirleme ve motivasyon desteği ile sınav sürecini en verimli şekilde yönetmenizi sağlıyoruz.",
+			"Denemeyi kayıt olmadan başlatırsınız, süre siz başlayınca işler. Bitirince doğru, yanlış ve boş sayınızı hemen görürsünüz. İsterseniz hangi konularda eksik olduğunuzu gösteren PDF raporunu da ücretsiz alabilirsiniz.",
 	},
 	{
 		id: "item-3",
-		question: "Eğitim videolarına nasıl ulaşabilirim?",
+		question: "Ders videolarına nasıl ulaşabilirim?",
 		answer:
-			"Platformumuzda yer alan 'Konular' sekmesinden istediğiniz dersi seçebilir, binlerce ücretsiz videoyu izleyerek eksiklerinizi tamamlayabilirsiniz. Ayrıca 'Videolar' sayfamızdan en güncel içeriklerimize kolayca erişebilirsiniz.",
+			"Üst menüdeki Dersler sayfasından sınıfınızı ve dersinizi seçin. Kursun içindeki konu anlatımı videoları sırayla listelenir; videoları izlemek için üyelik gerekmez.",
 	},
 	{
 		id: "item-4",
-		question: "Hocalarla nasıl iletişim kurabilirim?",
+		question: "Özel ders nasıl alabilirim?",
 		answer:
-			"Platformumuz üzerinden dilediğiniz branşta uzman hocalarımızla online görüşmeler planlayabilir, sorularınızı soraiblir ve konu anlatımı desteği alabilirsiniz. Canlı yayınlar ve interaktif soru-cevap seansları ile hocalarımız her zaman yanınızda.",
+			"Özel Ders sayfasından bir öğretmen seçip WhatsApp'tan yazabilir ya da arayabilirsiniz. İlk ders ücretsizdir. Deneme raporunuz varsa öğretmeninize gönderin; ders doğrudan eksik konulardan başlasın.",
 	},
 	{
 		id: "item-5",
-		question: "KetaLearn tamamen ücretsiz mi?",
+		question: "KetaLearn ücretsiz mi?",
 		answer:
-			"Platformumuzdaki ders videoları, taban puanları ve blog içerikleri tamamen ücretsizdir. Özel koçluk ve birebir canlı görüşmeler gibi bazı premium servislerimiz ek hizmet olarak sunulmaktadır.",
+			"Ders videoları, quizler, deneme sınavları, analiz raporu ve blog yazıları ücretsizdir. Yalnızca birebir özel dersler ücretlidir; saat ücreti her öğretmenin profilinde yazar.",
 	},
 	{
 		id: "item-6",
-		question: "Sistemdeki ilerlememi nasıl takip edebilirim?",
+		question: "İlerlememi nasıl takip edebilirim?",
 		answer:
-			"Üye girişi yaptıktan sonra izlediğiniz videoları ve çözdüğünüz quizleri profiliniz üzerinden takip edebilirsiniz. 'Kaldığım Yerden Devam Et' özelliği sayesinde öğrenme süreciniz asla bölünmez.",
+			"Ücretsiz üye olduğunuzda izlediğiniz dersler, quiz sonuçlarınız ve denemeleriniz Derslerim sayfasında saklanır.",
 	},
 ];
 
@@ -147,18 +147,17 @@ export default function FAQPage() {
 					>
 						<BrandMark className="size-10" />
 						<p className="text-primary mt-8 font-mono text-[0.62rem] tracking-[0.16em] uppercase">
-							Hala sorunuz mu var?
+							Hâlâ sorunuz mu var?
 						</p>
 						<h2 className="mt-3 text-2xl leading-tight font-semibold tracking-[-0.045em]">
 							Size daha fazla yardımcı olabiliriz
 						</h2>
 						<p className="text-sidebar-foreground/65 mt-4 text-sm leading-relaxed">
-							Hocalarımızla görüşmek veya koçluk sistemi hakkında daha fazla bilgi almak için
-							tıklayın.
+							Aklınıza takılan her şeyi bize sorabilirsiniz.
 						</p>
 						<div className="mt-6 flex flex-col gap-3">
 							<Button asChild variant="glow" className="w-full">
-								<a href="mailto:info@ketalearn.cloud">
+								<a href="mailto:keta.hq@outlook.com">
 									<MessageCircle className="size-4" aria-hidden="true" />
 									Bize Ulaşın
 								</a>

@@ -465,7 +465,7 @@ export function tutorPath(tutor: Pick<StrapiTutoringProfile, "slug" | "documentI
 export type TutorRatingSummary = {
 	count: number;
 	average: number;
-	/** Average rating as a percentage of 5 stars; null when there are no reviews. */
+	/** Average rating as a percentage of 5 stars; null when there are too few reviews. */
 	satisfaction: number | null;
 };
 export type TutorReview = { rating: number; comment: string; author: string; updatedAt: string };

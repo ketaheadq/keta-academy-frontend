@@ -72,15 +72,17 @@ function TutorCard({
 				</div>
 			)}
 
-			<div className="grid grid-cols-3 gap-2 px-5 pb-5 sm:px-6">
-				<div className="bg-muted rounded-xl px-2 py-3 text-center">
-					<div className="text-lg font-semibold">
-						{rating.satisfaction !== null ? `%${rating.satisfaction}` : "—"}
+			<div
+				className={`grid gap-2 px-5 pb-5 sm:px-6 ${rating.satisfaction !== null ? "grid-cols-3" : "grid-cols-2"}`}
+			>
+				{rating.satisfaction !== null && (
+					<div className="bg-muted rounded-xl px-2 py-3 text-center">
+						<div className="text-lg font-semibold">%{rating.satisfaction}</div>
+						<div className="text-muted-foreground mt-1 font-mono text-[0.55rem] uppercase">
+							Memnuniyet
+						</div>
 					</div>
-					<div className="text-muted-foreground mt-1 font-mono text-[0.55rem] uppercase">
-						Memnuniyet
-					</div>
-				</div>
+				)}
 				<div className="bg-muted rounded-xl px-2 py-3 text-center">
 					<div className="text-lg font-semibold">{tutor.studentCount}</div>
 					<div className="text-muted-foreground mt-1 font-mono text-[0.55rem] uppercase">

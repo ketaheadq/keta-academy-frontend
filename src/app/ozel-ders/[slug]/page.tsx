@@ -62,11 +62,9 @@ export default async function TutorPage({ params }: PageProps) {
 		.filter(Boolean);
 
 	const stats = [
-		{
-			icon: Award,
-			value: rating.satisfaction !== null ? `%${rating.satisfaction}` : "—",
-			label: rating.satisfaction !== null ? "Memnuniyet" : "Henüz oy yok",
-		},
+		...(rating.satisfaction !== null
+			? [{ icon: Award, value: `%${rating.satisfaction}`, label: "Memnuniyet" }]
+			: []),
 		{ icon: Users, value: tutor.studentCount, label: "Öğrenci" },
 		{ icon: Clock, value: tutor.exprienceYears, label: "Yıl deneyim" },
 	];
@@ -154,7 +152,9 @@ export default async function TutorPage({ params }: PageProps) {
 						)}
 					</div>
 
-					<dl className="border-sidebar-border grid grid-cols-3 border-t">
+					<dl
+						className={`border-sidebar-border grid border-t ${stats.length === 3 ? "grid-cols-3" : "grid-cols-2"}`}
+					>
 						{stats.map((stat, index) => (
 							<div
 								key={stat.label}

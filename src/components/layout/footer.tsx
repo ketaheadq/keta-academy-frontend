@@ -1,7 +1,7 @@
 import { ArrowRight } from "lucide-react";
 import Link from "next/link";
 import { CookiePreferencesButton } from "@/components/shared/feedback/cookie-preferences-button";
-import { InstagramIcon, YoutubeIcon } from "@/components/ui/brand-icons";
+import { InstagramIcon } from "@/components/ui/brand-icons";
 import { BrandMark } from "@/components/ui/brand-mark";
 import { getSettings } from "@/lib/content";
 
@@ -101,15 +101,6 @@ export default async function Footer() {
 							rel="noopener noreferrer"
 						>
 							<InstagramIcon className="size-4" />
-						</Link>
-						<Link
-							href="https://www.youtube.com/@ketalearn"
-							aria-label="KetaLearn YouTube kanalı (yeni sekmede açılır)"
-							className={socialClass}
-							target="_blank"
-							rel="noopener noreferrer"
-						>
-							<YoutubeIcon className="size-4" />
 						</Link>
 					</div>
 				</div>

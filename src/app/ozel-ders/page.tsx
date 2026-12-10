@@ -133,15 +133,21 @@ export default async function TutoringPage() {
 				}
 			/>
 
-			<ul aria-label="Özel derste neler var" className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+			<ul aria-label="Özel derste neler var" className="grid grid-cols-2 gap-3 lg:grid-cols-4">
 				{highlights.map((item) => (
-					<li key={item.title} className="bg-card flex items-start gap-4 rounded-2xl border p-5">
+					<li
+						key={item.title}
+						className="bg-card flex flex-col items-start gap-3 rounded-2xl border p-4 sm:flex-row sm:gap-4 sm:p-5"
+					>
 						<span className="bg-secondary text-primary flex size-11 shrink-0 items-center justify-center rounded-xl">
 							<item.icon className="size-5" aria-hidden="true" />
 						</span>
 						<span className="flex flex-col gap-1">
 							<span className="font-display font-bold">{item.title}</span>
-							<span className="text-muted-foreground text-sm leading-relaxed">{item.text}</span>
+							{/* Titles only on phones, so the tutors are a short scroll away. */}
+							<span className="text-muted-foreground hidden text-sm leading-relaxed sm:inline">
+								{item.text}
+							</span>
 						</span>
 					</li>
 				))}

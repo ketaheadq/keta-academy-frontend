@@ -24,10 +24,7 @@ const ORGANIZATION_ID = `${SITE_ORIGIN}/#organization`;
 const WEBSITE_ID = `${SITE_ORIGIN}/#website`;
 
 /** Official profiles, as linked in the footer. */
-const SOCIAL_PROFILES = [
-	"https://www.instagram.com/keta.akademi/",
-	"https://www.youtube.com/@ketalearn",
-];
+const SOCIAL_PROFILES = ["https://www.instagram.com/keta.akademi/"];
 
 type Crumb = { name: string; url: string };
 

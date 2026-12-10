@@ -14,7 +14,7 @@ import { AnimatePresence, m } from "motion/react";
 import Image from "next/image";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { createPortal } from "react-dom";
 import Quiz from "@/components/features/quiz/quiz";
 import RichTextRenderer from "@/components/shared/content/rich-text-renderer";
@@ -68,8 +68,18 @@ export default function CoursePage({
 		);
 	}, [jwt, course.documentId]);
 
-	// Convert StrapiLesson to ExtendedLesson format for compatibility
-	const [extendedLessons, setExtendedLessons] = useState<ExtendedLesson[]>([]);
+	// Computed while rendering, not in effects: the server-rendered page must contain the course
+	// title and lessons (search engines saw only the loading skeleton before).
+	const extendedLessons = useMemo<ExtendedLesson[]>(
+		() =>
+			lessons.map((lesson, index) => ({
+				...lesson,
+				duration: 30, // Default duration, should come from Strapi
+				order: index + 1,
+				youtubeVideoId: lesson.videoURL ? extractYouTubeVideoId(lesson.videoURL) : null,
+			})),
+		[lessons],
+	);
 
 	// Use the custom hook for progress management
 	const {
@@ -78,41 +88,15 @@ export default function CoursePage({
 		markLessonComplete,
 	} = useLessonProgress(lessons.map((lesson) => lesson.documentId));
 
-	useEffect(() => {
-		const initialLessons: ExtendedLesson[] = lessons.map((lesson, index) => ({
-			...lesson,
-			duration: 30, // Default duration, should come from Strapi
-			order: index + 1,
-			youtubeVideoId: lesson.videoURL ? extractYouTubeVideoId(lesson.videoURL) : null,
-		}));
-		setExtendedLessons(initialLessons);
-	}, [lessons]);
+	// The open lesson: the one in the URL, or the one just clicked (the URL follows).
+	const urlLesson = searchParams?.ders_ismi || ders_ismi;
+	const [selectedSlug, setSelectedSlug] = useState(urlLesson);
+	useEffect(() => setSelectedSlug(urlLesson), [urlLesson]);
+	const currentLesson =
+		extendedLessons.find((lesson) => lesson.slug === selectedSlug) ?? extendedLessons[0] ?? null;
 
-	const [initialLesson, setInitialLesson] = useState<ExtendedLesson | null>(null);
-
-	useEffect(() => {
-		if (extendedLessons.length > 0) {
-			const targetSlug = searchParams?.ders_ismi || ders_ismi;
-
-			const targetLesson = targetSlug
-				? extendedLessons.find((lesson) => lesson.slug === targetSlug)
-				: null;
-
-			const lessonToSet = targetLesson || extendedLessons[0];
-			setInitialLesson(lessonToSet);
-		}
-	}, [extendedLessons, searchParams?.ders_ismi, ders_ismi]);
-
-	const [currentLesson, setCurrentLesson] = useState<ExtendedLesson | null>(null);
 	const [showQuiz, setShowQuiz] = useState(false);
 	const [currentQuiz, setCurrentQuiz] = useState<StrapiQuiz | null>(null);
-
-	// Update current lesson when initial lesson changes
-	useEffect(() => {
-		if (initialLesson && initialLesson.id !== currentLesson?.id) {
-			setCurrentLesson(initialLesson);
-		}
-	}, [initialLesson, currentLesson]);
 
 	const completedLessons = extendedLessons.filter(
 		(lesson) => lessonProgress[lesson.documentId],
@@ -136,7 +120,7 @@ export default function CoursePage({
 	};
 
 	const handleLessonSelect = (lesson: ExtendedLesson) => {
-		setCurrentLesson(lesson);
+		setSelectedSlug(lesson.slug);
 		// Update URL with current lesson
 		router.push(`${pathname}?ders_ismi=${lesson.slug}`, { scroll: false });
 	};
@@ -145,7 +129,7 @@ export default function CoursePage({
 		const currentIndex = extendedLessons.findIndex((lesson) => lesson.id === currentLesson?.id);
 		if (currentIndex < extendedLessons.length - 1) {
 			const nextLesson = extendedLessons[currentIndex + 1];
-			setCurrentLesson(nextLesson);
+			setSelectedSlug(nextLesson.slug);
 			// Update URL with next lesson
 			router.push(`${pathname}?ders_ismi=${nextLesson.slug}`, {
 				scroll: false,
@@ -157,7 +141,7 @@ export default function CoursePage({
 		const currentIndex = extendedLessons.findIndex((lesson) => lesson.id === currentLesson?.id);
 		if (currentIndex > 0) {
 			const prevLesson = extendedLessons[currentIndex - 1];
-			setCurrentLesson(prevLesson);
+			setSelectedSlug(prevLesson.slug);
 			// Update URL with previous lesson
 			router.push(`${pathname}?ders_ismi=${prevLesson.slug}`, {
 				scroll: false,
