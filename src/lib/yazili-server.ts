@@ -1,0 +1,90 @@
+import "server-only";
+import { cache } from "react";
+import { getPublishedCourses } from "./content";
+import type { DenemeSummary } from "./deneme";
+import { getDenemeler } from "./deneme-server";
+import type { StrapiCourse } from "./strapi";
+import { compareYazili, parseYazili, trSlug, type Yazili } from "./yazili";
+
+/** One yazılı page: the exams that prepare for it and the topics they cover. */
+export type YaziliGroup = Yazili & {
+	denemeler: DenemeSummary[];
+	/** Every topic the exams cover, in order of first appearance, without repeats. */
+	konular: { ad: string; slug: string }[];
+	/** The newest exam's publish date: the page changes when an exam is added. */
+	lastModified: string;
+};
+
+const key = (y: Omit<Yazili, "ders">) => `${y.sinif}/${y.dersSlug}/${y.donem}/${y.yazili}`;
+
+/** Every yazılı that has at least one published exam, by grade, subject, term and exam. */
+export const getYaziliCatalog = cache(async (): Promise<YaziliGroup[]> => {
+	const groups = new Map<string, YaziliGroup>();
+	for (const deneme of await getDenemeler()) {
+		const yazili = parseYazili(deneme);
+		if (!yazili) continue;
+		const group = groups.get(key(yazili)) ?? {
+			...yazili,
+			denemeler: [],
+			konular: [],
+			lastModified: deneme.publishedAt,
+		};
+		group.denemeler.push(deneme);
+		for (const konu of deneme.konular) {
+			if (!group.konular.some((k) => k.slug === konu.slug)) group.konular.push(konu);
+		}
+		if (deneme.publishedAt > group.lastModified) group.lastModified = deneme.publishedAt;
+		groups.set(key(yazili), group);
+	}
+	return [...groups.values()].sort(compareYazili);
+});
+
+export async function findYazili(y: Omit<Yazili, "ders">): Promise<YaziliGroup | null> {
+	return (await getYaziliCatalog()).find((group) => key(group) === key(y)) ?? null;
+}
+
+/** The yazılı pages of one exam, for its breadcrumb; null when it prepares for none. */
+export async function yaziliOfDeneme(
+	deneme: Pick<DenemeSummary, "baslik" | "slug" | "sinif" | "ders">,
+): Promise<Yazili | null> {
+	const yazili = parseYazili(deneme);
+	return yazili && (await findYazili(yazili)) ? yazili : null;
+}
+
+/**
+ * The course that teaches a grade's subject ("9. Sınıf Matematik"), to link the yazılı pages to
+ * the lessons. Null when there is none or the courses can't be read.
+ */
+export async function findCourse(sinif: number, dersSlug: string): Promise<StrapiCourse | null> {
+	try {
+		const courses = await getPublishedCourses(undefined, 3600);
+		return (
+			courses.find(
+				(course) =>
+					course.subject?.title &&
+					trSlug(course.subject.title) === dersSlug &&
+					(course.grades ?? []).some((grade) => grade.title?.match(/\d+/)?.[0] === String(sinif)),
+			) ?? null
+		);
+	} catch {
+		return null;
+	}
+}
+
+/** The yazılı pages of a course's grade and subject, for the course page. */
+export async function yaziliForCourse(
+	course: Pick<StrapiCourse, "subject" | "grades">,
+): Promise<YaziliGroup[]> {
+	if (!course.subject?.title) return [];
+	const dersSlug = trSlug(course.subject.title);
+	const grades = new Set(
+		(course.grades ?? []).map((grade) => Number(grade.title?.match(/\d+/)?.[0])),
+	);
+	try {
+		return (await getYaziliCatalog()).filter(
+			(group) => group.dersSlug === dersSlug && grades.has(group.sinif),
+		);
+	} catch {
+		return [];
+	}
+}

@@ -183,3 +183,30 @@ export async function getRaporOzeti(key: string): Promise<RaporOzeti | null> {
 	if (!response.ok) throw new Error(`Rapor yüklenemedi (${response.status})`);
 	return (await response.json()).data;
 }
+
+/**
+ * The tutor who reviews the report in the free 15-minute call, as the report screen shows them:
+ * public profile facts and real member reviews only.
+ */
+export type RaporOgretmeni = {
+	name: string;
+	title: string;
+	/** /ozel-ders/<slug> */
+	path: string;
+	photo: { url: string; alt: string } | null;
+	/** "Matematik", "LGS", … at most four. */
+	uzmanlik: string[];
+	ogrenciSayisi: number | null;
+	deneyimYili: number | null;
+	/** Null until the tutor has at least one review. */
+	puan: { count: number; average: number } | null;
+	/** Up to two recent reviews with a comment and four stars or more. */
+	yorumlar: { comment: string; author: string; rating: number }[];
+	/** WhatsApp number for the call: the tutor's own, else the site's. */
+	phone: string | null;
+};
+
+/** The first WhatsApp message of the free report review call. */
+export function raporGorusmeMesaji(ogretmen: Pick<RaporOgretmeni, "name">, denemeBaslik: string) {
+	return `Merhaba ${ogretmen.name}, KetaLearn'de "${denemeBaslik}" raporumu aldım. Eksik konuları 15 dakikalık ücretsiz görüşmede birlikte değerlendirmek istiyorum. Hangi gün ve saat uygun?`;
+}

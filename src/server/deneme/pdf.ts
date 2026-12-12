@@ -1,5 +1,6 @@
 import path from "node:path";
 import PDFDocument from "pdfkit";
+import { raporGorusmeMesaji } from "@/lib/deneme";
 import type { ReportComment } from "./ai";
 import { siteUrl, whatsappNumber } from "./config";
 import type { QuestionReview, ReportData } from "./service";
@@ -401,11 +402,12 @@ export async function renderReportPdf(input: PdfInput): Promise<Buffer> {
 				underline: true,
 			});
 	} else if (whatsappNumber()) {
-		const message = `Merhaba Çağlar Hoca, ${data.deneme.baslik} raporunu sizinle değerlendirmek istiyorum.`;
+		// Same first message as the report screen's "15 dk ücretsiz görüşme" button.
+		const message = raporGorusmeMesaji({ name: "Çağlar Hoca" }, data.deneme.baslik);
 		doc
 			.font("bold")
 			.fillColor(C.whatsapp)
-			.text("→ WhatsApp'tan yazın", left + 16, ctaLinkY, {
+			.text("→ 15 dakikalık ücretsiz görüşme için WhatsApp'tan yazın", left + 16, ctaLinkY, {
 				link: `https://wa.me/${whatsappNumber().replace(/\D/g, "")}?text=${encodeURIComponent(message)}`,
 				underline: true,
 			});

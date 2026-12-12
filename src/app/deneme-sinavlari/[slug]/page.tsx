@@ -1,11 +1,15 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { DenemeRunner } from "@/components/features/deneme/deneme-runner";
+import { SoruOnizleme } from "@/components/features/yazili/soru-onizleme";
 import { BreadcrumbNav } from "@/components/layout/breadcrum-nav";
 import { Badge } from "@/components/ui/badge";
 import { SINAV_TURU_LABEL } from "@/lib/deneme";
 import { getDeneme } from "@/lib/deneme-server";
 import { decodeSlug } from "@/lib/utils";
+import { yaziliFullLabel, yaziliPath } from "@/lib/yazili";
+import { yaziliOfDeneme } from "@/lib/yazili-server";
+import { getRaporOgretmeni } from "@/server/deneme/rapor-ogretmeni";
 
 const FRONTEND_URL = process.env.NEXT_PUBLIC_FRONTEND_URL || "https://ketalearn.cloud";
 
@@ -41,12 +45,19 @@ export default async function DenemePage({ params }: PageProps) {
 	const slug = decodeSlug((await params).slug);
 	const deneme = await getDeneme(slug);
 	if (!deneme) notFound();
+	// An exam for a school yazılı sits under its yazılı page, which links all its siblings.
+	const [yazili, raporOgretmeni] = await Promise.all([
+		yaziliOfDeneme(deneme).catch(() => null),
+		getRaporOgretmeni(),
+	]);
 
 	return (
 		<>
 			<BreadcrumbNav
 				breadcrumbs={[
-					{ label: "Deneme Sınavları", href: "/deneme-sinavlari" },
+					yazili
+						? { label: yaziliFullLabel(yazili), href: yaziliPath(yazili) }
+						: { label: "Deneme Sınavları", href: "/deneme-sinavlari" },
 					{ label: deneme.baslik, href: `/deneme-sinavlari/${deneme.slug}` },
 				]}
 			/>
@@ -63,7 +74,30 @@ export default async function DenemePage({ params }: PageProps) {
 					<p className="text-muted-foreground mt-3 max-w-3xl leading-relaxed">{deneme.aciklama}</p>
 				)}
 			</header>
-			<DenemeRunner deneme={deneme} />
+			<DenemeRunner deneme={deneme} raporOgretmeni={raporOgretmeni} />
+			{/*
+			 * Every question as plain HTML, without answers: search engines and answer engines read
+			 * the exam's real content instead of an empty start screen. Closed by default so it does
+			 * not stand between the student and the start button. Answers stay on the server.
+			 */}
+			{deneme.sorular.length > 0 && (
+				<details className="group border-border mt-10 rounded-2xl border">
+					<summary className="hover:bg-secondary/50 flex cursor-pointer list-none items-center justify-between gap-4 rounded-2xl p-5">
+						<h2 className="text-lg font-semibold tracking-[-0.02em]">
+							Bu sınavdaki {deneme.sorular.length} soru (cevapsız)
+						</h2>
+						<span className="text-muted-foreground text-sm group-open:hidden">Göster</span>
+						<span className="text-muted-foreground hidden text-sm group-open:inline">Gizle</span>
+					</summary>
+					<div className="border-border border-t p-4 sm:p-6">
+						<p className="text-muted-foreground mb-5 text-sm">
+							Cevaplar, konu konu sonucun ve çözümler sınavı bitirince açılır. Sorular KetaLearn'de
+							yayımlanmıştır; paylaşırken ketalearn.cloud'u kaynak göster.
+						</p>
+						<SoruOnizleme sorular={deneme.sorular} />
+					</div>
+				</details>
+			)}
 		</>
 	);
 }

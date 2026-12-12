@@ -21,6 +21,12 @@ export const siteUrl = () =>
 
 export const whatsappNumber = () => (process.env.WHATSAPP_NUMBER || "").trim();
 
+/**
+ * The tutor who reviews reports with families in the free 15-minute call (/ozel-ders/<slug>).
+ * The report screen shows their profile card, real rating and reviews next to the offer.
+ */
+export const raporOgretmeniSlug = () => (process.env.RAPOR_OGRETMENI_SLUG || "caglar-hoca").trim();
+
 /** Days to keep report requests and exam results before the daily cleanup deletes them. */
 export const retentionDays = () => {
 	const days = Number.parseInt(process.env.DENEME_RETENTION_DAYS || "", 10);

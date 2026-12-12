@@ -11,6 +11,7 @@ import {
 	DenemeApiError,
 	ILETISIM_ONAY_SURUMU,
 	PAZARLAMA_IZNI_METNI,
+	type RaporOgretmeni,
 } from "@/lib/deneme";
 import { getTrafficSource, trackDeneme } from "@/lib/deneme-tracking";
 import { RaporHazir } from "./rapor-hazir";
@@ -19,7 +20,8 @@ import { RaporHazir } from "./rapor-hazir";
 export function VeliForm({
 	raporKey,
 	denemeBaslik,
-}: Readonly<{ raporKey: string; denemeBaslik: string }>) {
+	ogretmen = null,
+}: Readonly<{ raporKey: string; denemeBaslik: string; ogretmen?: RaporOgretmeni | null }>) {
 	const [adSoyad, setAdSoyad] = useState("");
 	const [telefon, setTelefon] = useState("");
 	const [raporIzni, setRaporIzni] = useState(false);
@@ -65,7 +67,7 @@ export function VeliForm({
 					Teşekkürler. Çağlar Hoca velini arayıp raporu birlikte değerlendirecek. Raporu veline
 					şimdi de gönderebilirsin:
 				</p>
-				<RaporHazir raporKey={raporKey} denemeBaslik={denemeBaslik} />
+				<RaporHazir raporKey={raporKey} denemeBaslik={denemeBaslik} ogretmen={ogretmen} />
 			</output>
 		);
 	}

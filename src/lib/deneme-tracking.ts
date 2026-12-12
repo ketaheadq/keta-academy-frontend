@@ -67,7 +67,9 @@ type DenemeEvent =
 	| "rapor_ac_tiklama"
 	| "rapor_paylas"
 	| "pdf_indir"
-	| "video_cozum";
+	| "video_cozum"
+	/** WhatsApp click on the free 15-minute report review call. */
+	| "rapor_gorusme_tiklama";
 
 export function trackDeneme(
 	event: DenemeEvent,
@@ -86,4 +88,5 @@ function trackDenemeMeta(event: DenemeEvent, deneme: string) {
 	if (event === "deneme_baslat") metaTrackCustom("DenemeBasladi", params);
 	else if (event === "deneme_bitir") metaTrackCustom("DenemeBitti", params);
 	else if (event === "rapor_talebi") metaTrack("Lead", params);
+	else if (event === "rapor_gorusme_tiklama") metaTrack("Contact", params);
 }
