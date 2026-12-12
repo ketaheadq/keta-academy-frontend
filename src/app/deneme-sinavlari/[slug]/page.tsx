@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { DenemeRunner } from "@/components/features/deneme/deneme-runner";
+import { SoruOnizleme } from "@/components/features/yazili/soru-onizleme";
 import { BreadcrumbNav } from "@/components/layout/breadcrum-nav";
 import { Badge } from "@/components/ui/badge";
 import { SINAV_TURU_LABEL } from "@/lib/deneme";
@@ -70,6 +71,29 @@ export default async function DenemePage({ params }: PageProps) {
 				)}
 			</header>
 			<DenemeRunner deneme={deneme} />
+			{/*
+			 * Every question as plain HTML, without answers: search engines and answer engines read
+			 * the exam's real content instead of an empty start screen. Closed by default so it does
+			 * not stand between the student and the start button. Answers stay on the server.
+			 */}
+			{deneme.sorular.length > 0 && (
+				<details className="group border-border mt-10 rounded-2xl border">
+					<summary className="hover:bg-secondary/50 flex cursor-pointer list-none items-center justify-between gap-4 rounded-2xl p-5">
+						<h2 className="text-lg font-semibold tracking-[-0.02em]">
+							Bu sınavdaki {deneme.sorular.length} soru (cevapsız)
+						</h2>
+						<span className="text-muted-foreground text-sm group-open:hidden">Göster</span>
+						<span className="text-muted-foreground hidden text-sm group-open:inline">Gizle</span>
+					</summary>
+					<div className="border-border border-t p-4 sm:p-6">
+						<p className="text-muted-foreground mb-5 text-sm">
+							Cevaplar, konu konu sonucun ve çözümler sınavı bitirince açılır. Sorular KetaLearn'de
+							yayımlanmıştır; paylaşırken ketalearn.cloud'u kaynak göster.
+						</p>
+						<SoruOnizleme sorular={deneme.sorular} />
+					</div>
+				</details>
+			)}
 		</>
 	);
 }
