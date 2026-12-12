@@ -1,12 +1,16 @@
 import type { Metadata } from "next";
+import Link from "next/link";
 import { RedirectType, redirect } from "next/navigation";
 import CoursePage from "@/components/features/course/course";
+import { CardGrid, Section, YaziliCard } from "@/components/features/yazili/yazili-parts";
 import { JsonLd } from "@/components/shared/json-ld";
 import { getCourse, getLessonsByCourseId } from "@/lib/content";
 import { getLessonExams } from "@/lib/deneme-server";
 import { generateSEOMetadata } from "@/lib/seo";
 import { courseGraph } from "@/lib/structured-data";
 import { decodeSlug } from "@/lib/utils";
+import { dersPath, sinifLabel } from "@/lib/yazili";
+import { yaziliForCourse } from "@/lib/yazili-server";
 
 const FRONTEND_URL = process.env.NEXT_PUBLIC_FRONTEND_URL || "https://ketalearn.cloud";
 
@@ -79,7 +83,10 @@ export default async function DerslerPage({
 	// Extract lessons from course-lessons (they're already sorted by order)
 	const lessons = courseLessons.map((courseLesson) => courseLesson.lesson);
 
-	const miniDenemeler = await getLessonExams(lessons.map((lesson) => lesson.documentId));
+	const [miniDenemeler, yazililar] = await Promise.all([
+		getLessonExams(lessons.map((lesson) => lesson.documentId)),
+		yaziliForCourse(course),
+	]);
 
 	return (
 		<>
@@ -90,6 +97,33 @@ export default async function DerslerPage({
 				ders_ismi={ders_ismi}
 				miniDenemeler={miniDenemeler}
 			/>
+			{/* Server-rendered, so the course page links every yazılı of its grade and subject. */}
+			{yazililar.length > 0 && (
+				<Section title={`${course.title} yazılı soruları`} id="yazili-sorulari">
+					<p className="text-muted-foreground mb-5 max-w-3xl">
+						Konuları izledikten sonra yazılıya özel seviye tespit sınavını kayıt olmadan çöz;
+						bitince netini ve hangi konuları tekrar etmen gerektiğini gör.
+					</p>
+					<CardGrid>
+						{yazililar.map((group) => (
+							<YaziliCard
+								key={`${group.sinif}-${group.donem}-${group.yazili}`}
+								group={group}
+								title={
+									yazililar.some((other) => other.sinif !== group.sinif)
+										? `${sinifLabel(group.sinif)} ${group.donem}. Dönem ${group.yazili}. Yazılı`
+										: undefined
+								}
+							/>
+						))}
+					</CardGrid>
+					<p className="mt-4 text-sm">
+						<Link href={dersPath(yazililar[0])} className="font-semibold underline">
+							{sinifLabel(yazililar[0].sinif)} {yazililar[0].ders} yazılılarının hepsi
+						</Link>
+					</p>
+				</Section>
+			)}
 		</>
 	);
 }

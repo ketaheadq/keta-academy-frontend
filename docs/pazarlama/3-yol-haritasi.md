@@ -2,11 +2,11 @@
 
 Öncelik sırasıyla. Her madde ayrı bir branch ve PR olarak ilerler.
 
-1. **Yazılı haftası açılış sayfaları** (`feature/yazili-haftasi-landing-pages`)
-   - Migration: `denemeler` tablosuna `donem` (1, 2) ve `yazili_no` (1, 2) kolonları; panelde ve soru-yazari API'sinde bu alanlar.
-   - `/deneme-sinavlari/[sinif]/[ders]/[donem-yazili]` hiyerarşik sayfalar: başlık, açıklama, konu dağılımı, denemeler, SSS, JSON-LD.
-   - Sitemap'e yeni sayfalar; liste sayfasının başlığını genişletmek.
-   - Hedef: 2. dönem 1. yazılı (mart) sayfaları ocak sonuna kadar yayında.
+1. **Yazılı haftası açılış sayfaları** — yapıldı (`feature/yazili-haftasi-landing-pages`)
+   - `/yazili-sorulari` → `/9-sinif` → `/matematik` → `/1-donem-2-yazili`. Sınıf, ders, dönem ve yazılı denemenin başlığından/slug'ından okunur (`src/lib/yazili.ts`); yeni alan veya migration gerekmez. Başlıkta "X. Dönem Y. Yazılı" geçmeyen denemeler (LGS tarzı) bu sayfalara girmez.
+   - Ana sayfa: konular, sınavın ilk 3 sorusu (cevapsız), nasıl çalışır, SSS (`FAQPage`), aynı dersin diğer yazılıları, aynı yazılının diğer dersleri, ilgili kurs ve özel ders bağlantısı; `BreadcrumbList` ve `ItemList`.
+   - Sitemap, footer, `llms.txt`, deneme listesi ve deneme sayfasının breadcrumb'ı yazılı sayfalarına bağlandı.
+   - Yeni yazılı eklemek için: denemenin başlığını "9. Sınıf Matematik – 2. Dönem 2. Yazılı Seviye Tespit Sınavı" düzeninde yazmak yeterli.
 2. **Teknik SEO temizliği.** Search Console'dan hata veren URL listesi → `next.config.ts` 301 yönlendirmeleri; sitemap'i yeniden göndermek.
 3. **Rapora sosyal kanıt.** Rapor ekranında eksik konuya uygun öğretmen kartı ve 2–3 veli yorumu.
 4. **15 dakikalık ücretsiz analiz dersi teklifi.** Rapor CTA'sı ve WhatsApp mesaj metni.
@@ -30,5 +30,5 @@ Ayrıntılı listeler: "Alternatif sayfa", "404" ve "Tarandı, dizine eklenmedi"
 
 - Her kursa özgün, 150–300 kelimelik açıklama: üniteler, MEB kazanımları, kime göre, hangi yazılıya hazırlar, kısa SSS.
 - Ders açıklamalarını şablon cümle yerine 1–2 cümlelik özgün özetle değiştirmek (playlist-aktar becerisi bunu üretebilir).
-- Süre verisi yoksa "Toplam Süre" satırını gizlemek.
-- Kursu, ilgili yazılı açılış sayfasına ve denemeye bağlamak.
+- ~~Süre verisi yoksa "Toplam Süre" satırını gizlemek.~~ Yapıldı; süre "sa/dk" olarak yazılıyor.
+- ~~Kursu, ilgili yazılı açılış sayfasına ve denemeye bağlamak.~~ Yapıldı: kurs sayfasının altında sınıfın ve dersin yazılı kartları.

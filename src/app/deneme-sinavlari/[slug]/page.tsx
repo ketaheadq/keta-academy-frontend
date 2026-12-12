@@ -6,6 +6,8 @@ import { Badge } from "@/components/ui/badge";
 import { SINAV_TURU_LABEL } from "@/lib/deneme";
 import { getDeneme } from "@/lib/deneme-server";
 import { decodeSlug } from "@/lib/utils";
+import { yaziliFullLabel, yaziliPath } from "@/lib/yazili";
+import { yaziliOfDeneme } from "@/lib/yazili-server";
 
 const FRONTEND_URL = process.env.NEXT_PUBLIC_FRONTEND_URL || "https://ketalearn.cloud";
 
@@ -41,12 +43,16 @@ export default async function DenemePage({ params }: PageProps) {
 	const slug = decodeSlug((await params).slug);
 	const deneme = await getDeneme(slug);
 	if (!deneme) notFound();
+	// An exam for a school yazılı sits under its yazılı page, which links all its siblings.
+	const yazili = await yaziliOfDeneme(deneme).catch(() => null);
 
 	return (
 		<>
 			<BreadcrumbNav
 				breadcrumbs={[
-					{ label: "Deneme Sınavları", href: "/deneme-sinavlari" },
+					yazili
+						? { label: yaziliFullLabel(yazili), href: yaziliPath(yazili) }
+						: { label: "Deneme Sınavları", href: "/deneme-sinavlari" },
 					{ label: deneme.baslik, href: `/deneme-sinavlari/${deneme.slug}` },
 				]}
 			/>

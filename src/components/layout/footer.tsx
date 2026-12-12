@@ -11,6 +11,7 @@ const linkGroups = [
 		links: [
 			{ name: "Dersler", href: "/kurslar" },
 			{ name: "Denemeler", href: "/deneme-sinavlari" },
+			{ name: "Yazılı Soruları", href: "/yazili-sorulari" },
 			{ name: "Özel Ders", href: "/ozel-ders" },
 		],
 	},

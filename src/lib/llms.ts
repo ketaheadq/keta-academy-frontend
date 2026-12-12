@@ -24,6 +24,11 @@ const SECTIONS: { title: string; path: string; note: string }[] = [
 		path: "/deneme-sinavlari",
 		note: "Ücretsiz çevrim içi denemeler; bitince net ve konu raporu",
 	},
+	{
+		title: "Yazılı soruları",
+		path: "/yazili-sorulari",
+		note: "5–12. sınıf, sınıf/ders/dönem/yazılıya göre seviye tespit sınavları",
+	},
 	{ title: "Özel ders", path: "/ozel-ders", note: "Birebir özel ders veren öğretmenler" },
 	{ title: "Tüm içerik sayfaları", path: "/sayfalar", note: "Yazılar, videolar ve taban puanları" },
 	{ title: "Sıkça sorulan sorular", path: "/sikca-sorulan-sorular", note: "Platform hakkında" },

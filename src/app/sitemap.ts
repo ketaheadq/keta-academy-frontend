@@ -9,6 +9,8 @@ import {
 } from "@/lib/content";
 import { getDenemeler } from "@/lib/deneme-server";
 import { tutorPath } from "@/lib/strapi";
+import { dersPath, sinifPath, YAZILI_BASE_PATH, yaziliPath } from "@/lib/yazili";
+import { getYaziliCatalog } from "@/lib/yazili-server";
 
 const baseUrl = (process.env.NEXT_PUBLIC_FRONTEND_URL || "https://ketalearn.cloud").replace(
 	/\/$/,
@@ -53,7 +55,7 @@ async function settled<T>(promise: Promise<T[]>): Promise<T[]> {
 }
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
-	const [courses, subjects, tutors, exams, pageCategories, blogs] = await Promise.all([
+	const [courses, subjects, tutors, exams, pageCategories, blogs, yazililar] = await Promise.all([
 		// A long revalidate keeps /sitemap.xml prerenderable; `revalidate: 0` would
 		// force it dynamic and make the build-time render throw DYNAMIC_SERVER_USAGE.
 		settled(getPublishedCourses(undefined, 3600)),
@@ -62,6 +64,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
 		settled(getDenemeler()),
 		settled(getPageCategories()),
 		settled(getAllBlogs()),
+		settled(getYaziliCatalog()),
 	]);
 
 	const now = new Date();
@@ -119,11 +122,31 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
 		...(blog.image?.url?.startsWith("http") && { images: [blog.image.url] }),
 	}));
 
+	// Yazılı pages: every level, each dated by its newest exam.
+	const newest = new Map<string, string>();
+	const touch = (path: string, date: string) => {
+		if (!newest.has(path) || date > (newest.get(path) as string)) newest.set(path, date);
+	};
+	for (const group of yazililar) {
+		touch(YAZILI_BASE_PATH, group.lastModified);
+		touch(sinifPath(group.sinif), group.lastModified);
+		touch(dersPath(group), group.lastModified);
+		touch(yaziliPath(group), group.lastModified);
+	}
+	const yaziliEntries: MetadataRoute.Sitemap = [...newest].map(([path, date]) => ({
+		url: `${baseUrl}${path}`,
+		lastModified: new Date(date),
+		changeFrequency: "weekly",
+		// The term-and-exam pages answer the searches; the overview pages lead to them.
+		priority: path.split("/").length === 5 ? 0.9 : 0.8,
+	}));
+
 	// Slugs with Turkish letters ("ders-kitapları") are percent-encoded, as Google expects.
 	return [
 		...staticEntries,
 		...courseEntries,
 		...subjectEntries,
+		...yaziliEntries,
 		...examEntries,
 		...tutorEntries,
 		...pageEntries,
