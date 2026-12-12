@@ -17,12 +17,12 @@
 
 Ayrıntılı listeler: "Alternatif sayfa", "404" ve "Tarandı, dizine eklenmedi" dışa aktarımları.
 
-| Bulgu | Neden | Yapılan |
-| --- | --- | --- |
-| 31 alternatif sayfa | `www.` adresleri, `/kurslar?sinif=…&ders=…` filtreleri, `/programlar` adresleri | Sorun değil. `www` zaten `ketalearn.cloud`'a 308 ile yönleniyor (canlıda denendi); Google zamanla "yönlendirmeli sayfa"ya taşır. |
-| 6 adet 404: eski kategori altındaki `.md` kopyalar (ör. `/sayfalar/burslar/…-ilk-30-gun.md`) | Yazı başka sayfaya taşınmış; HTML eski adreste 200 + canonical verirken `.md` 404 veriyordu | Eski adres artık hem HTML hem `.md` için yazının kendi adresine **308** ile yönleniyor. |
-| 2 adet 404: `/$` ve `/saat` | Google'ın sayfa metninden ("₺…/saat") ve betiklerden URL sanıp tahmin ettiği adresler | Gerçek sayfa değil; zararı yok, bir şey yapılmadı. |
-| 27 "tarandı, dizine eklenmedi" | 24'ü blog yazılarının `.md` kopyası, 2'si `feed.xml`, 1'i favicon, **1'i gerçek sayfa: `/kurslar/9-sinif-biyoloji`** | `.md` ve `feed.xml` yanıtlarına `X-Robots-Tag: noindex` eklendi (AI asistanları okumaya devam eder). `/giris` ve `/kayit-ol` `noindex, follow`. |
+| Bulgu                                                                                        | Neden                                                                                                                | Yapılan                                                                                                                                         |
+| -------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------- |
+| 31 alternatif sayfa                                                                          | `www.` adresleri, `/kurslar?sinif=…&ders=…` filtreleri, `/programlar` adresleri                                      | Sorun değil. `www` zaten `ketalearn.cloud`'a 308 ile yönleniyor (canlıda denendi); Google zamanla "yönlendirmeli sayfa"ya taşır.                |
+| 6 adet 404: eski kategori altındaki `.md` kopyalar (ör. `/sayfalar/burslar/…-ilk-30-gun.md`) | Yazı başka sayfaya taşınmış; HTML eski adreste 200 + canonical verirken `.md` 404 veriyordu                          | Eski adres artık hem HTML hem `.md` için yazının kendi adresine **308** ile yönleniyor.                                                         |
+| 2 adet 404: `/$` ve `/saat`                                                                  | Google'ın sayfa metninden ("₺…/saat") ve betiklerden URL sanıp tahmin ettiği adresler                                | Gerçek sayfa değil; zararı yok, bir şey yapılmadı.                                                                                              |
+| 27 "tarandı, dizine eklenmedi"                                                               | 24'ü blog yazılarının `.md` kopyası, 2'si `feed.xml`, 1'i favicon, **1'i gerçek sayfa: `/kurslar/9-sinif-biyoloji`** | `.md` ve `feed.xml` yanıtlarına `X-Robots-Tag: noindex` eklendi (AI asistanları okumaya devam eder). `/giris` ve `/kayit-ol` `noindex, follow`. |
 
 ### İçerik işi: kurs sayfaları
 

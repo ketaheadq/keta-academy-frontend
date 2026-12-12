@@ -10,14 +10,14 @@ Yöntem: hedef sorgular web aramasında denendi, ilk sayfada çıkan siteler not
 
 ## Sorgulara göre rakipler
 
-| Sorgu tipi (örnek) | İlk sayfada çıkanlar | Ne sunuyorlar | Açık |
-| --- | --- | --- | --- |
-| "9. sınıf matematik 1. dönem 2. yazılı soruları" | MEB il ODM PDF'leri (Eskişehir, Tokat, Rize), EBA "Yazılıya Hazırlanıyorum" PDF'leri, sorubak.com, Google Docs PDF'leri | Taranmış/yazılı **PDF**, cevap anahtarı | **Etkileşimli online çözüm ve kişisel rapor yok.** |
-| "10. sınıf matematik 1. dönem 2. yazılı online test çöz" | Yine çoğunlukla MEB PDF'leri ve sorubak | PDF; sorubak'ta bazı test sayfaları | Arama sonucu da "etkileşimli online test bulunamadı" diyor: **boş alan.** |
-| "LGS matematik deneme çöz" | sinavtime.com (29 deneme, 836 soru), rehberpanda.com, mobil uygulamalar | Online test, anında doğru/yanlış | Doymuş. Veliye rapor ve öğretmen bağlantısı yok. |
-| "ücretsiz online matematik deneme sınavı" | sinavtime.com, unirehberi.com, unikazan.com, kpss.digital | TYT/AYT/KPSS odaklı | Okul yazılısı (9–12. sınıf) tarafı zayıf. |
-| "matematik seviye tespit sınavı online" | rehberpanda.com (kayıtsız, 10 soru, YKS/LGS/KPSS) | Seviye belirleme, açıklamalı cevap | **Okul müfredatı ve yazılı bazlı** seviye tespiti, veliye rapor yok. |
-| "sınav ol" / "sinavol" | onlinesinavol.net.tr (2022'den kalma paylaşımlar), dersimiz.com, egitimhane.com | Kullanıcı paylaşımlı yazılı arşivi | Eski, dağınık içerik. |
+| Sorgu tipi (örnek)                                       | İlk sayfada çıkanlar                                                                                                    | Ne sunuyorlar                           | Açık                                                                      |
+| -------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------- | --------------------------------------- | ------------------------------------------------------------------------- |
+| "9. sınıf matematik 1. dönem 2. yazılı soruları"         | MEB il ODM PDF'leri (Eskişehir, Tokat, Rize), EBA "Yazılıya Hazırlanıyorum" PDF'leri, sorubak.com, Google Docs PDF'leri | Taranmış/yazılı **PDF**, cevap anahtarı | **Etkileşimli online çözüm ve kişisel rapor yok.**                        |
+| "10. sınıf matematik 1. dönem 2. yazılı online test çöz" | Yine çoğunlukla MEB PDF'leri ve sorubak                                                                                 | PDF; sorubak'ta bazı test sayfaları     | Arama sonucu da "etkileşimli online test bulunamadı" diyor: **boş alan.** |
+| "LGS matematik deneme çöz"                               | sinavtime.com (29 deneme, 836 soru), rehberpanda.com, mobil uygulamalar                                                 | Online test, anında doğru/yanlış        | Doymuş. Veliye rapor ve öğretmen bağlantısı yok.                          |
+| "ücretsiz online matematik deneme sınavı"                | sinavtime.com, unirehberi.com, unikazan.com, kpss.digital                                                               | TYT/AYT/KPSS odaklı                     | Okul yazılısı (9–12. sınıf) tarafı zayıf.                                 |
+| "matematik seviye tespit sınavı online"                  | rehberpanda.com (kayıtsız, 10 soru, YKS/LGS/KPSS)                                                                       | Seviye belirleme, açıklamalı cevap      | **Okul müfredatı ve yazılı bazlı** seviye tespiti, veliye rapor yok.      |
+| "sınav ol" / "sinavol"                                   | onlinesinavol.net.tr (2022'den kalma paylaşımlar), dersimiz.com, egitimhane.com                                         | Kullanıcı paylaşımlı yazılı arşivi      | Eski, dağınık içerik.                                                     |
 
 ### Rakip profilleri
 
@@ -38,17 +38,20 @@ Yöntem: hedef sorgular web aramasında denendi, ilk sayfada çıkan siteler not
 **Huni.** Misafir olarak başlanabiliyor; 4. sorudan sonra "ücretsiz üye ol" duvarı (Google veya e-posta). KetaLearn'ün kayıtsız akışı burada açık bir avantaj.
 
 **SEO yapısı.**
+
 - Kategori: `/kategori/lise` → başlık "Lise (9-12. Sınıf & YKS) Online Sınavı & Deneme Testi Çöz — Sınav Ol".
 - Deneme: `/sinav/{slug}-{rastgele kimlik}/basla`, ör. "12. Sınıf TYT-AYT Matematik - Yeni Soru Bankası (Hafta 49)".
 - Sorular ve cevap anahtarı ilk HTML'de var (Google okuyabilir).
 - **Dönem/yazılı kırılımı yok.** Başlıklar "Hafta N" gibi haftalık seri numaraları; "9. sınıf matematik 1. dönem 2. yazılı" sorgusuna denk gelen sayfa yok.
 
 **Zayıf yönler.**
+
 - **İçerik kalitesi.** İncelenen 20 soruluk matematik denemesinde sorular matematik problemi değil, "…alanında yapılan çalışmalarda karşılaşılabilecek hatalı bir çıkarım hangisidir?" gibi genel kalıplar; aynı 3–5 kök, şıkları karıştırılarak tekrar ediyor (1, 5, 9, 13, 17. sorular aynı). Ehliyet soruları ise gerçek ve doğru görünüyor.
 - Haftalık numaralı, birbirine çok benzeyen başlıklar: Google'ın "ince/kopya içerik" saydığı türden. Büyük havuz, düşük kalite sinyali verebilir.
 - Rakamlar tutarsız (ana sayfada Ortaokul 533, LGS kategorisinde 31 sınav); 85 bin soruya karşı 292 kayıtlı öğrenci.
 
 **KetaLearn için sonuç.** Hacimde Sınav Ol ile yarışmak anlamsız ve gereksiz. Ayrışma noktaları:
+
 1. Öğretmenin yazdığı, MEB senaryosuna uygun **gerçek** sorular ve metin/video çözüm. Bunu sayfada açıkça söylemek ("Öğretmen hazırladı, yapay zekâ değil").
 2. Dönem/yazılı kırılımlı açılış sayfaları: Sınav Ol'da bu sorgulara karşılık yok.
 3. Kayıtsız tam deneme ve **veliye rapor + öğretmen**: Sınav Ol öğrenciyi uygulamaya, KetaLearn veliyi özel derse götürür. Hedef kitle kısmen farklı.
