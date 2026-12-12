@@ -1,0 +1,75 @@
+import { ArrowUpRight, ChevronDown } from "lucide-react";
+import Link from "next/link";
+import type { ReactNode } from "react";
+import { Badge } from "@/components/ui/badge";
+import { yaziliDonemi, yaziliLabel, yaziliPath } from "@/lib/yazili";
+import type { YaziliGroup } from "@/lib/yazili-server";
+
+/** A link card to one yazılı page: term and exam, topics, number of exams. */
+export function YaziliCard({ group, title }: Readonly<{ group: YaziliGroup; title?: ReactNode }>) {
+	const soru = group.denemeler.reduce((total, deneme) => total + deneme.soruSayisi, 0);
+	return (
+		<article className="interactive-card glass group relative flex h-full flex-col rounded-3xl p-5 sm:p-6">
+			<div className="mb-4 flex items-start justify-between gap-3">
+				<Badge variant="secondary">{yaziliDonemi(group)}</Badge>
+				<ArrowUpRight
+					className="text-muted-foreground size-4 transition-transform group-hover:rotate-45"
+					aria-hidden="true"
+				/>
+			</div>
+			<h3 className="font-display text-foreground text-lg leading-[1.25] font-bold tracking-[-0.02em]">
+				<Link href={yaziliPath(group)} className="after:absolute after:inset-0">
+					{title ?? `${yaziliLabel(group)} Soruları`}
+				</Link>
+			</h3>
+			{group.konular.length > 0 && (
+				<p className="text-muted-foreground mt-3 line-clamp-3 text-sm leading-relaxed">
+					{group.konular.map((konu) => konu.ad).join(" · ")}
+				</p>
+			)}
+			<p className="text-muted-foreground mt-auto pt-4 text-xs font-medium">
+				{group.denemeler.length > 1 ? `${group.denemeler.length} deneme · ` : ""}
+				{soru} soru · online çöz, anında rapor
+			</p>
+		</article>
+	);
+}
+
+export function CardGrid({ children }: Readonly<{ children: ReactNode }>) {
+	return <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">{children}</div>;
+}
+
+export function Section({
+	title,
+	children,
+	id,
+}: Readonly<{ title: string; children: ReactNode; id?: string }>) {
+	return (
+		<section className="mt-12" aria-labelledby={id}>
+			<h2 id={id} className="mb-5 text-2xl font-semibold tracking-[-0.03em]">
+				{title}
+			</h2>
+			{children}
+		</section>
+	);
+}
+
+/** Questions and answers, open by default for none: the answers are in the HTML either way. */
+export function FaqList({ faq }: Readonly<{ faq: { question: string; answer: string }[] }>) {
+	return (
+		<div className="divide-border border-border divide-y rounded-2xl border">
+			{faq.map((entry) => (
+				<details key={entry.question} className="group p-5">
+					<summary className="flex cursor-pointer list-none items-center justify-between gap-4 font-semibold">
+						<h3>{entry.question}</h3>
+						<ChevronDown
+							className="text-muted-foreground size-4 shrink-0 transition-transform group-open:rotate-180"
+							aria-hidden="true"
+						/>
+					</summary>
+					<p className="text-muted-foreground mt-3 leading-relaxed">{entry.answer}</p>
+				</details>
+			))}
+		</div>
+	);
+}

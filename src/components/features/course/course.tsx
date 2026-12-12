@@ -107,9 +107,9 @@ export default function CoursePage({
 		const hours = Math.floor(minutes / 60);
 		const mins = minutes % 60;
 		if (hours > 0) {
-			return `${hours}h ${mins}m`;
+			return mins > 0 ? `${hours} sa ${mins} dk` : `${hours} sa`;
 		}
-		return `${mins}m`;
+		return `${mins} dk`;
 	};
 
 	const getCurrentLessonUrl = () => {
@@ -432,12 +432,15 @@ export default function CoursePage({
 													Sınıf: {course.grades.map((g: StrapiGrade) => g.title).join(", ")}
 												</span>
 											</div>
-											<div className="flex items-center space-x-2">
-												<Clock className="text-muted-foreground h-4 w-4" />
-												<span className="text-muted-foreground text-sm">
-													Toplam Süre: {formatDuration(course.duration)}
-												</span>
-											</div>
+											{/* Most courses have no running time yet; "0 dk" would read as an empty course. */}
+											{course.duration > 0 && (
+												<div className="flex items-center space-x-2">
+													<Clock className="text-muted-foreground h-4 w-4" />
+													<span className="text-muted-foreground text-sm">
+														Toplam Süre: {formatDuration(course.duration)}
+													</span>
+												</div>
+											)}
 											<div className="flex items-center space-x-2">
 												<BookOpen className="text-muted-foreground h-4 w-4" />
 												<span className="text-muted-foreground text-sm">{totalLessons} Ders</span>

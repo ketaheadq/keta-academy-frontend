@@ -267,3 +267,67 @@ export function courseGraph(course: StrapiCourse) {
 		],
 	};
 }
+
+/**
+ * A yazılı landing page (/yazili-sorulari/…): a collection of exams, with its breadcrumb and,
+ * when the page shows questions and answers, an FAQPage for them.
+ */
+export function yaziliGraph(input: {
+	path: string;
+	name: string;
+	description: string;
+	crumbs: Crumb[];
+	items: { name: string; path: string }[];
+	faq?: { question: string; answer: string }[];
+	dateModified?: string;
+}) {
+	const url = absoluteUrl(input.path);
+	const hasFaq = Boolean(input.faq?.length);
+
+	return {
+		"@context": "https://schema.org",
+		"@graph": [
+			organizationNode(),
+			{
+				"@type": hasFaq ? ["CollectionPage", "FAQPage"] : "CollectionPage",
+				"@id": `${url}#webpage`,
+				url,
+				name: input.name,
+				description: input.description,
+				isPartOf: { "@id": WEBSITE_ID },
+				breadcrumb: { "@id": `${url}#breadcrumb` },
+				inLanguage: LANGUAGE,
+				...(input.dateModified && { dateModified: input.dateModified }),
+				// Google reads an FAQPage's questions from mainEntity; the exam list is its own node then.
+				...(hasFaq
+					? {
+							mainEntity: input.faq?.map((entry) => ({
+								"@type": "Question",
+								name: entry.question,
+								acceptedAnswer: { "@type": "Answer", text: entry.answer },
+							})),
+							...(input.items.length > 0 && { hasPart: { "@id": `${url}#list` } }),
+						}
+					: input.items.length > 0 && { mainEntity: { "@id": `${url}#list` } }),
+			},
+			...(input.items.length > 0
+				? [
+						{
+							"@type": "ItemList",
+							"@id": `${url}#list`,
+							itemListElement: input.items.map((item, index) => ({
+								"@type": "ListItem",
+								position: index + 1,
+								name: item.name,
+								url: absoluteUrl(item.path),
+							})),
+						},
+					]
+				: []),
+			breadcrumbNode(`${url}#breadcrumb`, [
+				{ name: "Ana Sayfa", url: SITE_ORIGIN },
+				...input.crumbs,
+			]),
+		],
+	};
+}
