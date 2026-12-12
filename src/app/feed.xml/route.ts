@@ -58,6 +58,8 @@ export async function GET() {
 	return new Response(xml, {
 		headers: {
 			"Content-Type": "application/rss+xml; charset=utf-8",
+			// Feed readers use it; it is not a page to show in search results.
+			"X-Robots-Tag": "noindex",
 			"Cache-Control": "public, max-age=300, s-maxage=300, stale-while-revalidate=86400",
 		},
 	});

@@ -15,12 +15,16 @@ export async function GET(
 	const slug = decodeSlug(raw.slug);
 	const subSlug = decodeSlug(raw.subSlug);
 	const blog = await getBlogBySlug(subSlug);
-	// Only under the page the post belongs to, so there is one Markdown address per post.
-	if (!blog || (blog.page?.slug ?? slug) !== slug) {
+	if (!blog) {
 		return new Response("Yazı bulunamadı.\n", {
 			status: 404,
 			headers: { "Content-Type": "text/plain; charset=utf-8" },
 		});
+	}
+
+	// One Markdown address per post: the one under its own page. An old address redirects there.
+	if (blog.page?.slug && blog.page.slug !== slug) {
+		return Response.redirect(absoluteUrl(encodeURI(`${blogPath(blog)}.md`)), 308);
 	}
 
 	return new Response(`${blogToMarkdown(blog, slug)}\n`, {
@@ -28,6 +32,9 @@ export async function GET(
 			...TEXT_HEADERS,
 			// The HTML page stays the one search engines index; this is a copy of it.
 			Link: `<${absoluteUrl(blogPath(blog, slug))}>; rel="canonical"`,
+			// Readable by crawlers and AI assistants, but kept out of the search index: Search
+			// Console listed these copies as "crawled, not indexed" next to their HTML pages.
+			"X-Robots-Tag": "noindex",
 		},
 	});
 }

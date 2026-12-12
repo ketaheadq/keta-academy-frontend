@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { notFound } from "next/navigation";
+import { notFound, permanentRedirect } from "next/navigation";
 import { Suspense } from "react";
 import AdmissionScoreTableLoading from "@/components/features/admission/admission-score-table-loading";
 import AdmissionScoreTableServer from "@/components/features/admission/admission-score-table-server";
@@ -289,6 +289,11 @@ export default async function SayfaDetayi({ params }: Readonly<PageProps>) {
 						getBlogsByPage(slug),
 					]);
 					if (!blog) notFound();
+					// A post has one address, under its own page. Old addresses (the post moved to
+					// another page) and links through another page send readers and crawlers there.
+					if (blog.page?.slug && blog.page.slug !== slug) {
+						permanentRedirect(encodeURI(blogPath(blog)));
+					}
 
 					return (
 						<>

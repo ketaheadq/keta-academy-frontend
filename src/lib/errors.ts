@@ -1,6 +1,8 @@
+import { unstable_rethrow } from "next/navigation";
+
 /**
- * Wrapper function that handles notFound() errors properly by re-throwing them
- * while catching and handling other types of errors with a fallback component
+ * Wrapper function that lets Next.js handle notFound() and redirect() by re-throwing them,
+ * while catching other errors and rendering a fallback component.
  */
 export async function withNotFoundHandler<T>(
 	asyncFunction: () => Promise<T>,
@@ -29,6 +31,8 @@ export async function withNotFoundHandler<T>(
 
 			throw error;
 		}
+		// redirect() and permanentRedirect() also throw; they must reach Next.js too.
+		unstable_rethrow(error);
 
 		// Log other errors and return fallback component
 		console.error("Error in withNotFoundHandler:", error);
