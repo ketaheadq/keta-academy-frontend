@@ -2,16 +2,47 @@
 
 Öncelik sırasıyla. Her madde ayrı bir branch ve PR olarak ilerler.
 
+## Durum (12 Aralık 2026)
+
+**Yayında (PR #22–#25):**
+
+- Yazılı açılış sayfaları (`/yazili-sorulari`, sitemap'te 113 adres) ve kurs sayfalarından bağlantı.
+- Taşınmış blog yazıları için 308; `.md` kopyalar, `feed.xml`, `/giris`, `/kayit-ol` dizin dışı.
+- Deneme sayfasında tüm sorular cevapsız, görünür HTML olarak ("Bu sınavdaki N soru"). Cevap ve çözümler sunucuda kalır. Karar: amaç görünürlük; botlar (arama ve AI) açık kalır, sorular kopyalanabilir, bu kabul edildi.
+- IndexNow: `/api/cron/indexnow` her gece 01:15 UTC'de son 26 saatte değişen adresleri Bing ve Yandex'e gönderir (`?tumu=1` hepsini). Anahtar: `/indexnow-key.txt`.
+- Arama motorları: Google Search Console, Bing Webmaster (GSC'den içe aktarıldı, site haritası ekli), Yandex Webmaster (doğrulandı; site haritası `robots.txt` üzerinden, Yandex'in site haritası aracı salt okunur).
+
+**Kararlar:**
+
+- Yazılı sayfalarındaki "öğretmenlerimizin hazırladığı" ifadesi olduğu gibi kalacak.
+
+**Site sahibinin yapacakları:**
+
+- [ ] Search Console → Sayfalar → Bulunamadı (404) → "Düzeltmeyi doğrula".
+- [ ] Search Console → URL denetimi → 3–4 yazılı sayfası için "Dizine eklenmesini iste" (önce 2. dönem 1. yazılı).
+- [ ] Kurs açıklamalarını panele gir: [4-kurs-aciklamalari-taslak.md](4-kurs-aciklamalari-taslak.md). Aynı belgedeki notlar: eksik kurslar (10. ve 11. sınıf matematik), konu anlatımı olmayan dersler, 6. sınıf matematikte tekrar eden dersler.
+- [ ] YouTube (videolar kendi kanalındaysa): açıklamanın ilk satırına ilgili yazılı sayfasının linki.
+- [ ] İsteğe bağlı: tüm adresleri bir kez IndexNow'a gönder: `curl -H "Authorization: Bearer $CRON_SECRET" "https://ketalearn.cloud/api/cron/indexnow?tumu=1"`.
+
+**Değerlendirme (26 Aralık 2026 civarı):** Search Console "Sayfalar" dışa aktarımı, "Performans → Sorgular" ekran görüntüsü, Bing Webmaster "Search Performance". Beklenti: 1–2 haftada yazılı sayfaları dizine girer, 2–4 haftada yazılı aramalarında gösterim başlar, asıl trafik mart başındaki 2. dönem 1. yazılı haftasında.
+
+**Sıradaki kod işleri (onay bekliyor):**
+
+- "En çok yanlış yapılan konular" veri sayfası: yeterli sonucu olan yazılılar için toplu istatistik, kişisel veri olmadan. Google ve AI asistanları için özgün içerik.
+- Ders sayfalarına kendi indekslenebilir adresi ve `VideoObject` (kurs ve ders açıklamaları özgünleştikten sonra).
+- ChatGPT/Perplexity takibi: ayda bir sorulacak 10 sabit soru listesi.
+
 1. **Yazılı haftası açılış sayfaları** — yapıldı (`feature/yazili-haftasi-landing-pages`)
    - `/yazili-sorulari` → `/9-sinif` → `/matematik` → `/1-donem-2-yazili`. Sınıf, ders, dönem ve yazılı denemenin başlığından/slug'ından okunur (`src/lib/yazili.ts`); yeni alan veya migration gerekmez. Başlıkta "X. Dönem Y. Yazılı" geçmeyen denemeler (LGS tarzı) bu sayfalara girmez.
    - Ana sayfa: konular, sınavın ilk 3 sorusu (cevapsız), nasıl çalışır, SSS (`FAQPage`), aynı dersin diğer yazılıları, aynı yazılının diğer dersleri, ilgili kurs ve özel ders bağlantısı; `BreadcrumbList` ve `ItemList`.
    - Sitemap, footer, `llms.txt`, deneme listesi ve deneme sayfasının breadcrumb'ı yazılı sayfalarına bağlandı.
    - Yeni yazılı eklemek için: denemenin başlığını "9. Sınıf Matematik – 2. Dönem 2. Yazılı Seviye Tespit Sınavı" düzeninde yazmak yeterli.
-2. **Teknik SEO temizliği.** Search Console'dan hata veren URL listesi → `next.config.ts` 301 yönlendirmeleri; sitemap'i yeniden göndermek.
+2. **Teknik SEO temizliği** — yapıldı (PR #22). Ayrıntı aşağıda, "Search Console bulguları".
 3. **Rapora sosyal kanıt.** Rapor ekranında eksik konuya uygun öğretmen kartı ve 2–3 veli yorumu.
 4. **15 dakikalık ücretsiz analiz dersi teklifi.** Rapor CTA'sı ve WhatsApp mesaj metni.
 5. **WhatsApp bildirimi.** Önce öğretmene yeni talep bildirimi; sonra (iş kararı verilirse) veliye otomatik rapor teslimi.
 6. **Açık çözüm sayfaları.** Deneme sonrası soru soru metin çözüm, `VideoObject` ile video çözüm.
+7. **IndexNow ve görünür sorular** — yapıldı (PR #24).
 
 ## Search Console bulguları (12 Aralık 2026)
 
