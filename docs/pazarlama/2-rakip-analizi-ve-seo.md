@@ -4,7 +4,8 @@ Yöntem: hedef sorgular web aramasında denendi, ilk sayfada çıkan siteler not
 
 ## KetaLearn'ün bugünkü görünürlüğü
 
-- `ketalearn` ve `site:ketalearn.cloud` aramalarında site **hiç çıkmadı**; marka adı bile Keka Learn, KetzAI Learn gibi benzer isimlerle eziliyor. İlk iş: Search Console'da kaç sayfanın dizinde olduğunu görmek, sitemap'i yeniden göndermek, ana sayfa ve denemeler için "URL denetimi > dizine eklenmesini iste".
+- Search Console (12 Aralık 2026): mülk verisi 29 Kasım'da başlıyor. **113 sayfa dizinde, 70 sayfa dizinde değil**; günlük gösterim 1–7. Dizine eklenmeme nedenleri: standart (canonical) etiketli alternatif sayfa 31, taranmış ama dizine eklenmemiş 27, 404 8, yönlendirmeli sayfa 3, robots.txt ile engellenmiş 1.
+- Kullandığımız (Türkiye dışı) arama aracında `ketalearn` ve `site:ketalearn.cloud` sonuç vermedi; bu Google'daki durumu yansıtmıyor, ama marka adının Keka Learn, KetzAI Learn gibi isimlere yakın olduğunu gösteriyor.
 - "KetaLearn" adı genel kelimelere çok yakın; marka aramalarında öne çıkmak için Google İşletme Profili, sosyal profiller ve sitedeki `Organization` şeması aynı adı kullanmalı.
 
 ## Sorgulara göre rakipler
