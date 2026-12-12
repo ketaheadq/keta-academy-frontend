@@ -78,8 +78,10 @@ export async function generateMetadata(): Promise<Metadata> {
 			type: "website",
 		},
 		twitter: { card: "summary_large_image" },
-		// Proves to Meta that we own the domain (Business settings > Domains).
+		// Proves domain ownership to Meta (Business settings > Domains) and to Yandex Webmaster;
+		// public/yandex_<code>.html serves the same Yandex code as a file.
 		verification: {
+			yandex: "fe20cbd87694543e",
 			other: {
 				"facebook-domain-verification": "gugehd06h71rtflt2in1zcrih0v3hl",
 			},
