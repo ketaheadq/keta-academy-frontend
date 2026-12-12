@@ -42,9 +42,10 @@ export function trSlug(text: string): string {
 		.replace(/^-|-$/g, "");
 }
 
-const TERM_IN_TITLE = /([12])\s*\.?\s*d[öo]nem\W+([12])\s*\.?\s*yaz[ıi]l[ıi]/i;
+// One character class per gap (dots, spaces, dashes), so the engine never has to backtrack.
+const TERM_IN_TITLE = /([12])[.\s]*d[öo]nem[^a-z0-9]+([12])[.\s]*yaz[ıi]l[ıi]/i;
 const TERM_IN_SLUG = /(?:^|-)([12])-donem-([12])-yazili(?:-|$)/;
-const GRADE_IN_TEXT = /(?:^|\D)(1[0-2]|[5-9])\s*\.?\s*-?\s*s[ıi]n[ıi]f/i;
+const GRADE_IN_TEXT = /(?:^|\D)(1[0-2]|[5-9])[.\s-]*s[ıi]n[ıi]f/i;
 /** The subject in a slug such as "9-sinif-fen-bilimleri-1-donem-2-yazili-…". */
 const SUBJECT_IN_SLUG = /(?:^|-)(?:1[0-2]|[5-9])-sinif-(.+?)-[12]-donem-[12]-yazili/;
 

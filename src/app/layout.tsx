@@ -79,7 +79,7 @@ export async function generateMetadata(): Promise<Metadata> {
 		},
 		twitter: { card: "summary_large_image" },
 		// Proves domain ownership to Meta (Business settings > Domains) and to Yandex Webmaster;
-		// public/yandex_<code>.html serves the same Yandex code as a file.
+		// /yandex_<code>.html (a route) serves the same Yandex code as a file.
 		verification: {
 			yandex: "fe20cbd87694543e",
 			other: {
