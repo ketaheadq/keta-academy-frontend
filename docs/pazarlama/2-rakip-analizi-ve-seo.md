@@ -24,7 +24,34 @@ Yöntem: hedef sorgular web aramasında denendi, ilk sayfada çıkan siteler not
 - **MEB il ODM ve EBA PDF'leri.** Resmî ve güvenilir, Google bunlara yüksek otorite veriyor. PDF olduğu için mobilde kötü, çözüm yok. Bunlarla yarışmak yerine **"MEB senaryosuna uygun, online çöz, anında rapor al"** diye ayrışmak gerekir.
 - **sinavtime.com.** LGS/YKS/KPSS/ehliyet; yüzlerce test sayfası, "2027 LGS Matematik Deneme Sınavı 19" gibi numaralı seri başlıklar. Hacim stratejisi.
 - **rehberpanda.com.** Kayıtsız seviye belirleme, testler, araçlar, blog. KetaLearn'e en çok benzeyen ürün; ama okul yazılısı ve veli raporu yok.
-- **Sınav Ol (sinavol).** Aramalarda doğrudan bulunamadı; en yakın sonuç onlinesinavol.net.tr. Kullandığın tam adresi paylaşırsan ayrıca incelenmeli.
+- **Sınav Ol (sinavol.com.tr).** Doğrudan rakip; aşağıda ayrıntılı.
+
+### Sınav Ol (sinavol.com.tr) yakından
+
+İncelenen sayfalar: ana sayfa, `/kategori/lgs-denemeleri`, `/kategori/lise`, bir 12. sınıf matematik deneme sayfası (Aralık 2026).
+
+**Ne iddia ediyor.** "85512+ soru havuzu", "4923+ aktif deneme", "292+ kayıtlı öğrenci", "9409+ tamamlanan test". İlkokuldan ehliyete, KPSS'ten İSG'ye 20'den fazla kategori; Lise kategorisinde 670 sınav, 56 sayfa. Web ve mobil uygulama. "%100 ücretsiz".
+
+**Özellikler.** Yapay zekâyla soru üretimi ("Yapay Zeka Hazırladı" etiketi), "GPT-4o tabanlı" yapay zekâ öğretmen ipucu ve sesli okuma, "AI Gelişim Karnesi" (hız, başarı radarı, zayıf konu), özel test oluşturucu, 1'e 1 düello, liderlik tablosu. **Veli raporu, öğretmen bağlantısı ve video çözüm yok.**
+
+**Huni.** Misafir olarak başlanabiliyor; 4. sorudan sonra "ücretsiz üye ol" duvarı (Google veya e-posta). KetaLearn'ün kayıtsız akışı burada açık bir avantaj.
+
+**SEO yapısı.**
+- Kategori: `/kategori/lise` → başlık "Lise (9-12. Sınıf & YKS) Online Sınavı & Deneme Testi Çöz — Sınav Ol".
+- Deneme: `/sinav/{slug}-{rastgele kimlik}/basla`, ör. "12. Sınıf TYT-AYT Matematik - Yeni Soru Bankası (Hafta 49)".
+- Sorular ve cevap anahtarı ilk HTML'de var (Google okuyabilir).
+- **Dönem/yazılı kırılımı yok.** Başlıklar "Hafta N" gibi haftalık seri numaraları; "9. sınıf matematik 1. dönem 2. yazılı" sorgusuna denk gelen sayfa yok.
+
+**Zayıf yönler.**
+- **İçerik kalitesi.** İncelenen 20 soruluk matematik denemesinde sorular matematik problemi değil, "…alanında yapılan çalışmalarda karşılaşılabilecek hatalı bir çıkarım hangisidir?" gibi genel kalıplar; aynı 3–5 kök, şıkları karıştırılarak tekrar ediyor (1, 5, 9, 13, 17. sorular aynı). Ehliyet soruları ise gerçek ve doğru görünüyor.
+- Haftalık numaralı, birbirine çok benzeyen başlıklar: Google'ın "ince/kopya içerik" saydığı türden. Büyük havuz, düşük kalite sinyali verebilir.
+- Rakamlar tutarsız (ana sayfada Ortaokul 533, LGS kategorisinde 31 sınav); 85 bin soruya karşı 292 kayıtlı öğrenci.
+
+**KetaLearn için sonuç.** Hacimde Sınav Ol ile yarışmak anlamsız ve gereksiz. Ayrışma noktaları:
+1. Öğretmenin yazdığı, MEB senaryosuna uygun **gerçek** sorular ve metin/video çözüm. Bunu sayfada açıkça söylemek ("Öğretmen hazırladı, yapay zekâ değil").
+2. Dönem/yazılı kırılımlı açılış sayfaları: Sınav Ol'da bu sorgulara karşılık yok.
+3. Kayıtsız tam deneme ve **veliye rapor + öğretmen**: Sınav Ol öğrenciyi uygulamaya, KetaLearn veliyi özel derse götürür. Hedef kitle kısmen farklı.
+4. Az ama özenli sayfa: her açılış sayfasında özgün açıklama, konu dağılımı ve SSS; numaralı kopya başlıklardan kaçınmak.
 
 ## Öne çıkabilir miyiz?
 
@@ -57,3 +84,6 @@ Yöntem: hedef sorgular web aramasında denendi, ilk sayfada çıkan siteler not
 - https://rehberpanda.com/araclar/seviye-belirleme/
 - https://unikazan.com/ucretsiz-materyaller/turkiye-geneli-unikazan-denemesi/
 - https://onlinesinavol.net.tr/
+- https://sinavol.com.tr/
+- https://sinavol.com.tr/kategori/lise
+- https://sinavol.com.tr/kategori/lgs-denemeleri
