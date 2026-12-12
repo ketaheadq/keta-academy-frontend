@@ -9,6 +9,7 @@ import { getDeneme } from "@/lib/deneme-server";
 import { decodeSlug } from "@/lib/utils";
 import { yaziliFullLabel, yaziliPath } from "@/lib/yazili";
 import { yaziliOfDeneme } from "@/lib/yazili-server";
+import { getRaporOgretmeni } from "@/server/deneme/rapor-ogretmeni";
 
 const FRONTEND_URL = process.env.NEXT_PUBLIC_FRONTEND_URL || "https://ketalearn.cloud";
 
@@ -45,7 +46,10 @@ export default async function DenemePage({ params }: PageProps) {
 	const deneme = await getDeneme(slug);
 	if (!deneme) notFound();
 	// An exam for a school yazılı sits under its yazılı page, which links all its siblings.
-	const yazili = await yaziliOfDeneme(deneme).catch(() => null);
+	const [yazili, raporOgretmeni] = await Promise.all([
+		yaziliOfDeneme(deneme).catch(() => null),
+		getRaporOgretmeni(),
+	]);
 
 	return (
 		<>
@@ -70,7 +74,7 @@ export default async function DenemePage({ params }: PageProps) {
 					<p className="text-muted-foreground mt-3 max-w-3xl leading-relaxed">{deneme.aciklama}</p>
 				)}
 			</header>
-			<DenemeRunner deneme={deneme} />
+			<DenemeRunner deneme={deneme} raporOgretmeni={raporOgretmeni} />
 			{/*
 			 * Every question as plain HTML, without answers: search engines and answer engines read
 			 * the exam's real content instead of an empty start screen. Closed by default so it does

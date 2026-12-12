@@ -5,9 +5,10 @@ import Link from "next/link";
 import { useEffect, useState } from "react";
 import { WhatsAppIcon } from "@/components/ui/brand-icons";
 import { buttonVariants } from "@/components/ui/button";
-import { getRaporOzeti } from "@/lib/deneme";
+import { getRaporOzeti, type RaporOgretmeni } from "@/lib/deneme";
 import { trackDeneme } from "@/lib/deneme-tracking";
 import { cn } from "@/lib/utils";
+import { RaporOgretmeniKarti } from "./rapor-ogretmeni-karti";
 
 const POLL_MS = 3000;
 const GIVE_UP_MS = 3 * 60 * 1000;
@@ -20,7 +21,8 @@ const GIVE_UP_MS = 3 * 60 * 1000;
 export function RaporHazir({
 	raporKey,
 	denemeBaslik,
-}: Readonly<{ raporKey: string; denemeBaslik: string }>) {
+	ogretmen,
+}: Readonly<{ raporKey: string; denemeBaslik: string; ogretmen?: RaporOgretmeni | null }>) {
 	const [ready, setReady] = useState(false);
 	const [timedOut, setTimedOut] = useState(false);
 	const [url, setUrl] = useState(`/rapor/${encodeURIComponent(raporKey)}`);
@@ -84,37 +86,42 @@ export function RaporHazir({
 			<p className="text-muted-foreground mt-3 text-sm">
 				Linki kaydetmek için kendine ya da veline WhatsApp'tan gönderebilirsin.
 			</p>
-			{/* The step after the report: the weak topics, one to one with a teacher. */}
-			{/* Container query: this sits in a narrow column on the results page. */}
-			<div className="@container mt-6">
-				<div className="bg-secondary/60 flex flex-col gap-4 rounded-2xl border p-5 @md:flex-row @md:items-center">
-					<span
-						aria-hidden="true"
-						className="bg-primary/10 text-primary flex size-11 shrink-0 items-center justify-center rounded-2xl"
-					>
-						<GraduationCap className="size-5" />
-					</span>
-					<div className="min-w-0 flex-1">
-						<p className="font-semibold">Eksik konuları birebir çalışmak ister misin?</p>
-						<p className="text-muted-foreground mt-1 text-sm">
-							Raporundaki konulara göre ders veren öğretmenlerimizi tanı, WhatsApp'tan yaz.
-						</p>
-					</div>
-					<Link
-						href="/ozel-ders"
-						className={cn(
-							buttonVariants({ variant: "outline" }),
-							"group w-full shrink-0 @md:w-auto",
-						)}
-					>
-						Öğretmenleri gör
-						<ArrowRight
-							className="size-4 transition-transform group-hover:translate-x-1"
+			{/* The step after the report: the free review call, next to who makes it. */}
+			{ogretmen ? (
+				<RaporOgretmeniKarti ogretmen={ogretmen} denemeBaslik={denemeBaslik} />
+			) : (
+				/* Without the reviewer's profile: the weak topics, one to one with a teacher. */
+				/* Container query: this sits in a narrow column on the results page. */
+				<div className="@container mt-6">
+					<div className="bg-secondary/60 flex flex-col gap-4 rounded-2xl border p-5 @md:flex-row @md:items-center">
+						<span
 							aria-hidden="true"
-						/>
-					</Link>
+							className="bg-primary/10 text-primary flex size-11 shrink-0 items-center justify-center rounded-2xl"
+						>
+							<GraduationCap className="size-5" />
+						</span>
+						<div className="min-w-0 flex-1">
+							<p className="font-semibold">Eksik konuları birebir çalışmak ister misin?</p>
+							<p className="text-muted-foreground mt-1 text-sm">
+								Raporundaki konulara göre ders veren öğretmenlerimizi tanı, WhatsApp'tan yaz.
+							</p>
+						</div>
+						<Link
+							href="/ozel-ders"
+							className={cn(
+								buttonVariants({ variant: "outline" }),
+								"group w-full shrink-0 @md:w-auto",
+							)}
+						>
+							Öğretmenleri gör
+							<ArrowRight
+								className="size-4 transition-transform group-hover:translate-x-1"
+								aria-hidden="true"
+							/>
+						</Link>
+					</div>
 				</div>
-			</div>
+			)}
 		</div>
 	);
 }

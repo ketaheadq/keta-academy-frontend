@@ -25,6 +25,7 @@ import {
 	ILETISIM_ONAY_SURUMU,
 	type Media,
 	PAZARLAMA_IZNI_METNI,
+	type RaporOgretmeni,
 	requestReport,
 	type SonucOzeti,
 	submitDeneme,
@@ -67,7 +68,10 @@ function MediaImage({ media, className }: Readonly<{ media: Media; className?: s
 const formatTime = (seconds: number) =>
 	`${String(Math.floor(seconds / 60)).padStart(2, "0")}:${String(seconds % 60).padStart(2, "0")}`;
 
-export function DenemeRunner({ deneme }: Readonly<{ deneme: DenemeDetail }>) {
+export function DenemeRunner({
+	deneme,
+	raporOgretmeni = null,
+}: Readonly<{ deneme: DenemeDetail; raporOgretmeni?: RaporOgretmeni | null }>) {
 	const [stage, setStage] = useState<Stage>("intro");
 	const [saved, setSaved] = useState<Saved | null>(null);
 	/** +1 forwards, -1 backwards — so the card slides the way the student is moving. */
@@ -158,7 +162,8 @@ export function DenemeRunner({ deneme }: Readonly<{ deneme: DenemeDetail }>) {
 	};
 
 	if (stage === "intro") return <Intro deneme={deneme} onStart={start} />;
-	if (stage === "result" && result) return <Result deneme={deneme} result={result} />;
+	if (stage === "result" && result)
+		return <Result deneme={deneme} result={result} raporOgretmeni={raporOgretmeni} />;
 	if (!saved) return null;
 
 	const question = deneme.sorular[saved.current];
@@ -531,7 +536,11 @@ function SampleReport({ onOpen }: Readonly<{ onOpen?: () => void }>) {
 	);
 }
 
-function Result({ deneme, result }: Readonly<{ deneme: DenemeDetail; result: SonucOzeti }>) {
+function Result({
+	deneme,
+	result,
+	raporOgretmeni,
+}: Readonly<{ deneme: DenemeDetail; result: SonucOzeti; raporOgretmeni: RaporOgretmeni | null }>) {
 	const [choice, setChoice] = useState<"ask" | "yes" | "no">("ask");
 	const formRef = useRef<HTMLDivElement>(null);
 
@@ -661,7 +670,7 @@ function Result({ deneme, result }: Readonly<{ deneme: DenemeDetail; result: Son
 							transition={{ duration: DURATION.slow, ease: EASE_OUT }}
 							className="scroll-mt-24"
 						>
-							<ReportRequestForm deneme={deneme} result={result} />
+							<ReportRequestForm deneme={deneme} result={result} raporOgretmeni={raporOgretmeni} />
 						</m.div>
 					)}
 				</div>
@@ -752,7 +761,8 @@ const YAKINLIK: { value: Yakinlik; label: string }[] = [
 function ReportRequestForm({
 	deneme,
 	result,
-}: Readonly<{ deneme: DenemeDetail; result: SonucOzeti }>) {
+	raporOgretmeni,
+}: Readonly<{ deneme: DenemeDetail; result: SonucOzeti; raporOgretmeni: RaporOgretmeni | null }>) {
 	const [adSoyad, setAdSoyad] = useState("");
 	const [telefon, setTelefon] = useState("");
 	const [yakinlik, setYakinlik] = useState<Yakinlik | "">("");
@@ -825,7 +835,7 @@ function ReportRequestForm({
 					<CheckCircle2 className="text-primary mb-2 h-8 w-8" aria-hidden="true" />
 				</m.div>
 				<h2 className="text-foreground text-xl font-bold">Analiz raporun</h2>
-				<RaporHazir raporKey={raporKey} denemeBaslik={deneme.baslik} />
+				<RaporHazir raporKey={raporKey} denemeBaslik={deneme.baslik} ogretmen={raporOgretmeni} />
 				<p className="mt-4 text-sm">
 					<Link href="/kurslar" className="text-muted-foreground underline">
 						Derslere göz at
