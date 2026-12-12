@@ -28,9 +28,9 @@
 
 **Sıradaki kod işleri (onay bekliyor):**
 
-- "En çok yanlış yapılan konular" veri sayfası: yeterli sonucu olan yazılılar için toplu istatistik, kişisel veri olmadan. Google ve AI asistanları için özgün içerik.
+- "En çok yanlış yapılan konular" veri sayfası: yeterli sonucu olan yazılılar için toplu istatistik, kişisel veri olmadan. **Ertelendi:** Aralık 2026'da hiçbir deneme 50 sonuca ulaşmamıştı (sayaç görünmüyor); küçük örneklem yanıltıcı olur. Mart yazılı haftasından sonra gerçek veriye bakarak tasarlanacak.
 - Ders sayfalarına kendi indekslenebilir adresi ve `VideoObject` (kurs ve ders açıklamaları özgünleştikten sonra).
-- ChatGPT/Perplexity takibi: ayda bir sorulacak 10 sabit soru listesi.
+- ~~ChatGPT/Perplexity takibi~~ — yapıldı: [5-ai-gorunurluk-takibi.md](5-ai-gorunurluk-takibi.md).
 
 1. **Yazılı haftası açılış sayfaları** — yapıldı (`feature/yazili-haftasi-landing-pages`)
    - `/yazili-sorulari` → `/9-sinif` → `/matematik` → `/1-donem-2-yazili`. Sınıf, ders, dönem ve yazılı denemenin başlığından/slug'ından okunur (`src/lib/yazili.ts`); yeni alan veya migration gerekmez. Başlıkta "X. Dönem Y. Yazılı" geçmeyen denemeler (LGS tarzı) bu sayfalara girmez.
@@ -38,8 +38,8 @@
    - Sitemap, footer, `llms.txt`, deneme listesi ve deneme sayfasının breadcrumb'ı yazılı sayfalarına bağlandı.
    - Yeni yazılı eklemek için: denemenin başlığını "9. Sınıf Matematik – 2. Dönem 2. Yazılı Seviye Tespit Sınavı" düzeninde yazmak yeterli.
 2. **Teknik SEO temizliği** — yapıldı (PR #22). Ayrıntı aşağıda, "Search Console bulguları".
-3. **Rapora sosyal kanıt.** Rapor ekranında eksik konuya uygun öğretmen kartı ve 2–3 veli yorumu.
-4. **15 dakikalık ücretsiz analiz dersi teklifi.** Rapor CTA'sı ve WhatsApp mesaj metni.
+3. **Rapora sosyal kanıt** — yapıldı (`feature/rapor-donusum-ve-ai-takip`). Rapor hazır ekranında raporu değerlendiren öğretmenin kartı: fotoğraf, unvan, gerçek puan ortalaması ve sayısı, deneyim, öğrenci sayısı, en fazla 2 gerçek üye yorumu (4 yıldız ve üzeri, en az 20 karakter). Yorum yoksa yorum bölümü görünmez; uydurma yorum yok. Öğretmen `RAPOR_OGRETMENI_SLUG` ile seçilir (varsayılan `caglar-hoca`); profil yoksa eski "Öğretmenleri gör" kutusu çıkar.
+4. **15 dakikalık ücretsiz görüşme teklifi** — yapıldı (aynı branch). Kartın ana butonu "15 dk ücretsiz görüşme planla": WhatsApp'ı hazır mesajla açar (deneme adı, 15 dakika, gün/saat sorusu). Numara: öğretmenin profilindeki telefon, yoksa `WHATSAPP_NUMBER`. PDF'teki WhatsApp bağlantısı da aynı mesajı kullanıyor. Tıklama `rapor_gorusme_tiklama` olayı olarak GA4'e ve Meta'ya ("Contact") gider. Görüşmeyi site sahibi (Çağlar Hoca) yapar.
 5. **WhatsApp bildirimi.** Önce öğretmene yeni talep bildirimi; sonra (iş kararı verilirse) veliye otomatik rapor teslimi.
 6. **Açık çözüm sayfaları.** Deneme sonrası soru soru metin çözüm, `VideoObject` ile video çözüm.
 7. **IndexNow ve görünür sorular** — yapıldı (PR #24).
