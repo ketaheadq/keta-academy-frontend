@@ -61,8 +61,8 @@ Style with semantic tokens (`bg-card`, `text-muted-foreground`), never raw hex.
 | `muted` / `-foreground`       | `#eef1f7` / `#5b6478`                                 | `#16213a` / `#94a3b8`                                 |
 | `accent` / `-foreground`      | `#f5a524` / `#0f172a`                                 | `#fbbf24` / `#0f172a`                                 |
 | `destructive` / `-foreground` | `#c4321f` / `#ffffff`                                 | `#ff8a78` / `#0f172a`                                 |
-| `border`                      | `#e3e7f0`                                             | `#243049`                                             |
-| `input`                       | `#d5dbe7`                                             | `#2c3a57`                                             |
+| `border`                      | `#d8deea`                                             | `#2b3955`                                             |
+| `input`                       | `#b9c2d4`                                             | `#3b4b6e`                                             |
 | `ring`                        | `#2952e3`                                             | `#8fa8ff`                                             |
 | `chart-1…5`                   | `#2952e3`, `#f5a524`, `#0f172a`, `#8792a8`, `#e8eeff` | `#6b8cff`, `#fbbf24`, `#e2e8f0`, `#8792a8`, `#243049` |
 | `sidebar-*`                   | white surface, blue primary                           | `#0d1526` surface, `#8fa8ff` primary                  |

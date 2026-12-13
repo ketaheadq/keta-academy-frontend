@@ -32,7 +32,7 @@ const MEDIUMS = [
 const FORMATS = ["hikaye", "reels", "gonderi", "profil-linki", "grup-mesaji"];
 
 const INPUT =
-	"bg-background border-input placeholder:text-muted-foreground/70 focus-visible:border-primary focus-visible:ring-primary/20 w-full rounded-xl border px-3.5 py-2.5 text-[0.95rem] transition-colors outline-none focus-visible:ring-2";
+	"bg-background border-input placeholder:text-muted-foreground focus-visible:border-primary focus-visible:ring-primary/20 w-full rounded-xl border px-3.5 py-2.5 text-[0.95rem] transition-colors outline-none focus-visible:ring-2";
 
 const CUSTOM = "__custom";
 

@@ -46,7 +46,7 @@ type Ctx = {
 };
 
 const inputClass =
-	"bg-background border-input placeholder:text-muted-foreground/70 focus-visible:border-primary focus-visible:ring-primary/20 w-full rounded-xl border px-3.5 py-2.5 text-[0.95rem] transition-colors outline-none focus-visible:ring-2";
+	"bg-background border-input placeholder:text-muted-foreground focus-visible:border-primary focus-visible:ring-primary/20 w-full rounded-xl border px-3.5 py-2.5 text-[0.95rem] transition-colors outline-none focus-visible:ring-2";
 
 const iconButton =
 	"text-muted-foreground hover:bg-muted hover:text-foreground flex size-8 shrink-0 items-center justify-center rounded-lg transition-colors disabled:pointer-events-none disabled:opacity-30";
@@ -384,7 +384,7 @@ function MultiRelation({
 	return (
 		<div className="bg-background border-input overflow-hidden rounded-xl border">
 			<input
-				className="placeholder:text-muted-foreground/70 w-full border-b bg-transparent px-3.5 py-2.5 text-[0.95rem] outline-none"
+				className="placeholder:text-muted-foreground w-full border-b bg-transparent px-3.5 py-2.5 text-[0.95rem] outline-none"
 				placeholder={`Ara… (${selected.size} seçili)`}
 				value={filter}
 				onChange={(e) => setFilter(e.target.value)}

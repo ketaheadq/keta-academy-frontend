@@ -240,7 +240,7 @@ export default async function TutoringPage() {
 				<section className="border-sidebar-border bg-sidebar text-sidebar-foreground rounded-2xl border px-6 py-10 sm:px-10 sm:py-12 lg:px-12">
 					<div className="flex flex-col gap-8 lg:flex-row lg:items-end lg:justify-between">
 						<div>
-							<p className="text-accent font-mono text-[0.62rem] tracking-[0.18em] uppercase">
+							<p className="dark:text-accent font-mono text-[0.62rem] tracking-[0.18em] text-amber-700 uppercase">
 								Ücretsiz deneme dersi
 							</p>
 							<h2 className="mt-4 max-w-3xl text-3xl leading-tight font-semibold tracking-[-0.05em] text-balance sm:text-4xl lg:text-5xl">

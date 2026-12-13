@@ -135,7 +135,7 @@ export function AiVisibilityGrid({ ay, entries }: Readonly<{ ay: string; entries
 											if (value !== cell.ilkKaynak)
 												save(tool.key, question.no, { ...cell, ilkKaynak: value });
 										}}
-										className="bg-background border-input placeholder:text-muted-foreground/70 focus-visible:border-primary w-full rounded-lg border px-3 py-1.5 text-sm outline-none"
+										className="bg-background border-input placeholder:text-muted-foreground focus-visible:border-primary w-full rounded-lg border px-3 py-1.5 text-sm outline-none"
 									/>
 								</fieldset>
 							);

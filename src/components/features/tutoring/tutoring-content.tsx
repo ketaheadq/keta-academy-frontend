@@ -189,7 +189,7 @@ export default function TutoringContent({
 								}`}
 							>
 								{subject.name}{" "}
-								<span className="font-mono text-[0.6rem] opacity-60">{subject.count}</span>
+								<span className="font-mono text-[0.6rem] opacity-85">{subject.count}</span>
 							</button>
 						))}
 					</fieldset>
