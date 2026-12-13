@@ -164,6 +164,36 @@ export async function publishedDeneme(where: { slug?: string; documentId?: strin
 	return { ...row, sorular: await withTopics((row.sorular ?? []) as Soru[]) };
 }
 
+/**
+ * The key of the same sitting handed in a moment ago (same exam, same browser session, same
+ * answers). A retry after a lost response gets that result back instead of a second row.
+ */
+export async function repeatedResult(
+	denemeId: number,
+	oturumId: string,
+	cevaplar: unknown,
+): Promise<string | null> {
+	const sql = db();
+	const [row] = await sql`select sonuc_anahtari from sinav_sonuclari
+		where deneme_id = ${denemeId} and oturum_id = ${oturumId}
+			and cevaplar = ${sql.json(cevaplar as never)}::jsonb
+			and created_at > now() - interval '10 minutes'
+		order by id desc limit 1`;
+	return row?.sonuc_anahtari ?? null;
+}
+
+/**
+ * A report whose preparation never finished (the job died with a deploy or a database error) is
+ * prepared again when someone opens its link, at most once every two minutes.
+ */
+export async function retryStuckReport(talepId: number) {
+	const sql = db();
+	const [claimed] = await sql`update rapor_talepleri set updated_at = now()
+		where id = ${talepId} and rapor_verisi is null and updated_at < now() - interval '2 minutes'
+		returning id`;
+	if (claimed) await prepareReport(talepId);
+}
+
 export async function saveResult(
 	deneme: Row,
 	score: { dogru: number; yanlis: number; bos: number; net: number; konular: TopicStat[] },

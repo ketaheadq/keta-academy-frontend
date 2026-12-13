@@ -1,6 +1,6 @@
 import { decodeSlug } from "@/lib/utils";
 import { parseAnswers, scoreExam } from "@/server/deneme/scoring";
-import { publishedDeneme, saveResult } from "@/server/deneme/service";
+import { publishedDeneme, repeatedResult, saveResult } from "@/server/deneme/service";
 import { videoSolutions } from "@/server/deneme/video";
 import { body, currentMember, error, json } from "@/server/http";
 
@@ -24,14 +24,20 @@ export async function POST(request: Request, { params }: { params: Promise<{ slu
 	const member = await currentMember(request);
 
 	const score = scoreExam(questions, answers);
-	const sonucAnahtari = await saveResult(deneme, score, {
-		cevaplar: answers,
-		kaynak: typeof input.kaynak === "string" ? input.kaynak.slice(0, 100) : "dogrudan",
-		utm,
-		oturumId: typeof input.oturumId === "string" ? input.oturumId.slice(0, 64) : null,
-		sureSaniye,
-		kullanici: member?.id ?? null,
-	});
+	const oturumId = typeof input.oturumId === "string" ? input.oturumId.slice(0, 64) : null;
+	// publishedDeneme returns the exam's row with its questions; the row's own columns are untyped.
+	const denemeId = Number((deneme as { id?: unknown }).id);
+	const repeated = oturumId ? await repeatedResult(denemeId, oturumId, answers) : null;
+	const sonucAnahtari =
+		repeated ??
+		(await saveResult(deneme, score, {
+			cevaplar: answers,
+			kaynak: typeof input.kaynak === "string" ? input.kaynak.slice(0, 100) : "dogrudan",
+			utm,
+			oturumId,
+			sureSaniye,
+			kullanici: member?.id ?? null,
+		}));
 	return json({
 		data: {
 			sonucAnahtari,

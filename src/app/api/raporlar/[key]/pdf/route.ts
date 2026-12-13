@@ -1,6 +1,7 @@
+import { after } from "next/server";
 import { db } from "@/server/db";
 import { renderReportPdf } from "@/server/deneme/pdf";
-import type { ReportData } from "@/server/deneme/service";
+import { type ReportData, retryStuckReport } from "@/server/deneme/service";
 import { error } from "@/server/http";
 
 export const runtime = "nodejs";
@@ -15,7 +16,15 @@ export async function GET(request: Request, { params }: { params: Promise<{ key:
 		await sql`select * from rapor_talepleri where rapor_anahtari = ${(await params).key}`;
 	if (!talep) return error(404, "Not Found");
 	const data = talep.rapor_verisi as ReportData | null;
-	if (!data) return error(409, "Rapor hazırlanıyor", "NotReady");
+	if (!data) {
+		// Still nothing after two minutes means the preparation died: start it again.
+		after(() =>
+			retryStuckReport(talep.id).catch((e) =>
+				console.error(`[deneme] Report retry failed for request #${talep.id}: ${e.message}`),
+			),
+		);
+		return error(409, "Rapor hazırlanıyor", "NotReady");
+	}
 	const pdf = await renderReportPdf({
 		ad: String(talep.ad_soyad).trim().split(/\s+/)[0],
 		yakinlik: talep.yakinlik,
