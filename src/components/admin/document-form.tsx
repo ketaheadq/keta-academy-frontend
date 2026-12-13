@@ -13,7 +13,7 @@ import {
 } from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useMemo, useState, useTransition } from "react";
+import { useMemo, useRef, useState, useTransition } from "react";
 import { deleteDocument, saveDocument } from "@/app/admin/actions";
 import { Button } from "@/components/ui/button";
 import { blocksToMarkdown, markdownToBlocks } from "@/lib/blocks-markdown";
@@ -733,6 +733,10 @@ function Fields({
 
 // ─── The form ────────────────────────────────────────────────────────────────
 
+/** Every field's value as JSON text, to tell later which fields were edited. */
+const snapshot = (values: Record<string, unknown>) =>
+	Object.fromEntries(Object.entries(values).map(([name, value]) => [name, JSON.stringify(value)]));
+
 export function DocumentForm(
 	props: Readonly<{
 		typeKey: string;
@@ -759,6 +763,11 @@ export function DocumentForm(
 				start[f.name] = emptyValue(f);
 		return start;
 	});
+	// Each field as it was loaded or last saved. Only fields that differ are sent, so saving a
+	// form that has been open for a while cannot write old values over what changed meanwhile
+	// (a report's open count, a report that finished preparing).
+	const baseline = useRef<Record<string, string> | null>(null);
+	if (baseline.current === null) baseline.current = snapshot(values);
 	const [published, setPublished] = useState(props.published);
 	const [message, setMessage] = useState<{ ok: boolean; text: string } | null>(null);
 	const [dirty, setDirty] = useState(false);
@@ -767,11 +776,25 @@ export function DocumentForm(
 	const save = () =>
 		startTransition(async () => {
 			setMessage(null);
-			const result = await saveDocument(props.typeKey, props.id, JSON.stringify(values), published);
+			const before = baseline.current ?? {};
+			const changed = props.id
+				? Object.fromEntries(
+						Object.entries(values).filter(
+							([name, value]) => JSON.stringify(value) !== before[name],
+						),
+					)
+				: values;
+			const result = await saveDocument(
+				props.typeKey,
+				props.id,
+				JSON.stringify(changed),
+				published,
+			);
 			if (!result.ok) {
 				setMessage({ ok: false, text: result.error });
 				return;
 			}
+			baseline.current = snapshot(values);
 			setMessage({ ok: true, text: "Kaydedildi." });
 			setDirty(false);
 			if (!props.id) router.push(`/admin/${props.typeKey}/${result.id}`);

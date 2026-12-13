@@ -251,7 +251,7 @@ export default async function FunnelPage({
 }>) {
 	await requireAdmin();
 	const { donem } = await searchParams;
-	const period: Period = donem && donem in PERIODS ? (donem as Period) : "30";
+	const period: Period = donem && Object.hasOwn(PERIODS, donem) ? (donem as Period) : "30";
 	const data = await funnel(period);
 	const { total } = data;
 	return (

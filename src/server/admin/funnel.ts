@@ -42,12 +42,12 @@ const TIME_ZONE = "Europe/Istanbul";
 const COUNTS = `
 	count(*)::int as deneme,
 	count(*) filter (where talep)::int as talep,
-	count(*) filter (where talep and durum is distinct from 'Uygun_degil')::int as aranabilir,
-	count(*) filter (where durum in ('Arandi', 'Ulasilamadi', 'Gorusme_yapildi', 'Paket_aldi'))::int as arandi,
-	count(*) filter (where durum in ('Gorusme_yapildi', 'Paket_aldi'))::int as gorusme,
-	count(*) filter (where durum = 'Paket_aldi')::int as paket,
-	count(*) filter (where ilk_acilma is not null)::int as acildi,
-	count(*) filter (where pazarlama_izni)::int as izin`;
+	count(*) filter (where aranabilir)::int as aranabilir,
+	count(*) filter (where arandi)::int as arandi,
+	count(*) filter (where gorusme)::int as gorusme,
+	count(*) filter (where paket)::int as paket,
+	count(*) filter (where acildi)::int as acildi,
+	count(*) filter (where izin)::int as izin`;
 
 /** One row per exam result with its report request, without the results marked as tests. */
 function results(since: Date | null) {
@@ -57,11 +57,23 @@ function results(since: Date | null) {
 		select s.id, s.created_at, s.deneme_baslik,
 			coalesce(nullif(trim(s.kaynak), ''), 'dogrudan') as kaynak,
 			nullif(trim(s.utm->>'utm_campaign'), '') as kampanya,
-			t.id is not null as talep, t.durum, t.ilk_acilma, t.pazarlama_izni
+			coalesce(t.talep, false) as talep, coalesce(t.aranabilir, false) as aranabilir,
+			coalesce(t.arandi, false) as arandi, coalesce(t.gorusme, false) as gorusme,
+			coalesce(t.paket, false) as paket, coalesce(t.acildi, false) as acildi,
+			coalesce(t.izin, false) as izin
 		from sinav_sonuclari s
 		left join lateral (
-			select r.id, r.durum, r.ilk_acilma, r.pazarlama_izni from rapor_talepleri r
-			where r.sinav_sonucu_id = s.id order by r.id limit 1
+			-- A result can have several requests (the student's own number, then a parent's):
+			-- it reaches a step when any of them does.
+			select true as talep,
+				bool_or(r.durum is distinct from 'Uygun_degil') as aranabilir,
+				bool_or(r.durum in ('Arandi', 'Ulasilamadi', 'Gorusme_yapildi', 'Paket_aldi')) as arandi,
+				bool_or(r.durum in ('Gorusme_yapildi', 'Paket_aldi')) as gorusme,
+				bool_or(r.durum = 'Paket_aldi') as paket,
+				bool_or(r.ilk_acilma is not null) as acildi,
+				bool_or(coalesce(r.pazarlama_izni, false)) as izin
+			from rapor_talepleri r where r.sinav_sonucu_id = s.id
+			having count(*) > 0
 		) t on true
 		where ${inPeriod}
 			and not exists (

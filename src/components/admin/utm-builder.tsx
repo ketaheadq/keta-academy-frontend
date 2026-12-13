@@ -106,7 +106,9 @@ export function UtmBuilder({
 	else if (!utmCampaign) problem = "Kampanyaya bir ad verin.";
 	else {
 		try {
-			const url = new URL(target, `${siteUrl}/`);
+			// "site.com/sayfa" typed without https:// would otherwise become a path on this site.
+			const bareDomain = /^[\w-]+(\.[\w-]+)+(\/|$)/.test(target) && !target.startsWith("/");
+			const url = new URL(bareDomain ? `https://${target}` : target, `${siteUrl}/`);
 			url.searchParams.set("utm_source", utmSource);
 			url.searchParams.set("utm_medium", medium);
 			url.searchParams.set("utm_campaign", utmCampaign);

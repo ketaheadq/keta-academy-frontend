@@ -98,7 +98,14 @@ export async function listDocuments(
 			(acc, column) => sql`${acc} or ${sql(column)}::text ilike ${like}`,
 			sql`false`,
 		);
-		matches = sql`(${inColumns} or document_id = ${text})`;
+		// A phone number is found however it is typed: with or without 0 or +90, spaces or dashes.
+		const digits = text.replace(/\D/g, "").replace(/^(90|0)/, "");
+		const hasPhone = t.fields.some((f) => f.column === "telefon");
+		const byPhone =
+			hasPhone && digits.length >= 4
+				? sql`or regexp_replace(telefon, '[^0-9]', '', 'g') like ${containsPattern(digits)}`
+				: sql``;
+		matches = sql`(${inColumns} or document_id = ${text} ${byPhone})`;
 	}
 	const search =
 		hasStatus && status ? sql`where ${matches} and durum = ${status}` : sql`where ${matches}`;

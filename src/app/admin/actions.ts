@@ -4,7 +4,8 @@ import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import type { AiEntry } from "@/lib/ai-visibility";
 import { saveAiEntry } from "@/server/admin/ai-visibility";
-import { type AdminType, adminType, COMPONENT_DEFS } from "@/server/admin/catalog";
+import { type AdminType, adminType, COMPONENT_DEFS, fieldLabel } from "@/server/admin/catalog";
+import { loadForEdit } from "@/server/admin/data";
 import { endSession, passwordMatches, requireAdmin, startSession } from "@/server/admin/session";
 import { withComponentIds } from "@/server/content/components";
 import { contentType, create, type Doc, idOf, remove, update } from "@/server/content/repo";
@@ -83,6 +84,69 @@ async function documentFrom(
 	return { data };
 }
 
+/**
+ * The first way a document breaks its model's rules, or null. Ranges and choices are always
+ * checked. With `complete` (the document is or goes live) nothing may be missing either: a
+ * required field inside a component, or a list shorter than its minimum, such as an exam with
+ * no questions. A draft may still be unfinished.
+ */
+function firstProblem(
+	fields: readonly FieldDef[],
+	values: Doc,
+	complete: boolean,
+	where = "",
+): string | null {
+	for (const field of fields) {
+		const value = values[field.name];
+		const label = `${where}"${fieldLabel(field.name)}"`;
+		if (field.type === "component" && field.component) {
+			const problem = componentProblem(field, value, complete, where);
+			if (problem) return problem;
+			continue;
+		}
+		if (value == null || value === "") {
+			const needed = field.required && !["boolean", "password", "relation"].includes(field.type);
+			if (complete && needed) return `${label} zorunlu`;
+			continue;
+		}
+		if (field.type === "enumeration" && field.enum && !field.enum.includes(String(value)))
+			return `${label}: geçersiz seçenek`;
+		if (NUMERIC.has(field.type)) {
+			if (field.min != null && Number(value) < field.min)
+				return `${label} en az ${field.min} olmalı`;
+			if (field.max != null && Number(value) > field.max)
+				return `${label} en çok ${field.max} olabilir`;
+		}
+	}
+	return null;
+}
+
+/** The rules of one component field: how many items it may hold, then each item's own fields. */
+function componentProblem(
+	field: FieldDef,
+	value: Doc[string],
+	complete: boolean,
+	where: string,
+): string | null {
+	const name = fieldLabel(field.name);
+	let items: Doc[] = [];
+	if (Array.isArray(value)) items = value;
+	else if (value) items = [value];
+	if (field.repeatable) {
+		if (complete && field.min != null && items.length < field.min)
+			return `${where}"${name}": en az ${field.min} öğe gerekli`;
+		if (field.max != null && items.length > field.max)
+			return `${where}"${name}": en çok ${field.max} öğe olabilir`;
+	}
+	const inner = COMPONENT_DEFS[field.component as string]?.fields ?? [];
+	for (const [index, item] of items.entries()) {
+		const place = field.repeatable ? `${where}${name} ${index + 1}: ` : `${where}${name}: `;
+		const problem = firstProblem(inner, item, complete, place);
+		if (problem) return problem;
+	}
+	return null;
+}
+
 /** A published document keeps its first publication date; a newly published one gets now. */
 async function publicationDate(type: AdminType, id: number | null): Promise<Date> {
 	if (!id) return new Date();
@@ -112,6 +176,16 @@ export async function saveDocument(
 	const document = await documentFrom(type, values);
 	if ("error" in document) return { ok: false, error: document.error };
 	const { data } = document;
+
+	// The form sends only what changed, so the rules are checked on the stored document with
+	// the changes laid over it.
+	const stored = id ? ((await loadForEdit(type, id))?.values ?? {}) : {};
+	const live = !type.draftAndPublish || published === true;
+	const problem = firstProblem(type.fields, { ...stored, ...values }, live);
+	if (problem) {
+		const hint = type.draftAndPublish && live ? " (taslak olarak kaydedilebilir)" : "";
+		return { ok: false, error: `${problem}${hint}` };
+	}
 	if (type.draftAndPublish && published !== null)
 		data.publishedAt = published ? await publicationDate(type, id) : null;
 
@@ -135,7 +209,12 @@ const QUICK_STATUSES = new Set(["Aranacak", "Arandi", "Test"]);
 export async function setReportRequestStatus(id: number, durum: string) {
 	await requireAdmin();
 	if (!Number.isInteger(id) || !QUICK_STATUSES.has(durum)) return;
-	await update("api::rapor-talebi.rapor-talebi", id, { durum });
+	// Only between these three: a list opened earlier must not pull back a request that has
+	// since moved on (a meeting, a sale) or that must not be called.
+	const sql = db();
+	const [row] = await sql`select durum from rapor_talepleri where id = ${id}`;
+	if (row && QUICK_STATUSES.has(row.durum))
+		await update("api::rapor-talebi.rapor-talebi", id, { durum });
 	revalidatePath("/admin", "layout");
 }
 
