@@ -58,10 +58,19 @@ async function derivedTitles(type: AdminType, ids: number[]): Promise<Map<number
 	return new Map();
 }
 
+type ListOptions = {
+	q?: string;
+	page?: number;
+	/** Only documents with this `durum` (types that have one). */
+	status?: string;
+	/** Documents with this `durum` come first (what still waits for the teacher). */
+	pendingFirst?: string;
+};
+
 /** One page of documents for the list view, newest first, optionally filtered by a search text. */
 export async function listDocuments(
 	type: AdminType,
-	{ q, page = 1 }: { q?: string; page?: number },
+	{ q, page = 1, status, pendingFirst }: ListOptions,
 ) {
 	const sql = db();
 	const t = contentType(type.uid);
@@ -69,16 +78,21 @@ export async function listDocuments(
 		.filter((f) => ["string", "text", "email", "uid"].includes(f.type) && !f.private)
 		.map((f) => f.column as string)
 		.slice(0, 6);
-	const search = q?.trim()
-		? sql`where (${searchable.reduce(
+	const hasStatus = t.fields.some((f) => f.name === "durum");
+	const matches = q?.trim()
+		? sql`(${searchable.reduce(
 				(acc, column, i) =>
 					i === 0
 						? sql`${sql(column)}::text ilike ${`%${q.trim()}%`}`
 						: sql`${acc} or ${sql(column)}::text ilike ${`%${q.trim()}%`}`,
 				sql`false`,
 			)} or document_id = ${q.trim()})`
-		: sql``;
-	const rows = await sql`select * from ${sql(t.table)} ${search} order by updated_at desc, id desc
+		: sql`true`;
+	const search =
+		hasStatus && status ? sql`where ${matches} and durum = ${status}` : sql`where ${matches}`;
+	const order = hasStatus && pendingFirst ? sql`(durum = ${pendingFirst}) desc nulls last,` : sql``;
+	const rows =
+		await sql`select * from ${sql(t.table)} ${search} order by ${order} updated_at desc, id desc
 		limit ${PAGE_SIZE} offset ${(page - 1) * PAGE_SIZE}`;
 	const [{ n }] = await sql`select count(*)::int as n from ${sql(t.table)} ${search}`;
 	const derived = await derivedTitles(
@@ -93,6 +107,19 @@ export async function listDocuments(
 			documentId: r.document_id as string,
 			title: derived.get(r.id as number) ?? titleOf(type, r),
 			published: t.draftAndPublish ? r.published_at != null : null,
+			status: hasStatus ? ((r.durum as string | null) ?? null) : undefined,
+			detail:
+				type.key === "rapor-talebi"
+					? [
+							r.deneme_baslik,
+							r.net == null
+								? null
+								: `${Number(r.net).toLocaleString("tr-TR", { maximumFractionDigits: 2 })} net`,
+							r.telefon,
+						]
+							.filter(Boolean)
+							.join(" · ")
+					: undefined,
 			updatedAt: new Date(r.updated_at).toISOString(),
 		})),
 	};

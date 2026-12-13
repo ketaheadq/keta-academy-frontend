@@ -1,6 +1,8 @@
 import { Plus } from "lucide-react";
 import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
+import { ReportRequestCheck } from "@/components/admin/report-request-check";
+import { PENDING_STATUS, StatusPill } from "@/components/admin/status-pill";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 import { adminType } from "@/server/admin/catalog";
@@ -13,7 +15,7 @@ export default async function AdminList({
 	searchParams,
 }: {
 	params: Promise<{ type: string }>;
-	searchParams: Promise<{ q?: string; sayfa?: string }>;
+	searchParams: Promise<{ q?: string; sayfa?: string; durum?: string }>;
 }) {
 	const type = adminType((await params).type);
 	if (!type) notFound();
@@ -22,11 +24,29 @@ export default async function AdminList({
 		const [row] = await sql`select id from ${sql(contentType(type.uid).table)} order by id limit 1`;
 		redirect(`/admin/${type.key}/${row?.id ?? "yeni"}`);
 	}
-	const { q, sayfa } = await searchParams;
+	const { q, sayfa, durum } = await searchParams;
 	const page = Math.max(1, Number(sayfa) || 1);
-	const list = await listDocuments(type, { q, page });
+	const pendingStatus = PENDING_STATUS[type.key];
+	const onlyPending = Boolean(pendingStatus) && durum === "bekleyen";
+	const list = await listDocuments(type, {
+		q,
+		page,
+		status: onlyPending ? pendingStatus : undefined,
+		pendingFirst: pendingStatus,
+	});
+	const query = (extra: Record<string, string>) =>
+		`/admin/${type.key}?${new URLSearchParams({ ...(q ? { q } : {}), ...extra })}`;
 	const link = (p: number) =>
-		`/admin/${type.key}?${new URLSearchParams({ ...(q ? { q } : {}), sayfa: String(p) })}`;
+		query({ ...(onlyPending ? { durum: "bekleyen" } : {}), sayfa: String(p) });
+	const hasStatus = type.fields.some((f) => f.name === "durum");
+	const withCheck = type.key === "rapor-talebi";
+	const filter = (active: boolean) =>
+		cn(
+			"rounded-full border px-4 py-1.5 text-sm font-semibold transition-colors",
+			active
+				? "border-primary bg-primary/10 text-primary"
+				: "bg-card text-muted-foreground hover:text-foreground",
+		);
 	return (
 		<div className="space-y-6">
 			<div className="flex flex-wrap items-end justify-between gap-3">
@@ -43,6 +63,7 @@ export default async function AdminList({
 				</Button>
 			</div>
 			<form className="flex gap-2">
+				{onlyPending && <input type="hidden" name="durum" value="bekleyen" />}
 				<input
 					name="q"
 					defaultValue={q}
@@ -54,11 +75,33 @@ export default async function AdminList({
 					Ara
 				</Button>
 			</form>
+			{pendingStatus && (
+				<div className="flex flex-wrap items-center gap-2">
+					<Link href={query({})} className={filter(!onlyPending)}>
+						Tümü
+					</Link>
+					<Link href={query({ durum: "bekleyen" })} className={filter(onlyPending)}>
+						Yalnızca bekleyenler
+					</Link>
+					{withCheck && (
+						<p className="text-muted-foreground text-sm">
+							Kutuyu işaretleyince talep "Arandı" olur; deneme amaçlı kayıtlar için "Test". İkisi de
+							bekleyen sayısından düşer.
+						</p>
+					)}
+				</div>
+			)}
 			<div className="bg-card overflow-x-auto rounded-2xl border">
 				<table className="w-full text-[0.9rem]">
 					<thead className="bg-muted/60 text-muted-foreground text-left text-xs tracking-wider uppercase">
 						<tr>
+							{withCheck && (
+								<th className="w-0 py-3 pl-5 font-semibold">
+									<span className="sr-only">Arandı</span>
+								</th>
+							)}
 							<th className="px-5 py-3 font-semibold">Kayıt</th>
+							{hasStatus && <th className="px-5 py-3 font-semibold">Durum</th>}
 							{type.draftAndPublish && <th className="px-5 py-3 font-semibold">Durum</th>}
 							<th className="px-5 py-3 font-semibold">Güncellendi</th>
 						</tr>
@@ -66,6 +109,11 @@ export default async function AdminList({
 					<tbody className="divide-y">
 						{list.rows.map((row) => (
 							<tr key={row.id} className="hover:bg-muted/50 transition-colors">
+								{withCheck && (
+									<td className="py-3 pl-5">
+										<ReportRequestCheck id={row.id} status={row.status ?? null} />
+									</td>
+								)}
 								<td className="px-5 py-3">
 									<Link
 										href={`/admin/${type.key}/${row.id}`}
@@ -73,7 +121,15 @@ export default async function AdminList({
 									>
 										{row.title}
 									</Link>
+									{row.detail && (
+										<span className="text-muted-foreground block text-sm">{row.detail}</span>
+									)}
 								</td>
+								{hasStatus && (
+									<td className="px-5 py-3">
+										<StatusPill status={row.status ?? null} />
+									</td>
+								)}
 								{type.draftAndPublish && (
 									<td className="px-5 py-3">
 										<span
@@ -101,7 +157,11 @@ export default async function AdminList({
 				</table>
 				{list.rows.length === 0 && (
 					<p className="text-muted-foreground px-5 py-10 text-center text-sm">
-						{q ? "Aramayla eşleşen kayıt yok." : "Henüz kayıt yok."}
+						{q
+							? "Aramayla eşleşen kayıt yok."
+							: onlyPending
+								? "Bekleyen kayıt yok."
+								: "Henüz kayıt yok."}
 					</p>
 				)}
 			</div>

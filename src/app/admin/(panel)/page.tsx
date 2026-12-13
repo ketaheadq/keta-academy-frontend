@@ -10,6 +10,8 @@ import {
 	TrendingUp,
 } from "lucide-react";
 import Link from "next/link";
+import { ReportRequestCheck } from "@/components/admin/report-request-check";
+import { StatusPill } from "@/components/admin/status-pill";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 import { pendingCounts } from "@/server/admin/data";
@@ -32,40 +34,6 @@ const netOf = (value: unknown) =>
 	value == null
 		? null
 		: `${Number(value).toLocaleString("tr-TR", { maximumFractionDigits: 2 })} net`;
-
-type Tone = "attention" | "positive" | "neutral";
-
-const STATUS: Record<string, [label: string, tone: Tone]> = {
-	Aranacak: ["Aranacak", "attention"],
-	Arandi: ["Arandı", "neutral"],
-	Ulasilamadi: ["Ulaşılamadı", "neutral"],
-	Gorusme_yapildi: ["Görüşme yapıldı", "positive"],
-	Paket_aldi: ["Paket aldı", "positive"],
-	Uygun_degil: ["Uygun değil", "neutral"],
-	Yeni: ["Yeni", "attention"],
-	Yanitlandi: ["Yanıtlandı", "positive"],
-	Kapatildi: ["Kapatıldı", "neutral"],
-};
-
-const TONE: Record<Tone, string> = {
-	attention: "border-accent/50 bg-accent/15 text-amber-800 dark:text-accent",
-	positive: "border-emerald-500/30 bg-emerald-500/10 text-emerald-700 dark:text-emerald-400",
-	neutral: "bg-muted text-muted-foreground",
-};
-
-function StatusPill({ status }: Readonly<{ status: string | null }>) {
-	const [label, tone] = STATUS[status ?? ""] ?? [status ?? "—", "neutral"];
-	return (
-		<span
-			className={cn(
-				"rounded-full border px-2.5 py-0.5 text-xs font-semibold whitespace-nowrap",
-				TONE[tone],
-			)}
-		>
-			{label}
-		</span>
-	);
-}
 
 function SectionTitle({ children }: Readonly<{ children: React.ReactNode }>) {
 	return <h2 className="font-display text-lg font-semibold">{children}</h2>;
@@ -156,7 +124,15 @@ function WeekCard({
 	);
 }
 
-type Row = { id: number; title: string; detail: string; status?: string | null; at: Date };
+type Row = {
+	id: number;
+	title: string;
+	detail: string;
+	status?: string | null;
+	at: Date;
+	/** A control shown before the row, outside its link (the tick on report requests). */
+	action?: React.ReactNode;
+};
 
 function RecentList({
 	title,
@@ -175,10 +151,11 @@ function RecentList({
 			{rows.length ? (
 				<ul className="divide-y">
 					{rows.map((row) => (
-						<li key={row.id}>
+						<li key={row.id} className="hover:bg-muted/60 flex items-center transition-colors">
+							{row.action && <span className="pl-5">{row.action}</span>}
 							<Link
 								href={`/admin/${typeKey}/${row.id}`}
-								className="hover:bg-muted/60 flex items-center gap-3 px-5 py-3 transition-colors"
+								className="flex min-w-0 flex-1 items-center gap-3 px-5 py-3"
 							>
 								<span className="min-w-0 flex-1">
 									<span className="block truncate font-medium">{row.title}</span>
@@ -326,6 +303,7 @@ export default async function AdminHome() {
 						detail: join(r.deneme_baslik, netOf(r.net), r.telefon),
 						status: r.durum,
 						at: r.created_at,
+						action: <ReportRequestCheck id={r.id} status={r.durum} />,
 					}))}
 				/>
 				<RecentList
