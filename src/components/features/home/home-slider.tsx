@@ -195,7 +195,7 @@ export function HomeSlider({ slides }: Readonly<{ slides: Slide[] }>) {
 			/>
 			<div className="mx-auto flex max-w-5xl flex-col items-center text-center">
 				{/* The pill is the h1: it says what the site is, in the words people search with.
-				    The big line under it is the greeting, so it stays a paragraph. */}
+				    The big line under it says what a visitor does here, so it stays a paragraph. */}
 				<h1
 					id="hero-title"
 					className="bg-card/80 text-foreground/80 inline-flex items-center gap-2 rounded-full border px-3.5 py-1.5 text-sm font-semibold text-balance shadow-[var(--shadow-float)]"
@@ -204,10 +204,11 @@ export function HomeSlider({ slides }: Readonly<{ slides: Slide[] }>) {
 					<span>Ücretsiz 5–12. sınıf dersleri ve deneme sınavları</span>
 				</h1>
 				<p className="font-display mt-5 text-[clamp(2.4rem,6vw,4.25rem)] leading-[1.02] font-extrabold tracking-[-0.04em] text-balance">
-					Bugün ne yapmak <span className="text-primary">istersin?</span>
+					Ders izle, deneme çöz, <span className="text-primary">eksiğini gör.</span>
 				</p>
 				<p className="text-muted-foreground mt-4 max-w-2xl text-lg leading-relaxed text-balance sm:text-xl">
-					Konu anlatımlarını izle, deneme çöz, eksiğini gör. Kayıt gerekmez.
+					5–12. sınıf konu anlatımları, LGS ve yazılı denemeleri, konu konu analiz raporu. Kayıt
+					gerekmez.
 				</p>
 				<SiteSearch
 					id="hero-search"
