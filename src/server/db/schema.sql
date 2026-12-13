@@ -578,7 +578,8 @@ create table if not exists yonetim_belgeleri (
   dosya_adi text,
   icerik text not null,
   boyut integer not null,
-  updated_at timestamptz not null default now()
+  updated_at timestamptz not null default now(),
+  isaretler jsonb not null default '{}'::jsonb
 );
 
 -- The AI visibility log on /admin/pazarlama/ai-gorunurluk: whether an AI assistant named the

@@ -20,12 +20,14 @@ const when = (iso: string) =>
 /**
  * The marketing report (marketing-mastermind's overview.html) in a frame, with the buttons that
  * replace or remove it. The report's address is served sandboxed (see next.config.ts), so the
- * report cannot reach the panel around it.
+ * report cannot reach the panel around it: a tick on one of its checklists arrives here as a
+ * message, and this saves it.
  */
 export function MarketingReport({ meta }: Readonly<{ meta: Meta | null }>) {
 	const router = useRouter();
 	const { theme } = useTheme();
 	const input = useRef<HTMLInputElement>(null);
+	const frame = useRef<HTMLIFrameElement>(null);
 	// The theme the frame is loaded with, read from the page once it is on screen. The report
 	// has an origin of its own, so it cannot be told about a later change: it is loaded again.
 	const [frameTheme, setFrameTheme] = useState<string | null>(null);
@@ -37,6 +39,29 @@ export function MarketingReport({ meta }: Readonly<{ meta: Meta | null }>) {
 	useEffect(() => {
 		setFrameTheme(document.documentElement.classList.contains("dark") ? "dark" : "light");
 	}, [theme]);
+
+	useEffect(() => {
+		const onMessage = (event: MessageEvent) => {
+			const view = frame.current?.contentWindow;
+			if (!view || event.source !== view) return;
+			const { type, item, checked } = event.data ?? {};
+			if (type !== "keta-isaret" || typeof item !== "string" || typeof checked !== "boolean")
+				return;
+			const undo = () => {
+				setError("İşaret kaydedilemedi, tekrar deneyin.");
+				view.postMessage({ type: "keta-isaret-geri", item, checked: !checked }, "*");
+			};
+			fetch(ADDRESS, {
+				method: "PATCH",
+				headers: { "Content-Type": "application/json" },
+				body: JSON.stringify({ item, checked }),
+			})
+				.then((response) => (response.ok ? setError(null) : undo()))
+				.catch(undo);
+		};
+		addEventListener("message", onMessage);
+		return () => removeEventListener("message", onMessage);
+	}, []);
 
 	const send = async (method: "POST" | "DELETE", file?: File) => {
 		setBusy(true);
@@ -118,6 +143,7 @@ export function MarketingReport({ meta }: Readonly<{ meta: Meta | null }>) {
 			{meta ? (
 				frameTheme && (
 					<iframe
+						ref={frame}
 						key={`${meta.updatedAt}:${frameTheme}`}
 						title="Pazarlama raporu"
 						src={`${ADDRESS}?v=${encodeURIComponent(meta.updatedAt)}&tema=${frameTheme}`}
