@@ -221,25 +221,21 @@ export async function handleTokenCallback(jwt: string): Promise<AuthResponse | A
 	}
 }
 
-// The member a JWT belongs to
+/**
+ * The member a JWT belongs to. `null` means the server refused the token (expired or invalid).
+ * Any other failure (no connection, a server error) throws, so the caller can tell "signed out"
+ * from "could not ask".
+ */
 export async function getCurrentUser(jwt: string): Promise<ApiUser | null> {
-	try {
-		const response = await fetch("/api/users/me", {
-			headers: {
-				Authorization: `Bearer ${jwt}`,
-				"Content-Type": "application/json",
-			},
-		});
-
-		if (!response.ok) {
-			return null;
-		}
-
-		return await response.json();
-	} catch (error) {
-		console.error("Error fetching current user:", error);
-		return null;
-	}
+	const response = await fetch("/api/users/me", {
+		headers: {
+			Authorization: `Bearer ${jwt}`,
+			"Content-Type": "application/json",
+		},
+	});
+	if (response.status === 401 || response.status === 403) return null;
+	if (!response.ok) throw new Error(`/api/users/me answered ${response.status}`);
+	return await response.json();
 }
 
 // The API's member as the app's user

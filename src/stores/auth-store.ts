@@ -148,8 +148,9 @@ export const useAuthStore = create<AuthStore>()(
 					const apiUser = await getCurrentUser(jwt);
 
 					if (!apiUser) {
-						// JWT is invalid, sign out
-						get().signOut();
+						// The token was refused: forget the session, but leave the visitor on the page
+						// they opened (public pages work signed out).
+						set({ user: null, jwt: null, isAuthenticated: false });
 						return;
 					}
 
@@ -199,6 +200,14 @@ export const useAuthStore = create<AuthStore>()(
 		},
 	),
 );
+
+// Signing in or out in another tab changes the stored session: follow it, so this tab does not
+// later write its old session back.
+if (globalThis.window !== undefined) {
+	globalThis.window.addEventListener("storage", (event) => {
+		if (event.key === "auth-storage") void useAuthStore.persist.rehydrate();
+	});
+}
 
 // Computed selectors (keeping the same interface)
 export const useIsAuthenticated = () => useAuthStore((state) => state.isAuthenticated);
