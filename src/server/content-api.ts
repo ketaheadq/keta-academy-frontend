@@ -378,12 +378,19 @@ async function resolveIds(
 }
 
 /** Keys a script may send back from a read; they are never written. */
-const SYSTEM_KEYS = ["id", "documentId", "createdAt", "updatedAt", "publishedAt", "locale"];
+const SYSTEM_KEYS = new Set([
+	"id",
+	"documentId",
+	"createdAt",
+	"updatedAt",
+	"publishedAt",
+	"locale",
+]);
 
 /** A request's `data` → values the repository writes (relations as ids, components with ids). */
 async function toRepoData(type: ContentType, id: number | null, data: Q) {
 	const out: Doc = {};
-	const entries = Object.entries(data ?? {}).filter(([key]) => !SYSTEM_KEYS.includes(key));
+	const entries = Object.entries(data ?? {}).filter(([key]) => !SYSTEM_KEYS.has(key));
 	// One field at a time, so the first bad field in the body is the one reported.
 	await entries.reduce(
 		(done, [key, value]) =>

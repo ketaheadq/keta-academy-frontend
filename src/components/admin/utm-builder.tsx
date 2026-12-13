@@ -77,6 +77,22 @@ function Chips({
 	);
 }
 
+/** The tagged link for a target, or what is still missing. Empty utm values are left out. */
+function buildLink(siteUrl: string, target: string, utm: Record<string, string>) {
+	if (!target) return { link: "", problem: "Hedef sayfayı yazın." };
+	if (!utm.utm_source) return { link: "", problem: "Kaynağı seçin ya da yazın." };
+	if (!utm.utm_campaign) return { link: "", problem: "Kampanyaya bir ad verin." };
+	try {
+		// "site.com/sayfa" typed without https:// would otherwise become a path on this site.
+		const bareDomain = /^[\w-]+(\.[\w-]+)+(\/|$)/.test(target) && !target.startsWith("/");
+		const url = new URL(bareDomain ? `https://${target}` : target, `${siteUrl}/`);
+		for (const [name, value] of Object.entries(utm)) if (value) url.searchParams.set(name, value);
+		return { link: url.toString(), problem: "" };
+	} catch {
+		return { link: "", problem: "Hedef adres geçerli değil." };
+	}
+}
+
 /**
  * Builds a link that says where its visitors come from: the site reads the utm_* values on the
  * first page of a visit, and the funnel groups exams and report requests by them.
@@ -99,25 +115,12 @@ export function UtmBuilder({
 	const utmCampaign = utmValue(campaign);
 	const utmContent = utmValue(content);
 
-	let link = "";
-	let problem = "";
-	if (!target) problem = "Hedef sayfayı yazın.";
-	else if (!utmSource) problem = "Kaynağı seçin ya da yazın.";
-	else if (!utmCampaign) problem = "Kampanyaya bir ad verin.";
-	else {
-		try {
-			// "site.com/sayfa" typed without https:// would otherwise become a path on this site.
-			const bareDomain = /^[\w-]+(\.[\w-]+)+(\/|$)/.test(target) && !target.startsWith("/");
-			const url = new URL(bareDomain ? `https://${target}` : target, `${siteUrl}/`);
-			url.searchParams.set("utm_source", utmSource);
-			url.searchParams.set("utm_medium", medium);
-			url.searchParams.set("utm_campaign", utmCampaign);
-			if (utmContent) url.searchParams.set("utm_content", utmContent);
-			link = url.toString();
-		} catch {
-			problem = "Hedef adres geçerli değil.";
-		}
-	}
+	const { link, problem } = buildLink(siteUrl, target, {
+		utm_source: utmSource,
+		utm_medium: medium,
+		utm_campaign: utmCampaign,
+		utm_content: utmContent,
+	});
 
 	const copy = async () => {
 		await navigator.clipboard.writeText(link);

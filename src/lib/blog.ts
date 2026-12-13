@@ -161,7 +161,8 @@ export function buildArticle(blog: Pick<CmsBlog, "content" | "image">): Article 
 
 	let coverCaption = blog.image?.caption?.trim() || null;
 	const first = content[0];
-	if (first?.type === "image" && blog.image && first.image.url === blog.image.url) {
+	const coverUrl = blog.image?.url;
+	if (coverUrl !== undefined && first?.type === "image" && first.image.url === coverUrl) {
 		coverCaption = coverCaption || first.image.caption?.trim() || null;
 		content.shift();
 	}

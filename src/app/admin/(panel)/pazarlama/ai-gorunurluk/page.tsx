@@ -61,8 +61,8 @@ export default async function AiVisibilityPage({
 	const ay = requested && isMonth(requested) ? requested : thisMonth;
 	const [entries, exams] = await Promise.all([aiEntries(), aiExamsByMonth()]);
 	const months = [...new Set([thisMonth, ay, ...entries.map((entry) => entry.ay)])]
-		.sort()
-		.reverse();
+		// Newest first; "YYYY-MM" sorts by date as text.
+		.sort((a, b) => b.localeCompare(a));
 	const ofMonth = (month: string) => entries.filter((entry) => entry.ay === month);
 	const current = ofMonth(ay);
 	const now = tally(current);

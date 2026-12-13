@@ -36,7 +36,8 @@ export function db(): Sql {
 
 /** A LIKE/ILIKE pattern that finds `text` anywhere; its own %, _ and \ match themselves. */
 export function containsPattern(text: string) {
-	return `%${text.replace(/[\\%_]/g, "\\$&")}%`;
+	const escaped = text.replace(/[\\%_]/g, String.raw`\$&`);
+	return `%${escaped}%`;
 }
 
 export type { Sql };

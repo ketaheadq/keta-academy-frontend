@@ -43,23 +43,34 @@ const NUMERIC = new Set(["integer", "biginteger", "decimal", "float"]);
 
 type Prepared = { skip: true } | { error: string } | { value: Doc[string] };
 
+/** A relation as the content layer stores it: one id, a list of ids, or left alone (inverse). */
+function relationValue(field: FieldDef, raw: Doc[string]): Prepared {
+	if (field.storage === "inverse") return { skip: true };
+	if (field.storage === "column") return { value: raw ? Number(raw) : null };
+	return { value: ((raw ?? []) as string[]).map(Number) };
+}
+
+/** A new password as its hash; an empty field keeps the stored one. */
+async function passwordValue(raw: Doc[string]): Promise<Prepared> {
+	if (!raw) return { skip: true };
+	if (String(raw).length < 6) return { error: "Şifre en az 6 karakter olmalı" };
+	return { value: await hashPassword(String(raw)) };
+}
+
+/** Numbers and dates: an empty input is stored as null, a number typed as text as a number. */
+function scalarValue(field: FieldDef, raw: Doc[string]): Doc[string] {
+	if (NUMERIC.has(field.type)) return raw === "" || raw == null ? null : Number(raw);
+	if ((field.type === "datetime" || field.type === "date") && raw === "") return null;
+	return raw;
+}
+
 /** One form value as the content layer stores it; `skip` leaves the stored value as it is. */
 async function prepareValue(field: FieldDef, raw: Doc[string]): Promise<Prepared> {
-	if (field.type === "relation") {
-		if (field.storage === "inverse") return { skip: true };
-		if (field.storage === "column") return { value: raw ? Number(raw) : null };
-		return { value: ((raw ?? []) as string[]).map(Number) };
-	}
-	if (field.type === "password") {
-		if (!raw) return { skip: true };
-		if (String(raw).length < 6) return { error: "Şifre en az 6 karakter olmalı" };
-		return { value: await hashPassword(String(raw)) };
-	}
+	if (field.type === "relation") return relationValue(field, raw);
+	if (field.type === "password") return passwordValue(raw);
 	if (field.type === "component" && field.component)
 		return { value: withComponentIds(raw, COMPONENT_DEFS[field.component]?.fields ?? []) };
-	if (NUMERIC.has(field.type)) return { value: raw === "" || raw == null ? null : Number(raw) };
-	if ((field.type === "datetime" || field.type === "date") && raw === "") return { value: null };
-	return { value: raw };
+	return { value: scalarValue(field, raw) };
 }
 
 /** The form's values as a document, or the first problem in the order of the type's fields. */
@@ -98,26 +109,37 @@ function firstProblem(
 ): string | null {
 	for (const field of fields) {
 		const value = values[field.name];
-		const label = `${where}"${fieldLabel(field.name)}"`;
-		if (field.type === "component" && field.component) {
-			const problem = componentProblem(field, value, complete, where);
-			if (problem) return problem;
-			continue;
-		}
-		if (value == null || value === "") {
-			const needed = field.required && !["boolean", "password", "relation"].includes(field.type);
-			if (complete && needed) return `${label} zorunlu`;
-			continue;
-		}
-		if (field.type === "enumeration" && field.enum && !field.enum.includes(String(value)))
-			return `${label}: geçersiz seçenek`;
-		if (NUMERIC.has(field.type)) {
-			if (field.min != null && Number(value) < field.min)
-				return `${label} en az ${field.min} olmalı`;
-			if (field.max != null && Number(value) > field.max)
-				return `${label} en çok ${field.max} olabilir`;
-		}
+		const problem =
+			field.type === "component" && field.component
+				? componentProblem(field, value, complete, where)
+				: scalarProblem(field, value, complete, `${where}"${fieldLabel(field.name)}"`);
+		if (problem) return problem;
 	}
+	return null;
+}
+
+/** Field types whose empty value is never "missing": false, an unchanged password, no relation. */
+const EMPTY_ALLOWED = new Set(["boolean", "password", "relation"]);
+
+/** The rules of one plain field: present when it must be, a known choice, a number in range. */
+function scalarProblem(
+	field: FieldDef,
+	value: Doc[string],
+	complete: boolean,
+	label: string,
+): string | null {
+	if (value == null || value === "") {
+		const needed = field.required && !EMPTY_ALLOWED.has(field.type);
+		return complete && needed ? `${label} zorunlu` : null;
+	}
+	if (field.type === "enumeration" && field.enum && !field.enum.includes(String(value)))
+		return `${label}: geçersiz seçenek`;
+	return NUMERIC.has(field.type) ? rangeProblem(field, Number(value), label) : null;
+}
+
+function rangeProblem(field: FieldDef, value: number, label: string): string | null {
+	if (field.min != null && value < field.min) return `${label} en az ${field.min} olmalı`;
+	if (field.max != null && value > field.max) return `${label} en çok ${field.max} olabilir`;
 	return null;
 }
 
@@ -156,6 +178,45 @@ async function publicationDate(type: AdminType, id: number | null): Promise<Date
 	return row?.published_at ?? new Date();
 }
 
+function parseValues(payload: string): Doc | null {
+	try {
+		return JSON.parse(payload);
+	} catch {
+		return null;
+	}
+}
+
+/**
+ * How the document would break its model's rules once saved, or null. The form sends only what
+ * changed, so the rules are checked on the stored document with the changes laid over it.
+ */
+async function rulesProblem(
+	type: AdminType,
+	id: number | null,
+	values: Doc,
+	published: boolean | null,
+): Promise<string | null> {
+	const stored = id ? ((await loadForEdit(type, id))?.values ?? {}) : {};
+	const live = !type.draftAndPublish || published === true;
+	const problem = firstProblem(type.fields, { ...stored, ...values }, live);
+	if (!problem) return null;
+	return type.draftAndPublish && live ? `${problem} (taslak olarak kaydedilebilir)` : problem;
+}
+
+/** Writes the document and returns its id (the new one for a created document). */
+async function store(type: AdminType, id: number | null, data: Doc): Promise<number> {
+	if (!id) return (await create(type.uid, data)).id;
+	await update(type.uid, id, data);
+	return id;
+}
+
+function saveError(error: unknown) {
+	const message = (error as Error).message;
+	return /unique/i.test(message)
+		? "Bu değer başka bir kayıtta kullanılıyor (benzersiz olmalı)."
+		: message;
+}
+
 /** Creates or updates a document from the admin form's values (JSON). */
 export async function saveDocument(
 	key: string,
@@ -166,40 +227,23 @@ export async function saveDocument(
 	await requireAdmin();
 	const type = adminType(key);
 	if (!type) return { ok: false, error: "Bilinmeyen içerik türü" };
-	let values: Doc;
-	try {
-		values = JSON.parse(payload);
-	} catch {
-		return { ok: false, error: "Form verisi okunamadı" };
-	}
+	const values = parseValues(payload);
+	if (!values) return { ok: false, error: "Form verisi okunamadı" };
 
 	const document = await documentFrom(type, values);
 	if ("error" in document) return { ok: false, error: document.error };
-	const { data } = document;
+	const problem = await rulesProblem(type, id, values, published);
+	if (problem) return { ok: false, error: problem };
 
-	// The form sends only what changed, so the rules are checked on the stored document with
-	// the changes laid over it.
-	const stored = id ? ((await loadForEdit(type, id))?.values ?? {}) : {};
-	const live = !type.draftAndPublish || published === true;
-	const problem = firstProblem(type.fields, { ...stored, ...values }, live);
-	if (problem) {
-		const hint = type.draftAndPublish && live ? " (taslak olarak kaydedilebilir)" : "";
-		return { ok: false, error: `${problem}${hint}` };
-	}
+	const { data } = document;
 	if (type.draftAndPublish && published !== null)
 		data.publishedAt = published ? await publicationDate(type, id) : null;
-
 	try {
-		let savedId = id;
-		if (id) await update(type.uid, id, data);
-		else savedId = (await create(type.uid, data)).id;
-		await afterChange(type.key, savedId as number);
-		return { ok: true, id: savedId as number };
+		const savedId = await store(type, id, data);
+		await afterChange(type.key, savedId);
+		return { ok: true, id: savedId };
 	} catch (error) {
-		const message = (error as Error).message;
-		if (/unique/i.test(message))
-			return { ok: false, error: "Bu değer başka bir kayıtta kullanılıyor (benzersiz olmalı)." };
-		return { ok: false, error: message };
+		return { ok: false, error: saveError(error) };
 	}
 }
 

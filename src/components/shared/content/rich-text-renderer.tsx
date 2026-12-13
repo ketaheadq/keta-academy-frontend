@@ -131,14 +131,35 @@ const MODIFIERS: Record<string, React.ComponentType<{ children?: React.ReactNode
 	code: InlineCode,
 };
 
+/** A short, stable fingerprint of a value's content (djb2 over its JSON). */
+function fingerprint(value: unknown) {
+	let hash = 5381;
+	for (const char of JSON.stringify(value) ?? "")
+		hash = ((hash * 33) ^ (char.codePointAt(0) ?? 0)) >>> 0;
+	return hash.toString(36);
+}
+
+/**
+ * Items with a key made from their own content. Stored rich text has no ids, and a position is
+ * not a stable key; equal items are told apart by a running number.
+ */
+function keyed<T>(items: readonly T[]): { key: string; item: T }[] {
+	const seen = new Map<string, number>();
+	return items.map((item) => {
+		const print = fingerprint(item);
+		const count = (seen.get(print) ?? 0) + 1;
+		seen.set(print, count);
+		return { key: `${print}-${count}`, item };
+	});
+}
+
 /** A text node: line breaks become <br>, then each mark that is set wraps the result. */
 function TextRun({ node }: Readonly<{ node: CmsTextNode }>) {
 	const { type: _type, text, ...marks } = node;
-	const lines = text.split(/\r?\n|\r/g);
-	let run: React.ReactNode = lines.map((line, index) => (
-		// biome-ignore lint/suspicious/noArrayIndexKey: the lines of one text never reorder
-		<Fragment key={index}>
-			{index > 0 && <br />}
+	const lines = keyed(text.split(/\r?\n|\r/g));
+	let run: React.ReactNode = lines.map(({ key, item: line }) => (
+		<Fragment key={key}>
+			{key !== lines[0].key && <br />}
 			{line}
 		</Fragment>
 	));
@@ -164,9 +185,8 @@ function BlockNode({ node }: Readonly<{ node: AnyNode }>) {
 		only.text === ""
 	)
 		return <br />;
-	const children = (node.children as AnyNode[]).map((child, index) => (
-		// biome-ignore lint/suspicious/noArrayIndexKey: stored content has no ids and is never reordered here
-		<BlockNode key={index} node={child} />
+	const children = keyed(node.children as AnyNode[]).map(({ key, item }) => (
+		<BlockNode key={key} node={item} />
 	));
 	switch (node.type) {
 		case "paragraph":
@@ -191,9 +211,8 @@ function BlockNode({ node }: Readonly<{ node: AnyNode }>) {
 const RichTextRenderer: React.FC<RichTextRendererProps> = ({ content, className = "" }) => {
 	return (
 		<div className={`prose prose-lg max-w-none ${className}`}>
-			{content.map((block, index) => (
-				// biome-ignore lint/suspicious/noArrayIndexKey: stored content has no ids and is never reordered here
-				<BlockNode key={index} node={block} />
+			{keyed(content).map(({ key, item }) => (
+				<BlockNode key={key} node={item} />
 			))}
 		</div>
 	);

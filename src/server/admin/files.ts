@@ -58,7 +58,7 @@ export async function usagesOf(urls: string[]): Promise<Map<string, Usage[]>> {
 	const result = new Map<string, Usage[]>(urls.map((u) => [u, []]));
 	// Escaped for LIKE: a URL's own %, _ and \ must match themselves.
 	const patterns = urls.map((u) => {
-		const escaped = u.replace(/[\\%_]/g, "\\$&");
+		const escaped = u.replace(/[\\%_]/g, String.raw`\$&`);
 		return `%${escaped}%`;
 	});
 	// One query per content type, at once; the lists keep the content types' order.
