@@ -78,6 +78,21 @@ const snake = (s: string) =>
 		.replace(/-/g, "_")
 		.toLowerCase();
 
+/**
+ * Runs `work` for each item one after the other, in order; the first failure stops the rest.
+ * Reads go out in a fixed order and writes share one transaction, so nothing here runs at once.
+ */
+async function inTurn<T>(items: readonly T[], work: (item: T, index: number) => Promise<void>) {
+	await items.reduce((done, item, index) => done.then(() => work(item, index)), Promise.resolve());
+}
+
+/** Slices of at most `size` items, in order. */
+function chunksOf<T>(items: readonly T[], size: number): T[][] {
+	const chunks: T[][] = [];
+	for (let i = 0; i < items.length; i += size) chunks.push(items.slice(i, i + size));
+	return chunks;
+}
+
 // ─── Source schema helpers ───────────────────────────────────────────────────
 
 const columnCache = new Map<string, string[]>();
@@ -217,10 +232,38 @@ async function componentValue(uid: string, cmpId: number): Promise<Row | null> {
 	const [row] = await src`select * from ${src(table)} where id = ${cmpId}`;
 	if (!row || !def) return null;
 	const out: Row = { id: row.id };
-	for (const field of def.fields) {
+	await inTurn(def.fields, async (field) => {
 		out[field.name] = await fieldValue(uid, table, row, field, true);
-	}
+	});
 	return out;
+}
+
+/** The components of a component field as JSON: a list when repeatable, else one or null. */
+async function componentField(ownerTable: string, row: Row, field: Field) {
+	const cmps = `${ownerTable}_cmps`;
+	if (!(await exists(cmps))) return field.repeatable ? [] : null;
+	const links = await src`select cmp_id, component_type from ${src(cmps)}
+			where entity_id = ${row.id} and field = ${field.name} order by "order", id`;
+	const values: Row[] = [];
+	await inTurn(links, async (link) => {
+		const value = await componentValue(link.component_type, link.cmp_id);
+		if (value) values.push(value);
+	});
+	return field.repeatable ? values : (values[0] ?? null);
+}
+
+/** Relation inside a component: stored as the target's documentId (or a list of them). */
+async function componentRelation(ownerTable: string, row: Row, field: Field) {
+	const lnk = `${ownerTable}_${snake(field.name)}_lnk`;
+	if (!(await exists(lnk))) return null;
+	const { source, target, ord } = await linkColumns(lnk);
+	const links =
+		await src`select ${src(target)} as t from ${src(lnk)} where ${src(source)} = ${row.id}
+			order by ${ord ? src(ord) : src("id")}`;
+	const docs = links.map((l) => docOfRow.get(field.target as string)?.get(l.t)).filter(Boolean);
+	return field.relation === "manyToMany" || field.relation === "oneToMany"
+		? docs
+		: (docs[0] ?? null);
 }
 
 async function fieldValue(
@@ -231,31 +274,8 @@ async function fieldValue(
 	inComponent: boolean,
 ): Promise<unknown> {
 	if (field.type === "media") return media(ownerUid, row.id, field.name, Boolean(field.multiple));
-	if (field.type === "component") {
-		const cmps = `${ownerTable}_cmps`;
-		if (!(await exists(cmps))) return field.repeatable ? [] : null;
-		const links = await src`select cmp_id, component_type from ${src(cmps)}
-			where entity_id = ${row.id} and field = ${field.name} order by "order", id`;
-		const values = [];
-		for (const link of links) {
-			const value = await componentValue(link.component_type, link.cmp_id);
-			if (value) values.push(value);
-		}
-		return field.repeatable ? values : (values[0] ?? null);
-	}
-	if (field.type === "relation" && inComponent) {
-		// Relation inside a component: stored as the target's documentId (or a list of them).
-		const lnk = `${ownerTable}_${snake(field.name)}_lnk`;
-		if (!(await exists(lnk))) return null;
-		const { source, target, ord } = await linkColumns(lnk);
-		const links =
-			await src`select ${src(target)} as t from ${src(lnk)} where ${src(source)} = ${row.id}
-			order by ${ord ? src(ord) : src("id")}`;
-		const docs = links.map((l) => docOfRow.get(field.target as string)?.get(l.t)).filter(Boolean);
-		return field.relation === "manyToMany" || field.relation === "oneToMany"
-			? docs
-			: (docs[0] ?? null);
-	}
+	if (field.type === "component") return componentField(ownerTable, row, field);
+	if (field.type === "relation" && inComponent) return componentRelation(ownerTable, row, field);
 	const column = field.column ?? snake(field.name);
 	const value = row[column];
 	return value === undefined ? null : value;
@@ -263,68 +283,180 @@ async function fieldValue(
 
 // ─── Main ────────────────────────────────────────────────────────────────────
 
+type Insert = { table: string; rows: Row[]; joins: { table: string; rows: Row[] }[] };
+
+/** Ids kept in the new database of what a row's relation points to, in order; null without a link table. */
+async function relationTargets(srcTable: string, row: Row, field: Field) {
+	const lnk = `${srcTable}_${snake(field.name)}_lnk`;
+	if (!(await exists(lnk))) return null;
+	const { source, target, ord } = await linkColumns(lnk);
+	const links =
+		await src`select ${src(target)} as t from ${src(lnk)} where ${src(source)} = ${row.id}
+			order by ${ord ? src(ord) : src("id")}`;
+	return [
+		...new Set(links.map((l) => resolve(field.target as string, l.t)).filter((v) => v != null)),
+	] as number[];
+}
+
+/** A relation of a row: a foreign key column of `out`, or rows for the field's join table. */
+async function setRelation(
+	out: Row,
+	joins: Map<string, Row[]>,
+	srcTable: string,
+	row: Row,
+	field: Field,
+) {
+	if (field.storage === "inverse") return;
+	const targets = await relationTargets(srcTable, row, field);
+	if (!targets) return;
+	if (field.storage === "column") out[field.column as string] = targets[0] ?? null;
+	else {
+		const list = joins.get(field.joinTable as string) ?? [];
+		for (const [position, t] of targets.entries()) {
+			list.push({ source_id: row.id, target_id: t, position });
+		}
+		joins.set(field.joinTable as string, list);
+	}
+}
+
+/** Any other field of a row, into its column of `out`. */
+async function setColumn(out: Row, uid: string, srcTable: string, row: Row, field: Field) {
+	let value = await fieldValue(uid, srcTable, row, field, false);
+	if (["media", "component", "json", "blocks"].includes(field.type) && value != null)
+		value = dst.json(value as never);
+	if (field.type === "password") value = row.password ?? null;
+	out[field.column as string] = value;
+}
+
+/** A taken row as it goes into the new schema; rows for join tables are added to `joins`. */
+async function targetRow(uid: string, row: Row, joins: Map<string, Row[]>) {
+	const type = types[uid];
+	const srcTable = sourceTable(uid);
+	const out: Row = {
+		id: row.id,
+		document_id: row.document_id ?? undefined,
+		created_at: row.created_at ?? new Date(),
+		updated_at: row.updated_at ?? row.created_at ?? new Date(),
+	};
+	if (type.draftAndPublish) out.published_at = row.published_at ?? null;
+	await inTurn(type.fields, (field) =>
+		field.type === "relation"
+			? setRelation(out, joins, srcTable, row, field)
+			: setColumn(out, uid, srcTable, row, field),
+	);
+	return out;
+}
+
+/** Transforms the taken rows of one content type and prints how many there are. */
+async function transformType(uid: string): Promise<Insert> {
+	const table = types[uid].table;
+	const rows: Row[] = [];
+	const joins = new Map<string, Row[]>();
+	await inTurn(takenRows.get(uid) ?? [], async (row) => {
+		rows.push(await targetRow(uid, row, joins));
+	});
+	const joinCounts = [...joins].map(([t, r]) => `, ${t}: ${r.length}`).join("");
+	console.log(`  ${table.padEnd(28)} ${String(rows.length).padStart(5)} rows${joinCounts}`);
+	return { table, rows, joins: [...joins].map(([t, r]) => ({ table: t, rows: r })) };
+}
+
+async function recreateSchema() {
+	console.log("Recreating the schema…");
+	const tables = Object.values(types).map((t) => t.table);
+	const joinTables = Object.values(types).flatMap((t) =>
+		t.fields.filter((f) => f.joinTable).map((f) => f.joinTable as string),
+	);
+	await dst.unsafe(
+		`drop table if exists ${[...joinTables, "quiz_pdfs", "deneme_pdfs", "files", ...tables].join(", ")} cascade`,
+	);
+	const schema = readFileSync(
+		path.join(import.meta.dirname, "../../src/server/db/schema.sql"),
+		"utf8",
+	);
+	await dst.unsafe(schema);
+}
+
+/** A row without a document_id key when it has none, so the column's default applies. */
+function withoutMissingDocumentId(row: Row) {
+	const clean: Row = { ...row };
+	if (clean.document_id === undefined) delete clean.document_id;
+	return clean;
+}
+
+async function writeTable(tx: postgres.TransactionSql, table: string, rows: Row[]) {
+	await tx`delete from ${tx(table)}`;
+	await inTurn(chunksOf(rows, 200), async (chunk) => {
+		await tx`insert into ${tx(table)} ${tx(chunk.map(withoutMissingDocumentId))}`;
+	});
+}
+
+/** The upload library, ids kept: content JSON and the question-writer API refer to them. */
+async function writeFiles(tx: postgres.TransactionSql) {
+	await tx`delete from files`;
+	const files = [...fileCache.values()].map((f) => ({
+		id: f.id,
+		document_id: f.document_id ?? undefined,
+		name: f.name,
+		alternative_text: f.alternative_text,
+		caption: f.caption,
+		width: f.width,
+		height: f.height,
+		formats: f.formats ? tx.json(f.formats) : null,
+		hash: f.hash,
+		ext: f.ext,
+		mime: f.mime,
+		size: f.size == null ? null : Number(f.size),
+		url: f.url,
+		preview_url: f.preview_url,
+		provider: f.provider,
+		provider_metadata: f.provider_metadata ? tx.json(f.provider_metadata) : null,
+		created_at: f.created_at ?? new Date(),
+		updated_at: f.updated_at ?? new Date(),
+	}));
+	await inTurn(chunksOf(files, 200), async (chunk) => {
+		await tx`insert into files ${tx(chunk.map(withoutMissingDocumentId))}`;
+	});
+	await tx.unsafe(
+		`select setval(pg_get_serial_sequence('files', 'id'), coalesce((select max(id) from files), 0) + 1, false)`,
+	);
+}
+
+async function writeJoin(tx: postgres.TransactionSql, join: { table: string; rows: Row[] }) {
+	await tx`delete from ${tx(join.table)}`;
+	await inTurn(chunksOf(join.rows, 500), async (chunk) => {
+		await tx`insert into ${tx(join.table)} ${tx(chunk)} on conflict do nothing`;
+	});
+}
+
+async function writeAll(tx: postgres.TransactionSql, inserts: Insert[]) {
+	// Foreign keys are checked at the end, so tables can be filled in any order.
+	await tx`set constraints all deferred`;
+	await inTurn(inserts, ({ table, rows }) => writeTable(tx, table, rows));
+	await writeFiles(tx);
+	await inTurn(
+		inserts.flatMap((insert) => insert.joins),
+		(join) => writeJoin(tx, join),
+	);
+	// Continue numbering after the imported ids.
+	await inTurn(inserts, async ({ table }) => {
+		await tx.unsafe(
+			`select setval(pg_get_serial_sequence('${table}', 'id'), coalesce((select max(id) from ${table}), 0) + 1, false)`,
+		);
+	});
+}
+
 async function main() {
 	const uids = [USER_UID, ...Object.keys(types).filter((u) => u !== USER_UID)];
 	console.log(`Reading ${uids.length} content types from the Strapi database…`);
-	for (const uid of uids) await pickRows(uid);
+	await inTurn(uids, pickRows);
 	await loadFiles();
 	if (await exists("files_related_mph"))
 		mediaLinks = [...(await src`select * from files_related_mph`)];
 
-	type Insert = { table: string; rows: Row[]; joins: { table: string; rows: Row[] }[] };
 	const inserts: Insert[] = [];
-
-	for (const uid of uids) {
-		const type = types[uid];
-		const table = type.table;
-		const srcTable = sourceTable(uid);
-		const rows: Row[] = [];
-		const joins = new Map<string, Row[]>();
-		for (const row of takenRows.get(uid) ?? []) {
-			const out: Row = {
-				id: row.id,
-				document_id: row.document_id ?? undefined,
-				created_at: row.created_at ?? new Date(),
-				updated_at: row.updated_at ?? row.created_at ?? new Date(),
-			};
-			if (type.draftAndPublish) out.published_at = row.published_at ?? null;
-			for (const field of type.fields) {
-				if (field.type === "relation") {
-					if (field.storage === "inverse") continue;
-					const lnk = `${srcTable}_${snake(field.name)}_lnk`;
-					if (!(await exists(lnk))) continue;
-					const { source, target, ord } = await linkColumns(lnk);
-					const links =
-						await src`select ${src(target)} as t from ${src(lnk)} where ${src(source)} = ${row.id}
-						order by ${ord ? src(ord) : src("id")}`;
-					const targets = [
-						...new Set(
-							links.map((l) => resolve(field.target as string, l.t)).filter((v) => v != null),
-						),
-					] as number[];
-					if (field.storage === "column") out[field.column as string] = targets[0] ?? null;
-					else {
-						const list = joins.get(field.joinTable as string) ?? [];
-						for (const [position, t] of targets.entries()) {
-							list.push({ source_id: row.id, target_id: t, position });
-						}
-						joins.set(field.joinTable as string, list);
-					}
-					continue;
-				}
-				let value = await fieldValue(uid, srcTable, row, field, false);
-				if (["media", "component", "json", "blocks"].includes(field.type) && value != null)
-					value = dst.json(value as never);
-				if (field.type === "password") value = row.password ?? null;
-				out[field.column as string] = value;
-			}
-			rows.push(out);
-		}
-		inserts.push({ table, rows, joins: [...joins].map(([t, r]) => ({ table: t, rows: r })) });
-		console.log(
-			`  ${table.padEnd(28)} ${String(rows.length).padStart(5)} rows${[...joins].map(([t, r]) => `, ${t}: ${r.length}`).join("")}`,
-		);
-	}
+	await inTurn(uids, async (uid) => {
+		inserts.push(await transformType(uid));
+	});
 
 	console.log(`  ${"files".padEnd(28)} ${String(fileCache.size).padStart(5)} rows`);
 	if (DRY) {
@@ -332,86 +464,10 @@ async function main() {
 		return;
 	}
 
-	if (RESET) {
-		console.log("Recreating the schema…");
-		const tables = Object.values(types).map((t) => t.table);
-		const joinTables = Object.values(types).flatMap((t) =>
-			t.fields.filter((f) => f.joinTable).map((f) => f.joinTable as string),
-		);
-		await dst.unsafe(
-			`drop table if exists ${[...joinTables, "quiz_pdfs", "deneme_pdfs", "files", ...tables].join(", ")} cascade`,
-		);
-		const schema = readFileSync(
-			path.join(import.meta.dirname, "../../src/server/db/schema.sql"),
-			"utf8",
-		);
-		await dst.unsafe(schema);
-	}
+	if (RESET) await recreateSchema();
 
 	console.log("Writing…");
-	await dst.begin(async (tx) => {
-		// Foreign keys are checked at the end, so tables can be filled in any order.
-		await tx`set constraints all deferred`;
-		for (const { table, rows } of inserts) {
-			await tx`delete from ${tx(table)}`;
-			for (let i = 0; i < rows.length; i += 200) {
-				const chunk = rows.slice(i, i + 200).map((r) => {
-					const clean = { ...r };
-					if (clean.document_id === undefined) delete clean.document_id;
-					return clean;
-				});
-				if (chunk.length) await tx`insert into ${tx(table)} ${tx(chunk)}`;
-			}
-		}
-		// The upload library, ids kept: content JSON and the question-writer API refer to them.
-		await tx`delete from files`;
-		const files = [...fileCache.values()].map((f) => ({
-			id: f.id,
-			document_id: f.document_id ?? undefined,
-			name: f.name,
-			alternative_text: f.alternative_text,
-			caption: f.caption,
-			width: f.width,
-			height: f.height,
-			formats: f.formats ? tx.json(f.formats) : null,
-			hash: f.hash,
-			ext: f.ext,
-			mime: f.mime,
-			size: f.size == null ? null : Number(f.size),
-			url: f.url,
-			preview_url: f.preview_url,
-			provider: f.provider,
-			provider_metadata: f.provider_metadata ? tx.json(f.provider_metadata) : null,
-			created_at: f.created_at ?? new Date(),
-			updated_at: f.updated_at ?? new Date(),
-		}));
-		for (let i = 0; i < files.length; i += 200) {
-			const chunk = files.slice(i, i + 200).map((r) => {
-				const clean: Row = { ...r };
-				if (clean.document_id === undefined) delete clean.document_id;
-				return clean;
-			});
-			await tx`insert into files ${tx(chunk)}`;
-		}
-		await tx.unsafe(
-			`select setval(pg_get_serial_sequence('files', 'id'), coalesce((select max(id) from files), 0) + 1, false)`,
-		);
-
-		for (const { joins } of inserts) {
-			for (const join of joins) {
-				await tx`delete from ${tx(join.table)}`;
-				for (let i = 0; i < join.rows.length; i += 500) {
-					await tx`insert into ${tx(join.table)} ${tx(join.rows.slice(i, i + 500))} on conflict do nothing`;
-				}
-			}
-		}
-		// Continue numbering after the imported ids.
-		for (const { table } of inserts) {
-			await tx.unsafe(
-				`select setval(pg_get_serial_sequence('${table}', 'id'), coalesce((select max(id) from ${table}), 0) + 1, false)`,
-			);
-		}
-	});
+	await dst.begin((tx) => writeAll(tx, inserts));
 	console.log("Done.");
 }
 

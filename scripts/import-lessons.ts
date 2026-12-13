@@ -137,41 +137,56 @@ type Row = {
 	keywords?: string;
 };
 
+type CsvState = { rows: string[][]; row: string[]; field: string; quoted: boolean };
+
+function endField(state: CsvState) {
+	state.row.push(state.field);
+	state.field = "";
+}
+
+function endRow(state: CsvState) {
+	endField(state);
+	state.rows.push(state.row);
+	state.row = [];
+}
+
+/** Takes in one character inside quotes; returns how many characters it used ("" is two). */
+function readQuoted(state: CsvState, c: string, next: string | undefined): number {
+	if (c === '"' && next === '"') {
+		state.field += '"';
+		return 2;
+	}
+	if (c === '"') state.quoted = false;
+	else state.field += c;
+	return 1;
+}
+
+/** Takes in one character outside quotes; returns how many characters it used (\r\n is two). */
+function readPlain(state: CsvState, c: string, next: string | undefined, sep: string): number {
+	if (c === '"') state.quoted = true;
+	else if (c === sep) endField(state);
+	else if (c === "\n" || c === "\r") {
+		endRow(state);
+		if (c === "\r" && next === "\n") return 2;
+	} else state.field += c;
+	return 1;
+}
+
 /** Tırnaklı alanları, alan içi satır sonlarını ve , / ; ayraçlarını destekler. */
 function parseCSV(text: string): string[][] {
 	const src = text.replace(/^﻿/, "");
 	const firstLine = src.slice(0, src.indexOf("\n") >>> 0);
 	const sep =
 		(firstLine.match(/;/g)?.length ?? 0) > (firstLine.match(/,/g)?.length ?? 0) ? ";" : ",";
-	const rows: string[][] = [];
-	let row: string[] = [];
-	let field = "";
-	let quoted = false;
-	for (let i = 0; i < src.length; i++) {
-		const c = src[i];
-		if (quoted) {
-			if (c === '"' && src[i + 1] === '"') {
-				field += '"';
-				i++;
-			} else if (c === '"') quoted = false;
-			else field += c;
-		} else if (c === '"') quoted = true;
-		else if (c === sep) {
-			row.push(field);
-			field = "";
-		} else if (c === "\n" || c === "\r") {
-			if (c === "\r" && src[i + 1] === "\n") i++;
-			row.push(field);
-			rows.push(row);
-			row = [];
-			field = "";
-		} else field += c;
+	const state: CsvState = { rows: [], row: [], field: "", quoted: false };
+	let i = 0;
+	while (i < src.length) {
+		i += state.quoted
+			? readQuoted(state, src[i], src[i + 1])
+			: readPlain(state, src[i], src[i + 1], sep);
 	}
-	if (field || row.length) {
-		row.push(field);
-		rows.push(row);
-	}
-	return rows.filter((r) => r.some((cell) => cell.trim()));
+	if (state.field || state.row.length) endRow(state);
+	return state.rows.filter((r) => r.some((cell) => cell.trim()));
 }
 
 function readRows(text: string): Row[] {
@@ -243,7 +258,41 @@ for (let page = 1; ; page++) {
 }
 
 const stats = { created: 0, reused: 0, skipped: 0, failed: 0 };
-for (const row of rows) {
+
+/**
+ * Runs `work` for each item one after the other, in order: a row's place in the course and
+ * the "already linked" check both depend on the rows before it.
+ */
+async function inTurn<T>(items: readonly T[], work: (item: T, index: number) => Promise<void>) {
+	await items.reduce((done, item, index) => done.then(() => work(item, index)), Promise.resolve());
+}
+
+/** Creates the lesson of a row; on a dry run only prints what would be created. */
+async function createLesson(row: Row, slug: string, label: string): Promise<Doc> {
+	const titleTaken = await findOne<Doc>("lessons", "title", row.title);
+	const title = titleTaken ? `${row.title} (${course.title})` : row.title;
+	const data = {
+		title,
+		slug,
+		description: row.description || row.title,
+		videoURL: row.url,
+		// SEO metinlerinde kurs eki olmadan orijinal başlık kullanılır.
+		SEO: buildSEO(row, row.title, course.title),
+	};
+	if (dryRun) {
+		console.log(`🧪 ${label}: oluşturulacak →`, JSON.stringify(data));
+		return { documentId: "(dry-run)" };
+	}
+	const created = await api<{ data: Doc }>(`lessons${args.draft ? "?status=draft" : ""}`, {
+		method: "POST",
+		body: { data },
+	});
+	const renamed = title === row.title ? "" : ` ("${title}")`;
+	console.log(`✅ ${label}: ders oluşturuldu${renamed}`);
+	return created.data;
+}
+
+async function importRow(row: Row) {
 	const label = `#${row.line} ${row.title ?? "(başlıksız)"}`;
 	try {
 		if (!row.url || !row.title) throw new Error("url ve title zorunlu");
@@ -252,7 +301,7 @@ for (const row of rows) {
 		if (linked.has(slug)) {
 			stats.skipped++;
 			console.log(`⏭  ${label}: zaten bu kursta`);
-			continue;
+			return;
 		}
 
 		let lesson = await findOne<Doc>("lessons", "slug", slug);
@@ -266,33 +315,12 @@ for (const row of rows) {
 				stats.skipped++;
 				linked.add(slug);
 				console.log(`⏭  ${label}: zaten bu kursta`);
-				continue;
+				return;
 			}
 			stats.reused++;
 			console.log(`🔗 ${label}: mevcut ders bağlanıyor`);
 		} else {
-			const titleTaken = await findOne<Doc>("lessons", "title", row.title);
-			const title = titleTaken ? `${row.title} (${course.title})` : row.title;
-			const data = {
-				title,
-				slug,
-				description: row.description || row.title,
-				videoURL: row.url,
-				// SEO metinlerinde kurs eki olmadan orijinal başlık kullanılır.
-				SEO: buildSEO(row, row.title, course.title),
-			};
-			if (dryRun) {
-				console.log(`🧪 ${label}: oluşturulacak →`, JSON.stringify(data));
-				lesson = { documentId: "(dry-run)" };
-			} else {
-				lesson = (
-					await api<{ data: Doc }>(`lessons${args.draft ? "?status=draft" : ""}`, {
-						method: "POST",
-						body: { data },
-					})
-				).data;
-				console.log(`✅ ${label}: ders oluşturuldu${title !== row.title ? ` ("${title}")` : ""}`);
-			}
+			lesson = await createLesson(row, slug, label);
 			stats.created++;
 		}
 
@@ -309,6 +337,8 @@ for (const row of rows) {
 		console.error(`❌ ${label}: ${(error as Error).message}`);
 	}
 }
+
+await inTurn(rows, importRow);
 
 console.log(
 	`\n${dryRun ? "[dry-run] " : ""}Bitti: ${stats.created} oluşturuldu, ${stats.reused} mevcut ders bağlandı, ` +
