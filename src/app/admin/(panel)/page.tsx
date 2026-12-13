@@ -80,24 +80,21 @@ function TodoCard({
 	);
 }
 
+/** How a week compares with the one before, by the sign of the difference. */
+const TRENDS = {
+	"1": { icon: TrendingUp, tone: "text-emerald-700 dark:text-emerald-400", sign: "+" },
+	"-1": { icon: TrendingDown, tone: "text-destructive", sign: "−" },
+	"0": { icon: Minus, tone: "text-muted-foreground", sign: "" },
+} as const;
+
 function Trend({ now, before }: Readonly<{ now: number; before: number }>) {
 	const diff = now - before;
-	const Icon = diff > 0 ? TrendingUp : diff < 0 ? TrendingDown : Minus;
+	const trend = TRENDS[String(Math.sign(diff)) as keyof typeof TRENDS];
+	const Icon = trend.icon;
 	return (
-		<span
-			className={cn(
-				"flex items-center gap-1.5 text-sm",
-				diff > 0
-					? "text-emerald-700 dark:text-emerald-400"
-					: diff < 0
-						? "text-destructive"
-						: "text-muted-foreground",
-			)}
-		>
+		<span className={cn("flex items-center gap-1.5 text-sm", trend.tone)}>
 			<Icon className="size-4" aria-hidden="true" />
-			{diff === 0
-				? "Önceki haftayla aynı"
-				: `Önceki haftaya göre ${diff > 0 ? "+" : "−"}${Math.abs(diff)}`}
+			{diff === 0 ? "Önceki haftayla aynı" : `Önceki haftaya göre ${trend.sign}${Math.abs(diff)}`}
 		</span>
 	);
 }

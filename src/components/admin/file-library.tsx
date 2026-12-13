@@ -21,13 +21,21 @@ type LibraryFile = {
 };
 
 const isImage = (f: LibraryFile) =>
-	/^image\//.test(f.mime ?? "") || /\.(png|jpe?g|gif|webp|svg|avif)(\?|$)/i.test(f.url);
+	(f.mime ?? "").startsWith("image/") || /\.(png|jpe?g|gif|webp|svg|avif)(\?|$)/i.test(f.url);
+
+async function uploadFile(file: File) {
+	const form = new FormData();
+	form.set("file", file);
+	const response = await fetch("/api/admin/upload", { method: "POST", body: form });
+	const body = await response.json().catch(() => ({}));
+	if (!response.ok) throw new Error(`${file.name}: ${body?.error?.message ?? "yüklenemedi"}`);
+}
 
 function absolute(url: string) {
 	return url.startsWith("/") ? `${window.location.origin}${url}` : url;
 }
 
-function FileCard({ file }: { file: LibraryFile }) {
+function FileCard({ file }: Readonly<{ file: LibraryFile }>) {
 	const router = useRouter();
 	const [copied, setCopied] = useState(false);
 	const [error, setError] = useState<string | null>(null);
@@ -125,7 +133,7 @@ function FileCard({ file }: { file: LibraryFile }) {
 	);
 }
 
-export function FileLibrary({ files, total }: { files: LibraryFile[]; total: number }) {
+export function FileLibrary({ files, total }: Readonly<{ files: LibraryFile[]; total: number }>) {
 	const router = useRouter();
 	const [busy, setBusy] = useState(false);
 	const [error, setError] = useState<string | null>(null);
@@ -145,14 +153,11 @@ export function FileLibrary({ files, total }: { files: LibraryFile[]; total: num
 							setBusy(true);
 							setError(null);
 							try {
-								for (const file of chosen) {
-									const form = new FormData();
-									form.set("file", file);
-									const response = await fetch("/api/admin/upload", { method: "POST", body: form });
-									const body = await response.json().catch(() => ({}));
-									if (!response.ok)
-										throw new Error(`${file.name}: ${body?.error?.message ?? "yüklenemedi"}`);
-								}
+								// One after another, so the first failure stops the rest.
+								await chosen.reduce(
+									(done, file) => done.then(() => uploadFile(file)),
+									Promise.resolve(),
+								);
 								router.refresh();
 							} catch (err) {
 								setError((err as Error).message);

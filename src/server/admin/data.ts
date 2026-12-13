@@ -22,8 +22,17 @@ export const pendingCounts = cache(async () => {
 export function titleOf(type: AdminType, row: Record<string, unknown>) {
 	const field = type.titleField ? type.fields.find((f) => f.name === type.titleField) : null;
 	const value = field ? row[field.column ?? field.name] : null;
-	return value ? String(value) : `#${row.id}`;
+	if (typeof value === "string" && value) return value;
+	if (typeof value === "number" && value) return String(value);
+	return `#${row.id as number}`;
 }
+
+/** Progress rows have no title of their own: they are named after the member. */
+const PROGRESS_TABLES: Record<string, string> = {
+	"lesson-progress": "lesson_progresses",
+	"quiz-progress": "quiz_progresses",
+	"user-course-progress": "user_course_progresses",
+};
 
 /** Types whose rows have no title of their own get one from their relations. */
 async function derivedTitles(type: AdminType, ids: number[]): Promise<Map<number, string>> {
@@ -40,22 +49,22 @@ async function derivedTitles(type: AdminType, ids: number[]): Promise<Map<number
 			]),
 		);
 	}
-	if (
-		type.key === "lesson-progress" ||
-		type.key === "quiz-progress" ||
-		type.key === "user-course-progress"
-	) {
-		const table =
-			type.key === "lesson-progress"
-				? "lesson_progresses"
-				: type.key === "quiz-progress"
-					? "quiz_progresses"
-					: "user_course_progresses";
+	const table = PROGRESS_TABLES[type.key];
+	if (table) {
 		const rows =
 			await sql`select p.id, u.email from ${sql(table)} p left join users u on u.id = p.learner_id where p.id in ${sql(ids)}`;
 		return new Map(rows.map((r) => [r.id as number, `${r.email ?? "?"} #${r.id}`]));
 	}
 	return new Map();
+}
+
+/** A report request's exam, net and phone number on one line. */
+function requestDetail(row: Record<string, unknown>) {
+	const net =
+		row.net == null
+			? null
+			: `${Number(row.net).toLocaleString("tr-TR", { maximumFractionDigits: 2 })} net`;
+	return [row.deneme_baslik, net, row.telefon].filter(Boolean).join(" · ");
 }
 
 type ListOptions = {
@@ -79,15 +88,16 @@ export async function listDocuments(
 		.map((f) => f.column as string)
 		.slice(0, 6);
 	const hasStatus = t.fields.some((f) => f.name === "durum");
-	const matches = q?.trim()
-		? sql`(${searchable.reduce(
-				(acc, column, i) =>
-					i === 0
-						? sql`${sql(column)}::text ilike ${`%${q.trim()}%`}`
-						: sql`${acc} or ${sql(column)}::text ilike ${`%${q.trim()}%`}`,
-				sql`false`,
-			)} or document_id = ${q.trim()})`
-		: sql`true`;
+	const text = q?.trim();
+	let matches = sql`true`;
+	if (text) {
+		const like = `%${text}%`;
+		const inColumns = searchable.reduce(
+			(acc, column) => sql`${acc} or ${sql(column)}::text ilike ${like}`,
+			sql`false`,
+		);
+		matches = sql`(${inColumns} or document_id = ${text})`;
+	}
 	const search =
 		hasStatus && status ? sql`where ${matches} and durum = ${status}` : sql`where ${matches}`;
 	const order = hasStatus && pendingFirst ? sql`(durum = ${pendingFirst}) desc nulls last,` : sql``;
@@ -108,18 +118,7 @@ export async function listDocuments(
 			title: derived.get(r.id as number) ?? titleOf(type, r),
 			published: t.draftAndPublish ? r.published_at != null : null,
 			status: hasStatus ? ((r.durum as string | null) ?? null) : undefined,
-			detail:
-				type.key === "rapor-talebi"
-					? [
-							r.deneme_baslik,
-							r.net == null
-								? null
-								: `${Number(r.net).toLocaleString("tr-TR", { maximumFractionDigits: 2 })} net`,
-							r.telefon,
-						]
-							.filter(Boolean)
-							.join(" · ")
-					: undefined,
+			detail: type.key === "rapor-talebi" ? requestDetail(r) : undefined,
 			updatedAt: new Date(r.updated_at).toISOString(),
 		})),
 	};
@@ -142,30 +141,74 @@ async function optionsFor(targetUid: string, by: "id" | "documentId"): Promise<O
 	}));
 }
 
+type Choice = { key: string; target: string; by: "id" | "documentId" };
+
+/** The relation lists a form needs: its own relations by id, those inside components by documentId. */
+function choicesIn(fields: readonly FieldDef[], inComponent: boolean): Choice[] {
+	const choices: Choice[] = [];
+	for (const field of fields) {
+		if (field.type === "relation" && field.target && (inComponent || field.storage !== "inverse")) {
+			const by = inComponent ? "documentId" : "id";
+			choices.push({
+				key: `${inComponent ? "doc" : "id"}:${field.target}`,
+				target: field.target,
+				by,
+			});
+		}
+		if (field.type === "component" && field.component)
+			choices.push(...choicesIn(COMPONENT_DEFS[field.component]?.fields ?? [], true));
+	}
+	return choices;
+}
+
 /** Relation choices needed by a type's form, including relations inside its components. */
 export async function relationOptions(type: AdminType) {
-	const options: Record<string, Option[]> = {};
-	const seen = new Set<string>();
-	const visit = async (fields: readonly FieldDef[], inComponent: boolean) => {
-		for (const field of fields) {
-			if (
-				field.type === "relation" &&
-				field.target &&
-				(inComponent || field.storage !== "inverse")
-			) {
-				const key = `${inComponent ? "doc" : "id"}:${field.target}`;
-				if (!seen.has(key)) {
-					seen.add(key);
-					options[key] = await optionsFor(field.target, inComponent ? "documentId" : "id");
-				}
-			}
-			if (field.type === "component" && field.component) {
-				await visit(COMPONENT_DEFS[field.component]?.fields ?? [], true);
-			}
-		}
-	};
-	await visit(type.fields, false);
-	return options;
+	const unique = new Map(choicesIn(type.fields, false).map((choice) => [choice.key, choice]));
+	const lists = await Promise.all(
+		[...unique.values()].map(
+			async (choice) => [choice.key, await optionsFor(choice.target, choice.by)] as const,
+		),
+	);
+	return Object.fromEntries(lists) as Record<string, Option[]>;
+}
+
+type Related = { id: number; title: string; key: string };
+
+function asList(value: Doc[string]): Doc[] {
+	if (Array.isArray(value)) return value;
+	return value ? [value] : [];
+}
+
+/** The documents that point at this one through an inverse relation (shown, not edited). */
+function relatedList(field: FieldDef, value: Doc[string]): Related[] {
+	const target = adminTypeByUid(field.target as string);
+	return asList(value).map((d) => ({
+		id: d.id,
+		title: target ? titleOf(target, mapToRow(target, d)) : `#${d.id}`,
+		key: target?.key ?? "",
+	}));
+}
+
+/** A relation as the form holds it: one id, or a list of ids. */
+function relationFormValue(field: FieldDef, value: Doc[string]) {
+	if (field.storage === "column") return value ? String(value.id) : "";
+	return ((value ?? []) as Doc[]).map((d) => String(d.id));
+}
+
+/** Gives related documents without a title of their own the title derived from their relations. */
+async function nameRelated(type: AdminType, related: Record<string, Related[]>) {
+	await Promise.all(
+		Object.entries(related).map(async ([name, list]) => {
+			const field = type.fields.find((f) => f.name === name);
+			const target = field?.target ? adminTypeByUid(field.target) : null;
+			if (!target) return;
+			const derived = await derivedTitles(
+				target,
+				list.map((item) => item.id),
+			);
+			for (const item of list) item.title = derived.get(item.id) ?? item.title;
+		}),
+	);
 }
 
 /** The document as form values: relations as ids, rich text and components as JSON. */
@@ -180,38 +223,16 @@ export async function loadForEdit(type: AdminType, id: number) {
 	});
 	if (!doc) return null;
 	const values: Doc = {};
-	const related: Record<string, { id: number; title: string; key: string }[]> = {};
+	const related: Record<string, Related[]> = {};
 	for (const field of type.fields) {
 		const value = doc[field.name];
 		if (field.type === "relation") {
-			const target = adminTypeByUid(field.target as string);
-			if (field.storage === "inverse") {
-				const list = (Array.isArray(value) ? value : value ? [value] : []) as Doc[];
-				related[field.name] = list.map((d) => ({
-					id: d.id,
-					title: target ? titleOf(target, mapToRow(target, d)) : `#${d.id}`,
-					key: target?.key ?? "",
-				}));
-			} else if (field.storage === "column") values[field.name] = value ? String(value.id) : "";
-			else values[field.name] = ((value ?? []) as Doc[]).map((d) => String(d.id));
-			continue;
-		}
-		if (field.type === "password") {
-			values[field.name] = "";
-			continue;
-		}
-		values[field.name] = value ?? null;
+			if (field.storage === "inverse") related[field.name] = relatedList(field, value);
+			else values[field.name] = relationFormValue(field, value);
+		} else if (field.type === "password") values[field.name] = "";
+		else values[field.name] = value ?? null;
 	}
-	for (const [name, list] of Object.entries(related)) {
-		const field = type.fields.find((f) => f.name === name);
-		const target = field?.target ? adminTypeByUid(field.target) : null;
-		if (!target) continue;
-		const derived = await derivedTitles(
-			target,
-			list.map((item) => item.id),
-		);
-		for (const item of list) item.title = derived.get(item.id) ?? item.title;
-	}
+	await nameRelated(type, related);
 	return {
 		values,
 		related,

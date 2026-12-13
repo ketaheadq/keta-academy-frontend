@@ -6,7 +6,7 @@ export const metadata: Metadata = {
 };
 
 /** The admin panel covers the site's header and footer with its own full-screen layout. */
-export default function AdminLayout({ children }: { children: React.ReactNode }) {
+export default function AdminLayout({ children }: Readonly<{ children: React.ReactNode }>) {
 	return (
 		<div className="bg-background text-foreground fixed inset-0 z-[200] overflow-y-auto">
 			{children}

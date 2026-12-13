@@ -51,6 +51,7 @@ const COUNTS = `
 /** One row per exam result with its report request, without the results marked as tests. */
 function results(since: Date | null) {
 	const sql = db();
+	const inPeriod = since ? sql`s.created_at >= ${since}` : sql`true`;
 	return sql`
 		select s.id, s.created_at, s.deneme_baslik,
 			coalesce(nullif(trim(s.kaynak), ''), 'dogrudan') as kaynak,
@@ -61,7 +62,7 @@ function results(since: Date | null) {
 			select r.id, r.durum, r.ilk_acilma, r.pazarlama_izni from rapor_talepleri r
 			where r.sinav_sonucu_id = s.id order by r.id limit 1
 		) t on true
-		where ${since ? sql`s.created_at >= ${since}` : sql`true`}
+		where ${inPeriod}
 			and not exists (
 				select 1 from rapor_talepleri x where x.sinav_sonucu_id = s.id and x.durum = 'Test'
 			)`;

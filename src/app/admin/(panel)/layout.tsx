@@ -5,7 +5,7 @@ import { requireAdmin } from "@/server/admin/session";
 
 export const dynamic = "force-dynamic";
 
-export default async function PanelLayout({ children }: { children: React.ReactNode }) {
+export default async function PanelLayout({ children }: Readonly<{ children: React.ReactNode }>) {
 	await requireAdmin();
 	const pending = await pendingCounts();
 	const badges: Record<string, number> = {

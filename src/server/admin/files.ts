@@ -25,36 +25,53 @@ const FILE_COLUMNS = Object.entries(CONTENT_TYPES as Record<string, ContentType>
 	}))
 	.filter((t) => t.columns.length);
 
-/** For each URL, the documents whose media, components or rich text contain it. */
-export async function usagesOf(urls: string[]): Promise<Map<string, Usage[]>> {
-	const result = new Map<string, Usage[]>(urls.map((u) => [u, []]));
-	if (!urls.length) return result;
+/** The documents of one content type whose file columns contain one of the URLs. */
+async function usagesIn(
+	entry: (typeof FILE_COLUMNS)[number],
+	urls: string[],
+	patterns: string[],
+): Promise<[url: string, usage: Usage][]> {
+	const type = adminTypeByUid(entry.uid);
+	if (!type) return [];
 	const sql = db();
-	const patterns = urls.map((u) => `%${u.replace(/[\\%_]/g, (c) => `\\${c}`)}%`);
-	for (const { uid, table, columns } of FILE_COLUMNS) {
-		const type = adminTypeByUid(uid);
-		if (!type) continue;
-		const [first, ...others] = columns.map((c) => sql`coalesce(${sql(c)}::text, '')`);
-		const text = others.reduce((a, b) => sql`${a} || ${b}`, first);
-		const rows =
-			await sql`select *, ${text} as _files from ${sql(table)} where ${text} like any(${patterns})`;
-		for (const row of rows) {
-			for (const url of urls) {
-				if (String(row._files).includes(url)) {
-					result
-						.get(url)
-						?.push({ key: type.key, label: type.label, id: row.id, title: titleOf(type, row) });
-				}
-			}
+	const [first, ...others] = entry.columns.map((c) => sql`coalesce(${sql(c)}::text, '')`);
+	const text = others.reduce((a, b) => sql`${a} || ${b}`, first);
+	const rows =
+		await sql`select *, ${text} as _files from ${sql(entry.table)} where ${text} like any(${patterns})`;
+	const found: [string, Usage][] = [];
+	for (const row of rows) {
+		for (const url of urls) {
+			if (String(row._files).includes(url))
+				found.push([
+					url,
+					{ key: type.key, label: type.label, id: row.id, title: titleOf(type, row) },
+				]);
 		}
 	}
+	return found;
+}
+
+/** For each URL, the documents whose media, components or rich text contain it. */
+export async function usagesOf(urls: string[]): Promise<Map<string, Usage[]>> {
+	if (!urls.length) return new Map();
+	const result = new Map<string, Usage[]>(urls.map((u) => [u, []]));
+	// Escaped for LIKE: a URL's own %, _ and \ must match themselves.
+	const patterns = urls.map((u) => {
+		const escaped = u.replace(/[\\%_]/g, "\\$&");
+		return `%${escaped}%`;
+	});
+	// One query per content type, at once; the lists keep the content types' order.
+	const perType = await Promise.all(FILE_COLUMNS.map((entry) => usagesIn(entry, urls, patterns)));
+	for (const [url, usage] of perType.flat()) result.get(url)?.push(usage);
 	return result;
 }
 
 export async function listFiles({ q, page = 1 }: { q?: string; page?: number }) {
 	const sql = db();
-	const search = q?.trim()
-		? sql`where name ilike ${`%${q.trim()}%`} or alternative_text ilike ${`%${q.trim()}%`} or url ilike ${`%${q.trim()}%`}`
+	const text = q?.trim();
+	const like = `%${text}%`;
+	const search = text
+		? sql`where name ilike ${like} or alternative_text ilike ${like} or url ilike ${like}`
 		: sql``;
 	const rows = await sql`select * from files ${search} order by created_at desc, id desc
 		limit ${PAGE_SIZE} offset ${(page - 1) * PAGE_SIZE}`;

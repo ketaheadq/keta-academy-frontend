@@ -13,10 +13,10 @@ import { db } from "@/server/db";
 export default async function AdminList({
 	params,
 	searchParams,
-}: {
+}: Readonly<{
 	params: Promise<{ type: string }>;
 	searchParams: Promise<{ q?: string; sayfa?: string; durum?: string }>;
-}) {
+}>) {
 	const type = adminType((await params).type);
 	if (!type) notFound();
 	if (type.singleType) {
@@ -40,6 +40,9 @@ export default async function AdminList({
 		query({ ...(onlyPending ? { durum: "bekleyen" } : {}), sayfa: String(p) });
 	const hasStatus = type.fields.some((f) => f.name === "durum");
 	const withCheck = type.key === "rapor-talebi";
+	let emptyText = "Henüz kayıt yok.";
+	if (q) emptyText = "Aramayla eşleşen kayıt yok.";
+	else if (onlyPending) emptyText = "Bekleyen kayıt yok.";
 	const filter = (active: boolean) =>
 		cn(
 			"rounded-full border px-4 py-1.5 text-sm font-semibold transition-colors",
@@ -156,13 +159,7 @@ export default async function AdminList({
 					</tbody>
 				</table>
 				{list.rows.length === 0 && (
-					<p className="text-muted-foreground px-5 py-10 text-center text-sm">
-						{q
-							? "Aramayla eşleşen kayıt yok."
-							: onlyPending
-								? "Bekleyen kayıt yok."
-								: "Henüz kayıt yok."}
-					</p>
+					<p className="text-muted-foreground px-5 py-10 text-center text-sm">{emptyText}</p>
 				)}
 			</div>
 			{list.pages > 1 && (

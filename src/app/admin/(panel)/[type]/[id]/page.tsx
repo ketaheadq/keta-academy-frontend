@@ -14,10 +14,10 @@ const when = (iso: string) =>
 export default async function AdminEdit({
 	params,
 	searchParams,
-}: {
+}: Readonly<{
 	params: Promise<{ type: string; id: string }>;
 	searchParams: Promise<Record<string, string>>;
-}) {
+}>) {
 	const { type: key, id: rawId } = await params;
 	const type = adminType(key);
 	if (!type) notFound();
@@ -30,11 +30,9 @@ export default async function AdminEdit({
 	const prefill = isNew ? await searchParams : {};
 	const options = await relationOptions(type);
 	const named = type.titleField ? loaded?.values[type.titleField] : null;
-	const title = isNew
-		? `Yeni kayıt: ${type.label}`
-		: named
-			? String(named)
-			: `${type.label} #${id}`;
+	let title = `${type.label} #${id}`;
+	if (isNew) title = `Yeni kayıt: ${type.label}`;
+	else if (typeof named === "string" && named) title = named;
 	return (
 		<div className="max-w-4xl space-y-6">
 			<div className="space-y-1">

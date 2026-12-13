@@ -51,9 +51,9 @@ function Tile({
 /** Marketing: the monthly log of whether AI assistants name KetaLearn for ten fixed questions. */
 export default async function AiVisibilityPage({
 	searchParams,
-}: {
+}: Readonly<{
 	searchParams: Promise<{ ay?: string }>;
-}) {
+}>) {
 	const { ay: requested } = await searchParams;
 	const thisMonth = currentMonth();
 	const ay = requested && isMonth(requested) ? requested : thisMonth;

@@ -4,7 +4,7 @@ import { useActionState } from "react";
 import { signIn } from "@/app/admin/actions";
 import { Button } from "@/components/ui/button";
 
-export function SignInForm({ next }: { next: string }) {
+export function SignInForm({ next }: Readonly<{ next: string }>) {
 	const [state, action, pending] = useActionState(signIn, null);
 	return (
 		<form action={action} className="space-y-3">

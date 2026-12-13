@@ -25,21 +25,17 @@ const when = (iso: string) =>
 export function MarketingReport({ meta }: Readonly<{ meta: Meta | null }>) {
 	const router = useRouter();
 	const { theme } = useTheme();
-	const frame = useRef<HTMLIFrameElement>(null);
 	const input = useRef<HTMLInputElement>(null);
-	// The theme the frame first loads with, read from the page once it is on screen.
-	const [initialTheme, setInitialTheme] = useState<string | null>(null);
+	// The theme the frame is loaded with, read from the page once it is on screen. The report
+	// has an origin of its own, so it cannot be told about a later change: it is loaded again.
+	const [frameTheme, setFrameTheme] = useState<string | null>(null);
 	const [error, setError] = useState<string | null>(null);
 	const [busy, setBusy] = useState(false);
 	const [pending, startTransition] = useTransition();
 
+	// biome-ignore lint/correctness/useExhaustiveDependencies: re-read the page's theme when it changes
 	useEffect(() => {
-		setInitialTheme(document.documentElement.classList.contains("dark") ? "dark" : "light");
-	}, []);
-
-	// Later theme changes reach the loaded report without reloading it.
-	useEffect(() => {
-		frame.current?.contentWindow?.postMessage({ type: "keta-tema", tema: theme }, "*");
+		setFrameTheme(document.documentElement.classList.contains("dark") ? "dark" : "light");
 	}, [theme]);
 
 	const send = async (method: "POST" | "DELETE", file?: File) => {
@@ -61,7 +57,14 @@ export function MarketingReport({ meta }: Readonly<{ meta: Meta | null }>) {
 		}
 	};
 
+	/** Starts an upload or a removal; `send` reports its own failures. */
+	const start = (method: "POST" | "DELETE", file?: File) => {
+		send(method, file).catch(() => setError("İşlem başarısız oldu"));
+	};
+
 	const working = busy || pending;
+	let uploadLabel = meta ? "Yeni sürüm yükle" : "overview.html yükle";
+	if (working) uploadLabel = "Yükleniyor…";
 	return (
 		<div className="space-y-4">
 			<div className="flex flex-wrap items-center gap-x-4 gap-y-2">
@@ -73,11 +76,11 @@ export function MarketingReport({ meta }: Readonly<{ meta: Meta | null }>) {
 					onChange={(e) => {
 						const file = e.target.files?.[0];
 						e.target.value = "";
-						if (file) send("POST", file);
+						if (file) start("POST", file);
 					}}
 				/>
 				<Button type="button" size="sm" disabled={working} onClick={() => input.current?.click()}>
-					<FileUp /> {working ? "Yükleniyor…" : meta ? "Yeni sürüm yükle" : "overview.html yükle"}
+					<FileUp /> {uploadLabel}
 				</Button>
 				{meta && (
 					<>
@@ -99,7 +102,7 @@ export function MarketingReport({ meta }: Readonly<{ meta: Meta | null }>) {
 							onClick={() =>
 								confirm(
 									"Rapor panelden kaldırılsın mı? Dosyanın kendisi bilgisayarınızda kalır.",
-								) && send("DELETE")
+								) && start("DELETE")
 							}
 						>
 							<Trash2 /> Kaldır
@@ -113,12 +116,11 @@ export function MarketingReport({ meta }: Readonly<{ meta: Meta | null }>) {
 				</p>
 			)}
 			{meta ? (
-				initialTheme && (
+				frameTheme && (
 					<iframe
-						ref={frame}
-						key={meta.updatedAt}
+						key={`${meta.updatedAt}:${frameTheme}`}
 						title="Pazarlama raporu"
-						src={`${ADDRESS}?v=${encodeURIComponent(meta.updatedAt)}&tema=${initialTheme}`}
+						src={`${ADDRESS}?v=${encodeURIComponent(meta.updatedAt)}&tema=${frameTheme}`}
 						className="bg-card h-[calc(100vh-15rem)] min-h-[32rem] w-full rounded-2xl border"
 					/>
 				)

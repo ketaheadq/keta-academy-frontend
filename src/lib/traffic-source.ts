@@ -34,9 +34,13 @@ const TURKISH: Record<string, string> = { ç: "c", ğ: "g", ı: "i", ö: "o", ş
 
 /** A value safe inside a link: lower case, Turkish letters to plain ones, the rest to hyphens. */
 export function utmValue(text: string) {
-	return text
-		.toLocaleLowerCase("tr")
-		.replace(/[çğıöşü]/g, (letter) => TURKISH[letter])
-		.replace(/[^a-z0-9]+/g, "-")
-		.replace(/^-+|-+$/g, "");
+	return (
+		text
+			.toLocaleLowerCase("tr")
+			.replace(/[çğıöşü]/g, (letter) => TURKISH[letter])
+			.replace(/[^a-z0-9]+/g, "-")
+			// Runs were collapsed above, so at most one hyphen is left at each end.
+			.replace(/^-/, "")
+			.replace(/-$/, "")
+	);
 }

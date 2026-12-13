@@ -81,8 +81,8 @@ export async function removeDocument(key: DocumentKey) {
 }
 
 /**
- * Runs inside the framed document. It follows the panel's light/dark theme (the document itself
- * only knows the system setting), opens web links in a new tab, and turns links to files that
+ * Runs inside the framed document. It applies the panel's light/dark theme given in the address
+ * (?tema=; the document itself only knows the system setting), opens web links in a new tab, and turns links to files that
  * exist only on the author's computer into plain text with a hint.
  */
 const FRAME_SCRIPT = `(() => {
@@ -101,9 +101,6 @@ const FRAME_SCRIPT = `(() => {
 		document.documentElement.style.colorScheme = theme;
 	};
 	setTheme(new URLSearchParams(location.search).get("tema"));
-	addEventListener("message", (event) => {
-		if (event.source === parent && event.data && event.data.type === "keta-tema") setTheme(event.data.tema);
-	});
 	for (const link of document.querySelectorAll("a[href]")) {
 		const href = link.getAttribute("href");
 		if (href.startsWith("#")) continue;

@@ -6,9 +6,9 @@ export const dynamic = "force-dynamic";
 
 export default async function AdminSignInPage({
 	searchParams,
-}: {
+}: Readonly<{
 	searchParams: Promise<{ next?: string }>;
-}) {
+}>) {
 	if (await isAdmin()) redirect("/admin");
 	const { next } = await searchParams;
 	const configured = Boolean(process.env.ADMIN_PASSWORD && process.env.ADMIN_PASSWORD.length >= 8);

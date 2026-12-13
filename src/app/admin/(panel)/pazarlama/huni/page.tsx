@@ -31,13 +31,13 @@ function SectionTitle({ title, note }: Readonly<{ title: string; note?: string }
 	);
 }
 
-/** What a mark shows on hover and on keyboard focus; the same figures are printed beside it. */
+/** What a mark shows on hover; the same figures are printed beside it or in the table view. */
 function Tip({ children, className }: Readonly<{ children: React.ReactNode; className?: string }>) {
 	return (
 		<span
 			role="tooltip"
 			className={cn(
-				"bg-popover text-popover-foreground pointer-events-none absolute z-10 hidden w-max max-w-64 rounded-lg border px-3 py-2 text-sm shadow-lg group-hover:block group-focus-visible:block",
+				"bg-popover text-popover-foreground pointer-events-none absolute z-10 hidden w-max max-w-64 rounded-lg border px-3 py-2 text-sm shadow-lg group-hover:block",
 				className,
 			)}
 		>
@@ -66,9 +66,7 @@ function FunnelBars({ total }: Readonly<{ total: Counts }>) {
 				return (
 					<li
 						key={step.key}
-						// biome-ignore lint/a11y/noNoninteractiveTabindex: focus shows the same details as hover
-						tabIndex={0}
-						className="group hover:bg-muted/50 focus-visible:bg-muted/50 relative grid grid-cols-[1fr_auto] items-center gap-x-4 gap-y-1.5 rounded-lg px-2 py-2.5 outline-none md:grid-cols-[13rem_1fr_9.5rem]"
+						className="group hover:bg-muted/50 relative grid grid-cols-[1fr_auto] items-center gap-x-4 gap-y-1.5 rounded-lg px-2 py-2.5 md:grid-cols-[13rem_1fr_9.5rem]"
 					>
 						<span>
 							<span className="block font-medium">{step.label}</span>
@@ -153,9 +151,7 @@ function WeeklyColumns({
 					{weeks.map((week, index) => (
 						<div
 							key={week.start}
-							// biome-ignore lint/a11y/noNoninteractiveTabindex: focus shows the same details as hover
-							tabIndex={0}
-							className="group relative flex h-full min-w-0 flex-1 basis-0 flex-col items-center justify-end outline-none"
+							className="group relative flex h-full min-w-0 flex-1 basis-0 flex-col items-center justify-end"
 						>
 							{labelled.has(index) && week.value > 0 && (
 								<span className="mb-0.5 text-xs font-semibold tabular-nums">
@@ -163,7 +159,7 @@ function WeeklyColumns({
 								</span>
 							)}
 							<span
-								className="bg-primary w-3/5 max-w-6 shrink-0 rounded-t-[4px] group-hover:brightness-110 group-focus-visible:brightness-110"
+								className="bg-primary w-3/5 max-w-6 shrink-0 rounded-t-[4px] group-hover:brightness-110"
 								style={{ height: `${(week.value / top) * 100}%`, minHeight: week.value ? 2 : 0 }}
 							/>
 							<Tip
@@ -249,9 +245,9 @@ function GroupTable({
 /** Marketing funnel: from a solved exam to a bought package, by period, source, campaign and exam. */
 export default async function FunnelPage({
 	searchParams,
-}: {
+}: Readonly<{
 	searchParams: Promise<{ donem?: string }>;
-}) {
+}>) {
 	const { donem } = await searchParams;
 	const period: Period = donem && donem in PERIODS ? (donem as Period) : "30";
 	const data = await funnel(period);

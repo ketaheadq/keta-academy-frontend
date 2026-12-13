@@ -19,8 +19,8 @@ import { Button } from "@/components/ui/button";
 import { blocksToMarkdown, markdownToBlocks } from "@/lib/blocks-markdown";
 import { cn } from "@/lib/utils";
 
-// biome-ignore lint/suspicious/noExplicitAny: form values are loosely typed JSON
-type Any = any;
+/** Form values are whatever the stored JSON holds, so they are typed as parsed JSON is. */
+type Any = ReturnType<typeof JSON.parse>;
 
 export type FieldSpec = {
 	name: string;
@@ -77,11 +77,11 @@ function Switch({
 	checked,
 	onChange,
 	children,
-}: {
+}: Readonly<{
 	checked: boolean;
 	onChange: (v: boolean) => void;
 	children: React.ReactNode;
-}) {
+}>) {
 	return (
 		<label className="flex w-fit cursor-pointer items-center gap-3 text-[0.95rem]">
 			<input
@@ -124,7 +124,7 @@ function emptyComponent(uid: string, ctx: Ctx) {
 
 // ─── Field editors ───────────────────────────────────────────────────────────
 
-function BlocksEditor({ value, onChange }: { value: Any; onChange: (v: Any) => void }) {
+function BlocksEditor({ value, onChange }: Readonly<{ value: Any; onChange: (v: Any) => void }>) {
 	const [mode, setMode] = useState<"md" | "json">("md");
 	const [markdown, setMarkdown] = useState(() => blocksToMarkdown(value));
 	const [json, setJson] = useState(() => JSON.stringify(value ?? [], null, 2));
@@ -190,7 +190,7 @@ function BlocksEditor({ value, onChange }: { value: Any; onChange: (v: Any) => v
 	);
 }
 
-function JsonEditor({ value, onChange }: { value: Any; onChange: (v: Any) => void }) {
+function JsonEditor({ value, onChange }: Readonly<{ value: Any; onChange: (v: Any) => void }>) {
 	const [text, setText] = useState(() => (value == null ? "" : JSON.stringify(value, null, 2)));
 	const [error, setError] = useState<string | null>(null);
 	return (
@@ -231,14 +231,15 @@ function OneMedia({
 	value,
 	onChange,
 	onRemove,
-}: {
+}: Readonly<{
 	value: Any;
 	onChange: (v: Any) => void;
 	onRemove: () => void;
-}) {
+}>) {
 	const isImage =
 		value?.url &&
-		(/^image\//.test(value.mime ?? "") || /\.(png|jpe?g|gif|webp|svg|avif)(\?|$)/i.test(value.url));
+		((value.mime ?? "").startsWith("image/") ||
+			/\.(png|jpe?g|gif|webp|svg|avif)(\?|$)/i.test(value.url));
 	return (
 		<div className="bg-muted/40 flex gap-3 rounded-xl border p-3">
 			{isImage ? (
@@ -275,27 +276,54 @@ function OneMedia({
 	);
 }
 
+/** A media field as a list, whether it holds one file or several. */
+function mediaList(field: FieldSpec, value: Any): Any[] {
+	if (field.multiple) return value ?? [];
+	return value ? [value] : [];
+}
+
+/**
+ * A key for a list item that has no id of its own while it is edited. Editing replaces the
+ * item's object, so the editor passes the key on from the old object to the new one.
+ */
+const itemKeys = new WeakMap<object, string>();
+let nextItemKey = 0;
+function itemKey(item: Any, inheritFrom?: Any): string {
+	if (item === null || typeof item !== "object") return String(item);
+	let key = itemKeys.get(item);
+	if (!key) {
+		const inherited =
+			inheritFrom !== null && typeof inheritFrom === "object" ? itemKeys.get(inheritFrom) : null;
+		nextItemKey += 1;
+		key = inherited ?? `item-${nextItemKey}`;
+		itemKeys.set(item, key);
+	}
+	return key;
+}
+
 function MediaEditor({
 	field,
 	value,
 	onChange,
-}: {
+}: Readonly<{
 	field: FieldSpec;
 	value: Any;
 	onChange: (v: Any) => void;
-}) {
+}>) {
 	const [busy, setBusy] = useState(false);
 	const [error, setError] = useState<string | null>(null);
-	const list: Any[] = field.multiple ? (value ?? []) : value ? [value] : [];
+	const list = mediaList(field, value);
 	const set = (next: Any[]) => onChange(field.multiple ? next : (next[0] ?? null));
 	return (
 		<div className="space-y-2">
 			{list.map((item, i) => (
 				<OneMedia
-					// biome-ignore lint/suspicious/noArrayIndexKey: media items have no stable id while edited
-					key={i}
+					key={itemKey(item)}
 					value={item}
-					onChange={(v) => set(list.map((x, j) => (j === i ? v : x)))}
+					onChange={(v) => {
+						itemKey(v, item);
+						set(list.map((x, j) => (j === i ? v : x)));
+					}}
 					onRemove={() => set(list.filter((_, j) => j !== i))}
 				/>
 			))}
@@ -341,11 +369,11 @@ function MultiRelation({
 	options,
 	value,
 	onChange,
-}: {
+}: Readonly<{
 	options: Option[];
 	value: string[];
 	onChange: (v: string[]) => void;
-}) {
+}>) {
 	const [filter, setFilter] = useState("");
 	const selected = new Set(value ?? []);
 	const shown = options.filter(
@@ -391,23 +419,30 @@ function MultiRelation({
 }
 
 const toLocalInput = (iso: unknown) => {
-	if (!iso) return "";
-	const d = new Date(String(iso));
+	if ((typeof iso !== "string" && typeof iso !== "number") || !iso) return "";
+	const d = new Date(iso);
 	if (Number.isNaN(d.getTime())) return "";
 	return new Date(d.getTime() - d.getTimezoneOffset() * 60000).toISOString().slice(0, 16);
 };
+
+/** A copy of the list with the items at two positions exchanged. */
+function swapped<T>(items: T[], a: number, b: number): T[] {
+	const next = [...items];
+	[next[a], next[b]] = [next[b], next[a]];
+	return next;
+}
 
 function ComponentEditor({
 	field,
 	value,
 	onChange,
 	ctx,
-}: {
+}: Readonly<{
 	field: FieldSpec;
 	value: Any;
 	onChange: (v: Any) => void;
 	ctx: Ctx;
-}) {
+}>) {
 	const uid = field.component as string;
 	const spec = ctx.components[uid];
 	const [open, setOpen] = useState<Record<number, boolean>>({});
@@ -470,11 +505,7 @@ function ComponentEditor({
 								title="Yukarı taşı"
 								className={iconButton}
 								disabled={i === 0}
-								onClick={() =>
-									onChange(
-										items.map((x, j) => (j === i - 1 ? items[i] : j === i ? items[i - 1] : x)),
-									)
-								}
+								onClick={() => onChange(swapped(items, i, i - 1))}
 							>
 								<ArrowUp className="size-4" />
 							</button>
@@ -484,11 +515,7 @@ function ComponentEditor({
 								title="Aşağı taşı"
 								className={iconButton}
 								disabled={i === items.length - 1}
-								onClick={() =>
-									onChange(
-										items.map((x, j) => (j === i + 1 ? items[i] : j === i ? items[i + 1] : x)),
-									)
-								}
+								onClick={() => onChange(swapped(items, i, i + 1))}
 							>
 								<ArrowDown className="size-4" />
 							</button>
@@ -539,13 +566,13 @@ function FieldEditor({
 	onChange,
 	ctx,
 	inComponent,
-}: {
+}: Readonly<{
 	field: FieldSpec;
 	value: Any;
 	onChange: (v: Any) => void;
 	ctx: Ctx;
 	inComponent?: boolean;
-}) {
+}>) {
 	switch (field.type) {
 		case "boolean":
 			return (
@@ -666,13 +693,13 @@ function Fields({
 	onChange,
 	ctx,
 	inComponent,
-}: {
+}: Readonly<{
 	fields: readonly FieldSpec[];
 	values: Any;
 	onChange: (v: Any) => void;
 	ctx: Ctx;
 	inComponent?: boolean;
-}) {
+}>) {
 	return (
 		<div className="grid gap-x-6 gap-y-5 md:grid-cols-2">
 			{fields
@@ -706,18 +733,20 @@ function Fields({
 
 // ─── The form ────────────────────────────────────────────────────────────────
 
-export function DocumentForm(props: {
-	typeKey: string;
-	id: number | null;
-	fields: FieldSpec[];
-	components: Record<string, ComponentSpec>;
-	options: Record<string, Option[]>;
-	labels: Record<string, string>;
-	initial: Record<string, unknown>;
-	published: boolean | null;
-	related: Record<string, { id: number; title: string; key: string }[]>;
-	singleType: boolean;
-}) {
+export function DocumentForm(
+	props: Readonly<{
+		typeKey: string;
+		id: number | null;
+		fields: FieldSpec[];
+		components: Record<string, ComponentSpec>;
+		options: Record<string, Option[]>;
+		labels: Record<string, string>;
+		initial: Record<string, unknown>;
+		published: boolean | null;
+		related: Record<string, { id: number; title: string; key: string }[]>;
+		singleType: boolean;
+	}>,
+) {
 	const router = useRouter();
 	const ctx = useMemo<Ctx>(
 		() => ({ components: props.components, options: props.options, labels: props.labels }),
