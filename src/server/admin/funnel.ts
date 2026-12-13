@@ -1,4 +1,5 @@
 import "server-only";
+import { sourceName } from "@/lib/traffic-source";
 import { db } from "@/server/db";
 
 /**
@@ -64,33 +65,6 @@ function results(since: Date | null) {
 			and not exists (
 				select 1 from rapor_talepleri x where x.sinav_sonucu_id = s.id and x.durum = 'Test'
 			)`;
-}
-
-/** Referring sites and utm_source values that mean the same place, under one name. */
-const SOURCES: [RegExp, string][] = [
-	[/^(dogrudan|direct|\(direct\)|none)$/, "Doğrudan"],
-	[/chatgpt|openai/, "ChatGPT"],
-	[/perplexity/, "Perplexity"],
-	[/gemini|bard\.google/, "Gemini"],
-	[/copilot/, "Copilot"],
-	[/claude\.ai/, "Claude"],
-	[/instagram|^ig$/, "Instagram"],
-	[/facebook|^fb$|fb\.com|fb\.me/, "Facebook"],
-	[/youtube|youtu\.be/, "YouTube"],
-	[/google/, "Google"],
-	[/bing/, "Bing"],
-	[/yandex/, "Yandex"],
-	[/duckduckgo/, "DuckDuckGo"],
-	[/whatsapp|wa\.me/, "WhatsApp"],
-	[/tiktok/, "TikTok"],
-	[/telegram|^t\.me$/, "Telegram"],
-	[/twitter|^t\.co$|^x\.com$/, "X (Twitter)"],
-	[/linkedin|lnkd\.in/, "LinkedIn"],
-];
-
-export function sourceName(raw: string) {
-	const value = raw.trim().toLowerCase();
-	return SOURCES.find(([pattern]) => pattern.test(value))?.[1] ?? raw.trim();
 }
 
 const EMPTY: Counts = {
