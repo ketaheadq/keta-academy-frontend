@@ -270,7 +270,7 @@ export default async function FunnelPage({
 				{(Object.keys(PERIODS) as Period[]).map((key) => (
 					<Link
 						key={key}
-						href={`/admin/marketing/huni?donem=${key}`}
+						href={`/admin/pazarlama/huni?donem=${key}`}
 						aria-current={key === period ? "page" : undefined}
 						className={cn(
 							"rounded-full border px-4 py-1.5 text-sm font-semibold transition-colors",

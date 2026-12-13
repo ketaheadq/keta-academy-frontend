@@ -111,7 +111,7 @@ export default async function AiVisibilityPage({
 				{months.map((month) => (
 					<Link
 						key={month}
-						href={`/admin/marketing/ai-gorunurluk?ay=${month}`}
+						href={`/admin/pazarlama/ai-gorunurluk?ay=${month}`}
 						aria-current={month === ay ? "page" : undefined}
 						className={cn(
 							"rounded-full border px-4 py-1.5 text-sm font-semibold transition-colors",
@@ -186,7 +186,7 @@ export default async function AiVisibilityPage({
 											<tr key={month} className="hover:bg-muted/50">
 												<td className="px-4 py-2.5 font-medium whitespace-nowrap">
 													<Link
-														href={`/admin/marketing/ai-gorunurluk?ay=${month}`}
+														href={`/admin/pazarlama/ai-gorunurluk?ay=${month}`}
 														className="hover:text-primary hover:underline"
 													>
 														{monthLabel(month)}

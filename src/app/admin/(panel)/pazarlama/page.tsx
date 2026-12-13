@@ -7,7 +7,7 @@ export default async function MarketingPage() {
 	return (
 		<div className="space-y-6">
 			<div>
-				<h1 className="font-display text-3xl font-semibold tracking-tight">Marketing</h1>
+				<h1 className="font-display text-3xl font-semibold tracking-tight">Pazarlama</h1>
 				<p className="text-muted-foreground text-sm">
 					Ürün profili, sıradaki adımlar, hedef kitle ve rakip haritası. Rapor yenilendikçe yeni
 					sürümünü buradan yükleyin.

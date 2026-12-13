@@ -19,12 +19,12 @@ export default async function PanelLayout({ children }: { children: React.ReactN
 			.map((t) => ({ href: `/admin/${t.key}`, label: t.label, badge: badges[t.key] })),
 	})).filter((g) => g.items.length);
 	groups.splice(1, 0, {
-		group: "Marketing",
+		group: "Pazarlama",
 		items: [
-			{ href: "/admin/marketing/huni", label: "Dönüşüm hunisi" },
-			{ href: "/admin/marketing/baglanti", label: "Bağlantı oluşturucu" },
-			{ href: "/admin/marketing/ai-gorunurluk", label: "AI görünürlüğü" },
-			{ href: "/admin/marketing", label: "Profil ve haritalar" },
+			{ href: "/admin/pazarlama/huni", label: "Dönüşüm hunisi" },
+			{ href: "/admin/pazarlama/baglanti", label: "Bağlantı oluşturucu" },
+			{ href: "/admin/pazarlama/ai-gorunurluk", label: "AI görünürlüğü" },
+			{ href: "/admin/pazarlama", label: "Profil ve haritalar" },
 		],
 	});
 	groups.push({ group: "Medya", items: [{ href: "/admin/dosyalar", label: "Dosyalar" }] });

@@ -571,7 +571,7 @@ create table if not exists files (
   updated_at timestamptz not null default now()
 );
 
--- Private documents shown only inside the admin panel (the marketing report on /admin/marketing).
+-- Private documents shown only inside the admin panel (the marketing report on /admin/pazarlama).
 -- Kept in the database, never in the repository or under public/.
 create table if not exists yonetim_belgeleri (
   key text primary key,
@@ -581,7 +581,7 @@ create table if not exists yonetim_belgeleri (
   updated_at timestamptz not null default now()
 );
 
--- The AI visibility log on /admin/marketing/ai-gorunurluk: whether an AI assistant named the
+-- The AI visibility log on /admin/pazarlama/ai-gorunurluk: whether an AI assistant named the
 -- site for one of the fixed questions, per month. K = cited with a link, A = named, - = absent.
 create table if not exists ai_gorunurluk (
   ay text not null,

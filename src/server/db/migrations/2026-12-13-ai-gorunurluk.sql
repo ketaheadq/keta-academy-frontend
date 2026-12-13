@@ -1,4 +1,4 @@
--- The AI visibility log on /admin/marketing/ai-gorunurluk.
+-- The AI visibility log on /admin/pazarlama/ai-gorunurluk.
 -- Safe to run more than once, and optional: the first save on that page creates the table
 -- itself if it is missing.
 create table if not exists ai_gorunurluk (

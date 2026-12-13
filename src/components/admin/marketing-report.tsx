@@ -117,7 +117,7 @@ export function MarketingReport({ meta }: Readonly<{ meta: Meta | null }>) {
 					<iframe
 						ref={frame}
 						key={meta.updatedAt}
-						title="Marketing raporu"
+						title="Pazarlama raporu"
 						src={`${ADDRESS}?v=${encodeURIComponent(meta.updatedAt)}&tema=${initialTheme}`}
 						className="bg-card h-[calc(100vh-15rem)] min-h-[32rem] w-full rounded-2xl border"
 					/>

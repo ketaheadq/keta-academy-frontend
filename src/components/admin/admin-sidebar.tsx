@@ -27,7 +27,7 @@ export function AdminSidebar({ groups }: Readonly<{ groups: AdminNavGroup[] }>) 
 	const [open, setOpen] = useState(false);
 	const close = () => setOpen(false);
 	// The current page is the menu entry with the longest address the page sits under, so
-	// /admin/marketing/huni does not light up /admin/marketing as well.
+	// /admin/pazarlama/huni does not light up /admin/pazarlama as well.
 	const current = groups
 		.flatMap((group) => group.items.map((item) => item.href))
 		.filter((href) => pathname === href || pathname.startsWith(`${href}/`))

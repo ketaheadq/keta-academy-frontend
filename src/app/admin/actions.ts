@@ -117,7 +117,7 @@ export async function saveAiVisibility(entry: AiEntry) {
 		sonuc: entry.sonuc ?? null,
 		ilkKaynak: entry.ilkKaynak == null ? null : String(entry.ilkKaynak),
 	});
-	revalidatePath("/admin/marketing/ai-gorunurluk");
+	revalidatePath("/admin/pazarlama/ai-gorunurluk");
 }
 
 export async function deleteDocument(key: string, id: number) {
