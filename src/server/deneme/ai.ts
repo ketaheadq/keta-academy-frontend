@@ -83,7 +83,8 @@ async function postJson(url: string, headers: Record<string, string>, body: unkn
 	} catch (error) {
 		// "fetch failed" alone hides the reason (DNS, TLS, timeout…)
 		const cause = (error as { cause?: { message?: string } }).cause?.message;
-		throw new Error(`${new URL(url).host} adresine bağlanılamadı${cause ? `: ${cause}` : ""}`);
+		const reason = cause ? `: ${cause}` : "";
+		throw new Error(`${new URL(url).host} adresine bağlanılamadı${reason}`);
 	}
 	const text = await response.text();
 	if (!response.ok) throw new Error(`HTTP ${response.status}: ${text.slice(0, 300)}`);

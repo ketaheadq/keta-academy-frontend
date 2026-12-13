@@ -14,8 +14,10 @@ import type {
 	StrapiVideo,
 	TutorRatingSummary,
 } from "@/lib/strapi";
-import { type Doc, findMany, findOne, idOf } from "@/server/content/repo";
+import { type Doc, findMany, findOne } from "@/server/content/repo";
 import { db } from "@/server/db";
+
+export { idOf } from "@/server/content/repo";
 
 /**
  * Site content, read straight from Postgres (server components and route handlers only).
@@ -98,9 +100,8 @@ export async function getCoursesByDocumentIds(documentIds: string[]): Promise<St
 	if (!documentIds.length) return [];
 	const courses = await courseCards({ where: { documentId: documentIds } });
 	const position = new Map(documentIds.map((id, index) => [id, index]));
-	return as(
-		courses.sort((a, b) => (position.get(a.documentId) ?? 0) - (position.get(b.documentId) ?? 0)),
-	);
+	courses.sort((a, b) => (position.get(a.documentId) ?? 0) - (position.get(b.documentId) ?? 0));
+	return as(courses);
 }
 
 export async function getPublishedCourses(
@@ -276,5 +277,3 @@ export async function lessonDocumentId(id: number) {
 	const [row] = await sql`select document_id from lessons where id = ${id}`;
 	return (row?.document_id as string) ?? null;
 }
-
-export { idOf };

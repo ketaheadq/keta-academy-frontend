@@ -3,7 +3,13 @@ import { createHash } from "node:crypto";
 import { db } from "@/server/db";
 import { siteUrl } from "@/server/deneme/config";
 import { LETTERS } from "@/server/deneme/scoring";
-import { blockImageUrls, blocksToText, type PrintableInput, renderPrintablePdf } from "./render";
+import {
+	type Block,
+	blockImageUrls,
+	blocksToText,
+	type PrintableInput,
+	renderPrintablePdf,
+} from "./render";
 
 /**
  * Printable PDFs (quizzes, mock exams), generated once and kept in the database
@@ -31,8 +37,18 @@ const byOrder = <T extends Ordered>(items: T[]) =>
 		.sort((a, b) => (a.item.order ?? 0) - (b.item.order ?? 0) || a.i - b.i)
 		.map(({ item }) => item);
 
-// biome-ignore lint/suspicious/noExplicitAny: JSON content
-type Json = any;
+/** The stored JSON of a quiz's and an exam's questions: only the fields that are printed. */
+type QuizQuestion = Ordered & {
+	text?: Block[] | null;
+	type?: string;
+	options?: (Ordered & { text: string })[] | null;
+};
+type StoredImage = { url?: string } | null;
+type DenemeQuestion = {
+	metin?: Block[] | null;
+	gorsel?: StoredImage;
+	secenekler?: { metin?: string | null; gorsel?: StoredImage }[] | null;
+};
 
 /** The lesson page that uses the quiz, linked from the PDF. */
 async function quizPageUrl(quizId: number) {
@@ -53,7 +69,7 @@ async function load(kind: Kind, documentId: string): Promise<PrintableInput | nu
 		const [quiz] =
 			await sql`select * from quizzes where document_id = ${documentId} and published_at is not null`;
 		if (!quiz) return null;
-		const questions = byOrder((quiz.questions ?? []) as Json[]);
+		const questions = byOrder((quiz.questions ?? []) as QuizQuestion[]);
 		return {
 			kind: "Quiz",
 			title: quiz.title,
@@ -62,7 +78,7 @@ async function load(kind: Kind, documentId: string): Promise<PrintableInput | nu
 			questions: questions.map((q) => ({
 				text: blocksToText(q.text),
 				imageUrls: blockImageUrls(q.text),
-				options: byOrder((q.options ?? []) as Json[]).map((o, i) => ({
+				options: byOrder(q.options ?? []).map((o, i) => ({
 					label: q.type === "trueFalse" ? "○" : `${"ABCDEFGHIJ"[i] ?? i + 1})`,
 					text: o.text,
 				})),
@@ -75,7 +91,7 @@ async function load(kind: Kind, documentId: string): Promise<PrintableInput | nu
 	const [deneme] =
 		await sql`select * from denemeler where document_id = ${documentId} and published_at is not null`;
 	if (!deneme) return null;
-	const sorular = (deneme.sorular ?? []) as Json[];
+	const sorular = (deneme.sorular ?? []) as DenemeQuestion[];
 	const meta = [
 		deneme.sinav_turu && deneme.sinav_turu !== "Okul" ? deneme.sinav_turu : null,
 		`${sorular.length} soru`,
@@ -91,7 +107,7 @@ async function load(kind: Kind, documentId: string): Promise<PrintableInput | nu
 		questions: sorular.map((soru) => ({
 			text: blocksToText(soru.metin),
 			imageUrls: [...(soru.gorsel?.url ? [soru.gorsel.url] : []), ...blockImageUrls(soru.metin)],
-			options: ((soru.secenekler ?? []) as Json[]).slice(0, LETTERS.length).map((secenek, i) => ({
+			options: (soru.secenekler ?? []).slice(0, LETTERS.length).map((secenek, i) => ({
 				label: `${LETTERS[i]})`,
 				text: secenek.metin ?? "",
 				imageUrl: secenek.gorsel?.url ?? null,

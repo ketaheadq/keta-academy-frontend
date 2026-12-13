@@ -48,10 +48,10 @@ export function blocksToMarkdown(blocks: unknown): string {
 					return `${"#".repeat(block.level ?? 2)} ${inlineToMd(block.children)}`;
 				case "list":
 					return (block.children ?? [])
-						.map(
-							(item: Block, i: number) =>
-								`${block.format === "ordered" ? `${i + 1}.` : "-"} ${inlineToMd(item.children)}`,
-						)
+						.map((item: Block, i: number) => {
+							const marker = block.format === "ordered" ? `${i + 1}.` : "-";
+							return `${marker} ${inlineToMd(item.children)}`;
+						})
 						.join("\n");
 				case "quote":
 					return inlineToMd(block.children)
@@ -148,6 +148,94 @@ function parseInline(text: string, marks: Partial<Inline> = {}): Inline[] {
 	return out.length ? out : [{ type: "text", text: "" }];
 }
 
+/** One block read from `lines`, and the index of the first line after it. */
+type Read = { block: Block; next: number };
+
+const LIST_ITEM = /^\s*(?:[-*]|\d+[.)])\s(.*)$/;
+
+/** A ``` fence at `start`, up to the closing fence (or the end of the text). */
+function codeAt(lines: string[], start: number): Read | null {
+	if (!lines[start].startsWith("```")) return null;
+	const code: string[] = [];
+	let i = start + 1;
+	while (i < lines.length && !lines[i].startsWith("```")) code.push(lines[i++]);
+	return {
+		block: { type: "code", children: [{ type: "text", text: code.join("\n") }] },
+		next: i + 1,
+	};
+}
+
+function headingAt(lines: string[], start: number): Read | null {
+	const heading = /^(#{1,6})\s(.*)$/.exec(lines[start]);
+	if (!heading) return null;
+	return {
+		block: {
+			type: "heading",
+			level: heading[1].length,
+			children: parseInline(heading[2].trimStart()),
+		},
+		next: start + 1,
+	};
+}
+
+/** An image on a line of its own; `knownImages` holds the stored metadata by URL. */
+function imageAt(lines: string[], start: number, knownImages: Map<string, Block>): Read | null {
+	const image = /^!\[([^\]]*)\]\(([^)\s]+)\)\s*$/.exec(lines[start]);
+	if (!image) return null;
+	return {
+		block: {
+			type: "image",
+			image: {
+				...(knownImages.get(image[2]) ?? { url: image[2], name: image[2].split("/").pop() }),
+				alternativeText: image[1] || null,
+			},
+			children: [{ type: "text", text: "" }],
+		},
+		next: start + 1,
+	};
+}
+
+function quoteAt(lines: string[], start: number): Read | null {
+	if (!/^>\s?/.test(lines[start])) return null;
+	const quote: string[] = [];
+	let i = start;
+	while (i < lines.length && /^>\s?/.test(lines[i])) quote.push(lines[i++].replace(/^>\s?/, ""));
+	return { block: { type: "quote", children: parseInline(quote.join("\n")) }, next: i };
+}
+
+/** A run of list items of one kind: a numbered item after bullets starts a new list. */
+function listAt(lines: string[], start: number): Read | null {
+	if (!LIST_ITEM.test(lines[start])) return null;
+	const ordered = /^\s*\d/.test(lines[start]);
+	const items: Block[] = [];
+	let i = start;
+	while (i < lines.length && LIST_ITEM.test(lines[i]) && /^\s*\d/.test(lines[i]) === ordered) {
+		const [, text] = LIST_ITEM.exec(lines[i]) as RegExpExecArray;
+		items.push({ type: "list-item", children: parseInline(text.trimStart()) });
+		i++;
+	}
+	return {
+		block: { type: "list", format: ordered ? "ordered" : "unordered", children: items },
+		next: i,
+	};
+}
+
+function paragraphAt(lines: string[], start: number): Read {
+	// The first line is taken whatever it looks like: an unfinished image ("![") is plain text,
+	// and leaving it would repeat this line forever.
+	const paragraph = [lines[start]];
+	let i = start + 1;
+	while (
+		i < lines.length &&
+		lines[i].trim() &&
+		!/^(#{1,6}\s|```|>|!\[)/.test(lines[i]) &&
+		!LIST_ITEM.test(lines[i])
+	) {
+		paragraph.push(lines[i++]);
+	}
+	return { block: { type: "paragraph", children: parseInline(paragraph.join("\n")) }, next: i };
+}
+
 /**
  * `previous` is the value being edited: images keep their stored metadata (size, formats) when
  * their URL is unchanged.
@@ -162,73 +250,19 @@ export function markdownToBlocks(markdown: string, previous?: unknown): Block[] 
 	const blocks: Block[] = [];
 	let i = 0;
 	while (i < lines.length) {
-		const line = lines[i];
-		if (!line.trim()) {
+		if (!lines[i].trim()) {
 			i++;
 			continue;
 		}
-		if (line.startsWith("```")) {
-			const code: string[] = [];
-			i++;
-			while (i < lines.length && !lines[i].startsWith("```")) code.push(lines[i++]);
-			i++;
-			blocks.push({ type: "code", children: [{ type: "text", text: code.join("\n") }] });
-			continue;
-		}
-		const heading = /^(#{1,6})\s(.*)$/.exec(line);
-		if (heading) {
-			blocks.push({
-				type: "heading",
-				level: heading[1].length,
-				children: parseInline(heading[2].trimStart()),
-			});
-			i++;
-			continue;
-		}
-		const image = /^!\[([^\]]*)\]\(([^)\s]+)\)\s*$/.exec(line);
-		if (image) {
-			blocks.push({
-				type: "image",
-				image: {
-					...(knownImages.get(image[2]) ?? { url: image[2], name: image[2].split("/").pop() }),
-					alternativeText: image[1] || null,
-				},
-				children: [{ type: "text", text: "" }],
-			});
-			i++;
-			continue;
-		}
-		if (/^>\s?/.test(line)) {
-			const quote: string[] = [];
-			while (i < lines.length && /^>\s?/.test(lines[i]))
-				quote.push(lines[i++].replace(/^>\s?/, ""));
-			blocks.push({ type: "quote", children: parseInline(quote.join("\n")) });
-			continue;
-		}
-		const listItem = /^\s*(?:[-*]|\d+[.)])\s(.*)$/;
-		if (listItem.test(line)) {
-			const ordered = /^\s*\d/.test(line);
-			const items: Block[] = [];
-			while (i < lines.length && listItem.test(lines[i]) && /^\s*\d/.test(lines[i]) === ordered) {
-				const [, text] = listItem.exec(lines[i]) as RegExpExecArray;
-				items.push({ type: "list-item", children: parseInline(text.trimStart()) });
-				i++;
-			}
-			blocks.push({ type: "list", format: ordered ? "ordered" : "unordered", children: items });
-			continue;
-		}
-		// The first line is taken whatever it looks like: an unfinished image ("![") is plain text,
-		// and leaving it would repeat this line forever.
-		const paragraph = [lines[i++]];
-		while (
-			i < lines.length &&
-			lines[i].trim() &&
-			!/^(#{1,6}\s|```|>|!\[)/.test(lines[i]) &&
-			!listItem.test(lines[i])
-		) {
-			paragraph.push(lines[i++]);
-		}
-		blocks.push({ type: "paragraph", children: parseInline(paragraph.join("\n")) });
+		const read =
+			codeAt(lines, i) ??
+			headingAt(lines, i) ??
+			imageAt(lines, i, knownImages) ??
+			quoteAt(lines, i) ??
+			listAt(lines, i) ??
+			paragraphAt(lines, i);
+		blocks.push(read.block);
+		i = read.next;
 	}
 	return blocks;
 }

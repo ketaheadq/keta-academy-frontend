@@ -28,8 +28,12 @@ export async function submitToIndexNow(urls: string[]): Promise<number[]> {
 			return false;
 		}
 	});
-	const statuses: number[] = [];
-	for (let i = 0; i < own.length; i += BATCH) {
+	const batches: string[][] = [];
+	for (let i = 0; i < own.length; i += BATCH) batches.push(own.slice(i, i + BATCH));
+	// One request at a time, in order: a failed batch stops the ones after it, and the engines
+	// are not sent several large requests at once.
+	return batches.reduce<Promise<number[]>>(async (earlier, urlList) => {
+		const statuses = await earlier;
 		const response = await fetch(ENDPOINT, {
 			method: "POST",
 			headers: { "Content-Type": "application/json; charset=utf-8" },
@@ -37,10 +41,10 @@ export async function submitToIndexNow(urls: string[]): Promise<number[]> {
 				host,
 				key: INDEXNOW_KEY,
 				keyLocation: `${SITE_ORIGIN}${INDEXNOW_KEY_PATH}`,
-				urlList: own.slice(i, i + BATCH),
+				urlList,
 			}),
 		});
 		statuses.push(response.status);
-	}
-	return statuses;
+		return statuses;
+	}, Promise.resolve([]));
 }

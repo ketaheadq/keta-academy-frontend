@@ -22,8 +22,14 @@ const C = {
 
 const MARGIN = 50;
 
-// biome-ignore lint/suspicious/noExplicitAny: Strapi blocks are loosely typed JSON
-type Block = any;
+/** A node of Strapi's blocks JSON (a block or an inline node): only the fields read here. */
+export type Block = {
+	type?: string;
+	text?: string;
+	format?: string;
+	children?: Block[];
+	image?: { url?: string } | null;
+};
 
 export type PrintableQuestion = {
 	text: string;
@@ -73,7 +79,7 @@ export function blocksToText(blocks: Block[] | null | undefined): string {
 export function blockImageUrls(blocks: Block[] | null | undefined): string[] {
 	return (blocks ?? [])
 		.filter((block) => block.type === "image" && block.image?.url)
-		.map((block) => String(block.image.url));
+		.map((block) => String(block.image?.url));
 }
 
 /** PNG/JPEG are embedded as is; SVG and WebP are rasterised with sharp (shipped with Strapi). */

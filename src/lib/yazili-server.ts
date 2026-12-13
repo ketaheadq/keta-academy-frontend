@@ -51,6 +51,10 @@ export async function yaziliOfDeneme(
 	return yazili && (await findYazili(yazili)) ? yazili : null;
 }
 
+/** "9. Sınıf" → "9"; undefined when the title is missing or has no number. */
+const gradeNumber = (title: string | null | undefined) =>
+	title ? /\d+/.exec(title)?.[0] : undefined;
+
 /**
  * The course that teaches a grade's subject ("9. Sınıf Matematik"), to link the yazılı pages to
  * the lessons. Null when there is none or the courses can't be read.
@@ -63,7 +67,7 @@ export async function findCourse(sinif: number, dersSlug: string): Promise<Strap
 				(course) =>
 					course.subject?.title &&
 					trSlug(course.subject.title) === dersSlug &&
-					(course.grades ?? []).some((grade) => grade.title?.match(/\d+/)?.[0] === String(sinif)),
+					(course.grades ?? []).some((grade) => gradeNumber(grade.title) === String(sinif)),
 			) ?? null
 		);
 	} catch {
@@ -77,9 +81,7 @@ export async function yaziliForCourse(
 ): Promise<YaziliGroup[]> {
 	if (!course.subject?.title) return [];
 	const dersSlug = trSlug(course.subject.title);
-	const grades = new Set(
-		(course.grades ?? []).map((grade) => Number(grade.title?.match(/\d+/)?.[0])),
-	);
+	const grades = new Set((course.grades ?? []).map((grade) => Number(gradeNumber(grade.title))));
 	try {
 		return (await getYaziliCatalog()).filter(
 			(group) => group.dersSlug === dersSlug && grades.has(group.sinif),

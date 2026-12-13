@@ -65,6 +65,9 @@ function metaDescription(group: YaziliGroup) {
 function buildFaq(group: YaziliGroup) {
 	const label = yaziliFullLabel(group);
 	const first = group.denemeler[0];
+	const examLength = first
+		? ` Sınav ${first.soruSayisi} soru ve ${first.sureDakika} dakikadır.`
+		: "";
 	const faq = [
 		{
 			question: `${label} sınavında hangi konular çıkar?`,
@@ -83,7 +86,7 @@ function buildFaq(group: YaziliGroup) {
 		},
 		{
 			question: "Sınav bitince ne görürüm?",
-			answer: `Doğru, yanlış ve boş sayını, netini ve konu konu başarını hemen görürsün. İstersen hangi konulara çalışman gerektiğini anlatan ayrıntılı raporu da ücretsiz alabilirsin.${first ? ` Sınav ${first.soruSayisi} soru ve ${first.sureDakika} dakikadır.` : ""}`,
+			answer: `Doğru, yanlış ve boş sayını, netini ve konu konu başarını hemen görürsün. İstersen hangi konulara çalışman gerektiğini anlatan ayrıntılı raporu da ücretsiz alabilirsin.${examLength}`,
 		},
 	];
 	return faq;

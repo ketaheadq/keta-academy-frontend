@@ -24,10 +24,12 @@ import { videoSolutions } from "./video";
 
 export const newKey = () => randomBytes(24).toString("base64url");
 
-type Media =
-	| { url?: string; alternativeText?: string | null; width?: number; height?: number }
-	| null
-	| undefined;
+type Media = {
+	url?: string;
+	alternativeText?: string | null;
+	width?: number;
+	height?: number;
+} | null;
 export type Soru = {
 	metin: unknown;
 	gorsel?: Media;
@@ -42,11 +44,11 @@ export type Soru = {
 };
 type Konu = { id: number; ad: string; slug: string; documentId: string };
 
-const media = (m: Media) =>
+const media = (m: Media | undefined) =>
 	m?.url ? { url: m.url, alt: m.alternativeText ?? "", width: m.width, height: m.height } : null;
 
 /** Local uploads are relative ("/uploads/…"); make them absolute so the PDF can fetch them. */
-function absoluteMedia(m: Media) {
+function absoluteMedia(m: Media | undefined) {
 	if (!m?.url) return null;
 	return /^https?:\/\//.test(m.url) ? m.url : `${siteUrl()}${m.url}`;
 }
@@ -83,6 +85,8 @@ type Row = Record<string, any>;
 
 async function publishedDenemeRows(where: { slug?: string; documentId?: string } = {}) {
 	const sql = db();
+	const slugFilter = where.slug ? sql`and d.slug = ${where.slug}` : sql``;
+	const documentFilter = where.documentId ? sql`and d.document_id = ${where.documentId}` : sql``;
 	return await sql`
 		select d.*, g.title as sinif_title, g.slug as sinif_slug, s.title as ders_title, s.slug as ders_slug,
 			coalesce((select json_agg(json_build_object('ad', k.ad, 'slug', k.slug) order by j.position)
@@ -92,8 +96,8 @@ async function publishedDenemeRows(where: { slug?: string; documentId?: string }
 		left join grades g on g.id = d.sinif_id
 		left join subjects s on s.id = d.ders_id
 		where d.published_at is not null
-		${where.slug ? sql`and d.slug = ${where.slug}` : sql``}
-		${where.documentId ? sql`and d.document_id = ${where.documentId}` : sql``}`;
+		${slugFilter}
+		${documentFilter}`;
 }
 
 function summary(d: Row) {
@@ -314,20 +318,21 @@ async function videosForTopics(topics: TopicStat[]) {
 	const tagged = await sql`select k.slug, j.target_id as lesson_id
 		from konular k join konular_ders_videolari j on j.source_id = k.id join lessons l on l.id = j.target_id
 		where k.slug in ${sql(topics.map((t) => t.slug))} and l.published_at is not null order by j.position`;
-	let allLessons: { id: number; title: string }[] | null = null;
+	const taggedIds = topics.map((topic) => [
+		...new Set(tagged.filter((t) => t.slug === topic.slug).map((t) => t.lesson_id as number)),
+	]);
+	// Every lesson title is read once, and only when a topic has no tagged lesson.
+	const allLessons = taggedIds.some((ids) => !ids.length)
+		? ((await sql`select id, title from lessons where published_at is not null limit 2000`) as unknown as {
+				id: number;
+				title: string;
+			}[])
+		: [];
 	const candidates = new Map<string, number[]>();
-	for (const topic of topics) {
-		let ids = [
-			...new Set(tagged.filter((t) => t.slug === topic.slug).map((t) => t.lesson_id as number)),
-		];
-		if (!ids.length) {
-			allLessons ??=
-				(await sql`select id, title from lessons where published_at is not null limit 2000`) as unknown as {
-					id: number;
-					title: string;
-				}[];
-			ids = allLessons.filter((l) => titleMatches(topic.ad, l.title)).map((l) => l.id);
-		}
+	for (const [i, topic] of topics.entries()) {
+		const ids = taggedIds[i].length
+			? taggedIds[i]
+			: allLessons.filter((l) => titleMatches(topic.ad, l.title)).map((l) => l.id);
 		candidates.set(topic.slug, ids);
 	}
 	const urls = await lessonUrls([...new Set([...candidates.values()].flat())]);
@@ -348,6 +353,84 @@ async function rank(denemeId: number, net: number) {
 		from sinav_sonuclari where deneme_id = ${denemeId}`;
 	if (row.total < RANK_THRESHOLD) return null;
 	return { yuzde: Math.round((row.below / row.total) * 100), katilimci: row.total };
+}
+
+/** The report of one exam result (a `sinav_sonuclari` row joined with its exam). */
+async function buildReportData(sonuc: Row): Promise<ReportData> {
+	const konular: TopicStat[] = sonuc.konu_oranlari ?? [];
+	const weak = weakestTopics(konular, WEAK_TOPIC_COUNT);
+	const deneme = sonuc.deneme_document_id
+		? await publishedDeneme({ documentId: sonuc.deneme_document_id })
+		: null;
+	const reviews = reviewQuestions(deneme?.sorular ?? [], sonuc.cevaplar ?? {});
+
+	const topicsNeedingVideos = new Map<string, TopicStat>(weak.map((t) => [t.slug, t]));
+	for (const r of reviews) {
+		if (r.konuSlug !== "diger" && !topicsNeedingVideos.has(r.konuSlug)) {
+			topicsNeedingVideos.set(r.konuSlug, {
+				slug: r.konuSlug,
+				ad: r.konu,
+				toplam: 0,
+				dogru: 0,
+				oran: 0,
+			});
+		}
+	}
+	const videos = await videosForTopics([...topicsNeedingVideos.values()]);
+	const solutions = videoSolutions(deneme?.sorular ?? []);
+
+	return {
+		deneme: {
+			baslik: sonuc.d_baslik ?? sonuc.deneme_baslik,
+			slug: sonuc.d_slug ?? "",
+			sinavTuru: sonuc.d_sinav_turu ?? "",
+		},
+		dogru: sonuc.dogru,
+		yanlis: sonuc.yanlis,
+		bos: sonuc.bos,
+		net: Number(sonuc.net),
+		soruSayisi: sonuc.dogru + sonuc.yanlis + sonuc.bos,
+		konular,
+		zayifKonular: weak.map((t) => ({
+			ad: t.ad,
+			slug: t.slug,
+			oran: t.oran,
+			videolar: videos.get(t.slug) ?? [],
+		})),
+		sorular: reviews.map((r) => ({
+			...r,
+			video: videos.get(r.konuSlug)?.[0] ?? null,
+			videoCozum: solutions.sorular.find((s) => s.no === r.no)?.url ?? null,
+		})),
+		videoCozum: solutions.deneme,
+		siralama: sonuc.deneme_id ? await rank(sonuc.deneme_id, Number(sonuc.net)) : null,
+	};
+}
+
+/** What the AI gets: exam data only, no links (the template adds them), no name or phone. */
+function commentInput(data: ReportData): CommentInput {
+	return {
+		denemeBaslik: data.deneme.baslik,
+		sinavTuru: data.deneme.sinavTuru,
+		dogru: data.dogru,
+		yanlis: data.yanlis,
+		bos: data.bos,
+		net: data.net,
+		soruSayisi: data.soruSayisi,
+		konular: data.konular.map(({ ad, oran, dogru, toplam }) => ({ ad, oran, dogru, toplam })),
+		zayifKonular: data.zayifKonular.map(({ ad, oran }) => ({ ad, oran })),
+		sorular: data.sorular.filter(hasHintContext).map((q) => ({
+			no: q.no,
+			konu: q.konu,
+			durum: q.durum,
+			soru: q.soru.slice(0, 600),
+			ogrenciCevabi: q.ogrenciCevabi
+				? `${q.ogrenciCevabi}) ${q.secenekler.find((o) => o.harf === q.ogrenciCevabi)?.metin ?? ""}`
+				: null,
+			dogruCevap: `${q.dogruCevap}) ${q.secenekler.find((o) => o.harf === q.dogruCevap)?.metin ?? ""}`,
+			cozum: q.cozum.slice(0, 1200),
+		})),
+	};
 }
 
 /** Builds the report data, writes the AI comment and e-mails the teacher. */
@@ -376,78 +459,8 @@ async function prepareReport(talepId: number) {
 		aiLabel = sibling.yapay_zeka ?? null;
 		aiError = yorum ? null : "Aynı sonucun diğer talebinde yorum yok";
 	} else {
-		const konular: TopicStat[] = sonuc.konu_oranlari ?? [];
-		const weak = weakestTopics(konular, WEAK_TOPIC_COUNT);
-		const deneme = sonuc.deneme_document_id
-			? await publishedDeneme({ documentId: sonuc.deneme_document_id })
-			: null;
-		const reviews = reviewQuestions(deneme?.sorular ?? [], sonuc.cevaplar ?? {});
-
-		const topicsNeedingVideos = new Map<string, TopicStat>(weak.map((t) => [t.slug, t]));
-		for (const r of reviews) {
-			if (r.konuSlug !== "diger" && !topicsNeedingVideos.has(r.konuSlug)) {
-				topicsNeedingVideos.set(r.konuSlug, {
-					slug: r.konuSlug,
-					ad: r.konu,
-					toplam: 0,
-					dogru: 0,
-					oran: 0,
-				});
-			}
-		}
-		const videos = await videosForTopics([...topicsNeedingVideos.values()]);
-		const solutions = videoSolutions(deneme?.sorular ?? []);
-
-		data = {
-			deneme: {
-				baslik: sonuc.d_baslik ?? sonuc.deneme_baslik,
-				slug: sonuc.d_slug ?? "",
-				sinavTuru: sonuc.d_sinav_turu ?? "",
-			},
-			dogru: sonuc.dogru,
-			yanlis: sonuc.yanlis,
-			bos: sonuc.bos,
-			net: Number(sonuc.net),
-			soruSayisi: sonuc.dogru + sonuc.yanlis + sonuc.bos,
-			konular,
-			zayifKonular: weak.map((t) => ({
-				ad: t.ad,
-				slug: t.slug,
-				oran: t.oran,
-				videolar: videos.get(t.slug) ?? [],
-			})),
-			sorular: reviews.map((r) => ({
-				...r,
-				video: videos.get(r.konuSlug)?.[0] ?? null,
-				videoCozum: solutions.sorular.find((s) => s.no === r.no)?.url ?? null,
-			})),
-			videoCozum: solutions.deneme,
-			siralama: sonuc.deneme_id ? await rank(sonuc.deneme_id, Number(sonuc.net)) : null,
-		};
-
-		// The AI gets exam data only: no links (the template adds them), no name or phone.
-		const input: CommentInput = {
-			denemeBaslik: data.deneme.baslik,
-			sinavTuru: data.deneme.sinavTuru,
-			dogru: data.dogru,
-			yanlis: data.yanlis,
-			bos: data.bos,
-			net: data.net,
-			soruSayisi: data.soruSayisi,
-			konular: data.konular.map(({ ad, oran, dogru, toplam }) => ({ ad, oran, dogru, toplam })),
-			zayifKonular: data.zayifKonular.map(({ ad, oran }) => ({ ad, oran })),
-			sorular: data.sorular.filter(hasHintContext).map((q) => ({
-				no: q.no,
-				konu: q.konu,
-				durum: q.durum,
-				soru: q.soru.slice(0, 600),
-				ogrenciCevabi: q.ogrenciCevabi
-					? `${q.ogrenciCevabi}) ${q.secenekler.find((o) => o.harf === q.ogrenciCevabi)?.metin ?? ""}`
-					: null,
-				dogruCevap: `${q.dogruCevap}) ${q.secenekler.find((o) => o.harf === q.dogruCevap)?.metin ?? ""}`,
-				cozum: q.cozum.slice(0, 1200),
-			})),
-		};
+		data = await buildReportData(sonuc);
+		const input = commentInput(data);
 		try {
 			const result = await writeComment(input);
 			yorum = result.yorum;

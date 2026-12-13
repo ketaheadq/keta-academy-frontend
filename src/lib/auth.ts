@@ -62,7 +62,8 @@ export function getGoogleAuthUrl(
 	if (mobile) params.set("mobile", "true");
 	if (onay) params.set("onay", onay);
 	const query = params.toString();
-	return `/api/auth/google${query ? `?${query}` : ""}`;
+	const search = query ? `?${query}` : "";
+	return `/api/auth/google${search}`;
 }
 
 // Handle auth result when user is redirected back from your custom implementation

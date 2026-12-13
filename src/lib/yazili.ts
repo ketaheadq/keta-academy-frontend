@@ -60,17 +60,17 @@ function titleCase(slug: string) {
 export function parseYazili(
 	deneme: Pick<DenemeSummary, "baslik" | "slug" | "sinif" | "ders">,
 ): Yazili | null {
-	const term = deneme.baslik.match(TERM_IN_TITLE) ?? deneme.slug.match(TERM_IN_SLUG);
+	const term = TERM_IN_TITLE.exec(deneme.baslik) ?? TERM_IN_SLUG.exec(deneme.slug);
 	if (!term) return null;
 
 	const grade =
-		(deneme.sinif?.title ?? "").match(/\d+/)?.[0] ??
-		deneme.baslik.match(GRADE_IN_TEXT)?.[1] ??
-		deneme.slug.match(GRADE_IN_TEXT)?.[1];
+		/\d+/.exec(deneme.sinif?.title ?? "")?.[0] ??
+		GRADE_IN_TEXT.exec(deneme.baslik)?.[1] ??
+		GRADE_IN_TEXT.exec(deneme.slug)?.[1];
 	const sinif = Number(grade);
 	if (!Number.isInteger(sinif) || sinif < 5 || sinif > 12) return null;
 
-	const slugSubject = deneme.slug.match(SUBJECT_IN_SLUG)?.[1];
+	const slugSubject = SUBJECT_IN_SLUG.exec(deneme.slug)?.[1];
 	const ders = deneme.ders?.title?.trim() || (slugSubject ? titleCase(slugSubject) : "");
 	if (!ders) return null;
 
@@ -86,7 +86,7 @@ export function parseYazili(
 /** "9-sinif" ↔ 9. */
 export const sinifSegment = (sinif: number) => `${sinif}-sinif`;
 export function parseSinifSegment(segment: string): number | null {
-	const match = segment.match(/^(1[0-2]|[5-9])-sinif$/);
+	const match = /^(1[0-2]|[5-9])-sinif$/.exec(segment);
 	return match ? Number(match[1]) : null;
 }
 
@@ -94,7 +94,7 @@ export function parseSinifSegment(segment: string): number | null {
 export const yaziliSegment = (y: Pick<Yazili, "donem" | "yazili">) =>
 	`${y.donem}-donem-${y.yazili}-yazili`;
 export function parseYaziliSegment(segment: string): Pick<Yazili, "donem" | "yazili"> | null {
-	const match = segment.match(/^([12])-donem-([12])-yazili$/);
+	const match = /^([12])-donem-([12])-yazili$/.exec(segment);
 	return match ? { donem: Number(match[1]) as 1 | 2, yazili: Number(match[2]) as 1 | 2 } : null;
 }
 

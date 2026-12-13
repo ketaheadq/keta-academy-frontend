@@ -440,6 +440,10 @@ function PdfDownloadButton({ deneme }: Readonly<{ deneme: DenemeDetail }>) {
 		}
 	};
 
+	let label = jwt ? "PDF olarak indir" : "Giriş yap, PDF indir";
+	if (state === "loading") label = "PDF hazırlanıyor...";
+	else if (state === "error") label = "PDF indirilemedi";
+
 	return (
 		<Button
 			size="lg"
@@ -450,13 +454,7 @@ function PdfDownloadButton({ deneme }: Readonly<{ deneme: DenemeDetail }>) {
 			title="Soruları yazdırmak için PDF olarak indir (cevap anahtarı yok)"
 		>
 			<FileDown className="h-4 w-4" />
-			{state === "loading"
-				? "PDF hazırlanıyor..."
-				: state === "error"
-					? "PDF indirilemedi"
-					: jwt
-						? "PDF olarak indir"
-						: "Giriş yap, PDF indir"}
+			{label}
 		</Button>
 	);
 }

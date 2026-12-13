@@ -17,7 +17,9 @@ export async function PUT(request: Request) {
 		data.sinif = sinif;
 	}
 	if ("hedef" in input) {
-		const hedef = input.hedef === null ? null : String(input.hedef);
+		// Anything but a string becomes "", which is not a valid hedef and is rejected below.
+		const hedefText = typeof input.hedef === "string" ? input.hedef : "";
+		const hedef = input.hedef === null ? null : hedefText;
 		if (hedef !== null && !["okul", "lgs", "yks"].includes(hedef))
 			return error(400, "Hedef okul, lgs ya da yks olmalı");
 		data.hedef = hedef;

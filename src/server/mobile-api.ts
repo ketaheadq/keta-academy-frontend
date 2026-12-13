@@ -85,11 +85,12 @@ const PATTERNS = Object.entries(ROUTES).map(([pattern, handler]) => ({
 
 /** The document(s) at a path; undefined when there is no such path or document. */
 export async function mobileContent(path: string[], query: URLSearchParams): Promise<unknown> {
-	for (const { parts, handler } of PATTERNS) {
-		if (parts.length !== path.length) continue;
-		if (!parts.every((part, i) => part.startsWith(":") || part === path[i])) continue;
-		const params = path.filter((_, i) => parts[i].startsWith(":"));
-		return (await handler(params, query)) ?? undefined;
-	}
-	return undefined;
+	const route = PATTERNS.find(
+		({ parts }) =>
+			parts.length === path.length &&
+			parts.every((part, i) => part.startsWith(":") || part === path[i]),
+	);
+	if (!route) return undefined;
+	const params = path.filter((_, i) => route.parts[i].startsWith(":"));
+	return (await route.handler(params, query)) ?? undefined;
 }

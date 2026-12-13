@@ -42,11 +42,10 @@ export async function storeImage(file: File, alt: string) {
 	});
 	const asJpeg = format === "jpeg";
 	// SVGs usually have a transparent background; flatten them on white so they read on any page.
-	const output = asJpeg
-		? await image.jpeg({ quality: 88 }).toBuffer({ resolveWithObject: true })
-		: await (isSvg ? image.flatten({ background: "#ffffff" }) : image)
-				.png({ compressionLevel: 9 })
-				.toBuffer({ resolveWithObject: true });
+	const png = () =>
+		(isSvg ? image.flatten({ background: "#ffffff" }) : image).png({ compressionLevel: 9 });
+	const encoded = asJpeg ? image.jpeg({ quality: 88 }) : png();
+	const output = await encoded.toBuffer({ resolveWithObject: true });
 	const ext = asJpeg ? "jpg" : "png";
 	const base =
 		file.name

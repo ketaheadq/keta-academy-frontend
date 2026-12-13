@@ -18,7 +18,9 @@ export async function POST(request: Request) {
 	const sinif = input.sinif == null ? null : Number(input.sinif);
 	if (sinif !== null && !(Number.isInteger(sinif) && sinif >= 5 && sinif <= 12))
 		return error(400, "Invalid sinif");
-	const hedef = input.hedef == null ? null : String(input.hedef);
+	// Anything but a string becomes "", which is not a valid hedef and is rejected below.
+	const hedefText = typeof input.hedef === "string" ? input.hedef : "";
+	const hedef = input.hedef == null ? null : hedefText;
 	if (hedef !== null && !["okul", "lgs", "yks"].includes(hedef)) return error(400, "Invalid hedef");
 
 	const sql = db();

@@ -131,13 +131,10 @@ export function EmailSignIn({ redirect }: Readonly<{ redirect: string | null }>)
 				)}
 			</AnimatePresence>
 			{resent === "sent" && (
-				<p
-					role="status"
-					className="bg-secondary flex items-start gap-2 rounded-xl px-4 py-3 text-sm"
-				>
+				<output className="bg-secondary flex items-start gap-2 rounded-xl px-4 py-3 text-sm">
 					<MailCheck className="text-primary mt-0.5 size-4 shrink-0" aria-hidden="true" />
 					Doğrulama bağlantısını {identifier.trim()} adresine yeniden gönderdik.
-				</p>
+				</output>
 			)}
 			<div className="flex flex-col gap-1.5">
 				<label htmlFor="identifier" className="text-sm font-semibold">

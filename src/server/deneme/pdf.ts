@@ -72,25 +72,15 @@ async function loadImages(sorular: QuestionReview[]) {
 	return new Map(entries.filter(([, img]) => img) as [string, Buffer][]);
 }
 
-const rateColor = (oran: number) => (oran >= 75 ? C.green : oran >= 50 ? C.amber : C.red);
+function rateColor(oran: number) {
+	if (oran >= 75) return C.green;
+	return oran >= 50 ? C.amber : C.red;
+}
 
-export async function renderReportPdf(input: PdfInput): Promise<Buffer> {
-	const { data, yorum } = input;
-	const images = await loadImages(data.sorular);
-	const doc = new PDFDocument({
-		size: "A4",
-		margins: { top: MARGIN, bottom: MARGIN + 20, left: MARGIN, right: MARGIN },
-		bufferPages: true,
-		info: { Title: `${data.deneme.baslik} – Deneme Raporu`, Author: "KetaLearn – Çağlar Hoca" },
-	});
-	doc.registerFont("regular", FONT);
-	doc.registerFont("bold", FONT_BOLD);
-	const chunks: Buffer[] = [];
-	doc.on("data", (chunk: Buffer) => chunks.push(chunk));
-	const done = new Promise<Buffer>((resolve) =>
-		doc.on("end", () => resolve(Buffer.concat(chunks))),
-	);
+type Doc = InstanceType<typeof PDFDocument>;
 
+/** The open document and the layout helpers every section of the report draws with. */
+function createSheet(doc: Doc, images: Map<string, Buffer>) {
 	const width = doc.page.width - MARGIN * 2;
 	const left = MARGIN;
 	const ensureSpace = (height: number) => {
@@ -143,11 +133,19 @@ export async function renderReportPdf(input: PdfInput): Promise<Buffer> {
 		});
 		doc.fillColor(C.ink);
 	};
+	return { doc, images, width, left, ensureSpace, heading, paragraph, scaledHeight, image, link };
+}
 
-	// ── Header ────────────────────────────────────────────────────────────────
+type Sheet = ReturnType<typeof createSheet>;
+
+function drawHeader({ doc, left, width, paragraph }: Sheet, input: PdfInput) {
 	doc.rect(0, 0, doc.page.width, 110).fill(C.primary);
 	doc.font("bold").fontSize(11).fillColor("#fbbf24").text("KetaLearn · Deneme Raporu", left, 32);
-	doc.font("bold").fontSize(20).fillColor("#ffffff").text(data.deneme.baslik, left, 50, { width });
+	doc
+		.font("bold")
+		.fontSize(20)
+		.fillColor("#ffffff")
+		.text(input.data.deneme.baslik, left, 50, { width });
 	doc
 		.font("regular")
 		.fontSize(10)
@@ -162,8 +160,9 @@ export async function renderReportPdf(input: PdfInput): Promise<Buffer> {
 			color: C.muted,
 		},
 	);
+}
 
-	// ── Score boxes ───────────────────────────────────────────────────────────
+function drawScoreBoxes({ doc, left, width, paragraph }: Sheet, data: ReportData) {
 	doc.moveDown(1);
 	const boxes: [string, string, boolean][] = [
 		["Net", data.net.toLocaleString("tr-TR"), true],
@@ -194,11 +193,16 @@ export async function renderReportPdf(input: PdfInput): Promise<Buffer> {
 			`Bu denemeyi çözen ${data.siralama.katilimci.toLocaleString("tr-TR")} öğrencinin %${data.siralama.yuzde}'inden daha yüksek net.`,
 		);
 	}
+}
 
-	// ── General assessment + teacher's note ──────────────────────────────────
-	if (yorum?.genelDegerlendirme) {
+/** General assessment and the teacher's note. */
+function drawAssessment(
+	{ doc, left, width, ensureSpace, heading, paragraph }: Sheet,
+	input: PdfInput,
+) {
+	if (input.yorum?.genelDegerlendirme) {
 		heading("Genel değerlendirme");
-		paragraph(yorum.genelDegerlendirme);
+		paragraph(input.yorum.genelDegerlendirme);
 	}
 	if (input.hocaNotu?.trim()) {
 		ensureSpace(70);
@@ -222,8 +226,9 @@ export async function renderReportPdf(input: PdfInput): Promise<Buffer> {
 			.text(input.hocaNotu, left + 12, noteY + 26, { width: width - 24, lineGap: 3 });
 		doc.y = noteY + noteHeight;
 	}
+}
 
-	// ── Topic table ───────────────────────────────────────────────────────────
+function drawTopicTable({ doc, left, width, ensureSpace, heading }: Sheet, data: ReportData) {
 	heading("Konu bazında başarı");
 	for (const konu of [...data.konular].sort((a, b) => a.oran - b.oran)) {
 		ensureSpace(32);
@@ -243,124 +248,154 @@ export async function renderReportPdf(input: PdfInput): Promise<Buffer> {
 			.fill(rateColor(konu.oran));
 		doc.y = barY + 14;
 	}
+}
 
-	// ── Priority topics ───────────────────────────────────────────────────────
-	if (data.zayifKonular.length) {
-		heading("Önce bu konulara çalışalım");
-		for (const konu of data.zayifKonular) {
-			ensureSpace(80);
-			doc
-				.font("bold")
-				.fontSize(11.5)
-				.fillColor(C.ink)
-				.text(`${konu.ad}  `, left, doc.y, { continued: true, width });
-			doc.font("regular").fillColor(rateColor(konu.oran)).text(`%${konu.oran}`);
-			const comment = yorum?.konuYorumlari.find((k) => k.konu === konu.ad)?.yorum;
-			if (comment) {
-				doc.moveDown(0.2);
-				paragraph(comment);
-			}
+function drawPriorityTopics(
+	{ doc, left, width, ensureSpace, heading, paragraph, link }: Sheet,
+	data: ReportData,
+	yorum: ReportComment | null,
+) {
+	if (!data.zayifKonular.length) return;
+	heading("Önce bu konulara çalışalım");
+	for (const konu of data.zayifKonular) {
+		ensureSpace(80);
+		doc
+			.font("bold")
+			.fontSize(11.5)
+			.fillColor(C.ink)
+			.text(`${konu.ad}  `, left, doc.y, { continued: true, width });
+		doc.font("regular").fillColor(rateColor(konu.oran)).text(`%${konu.oran}`);
+		const comment = yorum?.konuYorumlari.find((k) => k.konu === konu.ad)?.yorum;
+		if (comment) {
 			doc.moveDown(0.2);
-			if (konu.videolar.length) {
-				for (const video of konu.videolar)
-					link(`▶ Şu dersi izle: ${video.baslik}`, tracked(video.url));
-			} else {
-				paragraph("Bu konunun ders videoları yakında eklenecek.", { color: C.muted, size: 9.5 });
-			}
-			doc.moveDown(0.8);
+			paragraph(comment);
 		}
+		doc.moveDown(0.2);
+		if (konu.videolar.length) {
+			for (const video of konu.videolar)
+				link(`▶ Şu dersi izle: ${video.baslik}`, tracked(video.url));
+		} else {
+			paragraph("Bu konunun ders videoları yakında eklenecek.", { color: C.muted, size: 9.5 });
+		}
+		doc.moveDown(0.8);
 	}
+}
 
-	// ── Question by question ──────────────────────────────────────────────────
-	if (data.sorular.length) {
-		// Start on a new page only when the first question wouldn't fit.
-		ensureSpace(260);
-		heading("Soru soru analiz");
-		paragraph("Yanlış yaptığın ve boş bıraktığın sorular, doğru cevaplar ve çözümleriyle.", {
-			color: C.muted,
+/** How an option is marked: the correct one, the student's wrong one, or neither. */
+function optionStyle(isCorrect: boolean, isStudent: boolean) {
+	if (isCorrect) return { mark: "✓", color: C.green, note: "  (doğru cevap)" };
+	if (isStudent) return { mark: "✗", color: C.red, note: "  (senin cevabın)" };
+	return { mark: " ", color: C.ink, note: "" };
+}
+
+function drawOption(
+	{ doc, images, left, width, ensureSpace, image }: Sheet,
+	q: QuestionReview,
+	option: QuestionReview["secenekler"][number],
+) {
+	ensureSpace(22);
+	const isCorrect = option.harf === q.dogruCevap;
+	const isStudent = option.harf === q.ogrenciCevabi;
+	const { mark, color, note } = optionStyle(isCorrect, isStudent);
+	doc
+		.font(isCorrect || isStudent ? "bold" : "regular")
+		.fontSize(10.5)
+		.fillColor(color)
+		.text(`${mark}  ${option.harf}) ${option.metin}${note}`, left + 8, doc.y, {
+			width: width - 8,
 		});
-		if (data.videoCozum) {
-			doc.moveDown(0.3);
-			link("▶ Denemenin videolu çözümünü izle", data.videoCozum);
-		}
-		doc.moveDown(0.5);
-		for (const q of data.sorular) {
-			// Keep the question header, text and image on one page.
-			const questionImage = q.gorselUrl ? images.get(q.gorselUrl) : null;
-			const textHeight = doc
-				.font("regular")
-				.fontSize(10.5)
-				.heightOfString(q.soru, { width, lineGap: 3 });
-			ensureSpace(
-				120 + textHeight + (questionImage ? scaledHeight(questionImage, width * 0.7, 200) + 8 : 0),
-			);
-			const top = doc.y;
-			doc
-				.moveTo(left, top)
-				.lineTo(left + width, top)
-				.lineWidth(1)
-				.strokeColor(C.line)
-				.stroke();
-			doc.y = top + 10;
-			doc
-				.font("bold")
-				.fontSize(11.5)
-				.fillColor(C.ink)
-				.text(`Soru ${q.no}`, left, doc.y, { continued: true });
-			doc
-				.font("regular")
-				.fillColor(q.durum === "yanlis" ? C.red : C.muted)
-				.text(`  ·  ${q.konu}  ·  ${q.durum === "yanlis" ? "Yanlış" : "Boş"}`);
-			doc.moveDown(0.4);
-			paragraph(q.soru);
-			if (questionImage) {
-				image(questionImage, left, width * 0.7, 200);
-			} else if (q.gorselUrl) {
-				paragraph("(Sorunun görseli için denemeye bakın.)", { color: C.muted, size: 9 });
-			}
-			doc.moveDown(0.3);
-			for (const option of q.secenekler) {
-				ensureSpace(22);
-				const isCorrect = option.harf === q.dogruCevap;
-				const isStudent = option.harf === q.ogrenciCevabi;
-				const mark = isCorrect ? "✓" : isStudent ? "✗" : " ";
-				const color = isCorrect ? C.green : isStudent ? C.red : C.ink;
-				const note = isCorrect ? "  (doğru cevap)" : isStudent ? "  (senin cevabın)" : "";
-				doc
-					.font(isCorrect || isStudent ? "bold" : "regular")
-					.fontSize(10.5)
-					.fillColor(color)
-					.text(`${mark}  ${option.harf}) ${option.metin}${note}`, left + 8, doc.y, {
-						width: width - 8,
-					});
-				const optionImage = option.gorselUrl ? images.get(option.gorselUrl) : null;
-				if (optionImage) image(optionImage, left + 26, 160, 80);
-			}
-			if (!q.ogrenciCevabi) paragraph("Bu soruyu boş bıraktın.", { color: C.muted, size: 9.5 });
-			if (q.cozum) {
-				doc.moveDown(0.4);
-				doc.font("bold").fontSize(10).fillColor(C.ink).text("Çözüm", left, doc.y);
-				paragraph(q.cozum);
-			}
-			const tip = yorum?.soruIpuclari.find((s) => s.no === q.no)?.ipucu;
-			if (tip) {
-				doc.moveDown(0.4);
-				doc.font("bold").fontSize(10).fillColor(C.ink).text("Hocanın ipucu", left, doc.y);
-				paragraph(tip);
-			}
-			if (q.videoCozum) {
-				doc.moveDown(0.3);
-				link("▶ Bu sorunun video çözümünü izle", q.videoCozum);
-			}
-			if (q.video) {
-				doc.moveDown(0.3);
-				link(`▶ Bu konunun dersi: ${q.video.baslik}`, tracked(q.video.url));
-			}
-			doc.moveDown(1);
-		}
-	}
+	const optionImage = option.gorselUrl ? images.get(option.gorselUrl) : null;
+	if (optionImage) image(optionImage, left + 26, 160, 80);
+}
 
-	// ── Study plan, closing, call to action ──────────────────────────────────
+/** What follows a question's options: the solution, the teacher's hint and the video links. */
+function drawSolution(
+	{ doc, left, paragraph, link }: Sheet,
+	q: QuestionReview,
+	yorum: ReportComment | null,
+) {
+	if (!q.ogrenciCevabi) paragraph("Bu soruyu boş bıraktın.", { color: C.muted, size: 9.5 });
+	if (q.cozum) {
+		doc.moveDown(0.4);
+		doc.font("bold").fontSize(10).fillColor(C.ink).text("Çözüm", left, doc.y);
+		paragraph(q.cozum);
+	}
+	const tip = yorum?.soruIpuclari.find((s) => s.no === q.no)?.ipucu;
+	if (tip) {
+		doc.moveDown(0.4);
+		doc.font("bold").fontSize(10).fillColor(C.ink).text("Hocanın ipucu", left, doc.y);
+		paragraph(tip);
+	}
+	if (q.videoCozum) {
+		doc.moveDown(0.3);
+		link("▶ Bu sorunun video çözümünü izle", q.videoCozum);
+	}
+	if (q.video) {
+		doc.moveDown(0.3);
+		link(`▶ Bu konunun dersi: ${q.video.baslik}`, tracked(q.video.url));
+	}
+}
+
+function drawQuestion(sheet: Sheet, q: QuestionReview, yorum: ReportComment | null) {
+	const { doc, images, left, width, ensureSpace, paragraph, scaledHeight, image } = sheet;
+	// Keep the question header, text and image on one page.
+	const questionImage = q.gorselUrl ? images.get(q.gorselUrl) : null;
+	const textHeight = doc
+		.font("regular")
+		.fontSize(10.5)
+		.heightOfString(q.soru, { width, lineGap: 3 });
+	ensureSpace(
+		120 + textHeight + (questionImage ? scaledHeight(questionImage, width * 0.7, 200) + 8 : 0),
+	);
+	const top = doc.y;
+	doc
+		.moveTo(left, top)
+		.lineTo(left + width, top)
+		.lineWidth(1)
+		.strokeColor(C.line)
+		.stroke();
+	doc.y = top + 10;
+	doc
+		.font("bold")
+		.fontSize(11.5)
+		.fillColor(C.ink)
+		.text(`Soru ${q.no}`, left, doc.y, { continued: true });
+	doc
+		.font("regular")
+		.fillColor(q.durum === "yanlis" ? C.red : C.muted)
+		.text(`  ·  ${q.konu}  ·  ${q.durum === "yanlis" ? "Yanlış" : "Boş"}`);
+	doc.moveDown(0.4);
+	paragraph(q.soru);
+	if (questionImage) {
+		image(questionImage, left, width * 0.7, 200);
+	} else if (q.gorselUrl) {
+		paragraph("(Sorunun görseli için denemeye bakın.)", { color: C.muted, size: 9 });
+	}
+	doc.moveDown(0.3);
+	for (const option of q.secenekler) drawOption(sheet, q, option);
+	drawSolution(sheet, q, yorum);
+	doc.moveDown(1);
+}
+
+function drawQuestions(sheet: Sheet, data: ReportData, yorum: ReportComment | null) {
+	if (!data.sorular.length) return;
+	const { doc, ensureSpace, heading, paragraph, link } = sheet;
+	// Start on a new page only when the first question wouldn't fit.
+	ensureSpace(260);
+	heading("Soru soru analiz");
+	paragraph("Yanlış yaptığın ve boş bıraktığın sorular, doğru cevaplar ve çözümleriyle.", {
+		color: C.muted,
+	});
+	if (data.videoCozum) {
+		doc.moveDown(0.3);
+		link("▶ Denemenin videolu çözümünü izle", data.videoCozum);
+	}
+	doc.moveDown(0.5);
+	for (const q of data.sorular) drawQuestion(sheet, q, yorum);
+}
+
+/** Study plan and closing words. */
+function drawClosing({ doc, ensureSpace, heading, paragraph }: Sheet, yorum: ReportComment | null) {
 	if (yorum?.calismaPlani.length) {
 		heading("Bir haftalık çalışma planı");
 		yorum.calismaPlani.forEach((item, i) => {
@@ -373,7 +408,16 @@ export async function renderReportPdf(input: PdfInput): Promise<Buffer> {
 		doc.moveDown(0.6);
 		paragraph(yorum.kapanis);
 	}
+}
 
+function offerText(input: PdfInput) {
+	if (input.yakinlik === "Ogrenci")
+		return "Velinin numarasını ekle: Çağlar Hoca velini arayıp raporu birlikte 15 dakikada ücretsiz değerlendirsin.";
+	const callNote = input.aramaIzni ? " Sizi bu numaradan arayacağız." : "";
+	return `Çağlar Hoca bu raporu sizinle 15 dakikada ücretsiz değerlendirsin.${callNote}`;
+}
+
+function drawCallToAction({ doc, left, width, ensureSpace }: Sheet, input: PdfInput) {
 	ensureSpace(156);
 	doc.moveDown(1.2);
 	const ctaY = doc.y;
@@ -383,15 +427,11 @@ export async function renderReportPdf(input: PdfInput): Promise<Buffer> {
 		.fontSize(13)
 		.fillColor(C.ink)
 		.text("Bu raporu birlikte değerlendirelim", left + 16, ctaY + 14, { width: width - 32 });
-	const offer =
-		input.yakinlik === "Ogrenci"
-			? "Velinin numarasını ekle: Çağlar Hoca velini arayıp raporu birlikte 15 dakikada ücretsiz değerlendirsin."
-			: `Çağlar Hoca bu raporu sizinle 15 dakikada ücretsiz değerlendirsin.${input.aramaIzni ? " Sizi bu numaradan arayacağız." : ""}`;
 	doc
 		.font("regular")
 		.fontSize(10.5)
 		.fillColor(C.ink)
-		.text(offer, left + 16, ctaY + 36, { width: width - 32, lineGap: 2 });
+		.text(offerText(input), left + 16, ctaY + 36, { width: width - 32, lineGap: 2 });
 	const ctaLinkY = ctaY + 84;
 	if (input.yakinlik === "Ogrenci") {
 		doc
@@ -403,7 +443,7 @@ export async function renderReportPdf(input: PdfInput): Promise<Buffer> {
 			});
 	} else if (whatsappNumber()) {
 		// Same first message as the report screen's "15 dk ücretsiz görüşme" button.
-		const message = raporGorusmeMesaji({ name: "Çağlar Hoca" }, data.deneme.baslik);
+		const message = raporGorusmeMesaji({ name: "Çağlar Hoca" }, input.data.deneme.baslik);
 		doc
 			.font("bold")
 			.fillColor(C.whatsapp)
@@ -421,8 +461,10 @@ export async function renderReportPdf(input: PdfInput): Promise<Buffer> {
 			underline: true,
 		});
 	doc.y = ctaY + 150;
+}
 
-	// ── Footer with page numbers ─────────────────────────────────────────────
+/** Page numbers, written on every page once the whole report is laid out. */
+function drawFooter({ doc, width }: Sheet) {
 	const range = doc.bufferedPageRange();
 	for (let i = 0; i < range.count; i++) {
 		doc.switchToPage(range.start + i);
@@ -444,6 +486,36 @@ export async function renderReportPdf(input: PdfInput): Promise<Buffer> {
 			);
 		doc.page.margins.bottom = bottom;
 	}
+}
+
+export async function renderReportPdf(input: PdfInput): Promise<Buffer> {
+	const { data, yorum } = input;
+	const images = await loadImages(data.sorular);
+	const doc = new PDFDocument({
+		size: "A4",
+		margins: { top: MARGIN, bottom: MARGIN + 20, left: MARGIN, right: MARGIN },
+		bufferPages: true,
+		info: { Title: `${data.deneme.baslik} – Deneme Raporu`, Author: "KetaLearn – Çağlar Hoca" },
+	});
+	doc.registerFont("regular", FONT);
+	doc.registerFont("bold", FONT_BOLD);
+	const chunks: Buffer[] = [];
+	doc.on("data", (chunk: Buffer) => chunks.push(chunk));
+	const done = new Promise<Buffer>((resolve) =>
+		doc.on("end", () => resolve(Buffer.concat(chunks))),
+	);
+
+	// The sections are drawn top to bottom, in this order.
+	const sheet = createSheet(doc, images);
+	drawHeader(sheet, input);
+	drawScoreBoxes(sheet, data);
+	drawAssessment(sheet, input);
+	drawTopicTable(sheet, data);
+	drawPriorityTopics(sheet, data, yorum);
+	drawQuestions(sheet, data, yorum);
+	drawClosing(sheet, yorum);
+	drawCallToAction(sheet, input);
+	drawFooter(sheet);
 
 	doc.end();
 	return done;

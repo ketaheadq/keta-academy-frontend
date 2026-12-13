@@ -49,6 +49,23 @@ interface CoursePageProps {
 	miniDenemeler?: Record<string, { baslik: string; slug: string }>;
 }
 
+type PdfState = "idle" | "loading" | "error";
+
+const QUIZ_PDF_LABEL: Record<PdfState, string> = {
+	idle: "Quiz PDF",
+	loading: "PDF hazırlanıyor...",
+	error: "PDF indirilemedi",
+};
+
+function formatDuration(minutes: number) {
+	const hours = Math.floor(minutes / 60);
+	const mins = minutes % 60;
+	if (hours > 0) {
+		return mins > 0 ? `${hours} sa ${mins} dk` : `${hours} sa`;
+	}
+	return `${mins} dk`;
+}
+
 export default function CoursePage({
 	course,
 	lessons,
@@ -102,15 +119,6 @@ export default function CoursePage({
 		(lesson) => lessonProgress[lesson.documentId],
 	).length;
 	const totalLessons = extendedLessons.length;
-
-	const formatDuration = (minutes: number) => {
-		const hours = Math.floor(minutes / 60);
-		const mins = minutes % 60;
-		if (hours > 0) {
-			return mins > 0 ? `${hours} sa ${mins} dk` : `${hours} sa`;
-		}
-		return `${mins} dk`;
-	};
 
 	const getCurrentLessonUrl = () => {
 		if (globalThis.window !== undefined) {
@@ -180,7 +188,7 @@ export default function CoursePage({
 		};
 	}, [showQuiz]);
 
-	const [pdfState, setPdfState] = useState<"idle" | "loading" | "error">("idle");
+	const [pdfState, setPdfState] = useState<PdfState>("idle");
 	const handleDownloadQuizPdf = async (quiz: StrapiQuiz) => {
 		if (!jwt) {
 			router.push("/giris");
@@ -386,13 +394,7 @@ export default function CoursePage({
 															title="Soruları yazdırmak için PDF olarak indir (cevap anahtarı yok)"
 														>
 															<FileDown className="h-4 w-4" />
-															<span>
-																{pdfState === "loading"
-																	? "PDF hazırlanıyor..."
-																	: pdfState === "error"
-																		? "PDF indirilemedi"
-																		: "Quiz PDF"}
-															</span>
+															<span>{QUIZ_PDF_LABEL[pdfState]}</span>
 														</Button>
 													) : null}
 												</div>

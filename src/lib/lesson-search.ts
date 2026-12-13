@@ -56,6 +56,9 @@ export async function searchLessons(query: string): Promise<LessonHit[]> {
 
 	const slug = toSlug(text);
 	const sql = db();
+	const titlePattern = `%${text}%`;
+	const slugPattern = `%${slug}%`;
+	const slugFilter = slug ? sql`or l.slug ilike ${slugPattern}` : sql``;
 	const rows = await sql`
 		select cl.id, l.title as lesson_title, l.slug as lesson_slug, c.title as course_title, c.slug as course_slug,
 			s.title as subject_title, s.slug as subject_slug,
@@ -65,7 +68,7 @@ export async function searchLessons(query: string): Promise<LessonHit[]> {
 		join lessons l on l.id = cl.lesson_id and l.published_at is not null
 		join courses c on c.id = cl.course_id and c.published_at is not null
 		left join subjects s on s.id = c.subject_id
-		where l.title ilike ${`%${text}%`} ${slug ? sql`or l.slug ilike ${`%${slug}%`}` : sql``}
+		where l.title ilike ${titlePattern} ${slugFilter}
 		limit ${LESSON_HIT_LIMIT}`;
 	const response = {
 		data: rows.map((r) => ({

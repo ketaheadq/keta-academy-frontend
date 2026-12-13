@@ -12,9 +12,9 @@ export async function POST(request: Request) {
 	const file = form.get("file");
 	if (!(file instanceof File))
 		return error(400, "`file` alanında bir görsel gönderin (multipart/form-data)");
-	const alt = String(form.get("alt") ?? "")
-		.trim()
-		.slice(0, 300);
+	const altField = form.get("alt");
+	// A file sent as `alt` is not a description: it counts as missing.
+	const alt = (typeof altField === "string" ? altField : "").trim().slice(0, 300);
 	if (!alt)
 		return error(
 			400,

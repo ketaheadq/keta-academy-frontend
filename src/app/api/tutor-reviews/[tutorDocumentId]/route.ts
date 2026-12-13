@@ -62,7 +62,8 @@ export async function DELETE(request: Request, { params }: Params) {
 	const { member, response } = await requireMember(request);
 	if (!member) return response ?? error(401, "Unauthorized");
 	const sql = db();
-	await sql`delete from tutor_reviews where user_plus_tutor_id = ${`${member.id}_${(await params).tutorDocumentId}`}`;
+	const reviewKey = `${member.id}_${(await params).tutorDocumentId}`;
+	await sql`delete from tutor_reviews where user_plus_tutor_id = ${reviewKey}`;
 	revalidatePath("/ozel-ders", "layout");
 	return json({ data: null });
 }
