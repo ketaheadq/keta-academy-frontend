@@ -60,6 +60,12 @@ export const GROUP_ORDER = [
 	"Diğer",
 ];
 
+/** Position of a type in the menu: the order of LABELS above; unlisted types come last. */
+export function menuOrder(key: string) {
+	const index = Object.keys(LABELS).indexOf(key);
+	return index < 0 ? Number.MAX_SAFE_INTEGER : index;
+}
+
 const TITLE_CANDIDATES = [
 	"title",
 	"baslik",

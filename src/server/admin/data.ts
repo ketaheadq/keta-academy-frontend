@@ -1,4 +1,5 @@
 import "server-only";
+import { cache } from "react";
 import { contentType, type Doc, findOne } from "@/server/content/repo";
 import type { FieldDef } from "@/server/content/types";
 import { db } from "@/server/db";
@@ -7,6 +8,15 @@ import { type AdminType, adminTypeByUid, COMPONENT_DEFS } from "./catalog";
 export type Option = { value: string; label: string };
 
 const PAGE_SIZE = 50;
+
+/** What waits for the teacher: report requests to call and unread contact messages. */
+export const pendingCounts = cache(async () => {
+	const sql = db();
+	const [row] = await sql`select
+		(select count(*)::int from rapor_talepleri where durum = 'Aranacak') as aranacak,
+		(select count(*)::int from iletisim_mesajlari where durum = 'Yeni') as yeni_mesaj`;
+	return { aranacak: row.aranacak as number, yeniMesaj: row.yeni_mesaj as number };
+});
 
 /** A document's display title. */
 export function titleOf(type: AdminType, row: Record<string, unknown>) {
