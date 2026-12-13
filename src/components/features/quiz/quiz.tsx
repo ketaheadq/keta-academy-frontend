@@ -57,6 +57,9 @@ function QuestionImages({
 	);
 }
 
+// The quiz sits over the lesson page: an opaque card that doesn't lift on hover keeps it readable.
+const QUIZ_CARD = "bg-card mx-auto w-full max-w-4xl hover:translate-y-0";
+
 interface QuizProps {
 	quiz: CmsQuiz;
 	onSubmit: (answers: Record<number, number>, submissionId: string) => Promise<QuizResult>;
@@ -134,14 +137,14 @@ export default function Quiz({ quiz, onSubmit, onClose }: Readonly<QuizProps>) {
 
 	if (showResults && quizResult) {
 		return (
-			<Card className="mx-auto w-full max-w-4xl">
+			<Card className={QUIZ_CARD}>
 				<CardHeader className="relative text-center">
 					<Button
 						variant="ghost"
 						size="sm"
 						aria-label="Quizi kapat"
 						onClick={onClose}
-						className="absolute top-0 right-4"
+						className="absolute -top-2 right-3"
 					>
 						<X className="h-4 w-4" />
 					</Button>
@@ -167,7 +170,7 @@ export default function Quiz({ quiz, onSubmit, onClose }: Readonly<QuizProps>) {
 				</CardHeader>
 				<CardContent className="space-y-6">
 					{/* Score Summary */}
-					<div className="grid grid-cols-2 gap-4 md:grid-cols-4">
+					<div className="grid grid-cols-2 gap-3 sm:gap-4 md:grid-cols-4">
 						<div className="bg-primary/10 rounded-lg p-4 text-center">
 							<div className="text-primary text-2xl font-bold">
 								{quizResult.percentage.toFixed(1)}%
@@ -203,19 +206,19 @@ export default function Quiz({ quiz, onSubmit, onClose }: Readonly<QuizProps>) {
 							return (
 								<Card
 									key={question.id}
-									className={`border-l-4 ${attempt?.isCorrect ? "border-l-[#8fbd46]" : "border-l-destructive"}`}
+									className={`border-l-4 py-0 hover:translate-y-0 ${attempt?.isCorrect ? "border-l-[#8fbd46]" : "border-l-destructive"}`}
 								>
 									<CardContent className="p-4">
-										<div className="flex items-start space-x-3">
-											<div className="mt-1 shrink-0">
+										<div className="flex items-start gap-3">
+											<div className="mt-0.5 shrink-0">
 												{attempt?.isCorrect ? (
 													<CheckCircle className="text-primary h-5 w-5" />
 												) : (
 													<XCircle className="text-destructive h-5 w-5" />
 												)}
 											</div>
-											<div className="flex-1">
-												<p className="text-foreground mb-2 font-medium">
+											<div className="min-w-0 flex-1">
+												<p className="text-foreground mb-2 leading-snug font-medium">
 													{index + 1}. {questionText}
 												</p>
 												<QuestionImages blocks={question.text} className="mb-3 max-w-md" />
@@ -255,13 +258,11 @@ export default function Quiz({ quiz, onSubmit, onClose }: Readonly<QuizProps>) {
 					</div>
 
 					{/* Action Buttons */}
-					<div className="flex justify-center space-x-4">
-						{
-							<Button onClick={handleRetakeQuiz} className="flex items-center space-x-2">
-								<RotateCcw className="h-4 w-4" />
-								<span>Tekrar Dene</span>
-							</Button>
-						}
+					<div className="flex flex-col gap-3 sm:flex-row sm:justify-center">
+						<Button onClick={handleRetakeQuiz} className="flex items-center gap-2">
+							<RotateCcw className="h-4 w-4" />
+							<span>Tekrar Dene</span>
+						</Button>
 						<Button variant="outline" onClick={onClose}>
 							Quizi Kapat
 						</Button>
@@ -272,30 +273,40 @@ export default function Quiz({ quiz, onSubmit, onClose }: Readonly<QuizProps>) {
 	}
 
 	return (
-		<Card className="mx-auto w-full max-w-4xl">
-			<CardHeader>
-				<div className="flex items-center justify-between">
-					<div>
-						<CardTitle className="flex items-center space-x-2">
-							<Target className="h-5 w-5" />
+		<Card className={QUIZ_CARD}>
+			<CardHeader className="gap-3">
+				<div className="flex items-start justify-between gap-3">
+					<div className="min-w-0">
+						<CardTitle className="flex items-start gap-2">
+							<Target className="mt-0.5 h-5 w-5 shrink-0" />
 							<span>{quiz.title}</span>
 						</CardTitle>
-						<CardDescription>{quiz.description}</CardDescription>
-					</div>
-					<div className="flex items-center gap-3">
-						{timeRemaining && (
-							<div className="text-muted-foreground flex items-center space-x-2 text-sm">
-								<Clock className="h-4 w-4" />
-								<span>{formatTime(timeRemaining)}</span>
-							</div>
+						{quiz.description && (
+							<CardDescription className="mt-1">{quiz.description}</CardDescription>
 						)}
-						<Badge variant="outline">
-							{currentQuestionIndex + 1} / {totalQuestions}
-						</Badge>
-						<Button variant="ghost" size="sm" aria-label="Quizi kapat" onClick={onClose}>
-							<X className="h-4 w-4" />
-						</Button>
 					</div>
+					<Button
+						variant="ghost"
+						size="sm"
+						aria-label="Quizi kapat"
+						onClick={onClose}
+						className="-mt-1 -mr-2 shrink-0"
+					>
+						<X className="h-4 w-4" />
+					</Button>
+				</div>
+				<div className="flex items-center justify-between gap-3">
+					{timeRemaining ? (
+						<div className="text-muted-foreground flex items-center gap-2 text-sm tabular-nums">
+							<Clock className="h-4 w-4" />
+							<span>{formatTime(timeRemaining)}</span>
+						</div>
+					) : (
+						<span />
+					)}
+					<Badge variant="outline">
+						{currentQuestionIndex + 1} / {totalQuestions}
+					</Badge>
 				</div>
 				<Progress value={progress} className="h-2" />
 			</CardHeader>
@@ -303,72 +314,49 @@ export default function Quiz({ quiz, onSubmit, onClose }: Readonly<QuizProps>) {
 			<CardContent className="space-y-6">
 				{/* Current Question */}
 				<div className="space-y-4">
-					<div className="flex items-start space-x-3">
-						<Badge className="mt-1">{currentQuestionIndex + 1}</Badge>
-						<div className="flex-1">
-							<h3 className="text-foreground mb-4 text-lg font-medium">
-								{extractTextFromBlocks(currentQuestion.text)}
-							</h3>
-							<QuestionImages blocks={currentQuestion.text} className="mb-4 max-w-xl" />
+					<div className="flex items-start gap-3">
+						<Badge className="mt-0.5 shrink-0">{currentQuestionIndex + 1}</Badge>
+						<h3 className="text-foreground min-w-0 flex-1 text-base leading-snug font-medium sm:text-lg">
+							{extractTextFromBlocks(currentQuestion.text)}
+						</h3>
+					</div>
+					<QuestionImages blocks={currentQuestion.text} className="max-w-xl" />
 
-							{/* Multiple Choice */}
-							{currentQuestion.type === "multipleChoice" && currentQuestion.options && (
-								<RadioGroup
-									value={answers[currentQuestion.id]?.toString() || ""}
-									onValueChange={(value) => handleAnswerChange(currentQuestion.id, Number(value))}
-								>
-									<div className="space-y-3">
-										{currentQuestion.options
-											.toSorted((a, b) => (a.order || 0) - (b.order || 0))
-											.map((option) => (
-												<div
-													key={option.id}
-													className="hover:bg-secondary border-border flex items-center gap-3 rounded-xl border p-3 transition-colors"
-												>
-													<RadioGroupItem value={String(option.id)} id={`option-${option.id}`} />
-													<Label htmlFor={`option-${option.id}`} className="flex-1 cursor-pointer">
-														{option.text}
-													</Label>
-												</div>
-											))}
-									</div>
-								</RadioGroup>
-							)}
+					{/* Multiple choice and true/false share one layout; the whole row is the tap target. */}
+					{(currentQuestion.type === "multipleChoice" || currentQuestion.type === "trueFalse") &&
+						currentQuestion.options && (
+							<RadioGroup
+								value={answers[currentQuestion.id]?.toString() || ""}
+								onValueChange={(value) => handleAnswerChange(currentQuestion.id, Number(value))}
+								className="gap-3"
+							>
+								{currentQuestion.options
+									.toSorted((a, b) => (a.order || 0) - (b.order || 0))
+									.map((option) => (
+										<Label
+											key={option.id}
+											htmlFor={`option-${option.id}`}
+											className="hover:bg-secondary border-border has-[[data-state=checked]]:border-primary has-[[data-state=checked]]:bg-primary/10 min-h-12 cursor-pointer gap-3 rounded-xl border p-3.5 leading-snug transition-colors"
+										>
+											<RadioGroupItem
+												value={String(option.id)}
+												id={`option-${option.id}`}
+												className="shrink-0"
+											/>
+											<span className="min-w-0 flex-1">{option.text}</span>
+										</Label>
+									))}
+							</RadioGroup>
+						)}
 
-							{/* True/False */}
-							{currentQuestion.type === "trueFalse" && currentQuestion.options && (
-								<RadioGroup
-									value={answers[currentQuestion.id]?.toString() || ""}
-									onValueChange={(value) => handleAnswerChange(currentQuestion.id, Number(value))}
-								>
-									<div className="space-y-3">
-										{currentQuestion.options
-											.toSorted((a, b) => (a.order || 0) - (b.order || 0))
-											.map((option) => (
-												<div
-													key={option.id}
-													className="hover:bg-secondary border-border flex items-center gap-3 rounded-xl border p-3 transition-colors"
-												>
-													<RadioGroupItem value={String(option.id)} id={`option-${option.id}`} />
-													<Label htmlFor={`option-${option.id}`} className="cursor-pointer">
-														{option.text}
-													</Label>
-												</div>
-											))}
-									</div>
-								</RadioGroup>
-							)}
-
-							<div className="text-muted-foreground mt-4 flex items-center space-x-2 text-sm">
-								<span>Puan: 1</span>
-								{isAnswered(currentQuestion.id) && (
-									<Badge variant="secondary" className="text-xs">
-										<CheckCircle className="mr-1 h-3 w-3" />
-										Cevaplanmış
-									</Badge>
-								)}
-							</div>
-						</div>
+					<div className="text-muted-foreground flex items-center gap-2 text-sm">
+						<span>Puan: 1</span>
+						{isAnswered(currentQuestion.id) && (
+							<Badge variant="secondary" className="text-xs">
+								<CheckCircle className="mr-1 h-3 w-3" />
+								Cevaplanmış
+							</Badge>
+						)}
 					</div>
 				</div>
 
@@ -376,30 +364,29 @@ export default function Quiz({ quiz, onSubmit, onClose }: Readonly<QuizProps>) {
 
 				{submitError && <p role="alert">Quiz kaydedilemedi. Tekrar deneyin.</p>}
 				{/* Navigation */}
-				<div className="flex items-center justify-between">
-					<Button
-						variant="outline"
-						onClick={handlePrevious}
-						disabled={currentQuestionIndex === 0}
-						className="flex items-center space-x-2 bg-transparent"
-					>
-						<ArrowLeft className="h-4 w-4" />
-						<span>Önceki</span>
-					</Button>
-
-					<div className="flex items-center space-x-4">
-						{!allQuestionsAnswered && (
-							<div className="text-electric flex items-center space-x-2 text-sm">
-								<AlertCircle className="h-4 w-4" />
-								<span>Göndermek için tüm soruları cevaplayın</span>
-							</div>
-						)}
+				<div className="space-y-3">
+					{!allQuestionsAnswered && (
+						<div className="text-electric flex items-center justify-center gap-2 text-sm sm:justify-end">
+							<AlertCircle className="h-4 w-4 shrink-0" />
+							<span>Göndermek için tüm soruları cevaplayın</span>
+						</div>
+					)}
+					<div className="flex items-center justify-between gap-3">
+						<Button
+							variant="outline"
+							onClick={handlePrevious}
+							disabled={currentQuestionIndex === 0}
+							className="flex items-center gap-2 bg-transparent"
+						>
+							<ArrowLeft className="h-4 w-4" />
+							<span>Önceki</span>
+						</Button>
 
 						{currentQuestionIndex === totalQuestions - 1 ? (
 							<Button
 								onClick={handleSubmitQuiz}
 								disabled={!allQuestionsAnswered || isSubmitting}
-								className="flex items-center space-x-2"
+								className="flex items-center gap-2"
 							>
 								{isSubmitting ? (
 									<>
@@ -414,11 +401,7 @@ export default function Quiz({ quiz, onSubmit, onClose }: Readonly<QuizProps>) {
 								)}
 							</Button>
 						) : (
-							<Button
-								onClick={handleNext}
-								disabled={currentQuestionIndex === totalQuestions - 1}
-								className="flex items-center space-x-2"
-							>
+							<Button onClick={handleNext} className="flex items-center gap-2">
 								<span>Sonraki</span>
 								<ArrowRight className="h-4 w-4" />
 							</Button>

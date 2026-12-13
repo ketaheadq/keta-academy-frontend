@@ -537,7 +537,7 @@ export default function CoursePage({
 						<AnimatePresence>
 							{showQuiz && currentQuiz && jwt && (
 								<m.div
-									className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4 backdrop-blur-sm"
+									className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-3 backdrop-blur-sm sm:p-4"
 									initial={{ opacity: 0 }}
 									animate={{ opacity: 1 }}
 									exit={{ opacity: 0 }}
@@ -547,7 +547,7 @@ export default function CoursePage({
 										role="dialog"
 										aria-modal="true"
 										aria-label={currentQuiz.title}
-										className="max-h-[90vh] w-full max-w-4xl overflow-y-auto"
+										className="max-h-[calc(100dvh-1.5rem)] w-full max-w-4xl overflow-y-auto overscroll-contain rounded-3xl sm:max-h-[90vh]"
 										initial={{ opacity: 0, scale: 0.97, y: 12 }}
 										animate={{ opacity: 1, scale: 1, y: 0 }}
 										transition={{ duration: DURATION.base, ease: EASE_OUT }}
