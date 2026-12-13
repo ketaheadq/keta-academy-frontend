@@ -58,16 +58,18 @@ def load_env():
                     os.environ.setdefault(k.strip(), v.strip().strip("\"'"))
 
 
-def main():
-    load_env()
+def parse_args():
     parser = argparse.ArgumentParser(description="Ders listelerini (CSV) canlı siteye aktarır.")
     parser.add_argument("kurslar", nargs="*", help="Yalnızca bu kursların slug'ları (verilmezse hepsi)")
     parser.add_argument("--klasor", default=str(DEFAULT_FOLDER), help=f"CSV klasörü (varsayılan: {DEFAULT_FOLDER})")
     parser.add_argument("--sadece-kontrol", action="store_true", help="Hiçbir şey yazmadan durum raporu")
     parser.add_argument("--eskilerle-birlikte", action="store_true",
                         help="Kursta listede olmayan dersler olsa da aktar")
-    args = parser.parse_args()
+    return parser.parse_args()
 
+
+def select_files(args):
+    """Klasördeki CSV'ler; kurs slug'ları verildiyse yalnızca onlarınki."""
     files = sorted(Path(args.klasor).glob("*.csv"))
     if not files:
         sys.exit(f"HATA: {args.klasor} klasöründe CSV yok. Başka bir klasör için --klasor verin.")
@@ -76,6 +78,63 @@ def main():
         if unknown:
             sys.exit(f"HATA: {args.klasor} klasöründe listesi olmayan kurs: {', '.join(unknown)}")
         files = [f for f in files if f.stem in args.kurslar]
+    return files
+
+
+def api_get(url, token, path):
+    r = urllib.request.Request(f"{url}/api/icerik/{path}", headers={"Authorization": f"Bearer {token}"})
+    try:
+        return json.load(urllib.request.urlopen(r, timeout=60))
+    except urllib.error.HTTPError as err:
+        sys.exit(f"HATA: GET /api/icerik/{path.split('?')[0]} → {err.code}: {err.read().decode('utf-8', 'replace')[:300]}")
+    except urllib.error.URLError as err:
+        sys.exit(f"HATA: {url} adresine ulaşılamadı: {err.reason}")
+
+
+def last_done_line(output, default):
+    """Aktarıcının çıktısındaki son "Bitti" satırı."""
+    return next((l for l in reversed(output.splitlines()) if "Bitti" in l), default)
+
+
+def run_importer(slug, f, env):
+    """Önce kuru çalıştırma, 0 hata görülürse gerçek aktarım; özet için (durum, not) döndürür."""
+    base = [sys.executable, str(IMPORTER), "--course", slug, "--csv", str(f), "--yes"]
+    dry = subprocess.run(base + ["--dry-run"], capture_output=True, text=True, encoding="utf-8", env=env)
+    dry_last = last_done_line(dry.stdout, "")
+    if dry.returncode != 0 or " 0 hata" not in dry_last:
+        return "KURU ÇALIŞTIRMA HATALI", (dry_last or dry.stderr.strip().splitlines()[-1:] or [""])[0]
+    real = subprocess.run(base, capture_output=True, text=True, encoding="utf-8", env=env)
+    last = last_done_line(real.stdout, real.stderr.strip()[-200:])
+    print(f"{slug}: {last}", flush=True)
+    return "AKTARILDI" if real.returncode == 0 else "HATA", last
+
+
+def transfer_course(f, args, url, token, env):
+    """Bir kursun listesini denetler ve aktarır; özet için (durum, not) döndürür."""
+    slug = f.stem
+    with open(f, encoding="utf-8-sig", newline="") as handle:
+        rows = list(csv.DictReader(handle))
+    q = urllib.parse.quote(slug)
+    course = (api_get(url, token, f"courses?filters[slug][$eq]={q}&status=draft").get("data") or [None])[0]
+    if not course:
+        return "KURS YOK", f"canlıda '{slug}' slug'lı kurs yok; admin panelinde oluşturun"
+    links = api_get(url, token, f"course-lessons?filters[course][documentId][$eq]={course['documentId']}"
+                                f"&populate[lesson][fields][0]=slug&pagination[pageSize]=500").get("data", [])
+    existing = {(l.get("lesson") or {}).get("slug") for l in links} - {None}
+    # Bu listenin oluşturacağı slug'lar, aktarıcıyla aynı kurala göre
+    ours = {ip.slugify(r.get("slug") or "") or f"{ip.slugify(slug)}-{ip.slugify(r['title'])}" for r in rows}
+    foreign = sorted(existing - ours)
+    if foreign and not args.eskilerle_birlikte:
+        return "ESKİ DERSLER VAR", f"kursta bu listeden olmayan {len(foreign)} ders var; önce silin"
+    if args.sadece_kontrol:
+        return "HAZIR", f"{len(rows)} ders aktarılacak, kursta şu an {len(existing)} ders var"
+    return run_importer(slug, f, env)
+
+
+def main():
+    load_env()
+    args = parse_args()
+    files = select_files(args)
 
     url = (os.environ.get("KETA_API_URL_PROD") or DEFAULT_URL).rstrip("/")
     token = os.environ.get("ICERIK_API_TOKEN_PROD")
@@ -84,48 +143,11 @@ def main():
                  "dosyasına ICERIK_API_TOKEN_PROD=... olarak yazın.")
     print(f"Canlı sunucu: {url}\n")
 
-    def get(path):
-        r = urllib.request.Request(f"{url}/api/icerik/{path}", headers={"Authorization": f"Bearer {token}"})
-        try:
-            return json.load(urllib.request.urlopen(r, timeout=60))
-        except urllib.error.HTTPError as err:
-            sys.exit(f"HATA: GET /api/icerik/{path.split('?')[0]} → {err.code}: {err.read().decode('utf-8', 'replace')[:300]}")
-        except urllib.error.URLError as err:
-            sys.exit(f"HATA: {url} adresine ulaşılamadı: {err.reason}")
-
     env = dict(os.environ, PYTHONIOENCODING="utf-8", KETA_API_URL=url, ICERIK_API_TOKEN=token)
     summary = []
     for f in files:
-        slug = f.stem
-        with open(f, encoding="utf-8-sig", newline="") as handle:
-            rows = list(csv.DictReader(handle))
-        q = urllib.parse.quote(slug)
-        course = (get(f"courses?filters[slug][$eq]={q}&status=draft").get("data") or [None])[0]
-        if not course:
-            summary.append((slug, "KURS YOK", f"canlıda '{slug}' slug'lı kurs yok; admin panelinde oluşturun"))
-            continue
-        links = get(f"course-lessons?filters[course][documentId][$eq]={course['documentId']}"
-                    f"&populate[lesson][fields][0]=slug&pagination[pageSize]=500").get("data", [])
-        existing = {(l.get("lesson") or {}).get("slug") for l in links} - {None}
-        # Bu listenin oluşturacağı slug'lar, aktarıcıyla aynı kurala göre
-        ours = {ip.slugify(r.get("slug") or "") or f"{ip.slugify(slug)}-{ip.slugify(r['title'])}" for r in rows}
-        foreign = sorted(existing - ours)
-        if foreign and not args.eskilerle_birlikte:
-            summary.append((slug, "ESKİ DERSLER VAR", f"kursta bu listeden olmayan {len(foreign)} ders var; önce silin"))
-            continue
-        if args.sadece_kontrol:
-            summary.append((slug, "HAZIR", f"{len(rows)} ders aktarılacak, kursta şu an {len(existing)} ders var"))
-            continue
-        base = [sys.executable, str(IMPORTER), "--course", slug, "--csv", str(f), "--yes"]
-        dry = subprocess.run(base + ["--dry-run"], capture_output=True, text=True, encoding="utf-8", env=env)
-        dry_last = next((l for l in reversed(dry.stdout.splitlines()) if "Bitti" in l), "")
-        if dry.returncode != 0 or " 0 hata" not in dry_last:
-            summary.append((slug, "KURU ÇALIŞTIRMA HATALI", (dry_last or dry.stderr.strip().splitlines()[-1:] or [""])[0]))
-            continue
-        real = subprocess.run(base, capture_output=True, text=True, encoding="utf-8", env=env)
-        last = next((l for l in reversed(real.stdout.splitlines()) if "Bitti" in l), real.stderr.strip()[-200:])
-        summary.append((slug, "AKTARILDI" if real.returncode == 0 else "HATA", last))
-        print(f"{slug}: {last}", flush=True)
+        status, note = transfer_course(f, args, url, token, env)
+        summary.append((f.stem, status, note))
 
     print("\nÖzet:")
     for slug, status, note in summary:

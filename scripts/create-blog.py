@@ -116,6 +116,8 @@ CONTENT_ROOT = Path(__file__).resolve().parent.parent.parent
 DEFAULT_IMAGE_DIR = CONTENT_ROOT / "content" / "images"
 IMAGE_EXTENSIONS = (".jpg", ".jpeg", ".png", ".webp", ".gif", ".avif")
 OPENAI_IMAGES_URL = "https://api.openai.com/v1/images/generations"
+JSON_MIME = "application/json"
+HTTP_PREFIXES = ("http://", "https://")
 
 for stream in (sys.stdout, sys.stderr):
     try:
@@ -125,6 +127,22 @@ for stream in (sys.stdout, sys.stderr):
 
 
 # ─── .env ve Ortam Değişkenleri ──────────────────────────────────────────────
+
+def load_env_file(env_file: Path) -> None:
+    """Dosyadaki ANAHTAR=değer satırlarını, ortamda tanımlı değillerse ortama ekler."""
+    try:
+        with open(env_file, "r", encoding="utf-8") as f:
+            for line in f:
+                line = line.strip()
+                if not line or line.startswith("#") or "=" not in line:
+                    continue
+                k, v = line.split("=", 1)
+                k, v = k.strip(), v.strip().strip("\"'")
+                if k not in os.environ:
+                    os.environ[k] = v
+    except Exception:
+        pass
+
 
 def load_dotenv() -> None:
     """Çalışma dizini veya üst dizinlerdeki .env.local / .env dosyalarını ortama ekler."""
@@ -136,18 +154,7 @@ def load_dotenv() -> None:
     ]
     for env_file in (d / name for d in search_dirs for name in (".env.local", ".env")):
         if env_file.is_file():
-            try:
-                with open(env_file, "r", encoding="utf-8") as f:
-                    for line in f:
-                        line = line.strip()
-                        if not line or line.startswith("#") or "=" not in line:
-                            continue
-                        k, v = line.split("=", 1)
-                        k, v = k.strip(), v.strip().strip("\"'")
-                        if k not in os.environ:
-                            os.environ[k] = v
-            except Exception:
-                pass
+            load_env_file(env_file)
 
 
 # ─── Metin Yardımcıları ──────────────────────────────────────────────────────
@@ -235,6 +242,27 @@ def text_node(text: str, **modifiers: bool) -> Dict[str, Any]:
     return node
 
 
+def normalize_link_url(url: str) -> str:
+    """Site içi yollar (/...) aynen kalır; şeması olmayan adreslerin başına https:// eklenir."""
+    if not url.startswith("/"):
+        try:
+            urllib.parse.urlparse(url)
+            if "://" not in url:
+                url = f"https://{url}"
+        except ValueError:
+            url = "/"
+    return url
+
+
+def append_modifier_node(nodes: List[Dict[str, Any]], match: "re.Match[str]") -> None:
+    """Eşleşen biçim grubunun (kalın, italik, üstü çizili…) "text" düğümünü ekler."""
+    for group, modifiers in MODIFIER_GROUPS.items():
+        value = match.group(group)
+        if value is not None:
+            nodes.append(text_node(value, **modifiers))
+            break
+
+
 def parse_inline(text: str) -> List[Dict[str, Any]]:
     """Satır içi markdown biçimlendirmesini blocks "text"/"link" düğümlerine çevirir."""
     nodes: List[Dict[str, Any]] = []
@@ -244,25 +272,13 @@ def parse_inline(text: str) -> List[Dict[str, Any]]:
             nodes.append(text_node(text[pos: match.start()]))
 
         if match.group("link_text") is not None:
-            url = match.group("link_url")
-            if not url.startswith("/"):
-                try:
-                    urllib.parse.urlparse(url)
-                    if "://" not in url:
-                        url = f"https://{url}"
-                except ValueError:
-                    url = "/"
             nodes.append({
                 "type": "link",
-                "url": url,
+                "url": normalize_link_url(match.group("link_url")),
                 "children": parse_inline_plain(match.group("link_text")),
             })
         else:
-            for group, modifiers in MODIFIER_GROUPS.items():
-                value = match.group(group)
-                if value is not None:
-                    nodes.append(text_node(value, **modifiers))
-                    break
+            append_modifier_node(nodes, match)
         pos = match.end()
 
     if pos < len(text):
@@ -282,11 +298,7 @@ def parse_inline_plain(text: str) -> List[Dict[str, Any]]:
         if match.group("link_text") is not None:
             nodes.append(text_node(match.group("link_text")))
         else:
-            for group, modifiers in MODIFIER_GROUPS.items():
-                value = match.group(group)
-                if value is not None:
-                    nodes.append(text_node(value, **modifiers))
-                    break
+            append_modifier_node(nodes, match)
         pos = match.end()
     if pos < len(text):
         nodes.append(text_node(text[pos:]))
@@ -306,7 +318,7 @@ def build_list(items: List[Tuple[int, bool, str]], index: int, indent: int) -> T
         "children": [],
     }
     while index < len(items):
-        item_indent, ordered, text = items[index]
+        item_indent, _, text = items[index]
         if item_indent < indent:
             break
         if item_indent > indent:
@@ -350,143 +362,190 @@ def parse_frontmatter(raw: str) -> Tuple[Dict[str, Any], str]:
     return {}, raw
 
 
-def markdown_to_blocks(
-    markdown: str,
-    resolve_image: Optional[Callable[[str, str], Optional[Dict[str, Any]]]] = None,
-) -> Tuple[List[Dict[str, Any]], List[str]]:
-    """Markdown gövdesini blocks dizisine çevirir; (blocks, uyarılar) döner."""
-    blocks: List[Dict[str, Any]] = []
-    warnings: List[str] = []
-    lines = markdown.splitlines()
-    i = 0
+class BlockParser:
+    """markdown_to_blocks'un durumu: satırlar, üretilen bloklar, uyarılar ve açık paragraf."""
 
-    def flush_paragraph(buffer: List[str]) -> None:
-        text = " ".join(part.strip() for part in buffer).strip()
+    def __init__(
+        self,
+        markdown: str,
+        resolve_image: Optional[Callable[[str, str], Optional[Dict[str, Any]]]] = None,
+    ):
+        self.lines = markdown.splitlines()
+        self.resolve_image = resolve_image
+        self.blocks: List[Dict[str, Any]] = []
+        self.warnings: List[str] = []
+        self.paragraph: List[str] = []
+
+    def flush_paragraph(self) -> None:
+        text = " ".join(part.strip() for part in self.paragraph).strip()
         if text:
-            blocks.append({"type": "paragraph", "children": parse_inline(text)})
-        buffer.clear()
+            self.blocks.append({"type": "paragraph", "children": parse_inline(text)})
+        self.paragraph.clear()
 
-    paragraph: List[str] = []
+    def code_block(self, i: int, fence: "re.Match[str]") -> int:
+        lines = self.lines
+        closing = fence.group("fence")[0] * len(fence.group("fence"))
+        code_lines: List[str] = []
+        i += 1
+        while i < len(lines):
+            candidate = lines[i].strip()
+            if candidate.startswith(closing) and FENCE_RE.match(candidate):
+                i += 1
+                break
+            code_lines.append(lines[i])
+            i += 1
+        else:
+            self.warnings.append("Kapanmayan kod bloğu: dosya sonuna kadar okundu.")
+        self.blocks.append({
+            "type": "code",
+            "syntax": fence.group("syntax") or None,
+            "children": [text_node("\n".join(code_lines))],
+        })
+        return i
 
-    while i < len(lines):
-        line = lines[i]
+    def heading(self, heading: "re.Match[str]") -> None:
+        # "## Başlık ##" biçimindeki kapanış işaretleri metne girmez
+        text = heading.group("text").strip().rstrip("#").strip()
+        if text:
+            self.blocks.append({
+                "type": "heading",
+                "level": len(heading.group("hashes")),
+                "children": parse_inline(text),
+            })
+
+    def quote(self, i: int) -> int:
+        lines = self.lines
+        quote_lines: List[str] = []
+        while i < len(lines) and lines[i].strip().startswith(">"):
+            quote_lines.append(re.sub(r"^[ \t]*>[ \t]?", "", lines[i]))
+            i += 1
+        text = " ".join(q.strip() for q in quote_lines).strip()
+        if text:
+            self.blocks.append({"type": "quote", "children": parse_inline(text)})
+        return i
+
+    def image(self, i: int, image: "re.Match[str]") -> None:
+        src = image.group("src")
+        alt = image.group("alt") or image.group("title") or ""
+        file_object = self.resolve_image(src, alt) if self.resolve_image else None
+        if file_object:
+            self.blocks.append({
+                "type": "image",
+                "image": file_object,
+                "children": [text_node("")],
+            })
+        else:
+            self.warnings.append(f"Satır {i + 1}: görsel yüklenemedi, blok atlandı → {src}")
+
+    def list_block(self, i: int) -> int:
+        lines = self.lines
+        items: List[Tuple[int, bool, str]] = []
+        while i < len(lines):
+            item = LIST_ITEM_RE.match(lines[i])
+            if not item:
+                # Liste maddesinin devam satırı (girintili metin)
+                if lines[i].strip() and (items and expand_indent(lines[i][: len(lines[i]) - len(lines[i].lstrip())]) > items[-1][0]):
+                    items[-1] = (items[-1][0], items[-1][1], f"{items[-1][2]} {lines[i].strip()}")
+                    i += 1
+                    continue
+                break
+            marker = item.group("marker")
+            items.append((
+                expand_indent(item.group("indent")),
+                marker[0].isdigit(),
+                item.group("text").strip(),
+            ))
+            i += 1
+        if items:
+            base_indent = items[0][0]
+            node, _ = build_list(items, 0, base_indent)
+            self.blocks.append(node)
+        return i
+
+    def parse_line(self, i: int) -> int:
+        """i. satırda başlayan bloğu işler; sıradaki işlenecek satırın numarasını döner."""
+        line = self.lines[i]
         stripped = line.strip()
 
         # Kod bloğu
         fence = FENCE_RE.match(stripped)
         if fence:
-            flush_paragraph(paragraph)
-            closing = fence.group("fence")[0] * len(fence.group("fence"))
-            code_lines: List[str] = []
-            i += 1
-            while i < len(lines):
-                candidate = lines[i].strip()
-                if candidate.startswith(closing) and FENCE_RE.match(candidate):
-                    i += 1
-                    break
-                code_lines.append(lines[i])
-                i += 1
-            else:
-                warnings.append("Kapanmayan kod bloğu: dosya sonuna kadar okundu.")
-            blocks.append({
-                "type": "code",
-                "syntax": fence.group("syntax") or None,
-                "children": [text_node("\n".join(code_lines))],
-            })
-            continue
+            self.flush_paragraph()
+            return self.code_block(i, fence)
 
         # Boş satır
         if not stripped:
-            flush_paragraph(paragraph)
-            i += 1
-            continue
+            self.flush_paragraph()
+            return i + 1
 
         # Yatay çizgi (blocks'ta karşılığı yok)
         if HR_RE.match(stripped) and not LIST_ITEM_RE.match(stripped):
-            flush_paragraph(paragraph)
-            warnings.append(f"Satır {i + 1}: yatay çizgi atlandı (blocks'ta 'hr' tipi yok).")
-            i += 1
-            continue
+            self.flush_paragraph()
+            self.warnings.append(f"Satır {i + 1}: yatay çizgi atlandı (blocks'ta 'hr' tipi yok).")
+            return i + 1
 
         # Başlık
         heading = HEADING_RE.match(stripped)
         if heading:
-            flush_paragraph(paragraph)
-            # "## Başlık ##" biçimindeki kapanış işaretleri metne girmez
-            text = heading.group("text").strip().rstrip("#").strip()
-            if text:
-                blocks.append({
-                    "type": "heading",
-                    "level": len(heading.group("hashes")),
-                    "children": parse_inline(text),
-                })
-            i += 1
-            continue
+            self.flush_paragraph()
+            self.heading(heading)
+            return i + 1
 
         # Alıntı
         if stripped.startswith(">"):
-            flush_paragraph(paragraph)
-            quote_lines: List[str] = []
-            while i < len(lines) and lines[i].strip().startswith(">"):
-                quote_lines.append(re.sub(r"^[ \t]*>[ \t]?", "", lines[i]))
-                i += 1
-            text = " ".join(q.strip() for q in quote_lines).strip()
-            if text:
-                blocks.append({"type": "quote", "children": parse_inline(text)})
-            continue
+            self.flush_paragraph()
+            return self.quote(i)
 
         # Görsel (tek başına satır)
         image = IMAGE_RE.match(stripped)
         if image:
-            flush_paragraph(paragraph)
-            src = image.group("src")
-            alt = image.group("alt") or image.group("title") or ""
-            file_object = resolve_image(src, alt) if resolve_image else None
-            if file_object:
-                blocks.append({
-                    "type": "image",
-                    "image": file_object,
-                    "children": [text_node("")],
-                })
-            else:
-                warnings.append(f"Satır {i + 1}: görsel yüklenemedi, blok atlandı → {src}")
-            i += 1
-            continue
+            self.flush_paragraph()
+            self.image(i, image)
+            return i + 1
 
         # Liste
         if LIST_ITEM_RE.match(line) and not IMAGE_RE.match(stripped):
-            flush_paragraph(paragraph)
-            items: List[Tuple[int, bool, str]] = []
-            while i < len(lines):
-                item = LIST_ITEM_RE.match(lines[i])
-                if not item:
-                    # Liste maddesinin devam satırı (girintili metin)
-                    if lines[i].strip() and (items and expand_indent(lines[i][: len(lines[i]) - len(lines[i].lstrip())]) > items[-1][0]):
-                        items[-1] = (items[-1][0], items[-1][1], f"{items[-1][2]} {lines[i].strip()}")
-                        i += 1
-                        continue
-                    break
-                marker = item.group("marker")
-                items.append((
-                    expand_indent(item.group("indent")),
-                    marker[0].isdigit(),
-                    item.group("text").strip(),
-                ))
-                i += 1
-            if items:
-                base_indent = items[0][0]
-                node, _ = build_list(items, 0, base_indent)
-                blocks.append(node)
-            continue
+            self.flush_paragraph()
+            return self.list_block(i)
 
-        paragraph.append(stripped)
-        i += 1
+        self.paragraph.append(stripped)
+        return i + 1
 
-    flush_paragraph(paragraph)
 
+def markdown_to_blocks(
+    markdown: str,
+    resolve_image: Optional[Callable[[str, str], Optional[Dict[str, Any]]]] = None,
+) -> Tuple[List[Dict[str, Any]], List[str]]:
+    """Markdown gövdesini blocks dizisine çevirir; (blocks, uyarılar) döner."""
+    parser = BlockParser(markdown, resolve_image)
+    i = 0
+    while i < len(parser.lines):
+        i = parser.parse_line(i)
+    parser.flush_paragraph()
+
+    blocks = parser.blocks
     if not blocks:
         blocks.append({"type": "paragraph", "children": [text_node(markdown.strip())]})
-    return blocks, warnings
+    return blocks, parser.warnings
+
+
+def collect_text(nodes: Any, parts: List[str]) -> None:
+    """Blok ağacındaki metinleri sırayla parts'a ekler; liste maddelerinin sonuna boşluk koyar."""
+    if isinstance(nodes, list):
+        for item in nodes:
+            collect_text(item, parts)
+        return
+    if not isinstance(nodes, dict):
+        return
+    if nodes.get("type") == "list-item":
+        collect_text(nodes.get("children"), parts)
+        parts.append(" ")
+        return
+    if nodes.get("type") == "text" and isinstance(nodes.get("text"), str):
+        parts.append(nodes["text"])
+    for key in ("children", "image"):
+        if key in nodes:
+            collect_text(nodes[key], parts)
 
 
 def blocks_plain_text(blocks: List[Dict[str, Any]]) -> str:
@@ -495,25 +554,10 @@ def blocks_plain_text(blocks: List[Dict[str, Any]]) -> str:
     Satır içi düğümler boşluksuz birleştirilir: boşluklar zaten text düğümlerinin
     içinde taşınır, aksi halde "tanırsın ." gibi bozuk metinler oluşur.
     """
-    def collect(nodes: Any, parts: List[str]) -> None:
-        if isinstance(nodes, dict):
-            if nodes.get("type") == "list-item":
-                collect(nodes.get("children"), parts)
-                parts.append(" ")
-                return
-            if nodes.get("type") == "text" and isinstance(nodes.get("text"), str):
-                parts.append(nodes["text"])
-            for key in ("children", "image"):
-                if key in nodes:
-                    collect(nodes[key], parts)
-        elif isinstance(nodes, list):
-            for item in nodes:
-                collect(item, parts)
-
     sentences: List[str] = []
     for block in blocks:
         parts: List[str] = []
-        collect(block, parts)
+        collect_text(block, parts)
         text = re.sub(r"\s+", " ", "".join(parts)).strip()
         if text:
             sentences.append(text)
@@ -529,7 +573,7 @@ class SiteClient:
 
     def request(self, path: str, method: str = "GET", data: Optional[Dict[str, Any]] = None) -> Any:
         url = f"{self.base_url}/api/icerik/{path.lstrip('/')}"
-        headers = {"Authorization": f"Bearer {self.token}", "Content-Type": "application/json"}
+        headers = {"Authorization": f"Bearer {self.token}", "Content-Type": JSON_MIME}
         body = json.dumps(data).encode("utf-8") if data is not None else None
         req = urllib.request.Request(url, data=body, headers=headers, method=method)
         try:
@@ -665,7 +709,7 @@ def generate_ai_image(prompt: str, size: str = "1536x1024") -> Tuple[bytes, str]
     req = urllib.request.Request(
         OPENAI_IMAGES_URL,
         data=json.dumps(payload).encode("utf-8"),
-        headers={"Authorization": f"Bearer {api_key}", "Content-Type": "application/json"},
+        headers={"Authorization": f"Bearer {api_key}", "Content-Type": JSON_MIME},
         method="POST",
     )
     try:
@@ -736,7 +780,7 @@ def normalize_media(file_object: Dict[str, Any]) -> Dict[str, Any]:
 
 def load_image_source(source: str, base_dir: Path) -> Tuple[bytes, str, str]:
     """Yerel dosya veya http(s) URL'sinden (bytes, mime, isim) üçlüsü üretir."""
-    if source.startswith(("http://", "https://")):
+    if source.startswith(HTTP_PREFIXES):
         raw = download_bytes(source)
         name = Path(urllib.parse.urlparse(source).path).name or "gorsel"
         return raw, guess_mime(source, raw), name
@@ -807,6 +851,41 @@ def stock_attribution(item: Dict[str, Any]) -> str:
     return attribution
 
 
+def fetch_openverse(url: str) -> Tuple[Optional[Dict[str, Any]], Optional[str]]:
+    """Arama adresini en çok üç kez dener; (yanıt, son hata) döner. Yanıt alınamadıysa ilki None'dır."""
+    payload: Optional[Dict[str, Any]] = None
+    last_error: Optional[str] = None
+    for attempt in range(3):
+        req = urllib.request.Request(url, headers={"User-Agent": USER_AGENT, "Accept": JSON_MIME})
+        try:
+            with urllib.request.urlopen(req, timeout=90) as resp:
+                payload = json.loads(resp.read().decode("utf-8"))
+            break
+        except urllib.error.HTTPError as err:
+            detail = err.read().decode("utf-8", "replace")[:160]
+            last_error = f"Openverse araması başarısız → {err.code}: {detail}"
+            if err.code not in (429, 500, 502, 503, 504) or attempt == 2:
+                break
+        except urllib.error.URLError as err:
+            last_error = f"Openverse aramasına ulaşılamadı: {err.reason}"
+            if attempt == 2:
+                break
+        time.sleep(2 * (attempt + 1))
+    return payload, last_error
+
+
+def add_new_results(payload: Dict[str, Any], seen: set, collected: List[Dict[str, Any]]) -> None:
+    """Yanıttaki, adresi olan ve daha önce görülmemiş görselleri collected'a ekler."""
+    for item in payload.get("results") or []:
+        if not item.get("url"):
+            continue
+        key = item.get("id") or item.get("url")
+        if key in seen:
+            continue
+        seen.add(key)
+        collected.append(item)
+
+
 def search_stock_images(query: str, license_type: str = "commercial", limit: int = 8) -> List[Dict[str, Any]]:
     """
     Openverse'te açık lisanslı görsel arar.
@@ -826,36 +905,14 @@ def search_stock_images(query: str, license_type: str = "commercial", limit: int
     seen: set = set()
     for extra in ({"size": "large"}, {}):
         url = f"{OPENVERSE_SEARCH_URL}?{urllib.parse.urlencode({**base_params, **extra})}"
-        payload: Optional[Dict[str, Any]] = None
-        for attempt in range(3):
-            req = urllib.request.Request(url, headers={"User-Agent": USER_AGENT, "Accept": "application/json"})
-            try:
-                with urllib.request.urlopen(req, timeout=90) as resp:
-                    payload = json.loads(resp.read().decode("utf-8"))
-                break
-            except urllib.error.HTTPError as err:
-                detail = err.read().decode("utf-8", "replace")[:160]
-                last_error = f"Openverse araması başarısız → {err.code}: {detail}"
-                if err.code not in (429, 500, 502, 503, 504) or attempt == 2:
-                    break
-            except urllib.error.URLError as err:
-                last_error = f"Openverse aramasına ulaşılamadı: {err.reason}"
-                if attempt == 2:
-                    break
-            time.sleep(2 * (attempt + 1))
-
+        payload, error = fetch_openverse(url)
+        if error:
+            last_error = error
         if payload is None:
             continue
         any_success = True
         last_error = None
-        for item in payload.get("results") or []:
-            if not item.get("url"):
-                continue
-            key = item.get("id") or item.get("url")
-            if key in seen:
-                continue
-            seen.add(key)
-            collected.append(item)
+        add_new_results(payload, seen, collected)
         if len(collected) >= MIN_STOCK_CANDIDATES:
             break
 
@@ -898,6 +955,17 @@ def ext_from_mime(mime: str) -> str:
 
 # ─── SEO ─────────────────────────────────────────────────────────────────────
 
+def default_keywords(title: str, headings: List[str], category: Optional[str]) -> str:
+    """Başlık, ilk dört alt başlık, kategori ve site adından tekrarsız anahtar kelime listesi."""
+    seed = [title, *(headings[:4]), category or "", SITE_NAME, "blog"]
+    seen: List[str] = []
+    for item in seed:
+        item = (item or "").strip()
+        if item and item.lower() not in [s.lower() for s in seen]:
+            seen.append(item)
+    return ", ".join(seen)
+
+
 def build_seo(
     title: str,
     plain_text: str,
@@ -920,13 +988,7 @@ def build_seo(
 
     keywords = str(meta.get("keywords") or "").strip()
     if not keywords:
-        seed = [title, *(headings[:4]), category or "", SITE_NAME, "blog"]
-        seen: List[str] = []
-        for item in seed:
-            item = (item or "").strip()
-            if item and item.lower() not in [s.lower() for s in seen]:
-                seen.append(item)
-        keywords = ", ".join(seen)
+        keywords = default_keywords(title, headings, category)
 
     seo: Dict[str, Any] = {"metaTitle": meta_title, "metaDescription": meta_description, "keywords": keywords}
     return seo
@@ -966,6 +1028,152 @@ def read_markdown(args: argparse.Namespace) -> Tuple[Dict[str, Any], str, Path]:
     return meta_from_file, body, Path.cwd()
 
 
+def find_uploaded_cover(site: Optional[SiteClient], slug: str, notes: List[str]) -> Optional[Dict[str, Any]]:
+    """Kapak daha önce slug adıyla yüklendiyse medya kütüphanesindeki kaydını döner."""
+    if site is None:
+        return None
+    already_uploaded = site.find_file_by_name(slug)
+    if not already_uploaded:
+        return None
+    notes.append(f"♻️ Medya kütüphanesinde de mevcut: {already_uploaded.get('url')}")
+    return normalize_media(already_uploaded)
+
+
+def cover_requests(
+    meta: Dict[str, Any],
+    args: argparse.Namespace,
+    title: str,
+    source: str,
+) -> Tuple[Optional[str], Optional[str]]:
+    """(stok arama sorgusu, AI istemi): komut satırı ön bilgi bloğunu ezer; istenmeyen None'dır."""
+    stock_query = args.stock_image
+    if stock_query is None:
+        stock_query = str(meta.get("imageQuery") or "").strip() or None
+    ai_prompt = args.ai_image
+    if ai_prompt is None:
+        ai_prompt = str(meta.get("aiImage") or "").strip() or None
+    if ai_prompt == "":
+        ai_prompt = (
+            f'{SITE_NAME} eğitim blogu kapak görseli: "{title}". '
+            "Modern, sade, motive edici illüstrasyon; pastel renkler; üzerinde metin yok."
+        )
+
+    # Görsel kaynağı belirtilmediyse açık lisanslı arama varsayılan davranıştır
+    if not source and stock_query is None and not ai_prompt:
+        stock_query = ""
+    return stock_query, ai_prompt
+
+
+def find_stock_candidates(query: str, license_type: str, notes: List[str]) -> List[Dict[str, Any]]:
+    """Açık lisanslı görsel arar; arama hatası ya da boş sonuç nota yazılır, liste boş döner."""
+    notes.append(f"🔎 Açık lisanslı görsel aranıyor: \"{query}\"")
+    try:
+        candidates = search_stock_images(query, license_type=license_type)
+    except RuntimeError as err:
+        notes.append(f"⚠️  {err}")
+        candidates = []
+    if not candidates:
+        notes.append("⚠️  Uygun açık lisanslı görsel bulunamadı, kapaksız devam ediliyor.")
+    return candidates
+
+
+class CoverUploader:
+    """Kapak görselini üç kaynaktan birinden alıp siteye yükler; yaptıklarını notes'a yazar."""
+
+    def __init__(
+        self,
+        site: Optional[SiteClient],
+        slug: str,
+        image_dir: Path,
+        alt: str,
+        caption: str,
+        dry_run: bool,
+        notes: List[str],
+    ):
+        self.site = site
+        self.slug = slug
+        self.image_dir = image_dir
+        self.alt = alt
+        self.caption = caption
+        self.dry_run = dry_run
+        self.notes = notes
+
+    def from_stock(self, candidates: List[Dict[str, Any]], query: str) -> Optional[Dict[str, Any]]:
+        """Bulunan açık lisanslı görsellerden indirilebilen ilkini yükler; atfı caption'a yazar."""
+        notes = self.notes
+        chosen = candidates[0]
+        attribution = stock_attribution(chosen)
+        notes.extend([
+            f"   🖼  \"{truncate(str(chosen.get('title') or query), 70)}\" · {format_license(chosen)}",
+            f"   👤 {attribution}",
+            f"   🔗 {chosen.get('foreign_landing_url') or chosen.get('url')}",
+        ])
+        if self.dry_run or self.site is None:
+            notes.append("   ⚠️  --dry-run: görsel indirilmedi ve yüklenmedi.")
+            return None
+        try:
+            raw, mime, chosen = download_stock_image(candidates)
+        except RuntimeError as err:
+            notes.append(f"⚠️  {err}")
+            return None
+        attribution = stock_attribution(chosen)
+        saved = save_local_image(self.image_dir, self.slug, raw, mime)
+        if saved:
+            notes.append(f"   💾 Yerel kopya kaydedildi: {saved}")
+        filename = f"{self.slug}{ext_from_mime(mime)}"
+        file_object = self.site.upload(
+            filename, raw, mime, alt=self.alt, caption=self.caption or attribution
+        )
+        notes.append(f"   ✅ Yüklendi: {file_object.get('url')}")
+        notes.append(f"   📎 Atıf caption olarak kaydedildi → {attribution}")
+        return file_object
+
+    def from_ai(self, ai_prompt: str, size: str) -> Optional[Dict[str, Any]]:
+        """Görseli AI ile üretip yükler."""
+        notes = self.notes
+        if self.dry_run or self.site is None:
+            notes.append("⚠️  --dry-run: AI görseli üretilmedi.")
+            return None
+        notes.append(f"🎨 AI görseli üretiliyor: {truncate(ai_prompt, 90)}")
+        raw, mime = generate_ai_image(ai_prompt, size=size)
+        saved = save_local_image(self.image_dir, self.slug, raw, mime)
+        if saved:
+            notes.append(f"💾 Yerel kopya kaydedildi: {saved}")
+        file_object = self.site.upload(f"{self.slug}{ext_from_mime(mime)}", raw, mime, alt=self.alt, caption=self.caption)
+        notes.append(f"✅ Kapak görseli yüklendi: {file_object.get('url')}")
+        return file_object
+
+    def from_source(self, source: str, base_dir: Path) -> Optional[Dict[str, Any]]:
+        """Yerel dosyayı ya da URL'yi yükler; medya kütüphanesinde zaten varsa onu kullanır."""
+        notes, site = self.notes, self.site
+        if not source:
+            return None
+
+        existing = None
+        if site is not None and source.startswith(
+            ("/uploads/", site.base_url, *HTTP_PREFIXES)
+        ):
+            # Yereldeki dosyalar /uploads/… yoluyla, canlıdakiler tam Cloudinary adresiyle kayıtlıdır
+            existing = site.find_file_by_url(source.replace(site.base_url, ""))
+        if existing:
+            notes.append(f"♻️  Medya kütüphanesindeki mevcut görsel kullanılıyor: {existing.get('url')}")
+            return existing
+
+        if self.dry_run or site is None:
+            notes.append("⚠️  --dry-run: görsel yüklenmedi, kapak atlandı.")
+            return None
+
+        raw, mime, filename = load_image_source(source, base_dir)
+        if source.startswith(HTTP_PREFIXES):
+            saved = save_local_image(self.image_dir, self.slug, raw, mime)
+            if saved:
+                notes.append(f"💾 Yerel kopya kaydedildi: {saved}")
+        notes.append(f"🖼️  Görsel yükleniyor: {filename}")
+        file_object = site.upload(ascii_filename(filename, self.slug), raw, mime, alt=self.alt, caption=self.caption)
+        notes.append(f"✅ Kapak görseli yüklendi: {file_object.get('url')}")
+        return file_object
+
+
 def resolve_cover(
     meta: Dict[str, Any],
     args: argparse.Namespace,
@@ -994,110 +1202,41 @@ def resolve_cover(
     cached = find_cached_cover(image_dir, slug)
     if cached and not source and args.stock_image is None and args.ai_image is None:
         notes.append(f"♻️ Hazır görsel kullanılıyor, yeni arama yapılmadı: {cached}")
-        if site is not None:
-            already_uploaded = site.find_file_by_name(slug)
-            if already_uploaded:
-                notes.append(f"♻️ Medya kütüphanesinde de mevcut: {already_uploaded.get('url')}")
-                return normalize_media(already_uploaded), notes
+        already_uploaded = find_uploaded_cover(site, slug, notes)
+        if already_uploaded:
+            return already_uploaded, notes
         source = str(cached.resolve())
 
-    stock_query = args.stock_image
-    if stock_query is None:
-        stock_query = str(meta.get("imageQuery") or "").strip() or None
-    ai_prompt = args.ai_image
-    if ai_prompt is None:
-        ai_prompt = str(meta.get("aiImage") or "").strip() or None
-    if ai_prompt == "":
-        ai_prompt = (
-            f'{SITE_NAME} eğitim blogu kapak görseli: "{title}". '
-            "Modern, sade, motive edici illüstrasyon; pastel renkler; üzerinde metin yok."
-        )
-
+    stock_query, ai_prompt = cover_requests(meta, args, title, source)
     alt = args.image_alt or str(meta.get("imageAlt") or "").strip() or title
     caption = str(meta.get("imageCaption") or "").strip()
+    uploader = CoverUploader(site, slug, image_dir, alt, caption, dry_run, notes)
+    return choose_cover(uploader, stock_query, ai_prompt, source, args, base_dir, title), notes
 
-    # Görsel kaynağı belirtilmediyse açık lisanslı arama varsayılan davranıştır
-    if not source and stock_query is None and not ai_prompt:
-        stock_query = ""
 
+def choose_cover(
+    uploader: CoverUploader,
+    stock_query: Optional[str],
+    ai_prompt: Optional[str],
+    source: str,
+    args: argparse.Namespace,
+    base_dir: Path,
+    title: str,
+) -> Optional[Dict[str, Any]]:
+    """Kaynağı verilmemiş kapak için önce stok aramayı, sonra AI üretimini dener; yoksa kaynağı yükler."""
     # ── 2) Açık lisanslı görsel ara ──
     if stock_query is not None and not source:
         query = stock_query or default_stock_query(title)
-        notes.append(f"🔎 Açık lisanslı görsel aranıyor: \"{query}\"")
-        try:
-            candidates = search_stock_images(query, license_type=args.stock_license)
-        except RuntimeError as err:
-            notes.append(f"⚠️  {err}")
-            candidates = []
-        if not candidates:
-            notes.append("⚠️  Uygun açık lisanslı görsel bulunamadı, kapaksız devam ediliyor.")
-        else:
-            chosen = candidates[0]
-            attribution = stock_attribution(chosen)
-            notes.append(f"   🖼  \"{truncate(str(chosen.get('title') or query), 70)}\" · {format_license(chosen)}")
-            notes.append(f"   👤 {attribution}")
-            notes.append(f"   🔗 {chosen.get('foreign_landing_url') or chosen.get('url')}")
-            if dry_run or site is None:
-                notes.append("   ⚠️  --dry-run: görsel indirilmedi ve yüklenmedi.")
-                return None, notes
-            try:
-                raw, mime, chosen = download_stock_image(candidates)
-            except RuntimeError as err:
-                notes.append(f"⚠️  {err}")
-                return None, notes
-            attribution = stock_attribution(chosen)
-            saved = save_local_image(image_dir, slug, raw, mime)
-            if saved:
-                notes.append(f"   💾 Yerel kopya kaydedildi: {saved}")
-            filename = f"{slug}{ext_from_mime(mime)}"
-            file_object = site.upload(
-                filename, raw, mime, alt=alt, caption=caption or attribution
-            )
-            notes.append(f"   ✅ Yüklendi: {file_object.get('url')}")
-            notes.append(f"   📎 Atıf caption olarak kaydedildi → {attribution}")
-            return file_object, notes
+        candidates = find_stock_candidates(query, args.stock_license, uploader.notes)
+        if candidates:
+            return uploader.from_stock(candidates, query)
 
     # ── 3) AI ile üret ──
     if ai_prompt and not source:
-        if dry_run or site is None:
-            notes.append("⚠️  --dry-run: AI görseli üretilmedi.")
-            return None, notes
-        notes.append(f"🎨 AI görseli üretiliyor: {truncate(ai_prompt, 90)}")
-        raw, mime = generate_ai_image(ai_prompt, size=args.ai_image_size)
-        saved = save_local_image(image_dir, slug, raw, mime)
-        if saved:
-            notes.append(f"💾 Yerel kopya kaydedildi: {saved}")
-        file_object = site.upload(f"{slug}{ext_from_mime(mime)}", raw, mime, alt=alt, caption=caption)
-        notes.append(f"✅ Kapak görseli yüklendi: {file_object.get('url')}")
-        return file_object, notes
+        return uploader.from_ai(ai_prompt, args.ai_image_size)
 
     # ── 1) Yerel dosya / URL / medya kütüphanesi ──
-    if not source:
-        return None, notes
-
-    existing = None
-    if site is not None and source.startswith(
-        ("/uploads/", site.base_url, "http://", "https://")
-    ):
-        # Yereldeki dosyalar /uploads/… yoluyla, canlıdakiler tam Cloudinary adresiyle kayıtlıdır
-        existing = site.find_file_by_url(source.replace(site.base_url, ""))
-    if existing:
-        notes.append(f"♻️  Medya kütüphanesindeki mevcut görsel kullanılıyor: {existing.get('url')}")
-        return existing, notes
-
-    if dry_run or site is None:
-        notes.append("⚠️  --dry-run: görsel yüklenmedi, kapak atlandı.")
-        return None, notes
-
-    raw, mime, filename = load_image_source(source, base_dir)
-    if source.startswith(("http://", "https://")):
-        saved = save_local_image(image_dir, slug, raw, mime)
-        if saved:
-            notes.append(f"💾 Yerel kopya kaydedildi: {saved}")
-    notes.append(f"🖼️  Görsel yükleniyor: {filename}")
-    file_object = site.upload(ascii_filename(filename, slug), raw, mime, alt=alt, caption=caption)
-    notes.append(f"✅ Kapak görseli yüklendi: {file_object.get('url')}")
-    return file_object, notes
+    return uploader.from_source(source, base_dir)
 
 
 def resolve_inline_image(
@@ -1199,9 +1338,7 @@ def fetch_published_at(site: "SiteClient", document_id: str) -> Optional[str]:
     return (res.get("data") or {}).get("publishedAt")
 
 
-def main() -> None:
-    load_dotenv()
-
+def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(
         description="Markdown içeriği KetaLearn blog yazısına (blocks + SEO + görsel) dönüştürüp yükler.",
         formatter_class=argparse.RawDescriptionHelpFormatter,
@@ -1282,21 +1419,11 @@ def main() -> None:
         default=False,
         help=f"Canlı siteyi kullan: KETA_API_URL_PROD, o da yoksa {DEFAULT_API_URL}",
     )
+    return parser
 
-    args = parser.parse_args()
 
-    if not args.markdown_file and not args.title and not args.body and not args.body_file:
-        parser.print_help()
-        print("\nHATA: bir markdown dosyası ya da --title/--body(-file) vermelisiniz.", file=sys.stderr)
-        sys.exit(1)
-
-    try:
-        meta, body, base_dir = read_markdown(args)
-    except RuntimeError as err:
-        print(f"HATA: {err}", file=sys.stderr)
-        sys.exit(1)
-
-    # CLI argümanları ön bilgi bloğunu ezer
+def apply_cli_overrides(meta: Dict[str, Any], args: argparse.Namespace) -> None:
+    """CLI argümanları ön bilgi bloğunu ezer."""
     for key, value in (
         ("title", args.title),
         ("slug", args.slug),
@@ -1313,6 +1440,9 @@ def main() -> None:
     if args.popular:
         meta["isPopular"] = True
 
+
+def read_title_and_category(meta: Dict[str, Any]) -> Tuple[str, Optional[str]]:
+    """Başlığı ve (varsa) kategoriyi döner; başlık yoksa ya da kategori geçersizse çıkar."""
     title = str(meta.get("title") or "").strip()
     if not title:
         print("HATA: title belirtilmelidir (ön bilgi bloğunda veya --title ile).", file=sys.stderr)
@@ -1322,20 +1452,26 @@ def main() -> None:
     if category and category not in CATEGORIES:
         print(f"HATA: geçersiz kategori '{category}'. Seçenekler: {', '.join(CATEGORIES)}", file=sys.stderr)
         sys.exit(1)
+    return title, category
 
-    slug = slugify(str(meta.get("slug") or title))
 
-    dry_run = args.dry_run
+def target_url(args: argparse.Namespace) -> str:
+    """Hedef sitenin adresi: --canli, --api-url, KETA_API_URL ya da canlı site."""
     if args.canli:
         api_url = os.environ.get("KETA_API_URL_PROD") or DEFAULT_API_URL
     else:
         api_url = args.api_url or os.environ.get("KETA_API_URL") or DEFAULT_API_URL
-    api_url = api_url.rstrip("/")
+    return api_url.rstrip("/")
+
+
+def connect_site(args: argparse.Namespace) -> Tuple[str, Optional[SiteClient]]:
+    """Hedef siteyi ve anahtarı belirler; (adres, istemci) döner. Anahtarsız --dry-run'da istemci None'dır."""
+    api_url = target_url(args)
     is_local = (urllib.parse.urlparse(api_url).hostname or "") in ("localhost", "127.0.0.1")
     token = args.token or (None if is_local else os.environ.get("ICERIK_API_TOKEN_PROD")) or os.environ.get("ICERIK_API_TOKEN")
     print(f"🎯 Hedef  : {api_url}{'  (yerel)' if is_local else '  ← CANLI ORTAM'}")
     if not token:
-        if not dry_run:
+        if not args.dry_run:
             name = "ICERIK_API_TOKEN" if is_local else "ICERIK_API_TOKEN_PROD"
             print(
                 f"HATA: {name} tanımlanmalıdır (frontend/.env.local dosyası, ortam değişkeni veya --token ile). "
@@ -1344,17 +1480,21 @@ def main() -> None:
             )
             sys.exit(1)
         print("   Anahtar yok → --dry-run yalnızca yerel dönüştürme yapar.")
-    site: Optional[SiteClient] = SiteClient(api_url, token) if token else None
+    site = SiteClient(api_url, token) if token else None
+    return api_url, site
 
-    print(f"📝 Başlık : {title}")
-    print(f"🔗 Slug   : {slug}")
-    if category:
-        print(f"🏷️  Kategori: {category}")
-    print()
 
-    # 1. Kapak görseli
+def prepare_cover(
+    meta: Dict[str, Any],
+    args: argparse.Namespace,
+    base_dir: Path,
+    site: Optional[SiteClient],
+    title: str,
+    slug: str,
+) -> Optional[Dict[str, Any]]:
+    """Kapak görselini hazırlar, notlarını yazdırır ve medya nesnesini döner (kapak yoksa None)."""
     try:
-        cover, cover_notes = resolve_cover(meta, args, base_dir, site, title, slug, dry_run=dry_run)
+        cover, cover_notes = resolve_cover(meta, args, base_dir, site, title, slug, dry_run=args.dry_run)
     except RuntimeError as err:
         print(f"HATA: {err}", file=sys.stderr)
         sys.exit(1)
@@ -1362,8 +1502,17 @@ def main() -> None:
         print(note)
     if cover:
         cover = normalize_media(cover)
+    return cover
 
-    # 2. Gövde → blocks
+
+def build_blocks(
+    body: str,
+    cover: Optional[Dict[str, Any]],
+    base_dir: Path,
+    site: Optional[SiteClient],
+    dry_run: bool,
+) -> List[Dict[str, Any]]:
+    """Gövdeyi bloklara çevirir (içerik görsellerini yükleyerek) ve uyarıları yazdırır."""
     image_cache: Dict[str, Dict[str, Any]] = {}
     inline_warnings: List[str] = []
 
@@ -1378,12 +1527,18 @@ def main() -> None:
 
     for warning in warnings + inline_warnings:
         print(f"⚠️  {warning}")
+    return blocks
 
-    plain_text = blocks_plain_text(blocks)
-    seo = build_seo(title, plain_text, collect_headings(blocks), category, meta)
-    if cover:
-        seo["metaImage"] = cover
 
+def build_post_data(
+    meta: Dict[str, Any],
+    title: str,
+    slug: str,
+    blocks: List[Dict[str, Any]],
+    seo: Dict[str, Any],
+    category: Optional[str],
+    cover: Optional[Dict[str, Any]],
+) -> Dict[str, Any]:
     data: Dict[str, Any] = {
         "title": title,
         "slug": slug,
@@ -1395,45 +1550,52 @@ def main() -> None:
         data["category"] = category
     if cover:
         data["image"] = cover["id"]
+    return data
 
-    if meta.get("page"):
-        try:
-            page_document_id = resolve_page(site, str(meta["page"]))
-        except RuntimeError as err:
-            print(f"⚠️  {err}")
-            print("   Page ilişkisi olmadan kaydedilecek; bu yazı hiçbir sayfa listesinde görünmez.")
-            page_document_id = None
-        if page_document_id:
-            data["page"] = page_document_id
 
-    print(f"\n🧱 {len(blocks)} blok oluşturuldu:")
-    print_outline(blocks)
+def add_page_relation(data: Dict[str, Any], site: Optional[SiteClient], page_slug: str) -> None:
+    """Yazıyı slug'ı verilen Page'e bağlar; Page bulunamazsa uyarıp ilişkisiz bırakır."""
+    try:
+        page_document_id = resolve_page(site, page_slug)
+    except RuntimeError as err:
+        print(f"⚠️  {err}")
+        print("   Page ilişkisi olmadan kaydedilecek; bu yazı hiçbir sayfa listesinde görünmez.")
+        page_document_id = None
+    if page_document_id:
+        data["page"] = page_document_id
 
+
+def print_seo(seo: Dict[str, Any]) -> None:
     print("\n🔎 SEO:")
     print(f"  metaTitle       : {seo['metaTitle']} ({len(seo['metaTitle'])} karakter)")
     print(f"  metaDescription : {seo['metaDescription']} ({len(seo['metaDescription'])} karakter)")
     print(f"  keywords        : {seo['keywords']}")
 
-    payload = {"data": data}
 
-    if args.save_json:
-        out_path = Path(args.save_json)
-        out_text = json.dumps(payload, ensure_ascii=False, indent=2)
-        out_path.parent.mkdir(parents=True, exist_ok=True)  # NOSONAR safe_path() denetledi
-        out_path.write_text(out_text, encoding="utf-8")  # NOSONAR safe_path() denetledi
-        print(f"\n💾 Payload kaydedildi: {out_path}")
+def save_payload(path: str, payload: Dict[str, Any]) -> None:
+    out_path = Path(path)
+    out_text = json.dumps(payload, ensure_ascii=False, indent=2)
+    out_path.parent.mkdir(parents=True, exist_ok=True)  # NOSONAR safe_path() denetledi
+    out_path.write_text(out_text, encoding="utf-8")  # NOSONAR safe_path() denetledi
+    print(f"\n💾 Payload kaydedildi: {out_path}")
 
-    # 3. Oluştur veya güncelle
-    existing = site.find_one("blogs", "slug", slug, status="draft") if site else None
 
-    if dry_run:
-        if existing:
-            print(f"\nℹ️  '{slug}' zaten var (documentId={existing['documentId']}) → --update ile güncellenir.")
-        elif site:
-            print(f"\nℹ️  '{slug}' bulunamadı → yeni yazı oluşturulur.")
-        print("🏁 --dry-run: siteye hiçbir şey yazılmadı.")
-        return
+def report_dry_run(site: Optional[SiteClient], slug: str, existing: Optional[Dict[str, Any]]) -> None:
+    if existing:
+        print(f"\nℹ️  '{slug}' zaten var (documentId={existing['documentId']}) → --update ile güncellenir.")
+    elif site:
+        print(f"\nℹ️  '{slug}' bulunamadı → yeni yazı oluşturulur.")
+    print("🏁 --dry-run: siteye hiçbir şey yazılmadı.")
 
+
+def save_post(
+    site: SiteClient,
+    args: argparse.Namespace,
+    slug: str,
+    payload: Dict[str, Any],
+    existing: Optional[Dict[str, Any]],
+) -> str:
+    """Yazıyı oluşturur ya da (--update ile) günceller; documentId'sini döner."""
     if existing and not args.update:
         print(
             f"\nHATA: '{slug}' slug'ında bir yazı zaten var (documentId={existing['documentId']}). "
@@ -1457,8 +1619,11 @@ def main() -> None:
             print(f"HATA: beklenmeyen oluşturma yanıtı: {json.dumps(created)[:400]}", file=sys.stderr)
             sys.exit(1)
         print(f"\n✅ Yazı oluşturuldu: {document_id}")
+    return document_id
 
-    # 4. Yayın durumunu doğrula
+
+def report_status(site: SiteClient, args: argparse.Namespace, api_url: str, slug: str, document_id: str) -> None:
+    """Yayın durumunu doğrular ve yazının paneldeki adresini yazdırır."""
     saved = site.find_one("blogs", "slug", slug) or {}
     admin_url = f"{api_url}/admin/blog/{saved.get('id', '')}"
     if args.draft:
@@ -1471,6 +1636,73 @@ def main() -> None:
             print("⚠️  Kaydedildi ama yayında görünmüyor; panelden kontrol edin.")
 
     print(f"\n🔗 {admin_url}")
+
+
+def main() -> None:
+    load_dotenv()
+
+    parser = build_parser()
+    args = parser.parse_args()
+
+    if not args.markdown_file and not args.title and not args.body and not args.body_file:
+        parser.print_help()
+        print("\nHATA: bir markdown dosyası ya da --title/--body(-file) vermelisiniz.", file=sys.stderr)
+        sys.exit(1)
+
+    try:
+        meta, body, base_dir = read_markdown(args)
+    except RuntimeError as err:
+        print(f"HATA: {err}", file=sys.stderr)
+        sys.exit(1)
+
+    apply_cli_overrides(meta, args)
+    title, category = read_title_and_category(meta)
+    slug = slugify(str(meta.get("slug") or title))
+
+    dry_run = args.dry_run
+    api_url, site = connect_site(args)
+
+    print(f"📝 Başlık : {title}")
+    print(f"🔗 Slug   : {slug}")
+    if category:
+        print(f"🏷️  Kategori: {category}")
+    print()
+
+    # 1. Kapak görseli
+    cover = prepare_cover(meta, args, base_dir, site, title, slug)
+
+    # 2. Gövde → blocks
+    blocks = build_blocks(body, cover, base_dir, site, dry_run)
+
+    plain_text = blocks_plain_text(blocks)
+    seo = build_seo(title, plain_text, collect_headings(blocks), category, meta)
+    if cover:
+        seo["metaImage"] = cover
+
+    data = build_post_data(meta, title, slug, blocks, seo, category, cover)
+    if meta.get("page"):
+        add_page_relation(data, site, str(meta["page"]))
+
+    print(f"\n🧱 {len(blocks)} blok oluşturuldu:")
+    print_outline(blocks)
+    print_seo(seo)
+
+    payload = {"data": data}
+
+    if args.save_json:
+        save_payload(args.save_json, payload)
+
+    # 3. Oluştur veya güncelle
+    existing = site.find_one("blogs", "slug", slug, status="draft") if site else None
+
+    if dry_run:
+        report_dry_run(site, slug, existing)
+        return
+
+    document_id = save_post(site, args, slug, payload, existing)
+
+    # 4. Yayın durumunu doğrula
+    report_status(site, args, api_url, slug, document_id)
 
 
 if __name__ == "__main__":

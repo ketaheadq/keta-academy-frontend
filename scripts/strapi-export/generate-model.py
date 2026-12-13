@@ -90,6 +90,42 @@ joins = []
 fks = []
 
 
+def relation_ddl(table, f, cols):
+    """A relation field: a foreign-key column on this table, or a join table of its own."""
+    if f["storage"] == "column":
+        cols.append(f'  {f["column"]} integer')
+        fks.append(f'alter table {table} add foreign key ({f["column"]}) references {tables[f["target"]]}(id) on delete set null;')
+        fks.append(f'create index on {table} ({f["column"]});')
+    elif f["storage"] == "join":
+        jt = f["joinTable"]
+        tgt = tables[f["target"]]
+        a_col, b_col = "source_id", "target_id"
+        joins.append(f"create table {jt} (\n  {a_col} integer not null references {table}(id) on delete cascade,\n"
+                     f"  {b_col} integer not null references {tgt}(id) on delete cascade,\n"
+                     f"  position double precision not null default 0,\n  primary key ({a_col}, {b_col})\n);")
+        joins.append(f"create index on {jt} ({b_col});")
+
+
+def sql_default(v):
+    if v is True:
+        return "true"
+    if v is False:
+        return "false"
+    if isinstance(v, (int, float)):
+        return str(v)
+    return "'" + str(v).replace("'", "''") + "'"
+
+
+def column_ddl(f):
+    sql = SCALAR[f["type"]]
+    line = f'  "{f["column"]}" {sql}' if f["column"] in ("order", "position", "user") else f'  {f["column"]} {sql}'
+    if f.get("unique"):
+        line += " unique"
+    if "default" in f and f["type"] in ("boolean", "integer", "string", "enumeration", "float", "decimal"):
+        line += " default " + sql_default(f["default"])
+    return line
+
+
 def table_for(uid, schema, fields, extra_cols=()):
     table = tables[uid]
     dp = schema.get("options", {}).get("draftAndPublish", False)
@@ -98,27 +134,9 @@ def table_for(uid, schema, fields, extra_cols=()):
     cols += list(extra_cols)
     for f in fields:
         if f["type"] == "relation":
-            if f["storage"] == "column":
-                cols.append(f'  {f["column"]} integer')
-                fks.append(f'alter table {table} add foreign key ({f["column"]}) references {tables[f["target"]]}(id) on delete set null;')
-                fks.append(f'create index on {table} ({f["column"]});')
-            elif f["storage"] == "join":
-                jt = f["joinTable"]
-                tgt = tables[f["target"]]
-                a_col, b_col = "source_id", "target_id"
-                joins.append(f"create table {jt} (\n  {a_col} integer not null references {table}(id) on delete cascade,\n"
-                             f"  {b_col} integer not null references {tgt}(id) on delete cascade,\n"
-                             f"  position double precision not null default 0,\n  primary key ({a_col}, {b_col})\n);")
-                joins.append(f"create index on {jt} ({b_col});")
-            continue
-        sql = SCALAR[f["type"]]
-        line = f'  "{f["column"]}" {sql}' if f["column"] in ("order", "position", "user") else f'  {f["column"]} {sql}'
-        if f.get("unique"):
-            line += " unique"
-        if "default" in f and f["type"] in ("boolean", "integer", "string", "enumeration", "float", "decimal"):
-            v = f["default"]
-            line += " default " + ("true" if v is True else "false" if v is False else str(v) if isinstance(v, (int, float)) else "'" + str(v).replace("'", "''") + "'")
-        cols.append(line)
+            relation_ddl(table, f, cols)
+        else:
+            cols.append(column_ddl(f))
     cols.append("  created_at timestamptz not null default now()")
     cols.append("  updated_at timestamptz not null default now()")
     if dp:
