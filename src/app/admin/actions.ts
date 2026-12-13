@@ -2,6 +2,8 @@
 
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
+import type { AiEntry } from "@/lib/ai-visibility";
+import { saveAiEntry } from "@/server/admin/ai-visibility";
 import { adminType, COMPONENT_DEFS } from "@/server/admin/catalog";
 import { endSession, passwordMatches, requireAdmin, startSession } from "@/server/admin/session";
 import { withComponentIds } from "@/server/content/components";
@@ -103,6 +105,19 @@ export async function setReportRequestStatus(id: number, durum: string) {
 	if (!Number.isInteger(id) || !QUICK_STATUSES.includes(durum)) return;
 	await update("api::rapor-talebi.rapor-talebi", id, { durum });
 	revalidatePath("/admin", "layout");
+}
+
+/** One cell of the AI visibility log (Marketing): the result and the source that came first. */
+export async function saveAiVisibility(entry: AiEntry) {
+	await requireAdmin();
+	await saveAiEntry({
+		ay: String(entry.ay),
+		arac: String(entry.arac),
+		soru: Number(entry.soru),
+		sonuc: entry.sonuc ?? null,
+		ilkKaynak: entry.ilkKaynak == null ? null : String(entry.ilkKaynak),
+	});
+	revalidatePath("/admin/marketing/ai-gorunurluk");
 }
 
 export async function deleteDocument(key: string, id: number) {

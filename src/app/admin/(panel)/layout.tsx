@@ -23,6 +23,7 @@ export default async function PanelLayout({ children }: { children: React.ReactN
 		items: [
 			{ href: "/admin/marketing/huni", label: "Dönüşüm hunisi" },
 			{ href: "/admin/marketing/baglanti", label: "Bağlantı oluşturucu" },
+			{ href: "/admin/marketing/ai-gorunurluk", label: "AI görünürlüğü" },
 			{ href: "/admin/marketing", label: "Profil ve haritalar" },
 		],
 	});

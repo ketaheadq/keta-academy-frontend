@@ -580,3 +580,15 @@ create table if not exists yonetim_belgeleri (
   boyut integer not null,
   updated_at timestamptz not null default now()
 );
+
+-- The AI visibility log on /admin/marketing/ai-gorunurluk: whether an AI assistant named the
+-- site for one of the fixed questions, per month. K = cited with a link, A = named, - = absent.
+create table if not exists ai_gorunurluk (
+  ay text not null,
+  arac text not null,
+  soru integer not null,
+  sonuc text,
+  ilk_kaynak text,
+  updated_at timestamptz not null default now(),
+  primary key (ay, arac, soru)
+);
