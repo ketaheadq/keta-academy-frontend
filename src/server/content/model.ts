@@ -1043,7 +1043,17 @@ export const CONTENT_TYPES = {
 			{
 				name: "durum",
 				type: "enumeration",
-				enum: ["Aranacak", "Arandi", "Ulasilamadi", "Gorusme_yapildi", "Paket_aldi", "Uygun_degil"],
+				// "Uygun_degil" is also set by the system (a student's number, no call consent); "Test"
+				// is a trial entry, left out of the waiting count and of the marketing funnel.
+				enum: [
+					"Aranacak",
+					"Arandi",
+					"Ulasilamadi",
+					"Gorusme_yapildi",
+					"Paket_aldi",
+					"Uygun_degil",
+					"Test",
+				],
 				default: "Aranacak",
 				column: "durum",
 			},

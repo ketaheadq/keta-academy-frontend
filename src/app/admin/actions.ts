@@ -95,7 +95,7 @@ export async function saveDocument(
 	}
 }
 
-const QUICK_STATUSES = ["Aranacak", "Arandi", "Uygun_degil"];
+const QUICK_STATUSES = ["Aranacak", "Arandi", "Test"];
 
 /** The tick on a report request: called, a test entry, or back to waiting. */
 export async function setReportRequestStatus(id: number, durum: string) {

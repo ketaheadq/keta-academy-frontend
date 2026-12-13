@@ -5,8 +5,9 @@ import { setReportRequestStatus } from "@/app/admin/actions";
 
 /**
  * The tick next to a report request. Ticking a waiting request marks it "Arandı" (called);
- * "Test" marks it "Uygun değil" so trial entries leave the waiting list without counting as a
- * call. Unticking puts it back. Requests further along (a meeting, a sale) show no tick.
+ * "Test" marks it as a trial entry, which leaves the waiting list and the marketing funnel.
+ * Unticking puts it back. Other requests show no tick: those further along (a meeting, a
+ * sale), and "Uygun değil", which the system sets when the number must not be called.
  */
 export function ReportRequestCheck({
 	id,
@@ -14,10 +15,10 @@ export function ReportRequestCheck({
 }: Readonly<{ id: number; status: string | null }>) {
 	const [current, setCurrent] = useOptimistic(status);
 	const [pending, startTransition] = useTransition();
-	if (current !== "Aranacak" && current !== "Arandi" && current !== "Uygun_degil") {
+	if (current !== "Aranacak" && current !== "Arandi" && current !== "Test") {
 		return <span className="block size-5 shrink-0" aria-hidden="true" />;
 	}
-	const set = (next: "Aranacak" | "Arandi" | "Uygun_degil") =>
+	const set = (next: "Aranacak" | "Arandi" | "Test") =>
 		startTransition(async () => {
 			setCurrent(next);
 			await setReportRequestStatus(id, next);
@@ -37,9 +38,9 @@ export function ReportRequestCheck({
 			{waiting && (
 				<button
 					type="button"
-					title="Test kaydı: bekleyenlerden çıkar (Uygun değil / test)"
+					title="Test kaydı: bekleyenlerden ve pazarlama hunisinden çıkar"
 					disabled={pending}
-					onClick={() => set("Uygun_degil")}
+					onClick={() => set("Test")}
 					className="text-muted-foreground hover:border-primary hover:text-foreground rounded-md border px-1.5 py-0.5 text-xs font-medium transition-colors disabled:opacity-60"
 				>
 					Test
