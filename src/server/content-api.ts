@@ -106,8 +106,11 @@ export function parseQuery(search: URLSearchParams): Q {
 	return out;
 }
 
-const asList = (v: unknown): unknown[] =>
-	Array.isArray(v) ? v : v && typeof v === "object" ? Object.values(v) : v == null ? [] : [v];
+function asList(v: unknown): unknown[] {
+	if (Array.isArray(v)) return v;
+	if (v && typeof v === "object") return Object.values(v);
+	return v == null ? [] : [v];
+}
 
 /** populate=* / populate[a]=true / populate[a][populate][b]=… / populate[a][fields][0]=x → repo populate. */
 function toPopulate(value: unknown): Populate | undefined {
@@ -151,53 +154,55 @@ function condition(type: ContentType, filters: Q, alias: string): any {
 	const sql = db();
 	// biome-ignore lint/suspicious/noExplicitAny: postgres fragments
 	const parts: any[] = [];
-	for (const [key, value] of Object.entries(filters ?? {})) {
-		if (key === "$and" || key === "$or") {
-			const [first, ...others] = asList(value).map((v) => condition(type, v as Q, alias));
-			if (!first) continue;
-			const joined = others.reduce(
-				(a, b) => (key === "$and" ? sql`(${a}) and (${b})` : sql`(${a}) or (${b})`),
-				first,
-			);
-			parts.push(sql`(${joined})`);
-			continue;
-		}
-		if (key === "$not") {
-			parts.push(sql`not (${condition(type, value as Q, alias)})`);
-			continue;
-		}
-		const column = SYSTEM_COLUMNS[key];
-		const field = fieldOf(type, key);
-		if (column || (field && field.type !== "relation")) {
-			const col = sql`${sql(alias)}.${sql(column ?? (field?.column as string))}`;
-			const ops = value && typeof value === "object" ? (value as Q) : { $eq: value };
-			for (const [op, raw] of Object.entries(ops)) parts.push(operator(col, op, raw, field));
-			continue;
-		}
-		if (field?.type === "relation") {
-			const target = contentType(field.target as string);
-			const inner = sql`select x.id from ${sql(target.table)} x where ${condition(target, value as Q, "x")}`;
-			if (field.storage === "column")
-				parts.push(sql`${sql(alias)}.${sql(field.column as string)} in (${inner})`);
-			else if (field.storage === "join") {
-				parts.push(
-					sql`${sql(alias)}.id in (select source_id from ${sql(field.joinTable as string)} where target_id in (${inner}))`,
-				);
-			} else {
-				const owner = fieldOf(target, field.mappedBy as string) as FieldDef;
-				parts.push(
-					owner.storage === "join"
-						? sql`${sql(alias)}.id in (select target_id from ${sql(owner.joinTable as string)} where source_id in (${inner}))`
-						: sql`${sql(alias)}.id in (select x.${sql(owner.column as string)} from ${sql(target.table)} x where ${condition(target, value as Q, "x")})`,
-				);
-			}
-			continue;
-		}
-		throw new ApiError(400, `Invalid key ${key}`);
-	}
+	for (const [key, value] of Object.entries(filters ?? {}))
+		parts.push(...keyConditions(type, key, value, alias));
 	const [first, ...others] = parts;
 	if (!first) return sql`true`;
 	return others.reduce((a, b) => sql`${a} and ${b}`, first);
+}
+
+/** The conditions one filter key adds: none for an empty `$and`/`$or`, one per operator on a column. */
+// biome-ignore lint/suspicious/noExplicitAny: postgres fragments
+function keyConditions(type: ContentType, key: string, value: unknown, alias: string): any[] {
+	const sql = db();
+	if (key === "$and" || key === "$or") return logicalConditions(type, key, value, alias);
+	if (key === "$not") return [sql`not (${condition(type, value as Q, alias)})`];
+	const column = SYSTEM_COLUMNS[key];
+	const field = fieldOf(type, key);
+	if (column || (field && field.type !== "relation")) {
+		const col = sql`${sql(alias)}.${sql(column ?? (field?.column as string))}`;
+		const ops = value && typeof value === "object" ? (value as Q) : { $eq: value };
+		return Object.entries(ops).map(([op, raw]) => operator(col, op, raw, field));
+	}
+	if (field?.type === "relation") return [relationCondition(field, value, alias)];
+	throw new ApiError(400, `Invalid key ${key}`);
+}
+
+/** `$and` / `$or` over a list of filters, as one condition; none when the list is empty. */
+function logicalConditions(type: ContentType, key: "$and" | "$or", value: unknown, alias: string) {
+	const sql = db();
+	const [first, ...others] = asList(value).map((v) => condition(type, v as Q, alias));
+	if (!first) return [];
+	const joined = others.reduce(
+		(a, b) => (key === "$and" ? sql`(${a}) and (${b})` : sql`(${a}) or (${b})`),
+		first,
+	);
+	return [sql`(${joined})`];
+}
+
+/** A filter on a related document: rows of `alias` linked to targets that match `value`. */
+function relationCondition(field: FieldDef, value: unknown, alias: string) {
+	const sql = db();
+	const target = contentType(field.target as string);
+	const inner = sql`select x.id from ${sql(target.table)} x where ${condition(target, value as Q, "x")}`;
+	if (field.storage === "column")
+		return sql`${sql(alias)}.${sql(field.column as string)} in (${inner})`;
+	if (field.storage === "join")
+		return sql`${sql(alias)}.id in (select source_id from ${sql(field.joinTable as string)} where target_id in (${inner}))`;
+	const owner = fieldOf(target, field.mappedBy as string) as FieldDef;
+	return owner.storage === "join"
+		? sql`${sql(alias)}.id in (select target_id from ${sql(owner.joinTable as string)} where source_id in (${inner}))`
+		: sql`${sql(alias)}.id in (select x.${sql(owner.column as string)} from ${sql(target.table)} x where ${condition(target, value as Q, "x")})`;
 }
 
 // biome-ignore lint/suspicious/noExplicitAny: postgres fragment
@@ -214,12 +219,18 @@ function operator(col: any, op: string, raw: unknown, field?: FieldDef) {
 			return sql`${col} in ${sql(asList(raw).map((x) => v(x)) as string[])}`;
 		case "$notIn":
 			return sql`${col} not in ${sql(asList(raw).map((x) => v(x)) as string[])}`;
-		case "$contains":
-			return sql`${col}::text like ${`%${raw}%`}`;
-		case "$containsi":
-			return sql`${col}::text ilike ${`%${raw}%`}`;
-		case "$startsWith":
-			return sql`${col}::text like ${`${raw}%`}`;
+		case "$contains": {
+			const pattern = `%${raw}%`;
+			return sql`${col}::text like ${pattern}`;
+		}
+		case "$containsi": {
+			const pattern = `%${raw}%`;
+			return sql`${col}::text ilike ${pattern}`;
+		}
+		case "$startsWith": {
+			const pattern = `${raw}%`;
+			return sql`${col}::text like ${pattern}`;
+		}
 		case "$null":
 			return raw === true || raw === "true" ? sql`${col} is null` : sql`${col} is not null`;
 		case "$notNull":
@@ -263,13 +274,12 @@ export async function list(uid: string, q: Q) {
 	const pageSize = Math.min(500, Math.max(1, Number(q.pagination?.pageSize) || 25));
 	const sorts = orderBy(type, q.sort);
 	const order = sorts.length
-		? sorts.reduce(
-				(acc, s, i) =>
-					i === 0
-						? sql`order by t.${sql(s.column)} ${s.desc ? sql`desc` : sql`asc`}`
-						: sql`${acc}, t.${sql(s.column)} ${s.desc ? sql`desc` : sql`asc`}`,
-				sql``,
-			)
+		? sorts.reduce((acc, s, i) => {
+				const direction = s.desc ? sql`desc` : sql`asc`;
+				return i === 0
+					? sql`order by t.${sql(s.column)} ${direction}`
+					: sql`${acc}, t.${sql(s.column)} ${direction}`;
+			}, sql``)
 		: sql`order by t.id asc`;
 	const [{ n }] = await sql`select count(*)::int as n from ${sql(type.table)} t where ${where}`;
 	const ids = (
@@ -301,9 +311,10 @@ export async function getOne(uid: string, documentId: string | null, q: Q) {
 	const type = contentType(uid);
 	const sql = db();
 	const draft = q.status === "draft";
+	const onlyPublished = !draft && type.draftAndPublish ? sql`and published_at is not null` : sql``;
 	const [row] = documentId
 		? await sql`select id from ${sql(type.table)} where document_id = ${documentId}
-			${!draft && type.draftAndPublish ? sql`and published_at is not null` : sql``}`
+			${onlyPublished}`
 		: await sql`select id from ${sql(type.table)} order by id limit 1`;
 	if (!row) throw new ApiError(404, "Not Found");
 	return { data: (await load(uid, [row.id], q, true))[0], meta: {} };
@@ -366,54 +377,76 @@ async function resolveIds(
 	return toIds(asList(value));
 }
 
+/** Keys a script may send back from a read; they are never written. */
+const SYSTEM_KEYS = ["id", "documentId", "createdAt", "updatedAt", "publishedAt", "locale"];
+
 /** Strapi-style `data` → values the repository writes (relations as ids, components with ids). */
 async function toRepoData(type: ContentType, id: number | null, data: Q) {
-	const sql = db();
 	const out: Doc = {};
-	for (const [key, value] of Object.entries(data ?? {})) {
-		if (["id", "documentId", "createdAt", "updatedAt", "publishedAt", "locale"].includes(key))
-			continue;
-		const field = fieldOf(type, key);
-		if (!field || field.type === "password") throw new ApiError(400, `Invalid key ${key}`);
-		if (field.type === "relation") {
-			if (field.storage === "inverse")
-				throw new ApiError(400, `${key} bu taraftan yazılamaz; ilişkiyi karşı kayıttan kurun`);
-			const current =
-				id && field.storage === "join"
-					? (
-							await sql`select target_id from ${sql(field.joinTable as string)} where source_id = ${id} order by position`
-						).map((r) => r.target_id as number)
-					: id && field.storage === "column"
-						? (
-								await sql`select ${sql(field.column as string)} as v from ${sql(type.table)} where id = ${id}`
-							)
-								.map((r) => r.v as number)
-								.filter((v) => v != null)
-						: [];
-			const ids = value == null ? [] : await resolveIds(field.target as string, value, current);
-			out[key] = field.storage === "column" ? (ids.at(-1) ?? null) : ids;
-			continue;
-		}
-		if (field.type === "component") {
-			out[key] = withComponentIds(value, componentFields(field.component));
-			continue;
-		}
-		if (field.type === "media" && value != null) {
-			// Media by file id (Strapi style) or as file objects.
-			const list = asList(value);
-			const ids = list.filter((x) => typeof x === "number" || /^\d+$/.test(String(x))).map(Number);
-			const files = ids.length ? await sql`select * from files where id in ${sql(ids)}` : [];
-			const resolved = list.map((x) =>
-				typeof x === "object"
-					? x
-					: fileJson(files.find((f) => f.id === Number(x)) ?? { id: x, url: "" }),
-			);
-			out[key] = field.multiple ? resolved : (resolved[0] ?? null);
-			continue;
-		}
-		out[key] = value;
-	}
+	const entries = Object.entries(data ?? {}).filter(([key]) => !SYSTEM_KEYS.includes(key));
+	// One field at a time, so the first bad field in the body is the one reported.
+	await entries.reduce(
+		(done, [key, value]) =>
+			done.then(async () => {
+				out[key] = await repoValue(type, id, key, value);
+			}),
+		Promise.resolve(),
+	);
 	return out;
+}
+
+/** What the repository writes for one key of `data`. */
+async function repoValue(type: ContentType, id: number | null, key: string, value: unknown) {
+	const field = fieldOf(type, key);
+	if (!field || field.type === "password") throw new ApiError(400, `Invalid key ${key}`);
+	if (field.type === "relation") return relationValue(type, field, id, key, value);
+	if (field.type === "component") return withComponentIds(value, componentFields(field.component));
+	if (field.type === "media" && value != null) return mediaValue(field, value);
+	return value;
+}
+
+/** Ids a relation of document `id` points at now (connect/disconnect start from these). */
+async function currentTargets(type: ContentType, field: FieldDef, id: number | null) {
+	const sql = db();
+	if (id && field.storage === "join") {
+		const rows =
+			await sql`select target_id from ${sql(field.joinTable as string)} where source_id = ${id} order by position`;
+		return rows.map((r) => r.target_id as number);
+	}
+	if (id && field.storage === "column") {
+		const rows =
+			await sql`select ${sql(field.column as string)} as v from ${sql(type.table)} where id = ${id}`;
+		return rows.map((r) => r.v as number).filter((v) => v != null);
+	}
+	return [];
+}
+
+async function relationValue(
+	type: ContentType,
+	field: FieldDef,
+	id: number | null,
+	key: string,
+	value: unknown,
+) {
+	if (field.storage === "inverse")
+		throw new ApiError(400, `${key} bu taraftan yazılamaz; ilişkiyi karşı kayıttan kurun`);
+	const current = await currentTargets(type, field, id);
+	const ids = value == null ? [] : await resolveIds(field.target as string, value, current);
+	return field.storage === "column" ? (ids.at(-1) ?? null) : ids;
+}
+
+/** Media by file id (Strapi style) or as file objects. */
+async function mediaValue(field: FieldDef, value: unknown) {
+	const sql = db();
+	const list = asList(value);
+	const ids = list.filter((x) => typeof x === "number" || /^\d+$/.test(String(x))).map(Number);
+	const files = ids.length ? await sql`select * from files where id in ${sql(ids)}` : [];
+	const resolved = list.map((x) =>
+		typeof x === "object"
+			? x
+			: fileJson(files.find((f) => f.id === Number(x)) ?? { id: x, url: "" }),
+	);
+	return field.multiple ? resolved : (resolved[0] ?? null);
 }
 
 async function afterWrite(uid: string, documentId: string) {
@@ -434,9 +467,10 @@ export async function createDoc(uid: string, body: Q, q: Q) {
 export async function updateDoc(uid: string, documentId: string | null, body: Q, q: Q) {
 	const type = contentType(uid);
 	const sql = db();
+	const publishedAt = type.draftAndPublish ? sql`published_at` : sql`null as published_at`;
 	const [row] = documentId
-		? await sql`select id, document_id, ${type.draftAndPublish ? sql`published_at` : sql`null as published_at`} from ${sql(type.table)} where document_id = ${documentId}`
-		: await sql`select id, document_id, ${type.draftAndPublish ? sql`published_at` : sql`null as published_at`} from ${sql(type.table)} order by id limit 1`;
+		? await sql`select id, document_id, ${publishedAt} from ${sql(type.table)} where document_id = ${documentId}`
+		: await sql`select id, document_id, ${publishedAt} from ${sql(type.table)} order by id limit 1`;
 	if (!row && type.kind === "singleType") return createDoc(uid, body, q);
 	if (!row) throw new ApiError(404, "Not Found");
 	const data = await toRepoData(type, row.id, body?.data ?? {});

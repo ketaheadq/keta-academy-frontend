@@ -76,32 +76,48 @@ async function upload(request: Request) {
 	const form = await request.formData();
 	const files = form.getAll("files").filter((f): f is File => f instanceof File);
 	if (!files.length) return error(400, "`files` alanında dosya gönderin (multipart/form-data)");
-	let info: Record<string, unknown> = {};
+	let info: FileInfo = {};
 	try {
-		info = JSON.parse(String(form.get("fileInfo") ?? "{}"));
+		// A file sent as `fileInfo` is not JSON; it counts as no info, as it always did.
+		const raw = form.get("fileInfo");
+		info = JSON.parse(typeof raw === "string" ? raw : "{}");
 	} catch {}
-	const stored = [];
-	for (const file of files) {
-		const buffer = Buffer.from(await file.arrayBuffer());
-		let size: { width?: number; height?: number } = {};
-		if (file.type.startsWith("image/")) {
-			try {
-				const sharp = (await import("sharp")).default;
-				const meta = await sharp(buffer).metadata();
-				size = { width: meta.width, height: meta.height };
-			} catch {}
-		}
-		stored.push(
-			await storeFile({
-				buffer,
-				name: (info.name as string) || file.name,
-				fileName: file.name,
-				mime: file.type,
-				alternativeText: (info.alternativeText as string) ?? null,
-				caption: (info.caption as string) ?? null,
-				...size,
+	const stored: Awaited<ReturnType<typeof storeUpload>>[] = [];
+	// One file at a time, so the files get their ids in the order they were sent.
+	await files.reduce(
+		(done, file) =>
+			done.then(async () => {
+				stored.push(await storeUpload(file, info));
 			}),
-		);
-	}
+		Promise.resolve(),
+	);
 	return json(stored);
+}
+
+type FileInfo = Record<string, unknown>;
+
+/** Width and height of an image; nothing for other files or an image sharp cannot read. */
+async function imageSize(file: File, buffer: Buffer): Promise<{ width?: number; height?: number }> {
+	if (!file.type.startsWith("image/")) return {};
+	try {
+		const sharp = (await import("sharp")).default;
+		const meta = await sharp(buffer).metadata();
+		return { width: meta.width, height: meta.height };
+	} catch {
+		return {};
+	}
+}
+
+async function storeUpload(file: File, info: FileInfo) {
+	const buffer = Buffer.from(await file.arrayBuffer());
+	const size = await imageSize(file, buffer);
+	return storeFile({
+		buffer,
+		name: (info.name as string) || file.name,
+		fileName: file.name,
+		mime: file.type,
+		alternativeText: (info.alternativeText as string) ?? null,
+		caption: (info.caption as string) ?? null,
+		...size,
+	});
 }

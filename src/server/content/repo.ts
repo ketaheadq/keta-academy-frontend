@@ -89,21 +89,31 @@ function toDoc(type: ContentType, row: Row, includePrivate: boolean): Doc {
 		if (field.type === "relation") continue;
 		if (field.private && !includePrivate) continue;
 		if (field.type === "password") continue;
-		let value = row[field.column ?? field.name];
-		if (value instanceof Date) value = value.toISOString();
-		if (field.type === "component" && !includePrivate && field.component)
-			value = stripComponent(value, componentDef(field.component));
-		if ((field.type === "decimal" || field.type === "float") && typeof value === "string")
-			value = Number(value);
-		if (field.type === "biginteger" && typeof value === "string") value = Number(value);
-		doc[field.name] = value ?? (field.repeatable || field.multiple ? [] : null);
+		doc[field.name] = fieldValue(field, row, includePrivate);
 	}
 	return doc;
 }
 
+/** A row's value for one field, as the document shows it (dates as ISO, numbers as numbers). */
+function fieldValue(field: FieldDef, row: Row, includePrivate: boolean): unknown {
+	let value = row[field.column ?? field.name];
+	if (value instanceof Date) value = value.toISOString();
+	if (field.type === "component" && !includePrivate && field.component)
+		value = stripComponent(value, componentDef(field.component));
+	if ((field.type === "decimal" || field.type === "float") && typeof value === "string")
+		value = Number(value);
+	if (field.type === "biginteger" && typeof value === "string") value = Number(value);
+	return value ?? (field.repeatable || field.multiple ? [] : null);
+}
+
+function orderEntries(orderBy: FindOptions["orderBy"]): string[] {
+	if (Array.isArray(orderBy)) return orderBy;
+	return orderBy ? [orderBy] : [];
+}
+
 function orderClause(type: ContentType, orderBy: FindOptions["orderBy"]) {
 	const sql = db();
-	const parts = (Array.isArray(orderBy) ? orderBy : orderBy ? [orderBy] : []).map((entry) => {
+	const parts = orderEntries(orderBy).map((entry) => {
 		const [name, dir] = entry.split(":");
 		const column = sql(columnOf(type, name));
 		return dir?.toLowerCase() === "desc" ? sql`${column} desc nulls last` : sql`${column} asc`;
@@ -244,8 +254,10 @@ async function findByIds(
 	if (!ids.length) return new Map();
 	const sql = db();
 	const published = (options.status ?? "published") === "published";
+	const onlyPublished =
+		published && type.draftAndPublish ? sql`and published_at is not null` : sql``;
 	const rows = await sql`select * from ${sql(type.table)} where id in ${sql(ids)}
-		${published && type.draftAndPublish ? sql`and published_at is not null` : sql``}`;
+		${onlyPublished}`;
 	const docs = rows.map((r) => toDoc(type, r, options.includePrivate ?? false));
 	await populateDocs(type, docs, rows, options);
 	return new Map(docs.map((d) => [d.id as number, d]));
@@ -284,39 +296,48 @@ function toColumns(type: ContentType, data: Doc): Row {
 	const out: Row = {};
 	for (const field of type.fields) {
 		if (!(field.name in data)) continue;
-		const value = data[field.name];
-		if (field.type === "relation") {
-			if (field.storage === "column")
-				out[field.column as string] = value === "" ? null : (value ?? null);
-			continue;
-		}
-		if (
-			field.type === "blocks" ||
-			field.type === "json" ||
-			field.type === "component" ||
-			field.type === "media"
-		) {
-			out[field.column as string] = value == null || value === "" ? null : db().json(value);
-			continue;
-		}
-		out[field.column as string] =
-			value === "" && field.type !== "string" && field.type !== "text" ? null : value;
+		// Join and inverse relations have no column on this table.
+		if (field.type === "relation" && field.storage !== "column") continue;
+		out[field.column as string] = columnValue(field, data[field.name]);
 	}
 	if ("publishedAt" in data && type.draftAndPublish) out.published_at = data.publishedAt;
 	return out;
 }
 
+/** What goes into a field's column for a document value. */
+// biome-ignore lint/suspicious/noExplicitAny: a document value, loosely typed like Doc
+function columnValue(field: FieldDef, value: any): unknown {
+	if (field.type === "relation") return value === "" ? null : (value ?? null);
+	if (
+		field.type === "blocks" ||
+		field.type === "json" ||
+		field.type === "component" ||
+		field.type === "media"
+	)
+		return value == null || value === "" ? null : db().json(value);
+	return value === "" && field.type !== "string" && field.type !== "text" ? null : value;
+}
+
 async function writeJoins(type: ContentType, id: number, data: Doc) {
+	const joins = type.fields.filter(
+		(field) => field.type === "relation" && field.storage === "join" && field.name in data,
+	);
+	// One relation at a time: these are writes, and a failure must stop the ones after it.
+	await joins.reduce(
+		(done, field) => done.then(() => writeJoin(field, id, data[field.name])),
+		Promise.resolve(),
+	);
+}
+
+/** Replaces the targets of one join-table relation of document `id`. */
+async function writeJoin(field: FieldDef, id: number, value: unknown) {
 	const sql = db();
-	for (const field of type.fields) {
-		if (field.type !== "relation" || field.storage !== "join" || !(field.name in data)) continue;
-		const targets = ((data[field.name] ?? []) as number[]).map(Number).filter(Number.isFinite);
-		await sql`delete from ${sql(field.joinTable as string)} where source_id = ${id}`;
-		if (targets.length) {
-			await sql`insert into ${sql(field.joinTable as string)} ${sql(
-				targets.map((target, position) => ({ source_id: id, target_id: target, position })),
-			)} on conflict do nothing`;
-		}
+	const targets = ((value ?? []) as number[]).map(Number).filter(Number.isFinite);
+	await sql`delete from ${sql(field.joinTable as string)} where source_id = ${id}`;
+	if (targets.length) {
+		await sql`insert into ${sql(field.joinTable as string)} ${sql(
+			targets.map((target, position) => ({ source_id: id, target_id: target, position })),
+		)} on conflict do nothing`;
 	}
 }
 
