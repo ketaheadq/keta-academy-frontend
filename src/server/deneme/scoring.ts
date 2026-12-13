@@ -27,7 +27,10 @@ export function parseAnswers(
 	const answers: Record<number, Letter | null> = {};
 	for (const [key, value] of Object.entries(raw as Record<string, unknown>)) {
 		const index = Number(key);
-		if (!Number.isInteger(index) || index < 0 || index >= questionCount) return null;
+		if (!Number.isInteger(index) || index < 0) return null;
+		// The exam lost questions while it was being solved: the extra answers are dropped, so
+		// the sitting can still be handed in.
+		if (index >= questionCount) continue;
 		if (value === null || value === "") answers[index] = null;
 		else if (typeof value === "string" && (LETTERS as readonly string[]).includes(value))
 			answers[index] = value as Letter;

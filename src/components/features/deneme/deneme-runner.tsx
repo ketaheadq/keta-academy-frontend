@@ -44,6 +44,44 @@ type Stage = "intro" | "running" | "result";
 type Saved = { startedAt: number; answers: Record<number, string | null>; current: number };
 
 const storageKey = (slug: string) => `keta-deneme:${slug}`;
+/** The finished sitting's result, so a refresh does not lose it (and the report request with it). */
+const resultKey = (slug: string) => `keta-deneme-sonuc:${slug}`;
+
+/** What sessionStorage holds, checked: a stale or damaged value must not break the page. */
+function readSaved(raw: string, total: number): Saved | null {
+	try {
+		const value = JSON.parse(raw) as Partial<Saved> | null;
+		if (!value || typeof value.startedAt !== "number" || !Number.isFinite(value.startedAt))
+			return null;
+		if (!value.answers || typeof value.answers !== "object" || Array.isArray(value.answers))
+			return null;
+		const answers: Saved["answers"] = {};
+		for (const [key, letter] of Object.entries(value.answers)) {
+			const index = Number(key);
+			// Answers to questions the exam no longer has are dropped.
+			if (!Number.isInteger(index) || index < 0 || index >= total) continue;
+			answers[index] = typeof letter === "string" ? letter : null;
+		}
+		const current = Number.isInteger(value.current) ? (value.current as number) : 0;
+		return {
+			startedAt: value.startedAt,
+			answers,
+			current: Math.min(total - 1, Math.max(0, current)),
+		};
+	} catch {
+		return null;
+	}
+}
+
+function readResult(raw: string): SonucOzeti | null {
+	try {
+		const value = JSON.parse(raw) as Partial<SonucOzeti> | null;
+		const sound = value && typeof value.sonucAnahtari === "string" && typeof value.net === "number";
+		return sound ? (value as SonucOzeti) : null;
+	} catch {
+		return null;
+	}
+}
 
 /** Uploaded images: Cloudinary URLs are absolute, local ones ("/uploads/…") are served by this site. */
 function mediaUrl(media: Media) {
@@ -89,17 +127,23 @@ export function DenemeRunner({
 	useEffect(() => {
 		trackDeneme("deneme_sayfasi_goruntuleme", deneme.baslik);
 		getTrafficSource(); // remember where the visitor came from
-		// Resume an exam in progress after a refresh.
-		const stored = sessionStorage.getItem(storageKey(deneme.slug));
-		if (stored) {
-			try {
-				setSaved(JSON.parse(stored));
-				setStage("running");
-			} catch {
-				sessionStorage.removeItem(storageKey(deneme.slug));
-			}
+		// After a refresh: back to the result of a finished sitting, or into one in progress.
+		const finished = sessionStorage.getItem(resultKey(deneme.slug));
+		const restored = finished ? readResult(finished) : null;
+		if (restored) {
+			setResult(restored);
+			setStage("result");
+			return;
 		}
-	}, [deneme.slug, deneme.baslik]);
+		if (finished) sessionStorage.removeItem(resultKey(deneme.slug));
+		const stored = sessionStorage.getItem(storageKey(deneme.slug));
+		if (!stored) return;
+		const resumed = total > 0 ? readSaved(stored, total) : null;
+		if (resumed) {
+			setSaved(resumed);
+			setStage("running");
+		} else sessionStorage.removeItem(storageKey(deneme.slug));
+	}, [deneme.slug, deneme.baslik, total]);
 
 	useEffect(() => {
 		if (saved) sessionStorage.setItem(storageKey(deneme.slug), JSON.stringify(saved));
@@ -129,6 +173,7 @@ export function DenemeRunner({
 			);
 			trackDeneme("deneme_bitir", deneme.baslik, { net: response.net });
 			sessionStorage.removeItem(storageKey(deneme.slug));
+			sessionStorage.setItem(resultKey(deneme.slug), JSON.stringify(response));
 			setResult(response);
 			setStage("result");
 			// JS `behavior` overrides the CSS reduced-motion guard, so it is decided here.
@@ -154,17 +199,38 @@ export function DenemeRunner({
 		if (stage === "running" && saved && remaining === 0) void finish();
 	}, [stage, saved, remaining, finish]);
 
+	// An exam with no questions or no time cannot be sat (it would crash or submit blank at once).
+	const startable = total > 0 && limitSeconds > 0;
+
 	const start = () => {
+		if (!startable) return;
 		trackDeneme("deneme_baslat", deneme.baslik);
 		setSaved({ startedAt: Date.now(), answers: {}, current: 0 });
 		setNow(Date.now());
 		setStage("running");
 	};
 
-	if (stage === "intro") return <Intro deneme={deneme} onStart={start} />;
+	const restart = () => {
+		sessionStorage.removeItem(resultKey(deneme.slug));
+		submittedRef.current = false;
+		setResult(null);
+		setSaved(null);
+		setStage("intro");
+	};
+
+	if (stage === "intro") return <Intro deneme={deneme} onStart={start} startable={startable} />;
 	if (stage === "result" && result)
-		return <Result deneme={deneme} result={result} raporOgretmeni={raporOgretmeni} />;
-	if (!saved) return null;
+		return (
+			<>
+				<Result deneme={deneme} result={result} raporOgretmeni={raporOgretmeni} />
+				<div className="mt-6 text-center">
+					<Button variant="ghost" size="sm" onClick={restart}>
+						Denemeyi yeniden çöz
+					</Button>
+				</div>
+			</>
+		);
+	if (!saved || !startable) return null;
 
 	const question = deneme.sorular[saved.current];
 	const answered = Object.values(saved.answers).filter(Boolean).length;
@@ -347,7 +413,11 @@ export function DenemeRunner({
 	);
 }
 
-function Intro({ deneme, onStart }: Readonly<{ deneme: DenemeDetail; onStart: () => void }>) {
+function Intro({
+	deneme,
+	onStart,
+	startable,
+}: Readonly<{ deneme: DenemeDetail; onStart: () => void; startable: boolean }>) {
 	return (
 		<>
 			<SavedReportNotice denemeSlug={deneme.slug} />
@@ -393,14 +463,17 @@ function Intro({ deneme, onStart }: Readonly<{ deneme: DenemeDetail; onStart: ()
 						<Button
 							size="lg"
 							onClick={onStart}
+							disabled={!startable}
 							className="w-full transition-transform hover:scale-[1.01] active:scale-[0.98] sm:w-auto"
 						>
-							Kayıt gerekmez, hemen başla
+							{startable ? "Kayıt gerekmez, hemen başla" : "Sorular hazırlanıyor"}
 						</Button>
 						<PdfDownloadButton deneme={deneme} />
 					</div>
 					<p className="text-muted-foreground mt-2 text-sm">
-						Süre başla dediğinde başlar. Bitirince netin hemen görünür.
+						{startable
+							? "Süre başla dediğinde başlar. Bitirince netin hemen görünür."
+							: "Bu denemenin soruları henüz eklenmedi. Kısa süre sonra yeniden bak."}
 					</p>
 				</section>
 				<SampleReport />
