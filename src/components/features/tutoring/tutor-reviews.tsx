@@ -16,7 +16,7 @@ import {
 	saveTutorReview,
 	type TutorRatingSummary,
 	type TutorReview,
-} from "@/lib/strapi";
+} from "@/lib/cms";
 import { cn } from "@/lib/utils";
 import { useIsAuthenticated, useJWT } from "@/stores/auth-store";
 import { RatingStars } from "./rating-stars";

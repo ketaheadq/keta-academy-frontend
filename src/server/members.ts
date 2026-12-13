@@ -6,8 +6,7 @@ import { sendTeacherEmail } from "@/server/deneme/notify";
 import { issueJwt, type Member, toMember } from "@/server/http";
 
 /**
- * Member accounts (formerly Strapi's users-permissions). Passwords are bcrypt hashes, the same
- * format Strapi stored, so imported accounts keep their passwords.
+ * Member accounts. Passwords are bcrypt hashes.
  */
 
 const VERSION = /^[\w.-]{1,20}$/;
@@ -30,7 +29,7 @@ export const checkPassword = (password: string, hash: string | null) =>
 
 export const hashPassword = (password: string) => bcrypt.hash(password, 10);
 
-/** Strapi-compatible sign-in response: { jwt, user }. */
+/** The sign-in response: { jwt, user }. */
 export async function session(member: Member) {
 	const { onaySurumu: _v, onayTarihi: _t, ...user } = member;
 	return { jwt: await issueJwt(member.id), user };

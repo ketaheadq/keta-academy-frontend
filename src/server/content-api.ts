@@ -19,7 +19,7 @@ import { forgetPdf } from "@/server/printable-pdf/cache";
 
 /**
  * Content API for scripts and skills (playlist-aktar, quiz-yazari): /api/icerik/<collection>.
- * It speaks the part of Strapi's REST API those scripts use, so they only had to change their
+ * It keeps the REST query syntax those scripts were written for, so they only had to change their
  * address and token:
  *
  * - GET    /api/icerik/lessons?filters[slug][$eq]=…&populate[quiz][populate][questions]=true
@@ -36,7 +36,7 @@ import { forgetPdf } from "@/server/printable-pdf/cache";
  * without it the API is off). Saving refreshes the site and drops stale quiz/exam PDFs.
  */
 
-/** Strapi's REST collection names → content types. */
+/** REST collection names → content types. */
 export const COLLECTIONS: Record<string, string> = {
 	"admission-scores": "api::admission-score.admission-score",
 	"anasayfa-slaytlari": "api::anasayfa-slayti.anasayfa-slayti",
@@ -85,7 +85,7 @@ export class ApiError extends Error {
 	}
 }
 
-// ─── Query string (Strapi's qs syntax: a[b][c]=v) ────────────────────────────
+// ─── Query string (qs syntax: a[b][c]=v) ─────────────────────────────────────
 
 // biome-ignore lint/suspicious/noExplicitAny: nested query object
 type Q = Record<string, any>;
@@ -148,7 +148,7 @@ function fieldOf(type: ContentType, name: string) {
 	return type.fields.find((f) => f.name === name);
 }
 
-/** SQL condition on table alias `t` of `type` for a Strapi filter object. */
+/** SQL condition on table alias `t` of `type` for a filter object (`filters[field][$eq]=…`). */
 // biome-ignore lint/suspicious/noExplicitAny: postgres fragment
 function condition(type: ContentType, filters: Q, alias: string): any {
 	const sql = db();
@@ -262,7 +262,7 @@ function orderBy(type: ContentType, sort: unknown) {
 
 // ─── Reads ───────────────────────────────────────────────────────────────────
 
-/** GET /api/icerik/<collection>: Strapi-style list with { data, meta: { pagination } }. */
+/** GET /api/icerik/<collection>: a list as { data, meta: { pagination } }. */
 export async function list(uid: string, q: Q) {
 	const type = contentType(uid);
 	const sql = db();
@@ -380,7 +380,7 @@ async function resolveIds(
 /** Keys a script may send back from a read; they are never written. */
 const SYSTEM_KEYS = ["id", "documentId", "createdAt", "updatedAt", "publishedAt", "locale"];
 
-/** Strapi-style `data` → values the repository writes (relations as ids, components with ids). */
+/** A request's `data` → values the repository writes (relations as ids, components with ids). */
 async function toRepoData(type: ContentType, id: number | null, data: Q) {
 	const out: Doc = {};
 	const entries = Object.entries(data ?? {}).filter(([key]) => !SYSTEM_KEYS.includes(key));
@@ -435,7 +435,7 @@ async function relationValue(
 	return field.storage === "column" ? (ids.at(-1) ?? null) : ids;
 }
 
-/** Media by file id (Strapi style) or as file objects. */
+/** Media by file id or as file objects. */
 async function mediaValue(field: FieldDef, value: unknown) {
 	const sql = db();
 	const list = asList(value);
@@ -492,7 +492,7 @@ export async function deleteDoc(uid: string, documentId: string) {
 	return { data: { documentId } };
 }
 
-/** Wraps a handler: Strapi-style errors for API errors, the rest rethrown. */
+/** Wraps a handler: { data: null, error } responses for API errors, the rest rethrown. */
 export async function handle(run: () => Promise<unknown>) {
 	try {
 		return json(await run());

@@ -12,12 +12,12 @@ Bu klasör, KetaLearn'ün ücretli grup programları (tek ders, paket, kamp) iç
 
 ## İlk parçada ne var
 
-- **Program modeli.** Strapi'de tek bir **Program** içerik türü; türü tek ders, paket ya da kamp. Her programın açık olduğu sınıflar, kampın başlangıç ve son kayıt tarihi var.
+- **Program modeli.** arka uçta tek bir **Program** içerik türü; türü tek ders, paket ya da kamp. Her programın açık olduğu sınıflar, kampın başlangıç ve son kayıt tarihi var.
 - **`/programlar` sayfası.** Sınıf ve tür filtresi; üyenin kendi sınıfı seçili gelir. Kartta "Ön kayıt yap" ve ikincil WhatsApp "Soru sor" düğmesi.
 - **Program sayfası.** Her programın kendi adresi (`/programlar/<program>`): fiyat, ders planı, kamp tarihleri ve ön kayıt formu.
 - **Ön kayıt.** Hesap ve ödeme istemeyen form: öğrencinin adı ve sınıfı, velinin adı ve telefonu, isteğe bağlı not ve aydınlatma metnini okuduğu beyanı. Kayıt panele "Aranacak" olarak düşer, öğretmene e-posta gider. Aile daha önce deneme çözdüyse sonucu kayda eklenir.
 - **Kamplar öne çıkar.** Ana sayfada deneme bölümünün altında, yalnızca kaydı açık kamp varken görünen "Kamplar" bölümü; üyenin sınıfına açık kamp "Senin için" bölümünde.
-- **Varsayılan programlar.** On program Strapi ilk açılışta, liste boşsa kendiliğinden eklenir. Fiyatların tek kaynağı paneldir.
+- **Varsayılan programlar.** On program arka uç ilk açılışta, liste boşsa kendiliğinden eklenir. Fiyatların tek kaynağı paneldir.
 
 ## Alınan kararlar
 
@@ -39,5 +39,5 @@ Bu klasör, KetaLearn'ün ücretli grup programları (tek ders, paket, kamp) iç
 
 | Yer    | Dosyalar                                                                                                                                                                                                  |
 | ------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Strapi | `src/api/program/`, `src/api/on-kayit/`, `src/program/` (kurallar, ön kayıt, varsayılan programlar), `config/cron-tasks.ts` (silme), `src/admin/widgets/` (arama listesi)                                 |
+| Eski arka uç | `src/api/program/`, `src/api/on-kayit/`, `src/program/` (kurallar, ön kayıt, varsayılan programlar), `config/cron-tasks.ts` (silme), `src/admin/widgets/` (arama listesi)                                 |
 | Site   | `src/lib/programlar.ts`, `src/app/programlar/`, `src/components/features/programlar/`, `src/components/features/home/home-sections.tsx` (Kamplar bölümü), `src/components/onboarding/grade-shortcuts.tsx` |

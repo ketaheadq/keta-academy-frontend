@@ -119,7 +119,7 @@ function SlideCard({ slide, index }: Readonly<{ slide: Slide; index: number }>) 
 }
 
 /**
- * Home hero: one fixed question with a search box, then the slides from Strapi
+ * Home hero: one fixed question with a search box, then the slides from the panel
  * ("Anasayfa Slaytı") as cards in a row that scrolls sideways: swipe on touch,
  * arrows on desktop. Adding a slide in the panel adds a card here.
  */

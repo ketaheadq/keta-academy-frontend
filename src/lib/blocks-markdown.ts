@@ -1,5 +1,5 @@
 /**
- * Rich text is stored in Strapi's "blocks" JSON format (the site's renderer reads it). The admin
+ * Rich text is stored in the "blocks" JSON format (the site's renderer reads it). The admin
  * panel edits it as Markdown: these two functions convert between the two.
  *
  * Supported: paragraphs, headings (#…######), bullet and numbered lists, quotes (>), code blocks

@@ -1,11 +1,11 @@
 "use client";
 
 import AdmissionScoreCard from "@/components/shared/cards/admission-score-card";
-import type { StrapiAdmissionScore } from "@/lib/strapi";
+import type { CmsAdmissionScore } from "@/lib/cms";
 import DynamicListing from "./dynamic-listing";
 
 interface AdmissionListingProps {
-	admissionScores: StrapiAdmissionScore[];
+	admissionScores: CmsAdmissionScore[];
 	title: React.ReactNode;
 }
 

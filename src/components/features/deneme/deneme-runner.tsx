@@ -18,6 +18,7 @@ import { usePathname, useRouter } from "next/navigation";
 import { useCallback, useEffect, useRef, useState } from "react";
 import RichTextRenderer from "@/components/shared/content/rich-text-renderer";
 import { Button } from "@/components/ui/button";
+import { downloadPrintablePdf } from "@/lib/cms";
 import {
 	ARAMA_IZNI_METNI,
 	DenemeApiError,
@@ -34,7 +35,6 @@ import {
 import { getSessionId, getTrafficSource, trackDeneme } from "@/lib/deneme-tracking";
 import { DURATION, EASE_OUT, slideQuestion } from "@/lib/motion";
 import { saveReport } from "@/lib/saved-reports";
-import { downloadPrintablePdf } from "@/lib/strapi";
 import { cn } from "@/lib/utils";
 import { useJWT } from "@/stores/auth-store";
 import { RaporHazir } from "./rapor-hazir";

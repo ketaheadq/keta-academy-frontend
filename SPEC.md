@@ -25,7 +25,7 @@ KetaLearn is an education platform for **5–12. sınıf** students in Turkey an
 | -------------------------- | -------------------------------------------------------------------------- |
 | Student (5–12)             | Find lessons for their grade, watch, take quizzes and exams, see progress  |
 | Veli                       | See the child's exam report, enrol the child in a program, contact a tutor |
-| Team (via Strapi panel)    | Publish content, manage programs and ön kayıts, follow up leads            |
+| Team (via the admin panel) | Publish content, manage programs and ön kayıts, follow up leads            |
 | Crawlers and AI assistants | Fully rendered HTML, sitemap, RSS, `llms.txt`                              |
 
 ### Goals
@@ -46,7 +46,7 @@ Editors ──► /admin ───────► └─ images on Cloudinary
 
 - **Frontend**: Next.js 16, React 19, TypeScript 7, Tailwind CSS 4, shadcn/ui (Radix),
   `motion`, Zustand, sonner. Package manager pnpm. Lint/format with Biome.
-- **Backend**: in the same app (Strapi is gone). It owns all data, auth (local + Google OAuth),
+- **Backend**: in the same app. It owns all data, auth (local + Google OAuth),
   report PDF generation and e-mails. See [BACKEND.md](BACKEND.md).
 - **Per-user calls** send the signed-in user's JWT.
 - **Hosting**: Vercel. GitHub Actions runs lint, typecheck and build (`.github/workflows/`).
@@ -81,7 +81,7 @@ sign out). Detail pages show a breadcrumb. The footer links the CMS pages and le
 | `/derslerim`                               | static shell, client data | Signed-in user's started courses with progress; sign-in prompt otherwise                                                                                                                                |
 | `/deneme-sinavlari`                        | static, 1 min             | Exam list, filters by exam type (LGS, TYT, …) and grade; saved reports and the member's results                                                                                                         |
 | `/deneme-sinavlari/[slug]`                 | dynamic                   | The exam runner (see §5.2)                                                                                                                                                                              |
-| `/rapor/[key]`                             | dynamic route handler     | Streams the PDF report from Strapi; small HTML page while it is being prepared or for an unknown key. `noindex`; `?onizleme=1` is not counted as an open                                                |
+| `/rapor/[key]`                             | dynamic route handler     | Streams the PDF report; small HTML page while it is being prepared or for an unknown key. `noindex`; `?onizleme=1` is not counted as an open                                                |
 | `/rapor/[key]/veli`                        | dynamic                   | Add a parent's number so the report also goes to them                                                                                                                                                   |
 | `/programlar`, `/programlar/*`             | redirect (308)            | Group programs were removed; old links go to `/ozel-ders` (`next.config.ts`)                                                                                                                            |
 | `/ozel-ders`                               | dynamic                   | Tutor list with rating summaries                                                                                                                                                                        |
@@ -89,14 +89,14 @@ sign out). Detail pages show a breadcrumb. The footer links the CMS pages and le
 | `/sayfalar`                                | static, 5 min             | Index of CMS pages                                                                                                                                                                                      |
 | `/sayfalar/[slug]`                         | SSG + ISR, 5 min          | A CMS page: blogs, videos and admission-score tables attached to it                                                                                                                                     |
 | `/sayfalar/[slug]/[subSlug]`               | SSG + ISR, 5 min          | A blog post, video or admission-score table under its page. Also served as Markdown at `<address>.md`                                                                                                   |
-| `/giris`                                   | dynamic (client form)     | Sign in: e-mail or username + password (Strapi `auth/local`), Google (account texts asked first, once per browser), optional demo account                                                               |
-| `/kayit-ol`                                | static, client form       | Sign up (Strapi local register or Google, after the account texts); grade and goal are kept through Google                                                                                              |
+| `/giris`                                   | dynamic (client form)     | Sign in: e-mail or username + password (`/api/auth/local`), Google (account texts asked first, once per browser), optional demo account                                                               |
+| `/kayit-ol`                                | static, client form       | Sign up (e-mail register or Google, after the account texts); grade and goal are kept through Google                                                                                              |
 | `/auth/callback`                           | static, client            | Google OAuth return: stores the JWT, sends the user on                                                                                                                                                  |
 | `/hosgeldin`                               | static, client            | Welcome step for accounts without a grade: grade, then goal                                                                                                                                             |
-| `/iletisim`                                | static, 5 min             | Contact info from Strapi and the contact form (see §5.7)                                                                                                                                                |
+| `/iletisim`                                | static, 5 min             | Contact info from the panel and the contact form (see §5.7)                                                                                                                                                |
 | `/sikca-sorulan-sorular`                   | static, client            | FAQ accordion (questions are in the page file)                                                                                                                                                          |
-| `/gizlilik-politikasi`, `/hizmet-sartlari` | static, 5 min             | Legal texts from Strapi single types                                                                                                                                                                    |
-| `/api/mobile-auth`                         | dynamic route             | 302 to Strapi Google OAuth with `mobile=true` and the app's `redirect`, for the Expo app                                                                                                                |
+| `/gizlilik-politikasi`, `/hizmet-sartlari` | static, 5 min             | Legal texts from the panel's single types                                                                                                                                                                    |
+| `/api/mobile-auth`                         | dynamic route             | 302 to the Google sign-in start with `mobile=true` and the app's `redirect`, for the Expo app                                                                                                                |
 | `/sitemap.xml`, `/robots.txt`              | static (sitemap 1 min)    | Courses, subjects, tutors, exams, programs, CMS pages                                                                                                                                                   |
 | `/feed.xml`                                | static, 5 min             | RSS 2.0 of the newest blog posts                                                                                                                                                                        |
 | `/llms.txt`, `/llms-full.txt`              | static, 5 min             | Site map and full blog text for AI assistants                                                                                                                                                           |
@@ -119,7 +119,7 @@ roadmap before changing caching.
 - **Progress** (signed-in only): starting a course registers it; marking a lesson complete
   updates the percentage. Shown on course cards, `/derslerim` and the home "continue"
   section.
-- **Quizzes**: multiple-choice questions, optional figures; submitted to Strapi with the JWT.
+- **Quizzes**: multiple-choice questions, optional figures; submitted to the API with the JWT.
 
 ### 5.2 Mock exams (deneme sınavları)
 
@@ -133,7 +133,7 @@ roadmap before changing caching.
    the browser (`saved-reports.ts`, localStorage only, entries dropped after a year).
 5. From the PDF, `/rapor/<key>/veli` lets the student add a parent's number.
 6. A sample report (`public/ornek-deneme-raporu.pdf`) is shown on the result screen; regenerate
-   it when the Strapi PDF template changes.
+   it when the PDF template changes.
 
 ### 5.3 Programs and ön kayıt (removed)
 
@@ -145,13 +145,13 @@ Paid group programs (tek ders, paket, kamp) and their ön kayıt form were taken
 
 ### 5.4 Private tutoring
 
-Tutor profiles from Strapi with rating summary (count, average, satisfaction). Signed-in users
+Tutor profiles from the panel with rating summary (count, average, satisfaction). Signed-in users
 can create, edit or delete their own review. Contact buttons open WhatsApp with a pre-filled
 message or call; phone numbers are normalised (`lib/contact.ts`).
 
 ### 5.5 Accounts
 
-- Strapi users-permissions: e-mail/password and Google OAuth.
+- Member accounts: e-mail/password and Google OAuth.
 - The JWT and user are stored client-side by the Zustand auth store (`auth-storage`).
 - Profile fields: **sınıf** (5–12) and **hedef** (`okul`, `lgs`, `yks`); the goal is suggested
   from the grade (8 → LGS, 11–12 → YKS, else okul). `ProfileSync` saves a pending profile after
@@ -161,23 +161,23 @@ message or call; phone numbers are normalised (`lib/contact.ts`).
 
 ### 5.6 Content (CMS pages)
 
-Strapi **pages** are grouped in categories and carry blogs, videos and admission scores
+**Pages** are grouped in categories and carry blogs, videos and admission scores
 (universities, departments, taban puanları). Blog posts have a table of contents, share
-buttons, rich text rendered from Strapi blocks, and a Markdown alternate.
+buttons, rich text rendered from blocks, and a Markdown alternate.
 
 ### 5.7 Contact form
 
-`/iletisim` posts to Strapi `POST /api/iletisim-mesajlari` (no account needed; a member's JWT
+`/iletisim` posts to `POST /api/iletisim-mesajlari` (no account needed; a member's JWT
 links the message to their account). Fields: category, name, e-mail, optional phone, subject,
 message (10–5000 characters) and the KVKK notice checkbox; a hidden honeypot field drops bots.
-Strapi stores the message as **İletişim Mesajı** (panel only, status Yeni → Yanıtlandı /
+The site stores the message as **İletişim Mesajı** (panel only, status Yeni → Yanıtlandı /
 Kapatıldı), e-mails `NOTIFY_EMAIL` with the sender as Reply-To, and records a failed e-mail on the
 message. At most 5 messages per e-mail address per day; messages are deleted with the other
 form data after the retention period.
 
 ## 6. Analytics and consent
 
-- Google Tag Manager (`GTM-MZMPBMCF`) and GA4 (ID from Strapi settings), loaded only after the
+- Google Tag Manager (`GTM-MZMPBMCF`) and GA4 (ID from the site settings), loaded only after the
   visitor allows analytics cookies. Consent Mode default: analytics granted, all ad signals
   denied.
 - Cookie banner (`CookieConsent`): Reddet / Tercihler / Kabul et with equal weight; the
@@ -188,7 +188,7 @@ form data after the retention period.
 - Account texts: e-mail sign-up and Google sign-in first need "Hizmet Şartları'nı okudum ve kabul
   ediyorum" and "aydınlatma metnini okudum ve anladım" (`HESAP_METNI_SURUMU`, kept in
   `keta-hesap-onayi`). The login page does not ask a browser that already agreed. The version
-  goes to Strapi (`onaySurumu` on register, `onay` on `/api/auth/google`), which stores it on the
+  goes to the API (`onaySurumu` on register, `onay` on `/api/auth/google`), which stores it on the
   user with its own timestamp (`onayTarihi`). The mobile app asks the same boxes with the same
   version.
 - Mobile app: Firebase Analytics into the same GA4 property, same event names (plus
@@ -215,8 +215,8 @@ form data after the retention period.
 | -------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | Language       | Turkish UI, `lang="tr"`, fonts with `latin-ext`                                                                                                                                  |
 | Accessibility  | WCAG AA contrast, keyboard reachable, visible focus, skip link, reduced motion                                                                                                   |
-| Security       | HSTS, `nosniff`, `frame-ancestors 'self'`, restrictive Permissions-Policy; secrets server-only; every slug in a Strapi filter is `encodeURIComponent`-ed                         |
-| Privacy (KVKK) | Explicit consent on every phone form, separate marketing-call consent, consent version stored; reports, unconfirmed ön kayıts and contact messages deleted after a year (Strapi) |
+| Security       | HSTS, `nosniff`, `frame-ancestors 'self'`, restrictive Permissions-Policy; secrets server-only; every slug in a query filter is `encodeURIComponent`-ed                         |
+| Privacy (KVKK) | Explicit consent on every phone form, separate marketing-call consent, consent version stored; reports, unconfirmed ön kayıts and contact messages deleted after a year (nightly job) |
 | Resilience     | Backend down → empty lists and friendly errors, not crashes; `error.tsx`, `not-found.tsx`                                                                                        |
 | Performance    | Server-rendered content, optimised images, no WebGL; motion uses transform/opacity                                                                                               |
 | Quality gate   | `pnpm lint:check`, `pnpm typecheck`, `pnpm build` must pass before deploy                                                                                                        |
@@ -226,7 +226,7 @@ form data after the retention period.
 - No automated tests.
 - No `global-error.tsx`; production errors only reach Docker logs.
 - Several routes render per request because of `revalidate: 0` fetches (see README "Phase 1").
-- Strapi single types `setting`, `contact-page`, `privacy-policy`, `term-and-condition` must be
+- The single types `setting`, `contact-page`, `privacy-policy`, `term-and-condition` must be
   published or their pages fall back to defaults/empty.
 
 ## 10. Out of scope (for now)

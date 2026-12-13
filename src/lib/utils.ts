@@ -1,6 +1,6 @@
 import { type ClassValue, clsx } from "clsx";
 import { twMerge } from "tailwind-merge";
-import type { StrapiBlock } from "./strapi";
+import type { CmsBlock } from "./cms";
 
 export function cn(...inputs: ClassValue[]) {
 	return twMerge(clsx(inputs));
@@ -18,7 +18,7 @@ export const normalizeTurkish = (str: string): string => {
 		.replaceAll("ç", "c");
 };
 
-export const extractTextFromBlocks = (blocks: StrapiBlock[]): string => {
+export const extractTextFromBlocks = (blocks: CmsBlock[]): string => {
 	if (!blocks || !Array.isArray(blocks)) return "";
 
 	// Image blocks carry no text; skip them so they don't leave empty paragraphs behind.
@@ -98,7 +98,7 @@ export function parseCSVLine(line: string): string[] | null {
 }
 
 /**
- * A dynamic route segment as stored in Strapi. Next.js hands non-ASCII segments over still
+ * A dynamic route segment as stored in the database. Next.js hands non-ASCII segments over still
  * percent-encoded ("ders-kitapla%C4%B1r"), so the lookup must decode them first or the page 404s.
  */
 export function decodeSlug(segment: string): string {

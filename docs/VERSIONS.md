@@ -14,7 +14,6 @@ Verified on 2026-12-01 against `node_modules` after `pnpm install` (the versions
 | `@radix-ui/react-select`        | 2.4.1            | Grade, subject and filter selects (`ui/select`).                              |
 | `@radix-ui/react-separator`     | 1.2.0            | Dividers (`ui/separator`).                                                    |
 | `@radix-ui/react-slot`          | 1.5.0            | `asChild` composition for buttons and badges.                                 |
-| `@strapi/blocks-react-renderer` | 1.0.2            | Renders Strapi rich-text blocks (blog posts, lesson and CMS text).            |
 | `class-variance-authority`      | 0.7.1            | Component variants (`Button`, `Badge`).                                       |
 | `clsx`                          | 2.1.1            | Conditional class names (inside `cn()`).                                      |
 | `lucide-react`                  | 1.85.0           | Icon set.                                                                     |

@@ -1,4 +1,5 @@
 import "server-only";
+import type { CmsBlog } from "@/lib/cms";
 import {
 	getAdmissionScoreBySlug,
 	getAdmissionScoresByPage,
@@ -21,7 +22,6 @@ import {
 	getVideosByPage,
 } from "@/lib/content";
 import { getHomeSlides } from "@/lib/home";
-import type { StrapiBlog } from "@/lib/strapi";
 import { findOne } from "@/server/content/repo";
 
 /**
@@ -38,7 +38,7 @@ type Handler = (params: string[], query: URLSearchParams) => Promise<unknown>;
 
 /** A list card shows a post's first paragraph; whole articles would make the list megabytes. */
 const PREVIEW_BLOCKS = 4;
-const preview = (blog: StrapiBlog) => ({
+const preview = (blog: CmsBlog) => ({
 	...blog,
 	content: (blog.content ?? []).filter((b) => b.type !== "image").slice(0, PREVIEW_BLOCKS),
 });

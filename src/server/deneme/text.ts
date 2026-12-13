@@ -1,4 +1,4 @@
-/** Strapi "blocks" rich text → plain text (paragraphs separated by blank lines). */
+/** "Blocks" rich text → plain text (paragraphs separated by blank lines). */
 type BlockNode = { type?: string; text?: unknown; children?: BlockNode[] };
 
 export function blocksToText(blocks: unknown): string {

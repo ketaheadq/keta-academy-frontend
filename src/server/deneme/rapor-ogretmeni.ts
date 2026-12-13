@@ -1,7 +1,7 @@
 import "server-only";
+import { tutorPath } from "@/lib/cms";
 import { getContactPage, getTutoringProfile } from "@/lib/content";
 import type { RaporOgretmeni } from "@/lib/deneme";
-import { tutorPath } from "@/lib/strapi";
 import { db } from "@/server/db";
 import { raporOgretmeniSlug, whatsappNumber } from "./config";
 

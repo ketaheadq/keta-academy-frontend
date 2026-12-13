@@ -21,16 +21,16 @@ import { Label } from "@/components/ui/label";
 import { Progress } from "@/components/ui/progress";
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
 import { Separator } from "@/components/ui/separator";
-import type { QuizResult, StrapiBlock, StrapiQuiz } from "@/lib/strapi";
+import type { CmsBlock, CmsQuiz, QuizResult } from "@/lib/cms";
 import { extractTextFromBlocks } from "@/lib/utils";
 
-type ImageBlock = Extract<StrapiBlock, { type: "image" }>;
+type ImageBlock = Extract<CmsBlock, { type: "image" }>;
 
 /** Figures attached to a question as image blocks (e.g. a diagram the question refers to). */
 function QuestionImages({
 	blocks,
 	className = "",
-}: Readonly<{ blocks: StrapiBlock[]; className?: string }>) {
+}: Readonly<{ blocks: CmsBlock[]; className?: string }>) {
 	const images = (blocks ?? []).filter(
 		(block): block is ImageBlock => block.type === "image" && Boolean(block.image?.url),
 	);
@@ -58,7 +58,7 @@ function QuestionImages({
 }
 
 interface QuizProps {
-	quiz: StrapiQuiz;
+	quiz: CmsQuiz;
 	onSubmit: (answers: Record<number, number>, submissionId: string) => Promise<QuizResult>;
 	onClose: () => void;
 }

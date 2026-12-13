@@ -22,7 +22,7 @@ const C = {
 
 const MARGIN = 50;
 
-/** A node of Strapi's blocks JSON (a block or an inline node): only the fields read here. */
+/** A node of the blocks JSON (a block or an inline node): only the fields read here. */
 export type Block = {
 	type?: string;
 	text?: string;
@@ -82,7 +82,7 @@ export function blockImageUrls(blocks: Block[] | null | undefined): string[] {
 		.map((block) => String(block.image?.url));
 }
 
-/** PNG/JPEG are embedded as is; SVG and WebP are rasterised with sharp (shipped with Strapi). */
+/** PNG/JPEG are embedded as is; SVG and WebP are rasterised with sharp. */
 async function fetchImage(url: string): Promise<Buffer | null> {
 	try {
 		const response = await fetch(url, { signal: AbortSignal.timeout(10_000) });

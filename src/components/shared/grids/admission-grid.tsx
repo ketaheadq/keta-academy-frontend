@@ -3,10 +3,10 @@
 import { Calculator } from "lucide-react";
 import AdmissionScoreCard from "@/components/shared/cards/admission-score-card";
 import DynamicGrid from "@/components/shared/grids/dynamic-grid";
-import type { StrapiAdmissionScore } from "@/lib/strapi";
+import type { CmsAdmissionScore } from "@/lib/cms";
 
 interface AdmissionGridProps {
-	items: StrapiAdmissionScore[];
+	items: CmsAdmissionScore[];
 	title?: string;
 	showRelatedData?: boolean;
 	itemsPerPage?: number;
@@ -25,7 +25,7 @@ export default function AdmissionGrid({
 			items={items}
 			searchFields={["title"]}
 			filterConfigs={[]}
-			renderItem={(admissionScore: StrapiAdmissionScore) => (
+			renderItem={(admissionScore: CmsAdmissionScore) => (
 				<AdmissionScoreCard
 					key={admissionScore.id}
 					admissionScore={admissionScore}

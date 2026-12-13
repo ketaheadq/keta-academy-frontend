@@ -1,4 +1,4 @@
--- Generated from the Strapi schemas by scripts/strapi-export/generate-model.py; edit by hand from now on.
+-- The database schema for src/server/content/model.ts. Edited by hand.
 create extension if not exists pgcrypto;
 
 create table users (

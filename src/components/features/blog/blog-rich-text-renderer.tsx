@@ -3,16 +3,16 @@ import Image from "next/image";
 import Link from "next/link";
 import { Fragment, type JSX, type ReactNode } from "react";
 import type { ArticleBlock } from "@/lib/blog";
+import type { CmsBlock } from "@/lib/cms";
 import { SITE_ORIGIN } from "@/lib/seo";
-import type { StrapiBlock } from "@/lib/strapi";
 
 /**
- * Renders a post's Strapi blocks as plain semantic HTML on the server: headings with ids,
+ * Renders a post's rich-text blocks as plain semantic HTML on the server: headings with ids,
  * real lists, figures with captions. All styling comes from `.article-prose` in globals.css,
  * so the markup stays small and reads the same to a browser, a screen reader and a crawler.
  */
 
-type BlockOf<T extends StrapiBlock["type"]> = Extract<StrapiBlock, { type: T }>;
+type BlockOf<T extends CmsBlock["type"]> = Extract<CmsBlock, { type: T }>;
 type InlineNode = BlockOf<"paragraph">["children"][number];
 type TextNode = Extract<InlineNode, { type: "text" }>;
 type ListBlock = BlockOf<"list">;
@@ -76,7 +76,7 @@ function Inline({ nodes }: Readonly<{ nodes: readonly InlineNode[] }>) {
 }
 
 function List({ block }: Readonly<{ block: ListBlock }>) {
-	// Strapi stores a nested list as a sibling of the items; HTML wants it inside the item above.
+	// The blocks format stores a nested list as a sibling of the items; HTML wants it inside the item above.
 	const items: { item: ListItem; nested: ListBlock[] }[] = [];
 	for (const child of block.children) {
 		if (child.type === "list-item") items.push({ item: child, nested: [] });

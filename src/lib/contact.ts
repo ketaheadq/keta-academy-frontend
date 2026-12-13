@@ -1,7 +1,7 @@
 import { metaTrack } from "./meta-pixel";
 
 /**
- * Turns a phone number as typed in Strapi ("0555 123 45 67", "+90 555…", "555-123-45-67")
+ * Turns a phone number as typed in the panel ("0555 123 45 67", "+90 555…", "555-123-45-67")
  * into international digits ("905551234567"). Returns null when it isn't a usable number.
  */
 function toInternationalDigits(phone?: string | null): string | null {
@@ -38,9 +38,6 @@ export function trackTutorContact(method: "whatsapp" | "phone", tutorName: strin
 	}
 }
 
-/** The contact form posts to this site's own API. */
-const STRAPI_URL = "";
-
 export type IletisimKategori =
 	| "genel"
 	| "teknik_destek"
@@ -56,7 +53,7 @@ export const ILETISIM_KATEGORILERI: { value: IletisimKategori; label: string }[]
 	{ value: "geri_bildirim", label: "Geri Bildirim" },
 ];
 
-/** The contact form on /iletisim, as Strapi's iletisim-mesajlari route expects it. */
+/** The contact form on /iletisim, as the iletisim-mesajlari route expects it. */
 type IletisimMesaji = {
 	kategori: IletisimKategori;
 	adSoyad: string;
@@ -80,7 +77,7 @@ export class ContactApiError extends Error {
 }
 
 /**
- * Sends a contact message; Strapi stores it and e-mails the team. With a member's JWT it is
+ * Sends a contact message; the site stores it and e-mails the team. With a member's JWT it is
  * linked to their account; an expired token (401) must not block the form, so the call is
  * repeated without it.
  */
@@ -89,7 +86,7 @@ export async function sendContactMessage(
 	jwt?: string | null,
 ): Promise<void> {
 	const send = (token?: string | null) =>
-		fetch(`${STRAPI_URL}/api/iletisim-mesajlari`, {
+		fetch("/api/iletisim-mesajlari", {
 			method: "POST",
 			headers: {
 				"Content-Type": "application/json",

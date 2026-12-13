@@ -50,7 +50,7 @@ next-env.d.ts
 *.swp
 *.swo
 
-# Office lock files (chatbot-briefing/*.docx, *.xlsx)
+# Office lock files
 ~$*
 
 # other

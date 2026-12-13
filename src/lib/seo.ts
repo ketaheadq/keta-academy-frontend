@@ -1,27 +1,27 @@
 import type { Metadata } from "next";
 import type {
-	StrapiAdmissionScore,
-	StrapiBlog,
-	StrapiCourse,
-	StrapiLesson,
-	StrapiPage,
-	StrapiPageSEO,
-	StrapiSEO,
-	StrapiSubject,
-	StrapiTutoringProfile,
-	StrapiVideo,
-} from "./strapi";
-import { tutorPath } from "./strapi";
+	CmsAdmissionScore,
+	CmsBlog,
+	CmsCourse,
+	CmsLesson,
+	CmsPage,
+	CmsPageSEO,
+	CmsSEO,
+	CmsSubject,
+	CmsTutoringProfile,
+	CmsVideo,
+} from "./cms";
+import { tutorPath } from "./cms";
 
 // Types for different content that can have SEO
 export type SEOContent =
-	| StrapiPage
-	| StrapiCourse
-	| StrapiBlog
-	| StrapiVideo
-	| StrapiAdmissionScore
-	| StrapiSubject
-	| StrapiLesson;
+	| CmsPage
+	| CmsCourse
+	| CmsBlog
+	| CmsVideo
+	| CmsAdmissionScore
+	| CmsSubject
+	| CmsLesson;
 
 interface SEOImage {
 	url: string;
@@ -78,7 +78,7 @@ export function generateSEOMetadata(
 	const seoConfig = { ...DEFAULT_SEO, ...config };
 
 	// Extract SEO data if available (for pages)
-	const seoData: (StrapiSEO & Partial<StrapiPageSEO>) | undefined =
+	const seoData: (CmsSEO & Partial<CmsPageSEO>) | undefined =
 		"SEO" in content && content.SEO ? content.SEO : undefined;
 
 	// Generate title
@@ -263,7 +263,7 @@ function generateDefaultTitle(content: SEOContent, siteName: string): string {
 	return `${content.title} | ${siteName}`;
 }
 
-const PAGE_TYPE_DESCRIPTIONS: Record<StrapiPage["pageType"], string> = {
+const PAGE_TYPE_DESCRIPTIONS: Record<CmsPage["pageType"], string> = {
 	"Üniversite Taban Puanları":
 		"Güncel üniversite taban puanları, sıralama bilgileri ve detaylı analiz. 2024 YKS taban puanları ve başarı sıralamaları.",
 	"Bölüm Taban Puanları":
@@ -339,7 +339,7 @@ function generateDefaultURL(content: SEOContent): string | undefined {
 	// there is no valid URL to point at, and a canonical to a 404 is worse than
 	// none, so return undefined and let the caller omit it.
 	const parentPageSlug =
-		"page" in content ? (content.page as StrapiPage | undefined)?.slug : undefined;
+		"page" in content ? (content.page as CmsPage | undefined)?.slug : undefined;
 	const underParentPage = parentPageSlug
 		? `${baseUrl}/sayfalar/${parentPageSlug}/${content.slug}`
 		: undefined;
@@ -350,14 +350,14 @@ function generateDefaultURL(content: SEOContent): string | undefined {
 	if ("course_lessons" in content) {
 		return `${baseUrl}/kurslar/${content.slug}`;
 	}
-	// StrapiSubject: title/description/slug only, and it is the /konular listing route.
+	// CmsSubject: title/description/slug only, and it is the /konular listing route.
 	if (!("content" in content) && !("href" in content) && !("videoURL" in content)) {
 		return `${baseUrl}/konular/${content.slug}`;
 	}
 	if ("href" in content || "tableData" in content || Array.isArray(content.content)) {
 		return underParentPage;
 	}
-	// StrapiLesson: shown inside its course, addressed with ?ders_ismi=<lesson slug>.
+	// CmsLesson: shown inside its course, addressed with ?ders_ismi=<lesson slug>.
 	return undefined;
 }
 
@@ -366,7 +366,7 @@ function generateDefaultURL(content: SEOContent): string | undefined {
  * Uses each profile's SEO component when filled in, falling back to its own fields.
  */
 export function generateTutoringStructuredData(
-	profiles: StrapiTutoringProfile[],
+	profiles: CmsTutoringProfile[],
 	url: string,
 ): object {
 	return {

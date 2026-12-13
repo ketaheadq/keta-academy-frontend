@@ -5,13 +5,13 @@ import { AnimatePresence, m } from "motion/react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useCallback, useEffect, useState } from "react";
+import type { CmsPageCategory } from "@/lib/cms";
 import { isActivePage, isActivePath, pages } from "@/lib/navbar-page-links";
-import type { StrapiPageCategory } from "@/lib/strapi";
 import AuthSection from "./auth-section";
 import { SiteSearch } from "./site-search";
 
 interface MobileMenuProps {
-	pageCategories: StrapiPageCategory[];
+	pageCategories: CmsPageCategory[];
 }
 
 const linkRow = {

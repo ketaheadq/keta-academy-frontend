@@ -5,11 +5,11 @@ import { m } from "motion/react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useId, useRef, useState } from "react";
+import type { CmsPageCategory } from "@/lib/cms";
 import { isActivePath, navItemClass } from "@/lib/navbar-page-links";
-import type { StrapiPageCategory } from "@/lib/strapi";
 
 interface DesktopDropdownProps {
-	category: StrapiPageCategory;
+	category: CmsPageCategory;
 }
 
 /** Closing is delayed so moving the pointer across the gap to the panel does not dismiss it. */

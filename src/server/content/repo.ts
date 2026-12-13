@@ -5,8 +5,8 @@ import type { ComponentDef, ContentType, FieldDef } from "./types";
 
 /**
  * Generic, model-driven access to the content tables. Reads return the same shape the site
- * used to get from Strapi's REST API (documentId, camelCase field names, populated relations,
- * private fields removed), so pages did not have to change when Strapi went away.
+ * have always received (documentId, camelCase field names, populated relations,
+ * private fields removed), so pages read the same shape wherever the data lives.
  */
 
 export type Uid = keyof typeof CONTENT_TYPES;
@@ -263,7 +263,7 @@ async function findByIds(
 	return new Map(docs.map((d) => [d.id as number, d]));
 }
 
-/** Documents of a content type, Strapi-shaped. */
+/** Documents of a content type, in the shape described above. */
 export async function findMany(uid: string, options: FindOptions = {}): Promise<Doc[]> {
 	const type = contentType(uid);
 	const rows = await selectRows(type, options);

@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState } from "react";
-import { getUserLessonProgress, updateLessonProgress } from "@/lib/strapi";
+import { getUserLessonProgress, updateLessonProgress } from "@/lib/cms";
 import { useAuthStore } from "@/stores/auth-store";
 
 export function useLessonProgress(documentIds: string[]) {

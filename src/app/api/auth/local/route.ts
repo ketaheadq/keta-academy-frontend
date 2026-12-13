@@ -1,7 +1,7 @@
 import { body, error, json, toMember } from "@/server/http";
 import { checkPassword, findByIdentifier, session } from "@/server/members";
 
-/** POST /api/auth/local { identifier, password } → { jwt, user } (Strapi-compatible). */
+/** POST /api/auth/local { identifier, password } → { jwt, user }. */
 export async function POST(request: Request) {
 	const { identifier, password } = await body<{ identifier?: unknown; password?: unknown }>(
 		request,

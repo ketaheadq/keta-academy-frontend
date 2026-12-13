@@ -3,10 +3,10 @@
 import { Play } from "lucide-react";
 import VideoCard from "@/components/shared/cards/video-card";
 import DynamicGrid from "@/components/shared/grids/dynamic-grid";
-import type { StrapiVideo } from "@/lib/strapi";
+import type { CmsVideo } from "@/lib/cms";
 
 interface VideoGridProps {
-	items: StrapiVideo[];
+	items: CmsVideo[];
 	title?: string;
 	showRelatedData?: boolean;
 	itemsPerPage?: number;
@@ -24,7 +24,7 @@ export default function VideoGrid({
 			items={items}
 			searchFields={["title"]}
 			filterConfigs={[]}
-			renderItem={(video: StrapiVideo) => <VideoCard key={video.id} video={video} />}
+			renderItem={(video: CmsVideo) => <VideoCard key={video.id} video={video} />}
 			title={title}
 			itemsPerPage={itemsPerPage}
 			enablePagination={enablePagination}

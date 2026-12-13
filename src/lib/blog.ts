@@ -1,16 +1,16 @@
+import type { CmsBlock, CmsBlog } from "./cms";
 import { SITE_ORIGIN } from "./seo";
-import type { StrapiBlock, StrapiBlog } from "./strapi";
 import { normalizeTurkish } from "./utils";
 
 /**
- * Everything derived from a blog post's Strapi blocks: plain text, reading time, the heading
+ * Everything derived from a blog post's rich-text blocks: plain text, reading time, the heading
  * outline, question/answer pairs and a Markdown copy.
  *
  * One module on purpose. The article page, the cards, the structured data, /llms.txt and the
  * feed all describe the same post, and they only agree if they read it the same way.
  */
 
-type BlockOf<T extends StrapiBlock["type"]> = Extract<StrapiBlock, { type: T }>;
+type BlockOf<T extends CmsBlock["type"]> = Extract<CmsBlock, { type: T }>;
 type InlineNode = BlockOf<"paragraph">["children"][number];
 type ListBlock = BlockOf<"list">;
 type ListChild = ListBlock["children"][number];
@@ -43,13 +43,13 @@ function listItemTexts(list: ListBlock): string[] {
 }
 
 /** The readable text of one block; images have none. */
-function blockText(block: StrapiBlock): string {
+function blockText(block: CmsBlock): string {
 	if (block.type === "image") return "";
 	if (block.type === "list") return listItemTexts(block).filter(Boolean).join("\n");
 	return inlineText(block.children).trim();
 }
 
-function blogPlainText(content: StrapiBlock[] = []): string {
+function blogPlainText(content: CmsBlock[] = []): string {
 	return content.map(blockText).filter(Boolean).join("\n\n");
 }
 
@@ -58,7 +58,7 @@ function countWords(text: string): number {
 }
 
 /** Minutes to read at 200 words a minute, never less than one. */
-function readingMinutes(content: StrapiBlock[] = []): number {
+function readingMinutes(content: CmsBlock[] = []): number {
 	return Math.max(1, Math.round(countWords(blogPlainText(content)) / 200));
 }
 
@@ -86,7 +86,7 @@ export function truncate(text: string, max: number): string {
 	return `${trimEndChars(words, " \t\n.,;:–—-")}…`;
 }
 
-function firstParagraph(content: StrapiBlock[] = []): string {
+function firstParagraph(content: CmsBlock[] = []): string {
 	for (const block of content) {
 		if (block.type !== "paragraph") continue;
 		const text = blockText(block);
@@ -96,7 +96,7 @@ function firstParagraph(content: StrapiBlock[] = []): string {
 }
 
 /** The editor's meta description when there is one, else the opening paragraph. */
-export function blogExcerpt(blog: Pick<StrapiBlog, "content" | "SEO">, max = 180): string {
+export function blogExcerpt(blog: Pick<CmsBlog, "content" | "SEO">, max = 180): string {
 	return truncate(blog.SEO?.metaDescription?.trim() || firstParagraph(blog.content), max);
 }
 
@@ -114,7 +114,7 @@ function slugify(text: string): string {
 }
 
 /** Blog posts have no route of their own: they live under their page at /sayfalar/[page]/[slug]. */
-export function blogPath(blog: Pick<StrapiBlog, "slug" | "page">, pageSlug?: string): string {
+export function blogPath(blog: Pick<CmsBlog, "slug" | "page">, pageSlug?: string): string {
 	return `/sayfalar/${pageSlug ?? blog.page?.slug}/${blog.slug}`;
 }
 
@@ -135,7 +135,7 @@ export interface BlogHeading {
 
 export interface ArticleBlock {
 	key: string;
-	block: StrapiBlock;
+	block: CmsBlock;
 	/** Set on heading blocks. */
 	heading?: BlogHeading;
 }
@@ -150,13 +150,13 @@ interface Article {
 	minutes: number;
 }
 
-const isEmptyParagraph = (block: StrapiBlock) => block.type === "paragraph" && !blockText(block);
+const isEmptyParagraph = (block: CmsBlock) => block.type === "paragraph" && !blockText(block);
 
 /**
  * Prepares a post for rendering: drops empty paragraphs and a leading image that repeats the
  * cover, gives every heading a stable id, and shifts heading levels to start at h2.
  */
-export function buildArticle(blog: Pick<StrapiBlog, "content" | "image">): Article {
+export function buildArticle(blog: Pick<CmsBlog, "content" | "image">): Article {
 	const content = (blog.content ?? []).filter((block) => !isEmptyParagraph(block));
 
 	let coverCaption = blog.image?.caption?.trim() || null;
@@ -208,7 +208,7 @@ interface FaqEntry {
  * the text under it. A title that is itself a question is answered by the introduction.
  * Nothing is invented; every answer is text the reader sees on the page.
  */
-export function extractFaq(blog: Pick<StrapiBlog, "title" | "content" | "image">): FaqEntry[] {
+export function extractFaq(blog: Pick<CmsBlog, "title" | "content" | "image">): FaqEntry[] {
 	const { blocks } = buildArticle(blog);
 	const sections: { question: string | null; parts: string[] }[] = [
 		{ question: blog.title.trim().endsWith("?") ? blog.title.trim() : null, parts: [] },
@@ -246,7 +246,7 @@ export interface BlogSummary {
 	image: { url: string; alt: string } | null;
 }
 
-export function toBlogSummary(blog: StrapiBlog, pageSlug?: string): BlogSummary {
+export function toBlogSummary(blog: CmsBlog, pageSlug?: string): BlogSummary {
 	return {
 		id: blog.id,
 		slug: blog.slug,
@@ -265,7 +265,7 @@ export function toBlogSummary(blog: StrapiBlog, pageSlug?: string): BlogSummary 
 }
 
 /** When a post last changed: it can be edited after publishing, or published after its last edit. */
-export function lastModified(blog: Pick<StrapiBlog, "updatedAt" | "publishedAt">): string {
+export function lastModified(blog: Pick<CmsBlog, "updatedAt" | "publishedAt">): string {
 	// ISO timestamps sort as text.
 	return (
 		[blog.publishedAt, blog.updatedAt]
@@ -319,7 +319,7 @@ function listMarkdown(list: ListBlock, depth = 0): string {
 }
 
 /** The post body as Markdown, with the same heading levels as the page. */
-function blocksToMarkdown(blog: Pick<StrapiBlog, "content" | "image">): string {
+function blocksToMarkdown(blog: Pick<CmsBlog, "content" | "image">): string {
 	return buildArticle(blog)
 		.blocks.map(({ block, heading }) => {
 			switch (block.type) {
@@ -345,7 +345,7 @@ function blocksToMarkdown(blog: Pick<StrapiBlog, "content" | "image">): string {
 }
 
 /** A whole post as a standalone Markdown document, for `.md` URLs and /llms-full.txt. */
-export function blogToMarkdown(blog: StrapiBlog, pageSlug?: string): string {
+export function blogToMarkdown(blog: CmsBlog, pageSlug?: string): string {
 	const url = absoluteUrl(blogPath(blog, pageSlug));
 	const { minutes } = buildArticle(blog);
 	const updated =
@@ -377,15 +377,15 @@ export function blogToMarkdown(blog: StrapiBlog, pageSlug?: string): string {
  * category, then the newest in the collection.
  */
 export function pickMorePosts(
-	blog: StrapiBlog,
-	siblings: StrapiBlog[],
+	blog: CmsBlog,
+	siblings: CmsBlog[],
 	pageSlug: string,
 	limit = 3,
 ): BlogSummary[] {
 	const others = sortByNewest(siblings.filter((post) => post.documentId !== blog.documentId));
 	const byDocumentId = new Map(others.map((post) => [post.documentId, post]));
-	const picked = new Map<string, StrapiBlog>();
-	const add = (post: StrapiBlog) => {
+	const picked = new Map<string, CmsBlog>();
+	const add = (post: CmsBlog) => {
 		if (picked.size < limit && post.documentId !== blog.documentId) {
 			picked.set(post.documentId, picked.get(post.documentId) ?? post);
 		}

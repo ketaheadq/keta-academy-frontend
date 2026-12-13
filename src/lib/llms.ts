@@ -1,7 +1,7 @@
 import { absoluteUrl, blogExcerpt, blogPath, blogToMarkdown, formatBlogDate } from "./blog";
+import type { CmsBlog } from "./cms";
 import { getAllBlogs, getPageCategories } from "./content";
 import { SITE_ORIGIN } from "./seo";
-import type { StrapiBlog } from "./strapi";
 
 /**
  * /llms.txt and /llms-full.txt (https://llmstxt.org): a plain-Markdown map of the site for AI
@@ -44,8 +44,8 @@ async function settled<T>(promise: Promise<T[]>): Promise<T[]> {
 	}
 }
 
-function groupByCollection(blogs: StrapiBlog[]): Map<string, StrapiBlog[]> {
-	const groups = new Map<string, StrapiBlog[]>();
+function groupByCollection(blogs: CmsBlog[]): Map<string, CmsBlog[]> {
+	const groups = new Map<string, CmsBlog[]>();
 	for (const blog of blogs) {
 		const title = blog.page?.title ?? "Blog";
 		groups.set(title, [...(groups.get(title) ?? []), blog]);

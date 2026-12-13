@@ -68,7 +68,7 @@ export async function DELETE(request: Request, context: Params) {
 	return handle(() => deleteDoc(t.uid, t.documentId as string));
 }
 
-/** POST /api/icerik/upload (Strapi's /api/upload): `files` (one or more) and optional `fileInfo` JSON. */
+/** POST /api/icerik/upload: `files` (one or more) and optional `fileInfo` JSON. */
 async function upload(request: Request) {
 	const { guard: check } = await import("@/server/content-api");
 	const denied = check(request);

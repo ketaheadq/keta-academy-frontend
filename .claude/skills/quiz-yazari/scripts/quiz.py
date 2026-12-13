@@ -50,7 +50,7 @@ def die(msg: str) -> None:
     sys.exit(1)
 
 
-class Strapi:
+class ContentApi:
     def __init__(self, url: Optional[str], token: Optional[str]):
         if not url or not token:
             die("KETA_API_URL ve ICERIK_API_TOKEN tanımlanmalı (ortam değişkeni ya da .env).")
@@ -117,7 +117,7 @@ def image_path(quiz_path: str, q: Dict[str, Any]) -> Optional[Path]:
     return p if p.is_absolute() else Path(quiz_path).resolve().parent / p
 
 
-def upload_image(s: "Strapi", path: Path, alt: str) -> Dict[str, Any]:
+def upload_image(s: "ContentApi", path: Path, alt: str) -> Dict[str, Any]:
     import hashlib
     import uuid
     data = path.read_bytes()
@@ -146,7 +146,7 @@ def upload_image(s: "Strapi", path: Path, alt: str) -> Dict[str, Any]:
     return out
 
 
-def resolve_images(s: "Strapi", quiz: Dict[str, Any], quiz_path: str) -> int:
+def resolve_images(s: "ContentApi", quiz: Dict[str, Any], quiz_path: str) -> int:
     """Her soru görselini bir kez yükler; dosya değişmediyse kayıtlı medyayı kullanır."""
     import hashlib
     uploaded = 0
@@ -290,7 +290,7 @@ def validate(quiz: Dict[str, Any], quiz_path: str = ".") -> List[str]:
     return errs
 
 
-def to_strapi_questions(quiz: Dict[str, Any]) -> List[Dict[str, Any]]:
+def to_api_questions(quiz: Dict[str, Any]) -> List[Dict[str, Any]]:
     out = []
     for i, q in enumerate(quiz["questions"], 1):
         if q["type"] == "trueFalse":
@@ -327,7 +327,7 @@ def load_quiz(path: str) -> Dict[str, Any]:
 
 # ─── Komutlar ─────────────────────────────────────────────────────────────────
 
-def cmd_dersler(s: Strapi, course_slug: str) -> None:
+def cmd_dersler(s: ContentApi, course_slug: str) -> None:
     q = urllib.parse.quote(course_slug)
     course = (s.req(f"courses?filters[slug][$eq]={q}&status=draft&fields[0]=title").get("data") or [None])[0]
     if not course:
@@ -355,7 +355,7 @@ def cmd_dersler(s: Strapi, course_slug: str) -> None:
         page += 1
 
 
-def cmd_ders(s: Strapi, slug: str, transcript_path: Optional[str]) -> None:
+def cmd_ders(s: ContentApi, slug: str, transcript_path: Optional[str]) -> None:
     les = s.lesson(slug)
     if not les:
         die(f'"{slug}" dersi bulunamadı')
@@ -404,7 +404,7 @@ def cmd_kontrol(path: str) -> Dict[str, Any]:
     return quiz
 
 
-def cmd_gonder(s: Strapi, path: str, overwrite: bool, yes: bool) -> None:
+def cmd_gonder(s: ContentApi, path: str, overwrite: bool, yes: bool) -> None:
     quiz = cmd_kontrol(path)
     if not s.local and not yes:
         die(f"{s.url} yerel değil. Yazmak için --yes ekleyin (yalnızca kullanıcı onayladıysa).")
@@ -422,7 +422,7 @@ def cmd_gonder(s: Strapi, path: str, overwrite: bool, yes: bool) -> None:
     payload = {
         "title": quiz["title"].strip(),
         "description": str(quiz.get("description") or "").strip() or None,
-        "questions": to_strapi_questions(quiz),
+        "questions": to_api_questions(quiz),
     }
 
     existing = les.get("quiz")
@@ -462,8 +462,8 @@ def cmd_gonder(s: Strapi, path: str, overwrite: bool, yes: bool) -> None:
 def main() -> None:
     load_dotenv()
     ap = argparse.ArgumentParser(description="KetaLearn ders quizi aracı")
-    ap.add_argument("--strapi-url", "--api-url", dest="strapi_url", default=os.environ.get("KETA_API_URL") or os.environ.get("STRAPI_URL") or "http://localhost:3000")
-    ap.add_argument("--strapi-token", "--token", dest="strapi_token", default=os.environ.get("ICERIK_API_TOKEN") or os.environ.get("STRAPI_TOKEN"))
+    ap.add_argument("--api-url", dest="api_url", default=os.environ.get("KETA_API_URL") or "http://localhost:3000")
+    ap.add_argument("--token", dest="api_token", default=os.environ.get("ICERIK_API_TOKEN"))
     ap.add_argument("--canli", action="store_true",
                     help="Canlı siteyi kullan: KETA_API_URL_PROD (varsayılan https://ketalearn.cloud) ve ICERIK_API_TOKEN_PROD")
     sub = ap.add_subparsers(dest="cmd", required=True)
@@ -478,9 +478,9 @@ def main() -> None:
         cmd_kontrol(a.dosya)
         return
     if a.canli:
-        a.strapi_url = os.environ.get("KETA_API_URL_PROD") or "https://ketalearn.cloud"
-        a.strapi_token = os.environ.get("ICERIK_API_TOKEN_PROD")
-    s = Strapi(a.strapi_url, a.strapi_token)
+        a.api_url = os.environ.get("KETA_API_URL_PROD") or "https://ketalearn.cloud"
+        a.api_token = os.environ.get("ICERIK_API_TOKEN_PROD")
+    s = ContentApi(a.api_url, a.api_token)
     if a.cmd == "dersler":
         cmd_dersler(s, a.course)
     elif a.cmd == "ders":

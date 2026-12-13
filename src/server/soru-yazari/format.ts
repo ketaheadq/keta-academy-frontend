@@ -7,7 +7,7 @@ import { fileJson } from "@/server/media";
 
 /**
  * The exam format the question-writer API reads and writes. Plain JSON with slugs and media ids
- * instead of Strapi's nested shapes, so an agent can write it by hand:
+ * instead of the stored nested shapes, so an agent can write it by hand:
  *
  * - text fields (`metin`, `cozum`) are plain text: each line becomes a paragraph, lines starting
  *   with "- " become a bulleted list;
@@ -49,14 +49,14 @@ export type ExamInput = {
 	} | null;
 };
 
-/** Plain text → Strapi blocks: one paragraph per line, "- " lines grouped into a list. */
+/** Plain text → rich-text blocks: one paragraph per line, "- " lines grouped into a list. */
 function textToBlocks(text: string | null | undefined) {
 	const lines = String(text ?? "")
 		.replace(/\r\n?/g, "\n")
 		.split("\n")
 		.map((line) => line.trim())
 		.filter(Boolean);
-	// biome-ignore lint/suspicious/noExplicitAny: Strapi blocks are a loose JSON tree
+	// biome-ignore lint/suspicious/noExplicitAny: rich-text blocks are a loose JSON tree
 	const blocks: any[] = [];
 	for (const line of lines) {
 		if (/^[-•]\s/.test(line)) {
@@ -77,8 +77,8 @@ function textToBlocks(text: string | null | undefined) {
 	return blocks;
 }
 
-/** Strapi blocks → the plain text format above (lists come back as "- " lines). */
-// biome-ignore lint/suspicious/noExplicitAny: Strapi blocks
+/** Rich-text blocks → the plain text format above (lists come back as "- " lines). */
+// biome-ignore lint/suspicious/noExplicitAny: rich-text blocks
 function blocksToPlain(blocks: any): string {
 	if (!Array.isArray(blocks)) return "";
 	// biome-ignore lint/suspicious/noExplicitAny: see above
@@ -374,7 +374,7 @@ const mediaOut = (m: MediaRow) =>
 		: null;
 
 /** A stored exam in the same format the API accepts, plus read-only ids and media URLs. */
-// biome-ignore lint/suspicious/noExplicitAny: populated Strapi document
+// biome-ignore lint/suspicious/noExplicitAny: a populated document
 export function fromDocument(doc: any, topicSlugs: Map<string, string> = new Map()) {
 	return {
 		documentId: doc.documentId,

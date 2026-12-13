@@ -73,7 +73,7 @@ pnpm build        # production build
 - [x] **Canonical safety:** `generateDefaultURL` no longer invents `/videos/[slug]` and `/blogs/[slug]` canonicals — those routes do not exist, and a canonical pointing at a 404 drops the page from the index. Content under `/sayfalar/[page]/[slug]` now derives its canonical from its parent page, or omits it.
 - [x] **Sitemap is prerenderable:** it no longer calls a `revalidate: 0` fetch, which made it dynamic and threw `DYNAMIC_SERVER_USAGE` at build time (silently dropping every course URL).
 - [x] **CI gate:** `deploy.yml` now runs lint + typecheck + build before the SSH deploy, instead of rebuilding production from whatever landed on `main`.
-- [x] **Query-param safety:** every slug interpolated into a Strapi filter is `encodeURIComponent`-ed (a slug containing `&` or `]` could previously alter the query).
+- [x] **Query-param safety:** every slug interpolated into a query filter is `encodeURIComponent`-ed (a slug containing `&` or `]` could previously alter the query).
 - [x] **Colors:** the `bg-orange-*` migration to design tokens is finished (0 occurrences remain).
 
 ### 📍 Phase 1: Caching & Rendering (highest leverage next)
@@ -88,9 +88,9 @@ Static pages are prerendered and refreshed every 5 minutes since the root layout
 
 ### 📍 Phase 2: Correctness & Observability
 
-- [ ] **Runtime validation with [Zod](https://zod.dev):** `StrapiBlock` is `any`-indexed and the type guards are hand-written. A renamed field in Strapi currently surfaces as an undefined-crash in a server component rather than a clear error. Parse at the boundary and infer the types.
+- [ ] **Runtime validation with [Zod](https://zod.dev):** content documents are cast to their types, not parsed. A renamed column currently surfaces as an undefined-crash in a server component rather than a clear error. Parse at the boundary and infer the types.
 - [ ] **Error tracking ([Sentry](https://sentry.io) / GlitchTip):** failures are only `console.error`-ed into Docker logs today — there is no visibility into production errors.
-- [ ] **`global-error.tsx`:** missing. `error.tsx` cannot catch a throw in the root layout, which is exactly where the Strapi settings fetch lives.
+- [ ] **`global-error.tsx`:** missing. `error.tsx` cannot catch a throw in the root layout, which is exactly where the site settings are read.
 - [ ] **Tests:** there are none. Start with [Vitest](https://vitest.dev) + React Testing Library for `lib/` (progress maths, net/score calculation, `seo.ts` URL derivation), then [Playwright](https://playwright.dev) for the exam flow: start → answer → submit → phone form → report.
 - [ ] **Fail-fast env validation:** a missing `DATABASE_URL` currently shows up as failing pages rather than a build error.
 
@@ -98,9 +98,9 @@ Static pages are prerendered and refreshed every 5 minutes since the root layout
 
 - [ ] **JSON-LD coverage:** only `/ozel-ders` and `/sayfalar/[slug]` emit structured data. Add `Course` on `/kurslar/[slug]`, `Organization` + `WebSite` sitewide, `BreadcrumbList` on all detail routes, and `FAQPage` on `/sikca-sorulan-sorular` (already an FAQ page, currently unmarked-up).
 - [ ] **Dynamic OG images ([`next/og`](https://nextjs.org/docs/app/api-reference/file-conventions/og-image-generation)):** per-course and per-exam social cards. Exam pages are shared on WhatsApp, so this is directly on the growth path.
-- [ ] **Image pipeline:** 3 `next/image` usages pass `unoptimized`, bypassing resizing. Strapi already returns `formats.small`/`thumbnail` — pick a rendition instead of the raw upload, and add blur placeholders.
+- [ ] **Image pipeline:** 3 `next/image` usages pass `unoptimized`, bypassing resizing. Uploaded files already carry `formats.small`/`thumbnail` — pick a rendition instead of the raw upload, and add blur placeholders.
 - [ ] **Search with [Pagefind](https://pagefind.app):** static, client-side, zero infrastructure cost — a better first step than a hosted search service, and it works with prerendered pages.
-- [ ] **Publish the Strapi single types (blocker, CMS-side):** `setting`, `contact-page`, `privacy-policy` and `term-and-condition` all return 404 on production because they have no published entry. Until `setting` is published, the site title/description fall back to hardcoded defaults and `/gizlilik-politikasi` + `/hizmet-sartlari` render empty. This is not a frontend bug.
+- [ ] **Keep the single types published (panel-side):** `setting`, `contact-page`, `privacy-policy` and `term-and-condition`. Without a published entry the site title and description fall back to hardcoded defaults, and `/gizlilik-politikasi` and `/hizmet-sartlari` render empty.
 
 ### 📍 Phase 4: UX & Visual
 
@@ -170,7 +170,7 @@ This project is proprietary. All rights reserved.
 
 ## Deneme sınavları
 
-Free mock exams that unlock a detailed report for a phone number. Endpoints: [BACKEND.md](BACKEND.md). The decisions behind them (scoring, consent, retention) are in the old [Strapi repo's README](https://github.com/ketaheadq/keta-academy-strapi#readme), "Alınan kararlar".
+Free mock exams that unlock a detailed report for a phone number. Endpoints: [BACKEND.md](BACKEND.md). The decisions behind them (scoring, consent, retention) are in the previous backend's README ([keta-academy-strapi](https://github.com/ketaheadq/keta-academy-strapi#readme), "Alınan kararlar").
 
 | Page                       | What it does                                                                                                                                                                                                                                           |
 | -------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |

@@ -8,13 +8,13 @@ import { Reveal, RevealGroup, RevealItem } from "@/components/motion/reveal";
 import BlogCard from "@/components/shared/cards/blog-card";
 import { BrandMark } from "@/components/ui/brand-mark";
 import { absoluteUrl, type BlogSummary, blogPath, buildArticle, formatBlogDate } from "@/lib/blog";
-import type { StrapiBlog, StrapiPage } from "@/lib/strapi";
+import type { CmsBlog, CmsPage } from "@/lib/cms";
 import { cn } from "@/lib/utils";
 
 interface BlogPageProps {
-	blog: StrapiBlog;
+	blog: CmsBlog;
 	/** The collection the post belongs to. */
-	page: Pick<StrapiPage, "slug" | "title">;
+	page: Pick<CmsPage, "slug" | "title">;
 	/** Other posts to read next, most relevant first. */
 	more: BlogSummary[];
 }

@@ -1,12 +1,12 @@
 import { create } from "zustand";
 import { persist } from "zustand/middleware";
 import {
-	convertStrapiUser,
 	getCurrentUser,
 	getGoogleAuthUrl,
 	type Hedef,
 	handleAuthRedirect,
-	handleStrapiAuthCallback,
+	handleTokenCallback,
+	userFromApi,
 } from "@/lib/auth";
 
 interface User {
@@ -54,7 +54,7 @@ export const useAuthStore = create<AuthStore>()(
 				try {
 					set({ isLoading: true, error: null });
 
-					// Redirect to Strapi's Google OAuth endpoint
+					// Redirect to the Google sign-in start
 					const googleAuthUrl = getGoogleAuthUrl(redirect, mobile, onay);
 
 					globalThis.window.location.href = googleAuthUrl;
@@ -77,7 +77,7 @@ export const useAuthStore = create<AuthStore>()(
 						throw new Error(authResult.error.message);
 					}
 
-					const convertedUser = convertStrapiUser(authResult.user);
+					const convertedUser = userFromApi(authResult.user);
 
 					set({
 						user: convertedUser,
@@ -106,13 +106,13 @@ export const useAuthStore = create<AuthStore>()(
 				set({ isLoading: true, error: null });
 
 				try {
-					const authResult = await handleStrapiAuthCallback(jwt);
+					const authResult = await handleTokenCallback(jwt);
 
 					if ("error" in authResult) {
 						throw new Error(authResult.error.message);
 					}
 
-					const convertedUser = convertStrapiUser(authResult.user);
+					const convertedUser = userFromApi(authResult.user);
 
 					set({
 						user: convertedUser,
@@ -145,15 +145,15 @@ export const useAuthStore = create<AuthStore>()(
 				}
 
 				try {
-					const strapiUser = await getCurrentUser(jwt);
+					const apiUser = await getCurrentUser(jwt);
 
-					if (!strapiUser) {
+					if (!apiUser) {
 						// JWT is invalid, sign out
 						get().signOut();
 						return;
 					}
 
-					const convertedUser = convertStrapiUser(strapiUser);
+					const convertedUser = userFromApi(apiUser);
 					set({ user: convertedUser, isAuthenticated: true });
 				} catch (error) {
 					console.error("Failed to refresh user:", error);
@@ -165,7 +165,7 @@ export const useAuthStore = create<AuthStore>()(
 				set({ isLoading: true, error: null });
 
 				try {
-					// Clear auth state immediately (Strapi doesn't require server-side logout for JWT)
+					// Clear auth state immediately (a JWT session needs no server-side sign-out)
 					set({
 						user: null,
 						jwt: null,

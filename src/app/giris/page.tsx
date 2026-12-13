@@ -11,7 +11,7 @@ import { GoogleIcon } from "@/components/ui/brand-icons";
 import { BrandMark } from "@/components/ui/brand-mark";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
-import { convertStrapiUser } from "@/lib/auth";
+import { userFromApi } from "@/lib/auth";
 import { HESAP_METNI_SURUMU } from "@/lib/consent";
 import { useAuthError, useAuthLoading, useAuthStore } from "@/stores/auth-store";
 import { demoSignIn } from "./actions";
@@ -82,7 +82,7 @@ function LoginContent() {
 			const session = await demoSignIn();
 			if (!session) throw new Error("Demo login failed");
 			const { jwt, user } = session;
-			useAuthStore.setState({ jwt, user: convertStrapiUser(user), isAuthenticated: true });
+			useAuthStore.setState({ jwt, user: userFromApi(user), isAuthenticated: true });
 			router.push("/kurslar/demo-kesirler");
 		} catch {
 			setDemoError(true);

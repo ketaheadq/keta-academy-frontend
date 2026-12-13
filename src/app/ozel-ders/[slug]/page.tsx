@@ -9,8 +9,8 @@ import { BreadcrumbNav } from "@/components/layout/breadcrum-nav";
 import RichTextRenderer from "@/components/shared/content/rich-text-renderer";
 import { MetaViewContent } from "@/components/shared/meta-pixel";
 import { BrandMark } from "@/components/ui/brand-mark";
+import { EMPTY_RATING, tutorPath } from "@/lib/cms";
 import { getContactPage, getTutoringProfile, getTutorRatingSummaries } from "@/lib/content";
-import { EMPTY_RATING, tutorPath } from "@/lib/strapi";
 
 const FRONTEND_URL = process.env.NEXT_PUBLIC_FRONTEND_URL || "https://ketalearn.cloud";
 

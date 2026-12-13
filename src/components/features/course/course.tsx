@@ -26,23 +26,23 @@ import { ScrollArea } from "@/components/ui/scroll-area";
 import { Separator } from "@/components/ui/separator";
 import ShareButton from "@/components/ui/share-button";
 import { useLessonProgress } from "@/hooks/useLessonProgress";
+import type { CmsCourse, CmsGrade, CmsLesson, CmsQuiz } from "@/lib/cms";
+import { downloadQuizPdf, startCourse, submitQuiz } from "@/lib/cms";
 import { DURATION, EASE_IN, EASE_OUT } from "@/lib/motion";
-import type { StrapiCourse, StrapiGrade, StrapiLesson, StrapiQuiz } from "@/lib/strapi";
-import { downloadQuizPdf, startCourse, submitQuiz } from "@/lib/strapi";
 import { extractYouTubeVideoId } from "@/lib/utils";
 import { useAuthStore } from "@/stores/auth-store";
 import LessonVideo from "./lesson-video";
 
 // Extended lesson interface for mock data with additional properties
-interface ExtendedLesson extends StrapiLesson {
+interface ExtendedLesson extends CmsLesson {
 	duration: number;
 	order: number;
 	youtubeVideoId: string | null;
 }
 
 interface CoursePageProps {
-	course: StrapiCourse;
-	lessons: StrapiLesson[];
+	course: CmsCourse;
+	lessons: CmsLesson[];
 	ders_ismi?: string;
 	searchParams?: { ders_ismi?: string };
 	/** Lesson documentId → a mock exam that covers the lesson's topic. */
@@ -91,7 +91,7 @@ export default function CoursePage({
 		() =>
 			lessons.map((lesson, index) => ({
 				...lesson,
-				duration: 30, // Default duration, should come from Strapi
+				duration: 30, // Default duration: lessons carry none of their own yet
 				order: index + 1,
 				youtubeVideoId: lesson.videoURL ? extractYouTubeVideoId(lesson.videoURL) : null,
 			})),
@@ -113,7 +113,7 @@ export default function CoursePage({
 		extendedLessons.find((lesson) => lesson.slug === selectedSlug) ?? extendedLessons[0] ?? null;
 
 	const [showQuiz, setShowQuiz] = useState(false);
-	const [currentQuiz, setCurrentQuiz] = useState<StrapiQuiz | null>(null);
+	const [currentQuiz, setCurrentQuiz] = useState<CmsQuiz | null>(null);
 
 	const completedLessons = extendedLessons.filter(
 		(lesson) => lessonProgress[lesson.documentId],
@@ -157,7 +157,7 @@ export default function CoursePage({
 		}
 	};
 
-	const handleStartQuiz = (quiz: StrapiQuiz) => {
+	const handleStartQuiz = (quiz: CmsQuiz) => {
 		if (!jwt) {
 			router.push("/giris");
 			return;
@@ -189,7 +189,7 @@ export default function CoursePage({
 	}, [showQuiz]);
 
 	const [pdfState, setPdfState] = useState<PdfState>("idle");
-	const handleDownloadQuizPdf = async (quiz: StrapiQuiz) => {
+	const handleDownloadQuizPdf = async (quiz: CmsQuiz) => {
 		if (!jwt) {
 			router.push("/giris");
 			return;
@@ -376,7 +376,7 @@ export default function CoursePage({
 													{currentLesson.quiz?.questions?.length ? (
 														<Button
 															variant="outline"
-															onClick={() => handleStartQuiz(currentLesson.quiz as StrapiQuiz)}
+															onClick={() => handleStartQuiz(currentLesson.quiz as CmsQuiz)}
 															className="flex items-center space-x-2"
 														>
 															<Target className="h-4 w-4" />
@@ -386,9 +386,7 @@ export default function CoursePage({
 													{currentLesson.quiz?.questions?.length ? (
 														<Button
 															variant="outline"
-															onClick={() =>
-																handleDownloadQuizPdf(currentLesson.quiz as StrapiQuiz)
-															}
+															onClick={() => handleDownloadQuizPdf(currentLesson.quiz as CmsQuiz)}
 															disabled={pdfState === "loading"}
 															className="flex items-center space-x-2"
 															title="Soruları yazdırmak için PDF olarak indir (cevap anahtarı yok)"
@@ -431,7 +429,7 @@ export default function CoursePage({
 											<div className="flex items-center space-x-2">
 												<GraduationCap className="text-muted-foreground h-4 w-4" />
 												<span className="text-muted-foreground text-sm">
-													Sınıf: {course.grades.map((g: StrapiGrade) => g.title).join(", ")}
+													Sınıf: {course.grades.map((g: CmsGrade) => g.title).join(", ")}
 												</span>
 											</div>
 											{/* Most courses have no running time yet; "0 dk" would read as an empty course. */}

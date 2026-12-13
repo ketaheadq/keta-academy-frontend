@@ -1,6 +1,6 @@
-// Strapi authentication utilities
+// Sign-in helpers for the browser: the Google flow, the session token and the member it names.
 
-function isValidStrapiUser(obj: unknown): obj is StrapiUser {
+function isValidApiUser(obj: unknown): obj is ApiUser {
 	return (
 		typeof obj === "object" &&
 		obj !== null &&
@@ -16,7 +16,7 @@ function isValidStrapiUser(obj: unknown): obj is StrapiUser {
 	);
 }
 
-interface StrapiUser {
+interface ApiUser {
 	id: number;
 	documentId: string;
 	username: string;
@@ -34,9 +34,9 @@ interface StrapiUser {
 
 export type Hedef = "okul" | "lgs" | "yks";
 
-export interface StrapiAuthResponse {
+export interface AuthResponse {
 	jwt: string;
-	user: StrapiUser;
+	user: ApiUser;
 }
 
 interface AuthError {
@@ -49,8 +49,8 @@ interface AuthError {
 }
 
 /**
- * Strapi's Google OAuth start URL. `onay` is the account-text version the visitor agreed to
- * (`HESAP_METNI_SURUMU`); Strapi stores it on the account, with its own timestamp.
+ * The Google sign-in start URL. `onay` is the account-text version the visitor agreed to
+ * (`HESAP_METNI_SURUMU`); the API stores it on the account, with its own timestamp.
  */
 export function getGoogleAuthUrl(
 	redirect?: string | null,
@@ -69,7 +69,7 @@ export function getGoogleAuthUrl(
 // Handle auth result when user is redirected back from your custom implementation
 export async function handleAuthRedirect(
 	searchParams: URLSearchParams,
-): Promise<StrapiAuthResponse | AuthError> {
+): Promise<AuthResponse | AuthError> {
 	try {
 		// Your custom implementation sends these parameters
 		const token = searchParams.get("token");
@@ -101,14 +101,14 @@ export async function handleAuthRedirect(
 		}
 
 		// Parse user data from URL parameter
-		let user: StrapiUser | null = null;
+		let user: ApiUser | null = null;
 		if (userParam) {
 			try {
 				const parsed = JSON.parse(decodeURIComponent(userParam));
-				if (isValidStrapiUser(parsed)) {
+				if (isValidApiUser(parsed)) {
 					user = parsed;
 				} else {
-					console.error("❌ Parsed user data does not match StrapiUser structure");
+					console.error("❌ Parsed user data does not match ApiUser structure");
 					return {
 						error: {
 							status: 0,
@@ -131,9 +131,7 @@ export async function handleAuthRedirect(
 
 		// If user data is not in URL, fetch it using the token
 		if (!user) {
-			const strapiUrl = "";
-
-			const response = await fetch(`${strapiUrl}/api/users/me`, {
+			const response = await fetch("/api/users/me", {
 				headers: {
 					Authorization: `Bearer ${token}`,
 					"Content-Type": "application/json",
@@ -183,14 +181,10 @@ export async function handleAuthRedirect(
 }
 
 // Keep the old function for backward compatibility, but use the new one
-export async function handleStrapiAuthCallback(
-	jwt: string,
-): Promise<StrapiAuthResponse | AuthError> {
+export async function handleTokenCallback(jwt: string): Promise<AuthResponse | AuthError> {
 	try {
-		const strapiUrl = "";
-
 		// Get user info with the JWT token
-		const response = await fetch(`${strapiUrl}/api/users/me`, {
+		const response = await fetch("/api/users/me", {
 			headers: {
 				Authorization: `Bearer ${jwt}`,
 				"Content-Type": "application/json",
@@ -216,7 +210,7 @@ export async function handleStrapiAuthCallback(
 			user,
 		};
 	} catch (error) {
-		console.error("Strapi auth callback error:", error);
+		console.error("Auth callback error:", error);
 		return {
 			error: {
 				status: 500,
@@ -227,12 +221,10 @@ export async function handleStrapiAuthCallback(
 	}
 }
 
-// Get current user from Strapi with JWT
-export async function getCurrentUser(jwt: string): Promise<StrapiUser | null> {
+// The member a JWT belongs to
+export async function getCurrentUser(jwt: string): Promise<ApiUser | null> {
 	try {
-		const strapiUrl = "";
-
-		const response = await fetch(`${strapiUrl}/api/users/me`, {
+		const response = await fetch("/api/users/me", {
 			headers: {
 				Authorization: `Bearer ${jwt}`,
 				"Content-Type": "application/json",
@@ -250,8 +242,8 @@ export async function getCurrentUser(jwt: string): Promise<StrapiUser | null> {
 	}
 }
 
-// Convert Strapi user to your app's user format
-export function convertStrapiUser(strapiUser: StrapiUser): {
+// The API's member as the app's user
+export function userFromApi(apiUser: ApiUser): {
 	id: string;
 	email: string;
 	name: string;
@@ -261,14 +253,14 @@ export function convertStrapiUser(strapiUser: StrapiUser): {
 	hedef: Hedef | null;
 } {
 	return {
-		email: strapiUser.email,
-		name: strapiUser.username,
-		verified: strapiUser.confirmed,
-		id: strapiUser.id.toString(),
+		email: apiUser.email,
+		name: apiUser.username,
+		verified: apiUser.confirmed,
+		id: apiUser.id.toString(),
 		// Your custom implementation might include profile picture from Google
 		picture: undefined,
-		sinif: strapiUser.sinif ?? null,
-		hedef: strapiUser.hedef ?? null,
+		sinif: apiUser.sinif ?? null,
+		hedef: apiUser.hedef ?? null,
 	};
 }
 

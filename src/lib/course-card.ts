@@ -1,10 +1,10 @@
-import type { StrapiCourse } from "@/lib/strapi";
+import type { CmsCourse } from "@/lib/cms";
 
 /**
  * Exactly what a course card, and the grid filters around it, read.
  *
  * Course lists cross into client components, and everything passed there is
- * serialized into the page. A full Strapi course carries every lesson it
+ * serialized into the page. A full course document carries every lesson it
  * contains and every generated image format: on /kurslar that was ~130 KB of
  * inline payload the browser had to parse before it could paint, for a card
  * that only needs a lesson count and one image URL.
@@ -24,7 +24,7 @@ export type CourseCardData = {
 	lessonCount: number;
 };
 
-export function toCourseCardData(course: StrapiCourse): CourseCardData {
+export function toCourseCardData(course: CmsCourse): CourseCardData {
 	return {
 		id: course.id,
 		documentId: course.documentId,

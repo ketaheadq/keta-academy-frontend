@@ -10,8 +10,8 @@ import CourseCard from "@/components/shared/cards/course-card";
 import { CardGridSkeleton } from "@/components/shared/loading-skeletons";
 import { PageHeader } from "@/components/shared/page-header";
 import { Button } from "@/components/ui/button";
+import { getCoursesByDocumentIds, getMyCourses } from "@/lib/cms";
 import { type CourseCardData, toCourseCardData } from "@/lib/course-card";
-import { getCoursesByDocumentIds, getMyCourses } from "@/lib/strapi";
 import { useIsAuthenticated, useJWT } from "@/stores/auth-store";
 
 export default function DerslerimPage() {

@@ -245,7 +245,7 @@ CSS animations: `animate-rise` (0.55s), `animate-signal` (2.4s), `animate-marque
 
 - Icons: `lucide-react` only; subject/course mappings in `src/lib/icons.ts`. Brand logos
   (Google, WhatsApp, social) in `ui/brand-icons.tsx`.
-- Images: `next/image` with Strapi uploads (Cloudinary or `/uploads/*`). Course covers fall
+- Images: `next/image` with uploaded files (Cloudinary or `/uploads/*`). Course covers fall
   back to the subject color when there is no photo.
 
 ## Legacy effects

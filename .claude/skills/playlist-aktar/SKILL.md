@@ -20,14 +20,14 @@ Bütün site işlemleri `scripts/import-playlist.py` üzerinden yapılır (Pytho
 
 ## Kurulum ve güvenlik
 
-Betik sitenin içerik API'siyle (`/api/icerik/...`) konuşur; Strapi yok.
+Betik sitenin içerik API'siyle (`/api/icerik/...`) konuşur.
 
-- `KETA_API_URL`: sitenin adresi, sonunda `/api` olmadan. Varsayılan `http://localhost:3000` (yerelde `pnpm dev`). `ICERIK_API_TOKEN`: sitedeki `ICERIK_API_TOKEN` ortam değişkeniyle aynı değer (en az 32 karakter). Betik ortam değişkenlerini, yoksa çalışılan klasördeki ve üst klasörlerdeki `.env` dosyasını okur. Eski `STRAPI_URL` / `STRAPI_TOKEN` adları da hâlâ okunur.
+- `KETA_API_URL`: sitenin adresi, sonunda `/api` olmadan. Varsayılan `http://localhost:3000` (yerelde `pnpm dev`). `ICERIK_API_TOKEN`: sitedeki `ICERIK_API_TOKEN` ortam değişkeniyle aynı değer (en az 32 karakter). Betik ortam değişkenlerini, yoksa çalışılan klasördeki ve üst klasörlerdeki `.env` dosyasını okur.
 - **Token'ı sohbete yazma**, komut satırına da düz metin olarak koyma. Bir dosyadan oku (`ICERIK_API_TOKEN="$(cat token.txt)"`) ya da kullanıcıdan ortam değişkenine koymasını iste.
 - **Hedefi her zaman söyle.** Betik ilk satırda `🌐 KetaLearn: <adres>` basar ve localhost değilse `(UZAK SUNUCU)` yazar. Uzak sunucuya yazmak için `--yes` gerekir. Bunu yalnızca kullanıcı o sunucuya yazmayı bu konuşmada açıkça onayladıktan sonra ekle. Kullanıcı hangi ortamı istediğini söylemediyse yereli öner.
 - **Canlı site: `--canli`.** Her komuta `--canli` eklenince betik `KETA_API_URL_PROD` (varsayılan `https://ketalearn.cloud`) ve `ICERIK_API_TOKEN_PROD` ayarlarını kullanır ve `Canlı sunucu: …` yazar. Yerel ayarlarla karışmaz. Canlıya yazmak için yine `--yes` gerekir. `ICERIK_API_TOKEN_PROD` yoksa kullanıcıdan Vercel'deki `ICERIK_API_TOKEN` değerini `.env`'e yazmasını iste.
 - **Birden çok liste:** kullanıcı bir kurs için birkaç liste verdiyse sırayla `--fetch-only` ile tara. İlk temiz listede dur, diğerlerine bakma. Hiçbiri temiz değilse ya da temiz liste çok eksikse (ör. birkaç video), YouTube'da aynı sınıf ve ders için başka liste ara ve aynı kontrolden geçir. Seçimini ve sebebini kullanıcıya söyle.
-- Yerelde denemek için siteyi yerel Postgres'le çalıştır (`docs/strapi-free.md` → Yerelde çalıştırma); `.env.local`'de `ICERIK_API_TOKEN` tanımlı olmalı.
+- Yerelde denemek için siteyi yerel Postgres'le çalıştır (`BACKEND.md` → Run it locally); `.env.local`'de `ICERIK_API_TOKEN` tanımlı olmalı.
 
 ## Akış
 

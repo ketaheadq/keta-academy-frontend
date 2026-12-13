@@ -6,18 +6,15 @@ import { useRouter } from "next/navigation";
 import { type FormEvent, useState } from "react";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
-import { convertStrapiUser, type StrapiAuthResponse } from "@/lib/auth";
+import { type AuthResponse, userFromApi } from "@/lib/auth";
 import { useAuthStore } from "@/stores/auth-store";
-
-/** Sign-in goes to this site's own API. */
-const STRAPI_URL = "";
 
 const input =
 	"bg-background focus-visible:border-primary focus-visible:ring-primary/20 h-12 w-full rounded-xl border px-4 text-base outline-none focus-visible:ring-[3px]";
 
 type Problem = { message: string; unconfirmed?: boolean };
 
-/** Strapi's English sign-in errors, in Turkish. */
+/** The API's English sign-in errors, in Turkish. */
 function signInProblem(status: number, message: string | undefined): Problem {
 	if (status === 429)
 		return { message: "Çok fazla deneme yapıldı. Birkaç dakika sonra tekrar dene." };
@@ -41,7 +38,7 @@ function safeRedirect(redirect: string | null): string {
 	return "/";
 }
 
-/** Sign-in for accounts made with e-mail and password on /kayit-ol (Strapi `auth/local`). */
+/** Sign-in for accounts made with e-mail and password on /kayit-ol (`/api/auth/local`). */
 export function EmailSignIn({ redirect }: Readonly<{ redirect: string | null }>) {
 	const router = useRouter();
 	const [identifier, setIdentifier] = useState("");
@@ -57,12 +54,12 @@ export function EmailSignIn({ redirect }: Readonly<{ redirect: string | null }>)
 		setProblem(null);
 		setResent(null);
 		try {
-			const response = await fetch(`${STRAPI_URL}/api/auth/local`, {
+			const response = await fetch("/api/auth/local", {
 				method: "POST",
 				headers: { "Content-Type": "application/json" },
 				body: JSON.stringify({ identifier: identifier.trim(), password }),
 			});
-			const body = (await response.json().catch(() => ({}))) as Partial<StrapiAuthResponse> & {
+			const body = (await response.json().catch(() => ({}))) as Partial<AuthResponse> & {
 				error?: { message?: string };
 			};
 			if (!response.ok || !body.jwt || !body.user) {
@@ -71,7 +68,7 @@ export function EmailSignIn({ redirect }: Readonly<{ redirect: string | null }>)
 			}
 			useAuthStore.setState({
 				jwt: body.jwt,
-				user: convertStrapiUser(body.user),
+				user: userFromApi(body.user),
 				isAuthenticated: true,
 				error: null,
 			});
@@ -88,7 +85,7 @@ export function EmailSignIn({ redirect }: Readonly<{ redirect: string | null }>)
 	const resendConfirmation = async () => {
 		setResent(null);
 		try {
-			const response = await fetch(`${STRAPI_URL}/api/auth/send-email-confirmation`, {
+			const response = await fetch("/api/auth/send-email-confirmation", {
 				method: "POST",
 				headers: { "Content-Type": "application/json" },
 				body: JSON.stringify({ email: identifier.trim() }),

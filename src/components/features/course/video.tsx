@@ -12,12 +12,12 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/com
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { Separator } from "@/components/ui/separator";
 import ShareButton from "@/components/ui/share-button";
+import type { CmsVideo } from "@/lib/cms";
 import { DURATION, EASE_OUT } from "@/lib/motion";
-import type { StrapiVideo } from "@/lib/strapi";
 import { extractYouTubeVideoId } from "@/lib/utils";
 
 interface VideoPageProps {
-	video: StrapiVideo;
+	video: CmsVideo;
 }
 
 export default function VideoPage({ video }: Readonly<VideoPageProps>) {
@@ -32,7 +32,7 @@ export default function VideoPage({ video }: Readonly<VideoPageProps>) {
 		return [video, ...(video.related_datas || [])];
 	}, [video]);
 
-	const [currentVideo, setCurrentVideo] = useState<StrapiVideo | null>(null);
+	const [currentVideo, setCurrentVideo] = useState<CmsVideo | null>(null);
 
 	useEffect(() => {
 		const targetVideo = currentVideoSlug
@@ -54,7 +54,7 @@ export default function VideoPage({ video }: Readonly<VideoPageProps>) {
 		return "";
 	};
 
-	const handleVideoSelect = (selectedVideo: StrapiVideo) => {
+	const handleVideoSelect = (selectedVideo: CmsVideo) => {
 		setCurrentVideo(selectedVideo);
 
 		router.push(`${pathname}?video=${selectedVideo.slug}`, { scroll: false });

@@ -1,18 +1,18 @@
 import { FileText, Rss } from "lucide-react";
 import { BlogIndex } from "@/components/features/blog/blog-index";
 import { BreadcrumbNav } from "@/components/layout/breadcrum-nav";
-import PermissionWarning from "@/components/shared/feedback/permission-warning";
+import EmptyContent from "@/components/shared/feedback/empty-content";
 import { JsonLd } from "@/components/shared/json-ld";
 import { formatBlogDate, sortByNewest, toBlogSummary } from "@/lib/blog";
+import type { CmsPage } from "@/lib/cms";
 import { getBlogsByPage } from "@/lib/content";
-import type { StrapiPage } from "@/lib/strapi";
 import { blogCollectionGraph } from "@/lib/structured-data";
 
 const DEFAULT_DESCRIPTION =
 	"Sınav hazırlığı, çalışma yöntemleri ve tercih dönemi için güncel rehber yazılar.";
 
-/** A blog collection (a Strapi page of type "Bloglar"): masthead, then its posts. */
-export default async function BlogCollection({ page }: Readonly<{ page: StrapiPage }>) {
+/** A blog collection (a page of type "Bloglar"): masthead, then its posts. */
+export default async function BlogCollection({ page }: Readonly<{ page: CmsPage }>) {
 	const blogs = sortByNewest(await getBlogsByPage(page.slug));
 	const description = page.SEO?.metaDescription?.trim() || DEFAULT_DESCRIPTION;
 	const posts = blogs.map((blog) => toBlogSummary(blog, page.slug));
@@ -53,14 +53,7 @@ export default async function BlogCollection({ page }: Readonly<{ page: StrapiPa
 				)}
 			</header>
 
-			{posts.length > 0 ? (
-				<BlogIndex posts={posts} />
-			) : (
-				<PermissionWarning
-					contentType="Blog Yazıları"
-					endpoint={`blogs?filters[page][slug][$eq]=${page.slug}`}
-				/>
-			)}
+			{posts.length > 0 ? <BlogIndex posts={posts} /> : <EmptyContent what="blog yazısı" />}
 		</>
 	);
 }

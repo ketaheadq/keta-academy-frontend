@@ -6,14 +6,14 @@ import { useMemo, useState } from "react";
 import RichTextRenderer from "@/components/shared/content/rich-text-renderer";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import type { StrapiBlock } from "@/lib/strapi";
+import type { CmsBlock } from "@/lib/cms";
 
 interface ExpandableContentCardProps {
 	title?: string;
-	content?: StrapiBlock[];
+	content?: CmsBlock[];
 }
 
-type ParagraphBlock = Extract<StrapiBlock, { type: "paragraph" }>;
+type ParagraphBlock = Extract<CmsBlock, { type: "paragraph" }>;
 
 /**
  * The paragraph cut after its first sentence, or null when it has no sentence break before
@@ -39,8 +39,8 @@ function firstSentenceOf(block: ParagraphBlock): ParagraphBlock | null {
 }
 
 /** Every block up to the first paragraph that has a sentence break, cut after that sentence. */
-function buildPreview(content: StrapiBlock[]): StrapiBlock[] {
-	const preview: StrapiBlock[] = [];
+function buildPreview(content: CmsBlock[]): CmsBlock[] {
+	const preview: CmsBlock[] = [];
 	for (const block of content) {
 		const cut = block.type === "paragraph" ? firstSentenceOf(block) : null;
 		if (cut) {

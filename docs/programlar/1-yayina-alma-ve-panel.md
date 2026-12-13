@@ -1,19 +1,19 @@
 # Yayına alma ve panel kullanımı
 
-İlk parça iki değişiklikten oluşur: Strapi'de **Program** ve **Ön Kayıt** içerik türleri ile ön kayıt adresi; sitede `/programlar`, program sayfaları, ön kayıt formu ve ana sayfadaki kamp bölümü. İkisi de `programlar-sayfasi` dalında, mevcut PR'ların içindedir (Strapi #26, frontend #18).
+İlk parça iki değişiklikten oluşur: arka uçta **Program** ve **Ön Kayıt** içerik türleri ile ön kayıt adresi; sitede `/programlar`, program sayfaları, ön kayıt formu ve ana sayfadaki kamp bölümü. İkisi de `programlar-sayfasi` dalında, mevcut PR'ların içindedir (arka uç #26, frontend #18).
 
 ## 1. Yayından önce
 
 - [ ] [2-hukuki-yapilacaklar.md](2-hukuki-yapilacaklar.md) belgesinde **"yayından önce"** işaretli maddeler tamam. En önemlisi: yayındaki gizlilik politikası bugün "ad soyad, telefon ve veli bilgisi toplanmaz" diyor; ön kayıt formu tam bunları topluyor.
 - [ ] İki PR gözden geçirildi.
-- [ ] Varsayılan programların fiyatları ve sınıf aralıkları doğru. Strapi ilk açılışta, program listesi boşsa on programı kendisi ekler (liste Strapi reposunda `src/program/` altındadır). Yanlış bir fiyat varsa ya o dosyada ya da yayından hemen sonra panelde düzeltin.
-- [ ] Canlı Strapi'de e-posta ayarları tanımlı (`SMTP_HOST`, `SMTP_PORT`, `SMTP_USER`, `SMTP_PASS`, `NOTIFY_EMAIL`). Deneme raporu bildirimleri geliyorsa tanımlıdır; ön kayıt aynı ayarları kullanır.
+- [ ] Varsayılan programların fiyatları ve sınıf aralıkları doğru. Arka uç ilk açılışta, program listesi boşsa on programı kendisi ekler (liste eski arka uç deposunda `src/program/` altındadır). Yanlış bir fiyat varsa ya o dosyada ya da yayından hemen sonra panelde düzeltin.
+- [ ] Canlı arka uçta e-posta ayarları tanımlı (`SMTP_HOST`, `SMTP_PORT`, `SMTP_USER`, `SMTP_PASS`, `NOTIFY_EMAIL`). Deneme raporu bildirimleri geliyorsa tanımlıdır; ön kayıt aynı ayarları kullanır.
 
 ## 2. Yayın sırası
 
-**Önce Strapi, sonra site.** Site programları `/api/programlar` adresinden okur. Strapi yayında değilken site hata vermez, "Programlar şu an hazırlanıyor" yazısını gösterir; ama ön kayıt da alınamaz.
+**Önce arka uç, sonra site.** Site programları `/api/programlar` adresinden okur. Arka uç yayında değilken site hata vermez, "Programlar şu an hazırlanıyor" yazısını gösterir; ama ön kayıt da alınamaz.
 
-1. Strapi PR'ını `main` ile birleştirin, ardından GitHub'da **Actions → Deploy → Run workflow**. Açılışta kendiliğinden olanlar:
+1. Arka uç PR'ını `main` ile birleştirin, ardından GitHub'da **Actions → Deploy → Run workflow**. Açılışta kendiliğinden olanlar:
    - `programlar` ve `on_kayitlar` tabloları oluşur. Eski `ders_programlari` tablosu yalnızca bu dalı daha önce çalıştırdığınız ortamlarda vardır; canlıda yoktur.
    - Herkese açık okuma izni programlara verilir; ön kayıtlar herkese kapalıdır, yalnızca form gönderme adresi açıktır.
    - Program listesi boşsa on varsayılan program eklenir.
@@ -106,4 +106,4 @@ Her form **Content Manager → Ön Kayıt** altında bir kayıt açar ve öğret
 
 ## 7. Yerelde çalıştırma (geliştirici)
 
-Üst klasördeki `Start-Keta.ps1`, Docker ile veritabanını, Strapi'yi ve siteyi birlikte kaldırır (site `http://localhost:43000`, Strapi `http://localhost:41337/admin`). Sitenin `.env.local` dosyası canlı Strapi'yi gösterdiği için `pnpm dev` ile açılan site **canlı** veriyi okur; form denemelerini canlıya göndermemek için yerel yığını kullanın.
+Üst klasördeki `Start-Keta.ps1`, Docker ile veritabanını, arka ucu ve siteyi birlikte kaldırır (site `http://localhost:43000`, arka uç `http://localhost:41337/admin`). Sitenin `.env.local` dosyası canlı arka ucu gösterdiği için `pnpm dev` ile açılan site **canlı** veriyi okur; form denemelerini canlıya göndermemek için yerel yığını kullanın.

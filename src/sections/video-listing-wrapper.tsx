@@ -1,11 +1,11 @@
 "use client";
 
 import VideoCard from "@/components/shared/cards/video-card";
-import type { StrapiVideo } from "@/lib/strapi";
+import type { CmsVideo } from "@/lib/cms";
 import DynamicListing from "./dynamic-listing";
 
 interface VideoListingProps {
-	videos: StrapiVideo[];
+	videos: CmsVideo[];
 	title: React.ReactNode;
 }
 

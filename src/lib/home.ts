@@ -1,7 +1,7 @@
 import type { Slide } from "@/components/features/home/home-slider";
 import { findMany } from "@/server/content/repo";
 
-type StrapiSlide = {
+type CmsSlide = {
 	id: number;
 	baslik: string;
 	altMetin: string | null;
@@ -10,7 +10,7 @@ type StrapiSlide = {
 	gorsel: { url: string } | null;
 };
 
-function resolveSlideImageUrl(image: StrapiSlide["gorsel"]): string | null {
+function resolveSlideImageUrl(image: CmsSlide["gorsel"]): string | null {
 	const url = image?.url;
 	if (!url) return null;
 	return url;
@@ -47,7 +47,7 @@ export async function getHomeSlides(): Promise<Slide[]> {
 			where: { aktif: true },
 			orderBy: "sira",
 			limit: 10,
-		})) as StrapiSlide[];
+		})) as CmsSlide[];
 		const slides = rows.map((s) => ({
 			id: s.id,
 			baslik: s.baslik,

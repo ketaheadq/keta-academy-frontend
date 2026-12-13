@@ -9,11 +9,11 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import {
+	type CmsTutoringProfile,
 	EMPTY_RATING,
-	type StrapiTutoringProfile,
 	type TutorRatingSummary,
 	tutorPath,
-} from "@/lib/strapi";
+} from "@/lib/cms";
 import { RatingStars } from "./rating-stars";
 import { TutorContactButtons } from "./tutor-contact-buttons";
 
@@ -21,7 +21,7 @@ function TutorCard({
 	tutor,
 	rating,
 	phone,
-}: Readonly<{ tutor: StrapiTutoringProfile; rating: TutorRatingSummary; phone?: string | null }>) {
+}: Readonly<{ tutor: CmsTutoringProfile; rating: TutorRatingSummary; phone?: string | null }>) {
 	const href = tutorPath(tutor);
 	const subjects = tutor.subjects ?? [];
 
@@ -122,12 +122,12 @@ export default function TutoringContent({
 	ratings,
 	fallbackPhone,
 }: Readonly<{
-	data: StrapiTutoringProfile[];
+	data: CmsTutoringProfile[];
 	ratings: Record<string, TutorRatingSummary>;
 	fallbackPhone?: string | null;
 }>) {
 	const tutors = data;
-	const ratingOf = (tutor: StrapiTutoringProfile) => ratings[tutor.documentId] ?? EMPTY_RATING;
+	const ratingOf = (tutor: CmsTutoringProfile) => ratings[tutor.documentId] ?? EMPTY_RATING;
 	const [selectedSubject, setSelectedSubject] = useState("all");
 	const [searchQuery, setSearchQuery] = useState("");
 	const [sortBy, setSortBy] = useState("rating");

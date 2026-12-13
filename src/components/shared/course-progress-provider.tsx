@@ -2,8 +2,8 @@
 
 import { usePathname } from "next/navigation";
 import { createContext, useContext, useEffect, useState } from "react";
+import { getAllCourseLessons, getUserLessonProgress } from "@/lib/cms";
 import { calculateCourseProgressById } from "@/lib/progress-utils";
-import { getAllCourseLessons, getUserLessonProgress } from "@/lib/strapi";
 import { useJWT } from "@/stores/auth-store";
 
 type ProgressSnapshot = { jwt: string; byCourseId: Map<number, number> };

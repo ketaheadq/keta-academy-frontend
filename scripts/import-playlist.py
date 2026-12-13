@@ -161,7 +161,7 @@ def build_seo(title: str, course_title: str, description: str = "", meta_title: 
 
 # ─── Site API istemcisi (/api/icerik) ───────────────────────────────────────────────────
 
-class StrapiClient:
+class ContentApi:
     def __init__(self, base_url: str, token: str):
         self.base_url = base_url.rstrip("/")
         self.token = token
@@ -221,11 +221,11 @@ class TopicIndex:
     dersi (subject) ve sınıflarıyla oluşturur; dersi konunun "dersVideolari" alanına bağlar.
     """
 
-    def __init__(self, strapi: "StrapiClient", dry_run: bool):
-        self.strapi = strapi
+    def __init__(self, api: "ContentApi", dry_run: bool):
+        self.api = api
         self.dry_run = dry_run
         self.by_key: Dict[str, Dict[str, Any]] = {}
-        rows = strapi.all_pages(
+        rows = api.all_pages(
             "konular?fields[0]=ad&fields[1]=slug"
             "&populate[ders][fields][0]=slug&populate[ders][fields][1]=title"
             "&populate[siniflar][fields][0]=title"
@@ -276,7 +276,7 @@ class TopicIndex:
         if subject_id:
             data["ders"] = subject_id
         if not self.dry_run:
-            created = self.strapi.request("konular", method="POST", data={"data": data}).get("data", {})
+            created = self.api.request("konular", method="POST", data={"data": data}).get("data", {})
             doc = created.get("documentId", "")
         else:
             doc = f"(yeni:{key})"
@@ -294,7 +294,7 @@ class TopicIndex:
         if subject_id and not konu["ders"]:
             data["ders"] = subject_id
         if not self.dry_run and not konu["documentId"].startswith("(yeni"):
-            self.strapi.request(f"konular/{konu['documentId']}", method="PUT", data={"data": data})
+            self.api.request(f"konular/{konu['documentId']}", method="PUT", data={"data": data})
         konu["lessons"].add(lesson_id)
         konu["grades"].update(missing_grades)
         if subject_id and not konu["ders"]:
@@ -302,9 +302,9 @@ class TopicIndex:
         return f'"{konu["ad"]}" konusuna bağlandı'
 
 
-def course_context(strapi: "StrapiClient", slug: str) -> Optional[Dict[str, Any]]:
+def course_context(api: "ContentApi", slug: str) -> Optional[Dict[str, Any]]:
     """Kurs, dersi (subject) ve sınıflarıyla; konu oluştururken bunlar kullanılır."""
-    res = strapi.request(
+    res = api.request(
         f"courses?filters[slug][$eq]={urllib.parse.quote(slug)}&status=draft"
         f"&populate[subject][fields][0]=title&populate[subject][fields][1]=slug"
         f"&populate[grades][fields][0]=title&pagination[pageSize]=1"
@@ -313,9 +313,9 @@ def course_context(strapi: "StrapiClient", slug: str) -> Optional[Dict[str, Any]
     return data[0] if data else None
 
 
-def course_lessons(strapi: "StrapiClient", course_id: str) -> List[Dict[str, Any]]:
+def course_lessons(api: "ContentApi", course_id: str) -> List[Dict[str, Any]]:
     """Kurstaki dersler, sırasıyla: documentId, başlık, slug, video adresi."""
-    rows = strapi.all_pages(
+    rows = api.all_pages(
         f"course-lessons?filters[course][documentId][$eq]={course_id}"
         f"&populate[lesson][fields][0]=title&populate[lesson][fields][1]=slug&populate[lesson][fields][2]=videoURL"
         f"&sort=order:asc"
@@ -542,9 +542,9 @@ def build_parser() -> argparse.ArgumentParser:
                         help="sitedeki konuları dersi, sınıfları ve ders sayısıyla listeler; hiçbir şey yazmaz")
     parser.add_argument("--konusuz", action="store_true", default=False,
                         help="Hiçbir konuya bağlı olmayan dersleri kurs kurs listeler (--course ile tek kurs); hiçbir şey yazmaz")
-    parser.add_argument("--strapi-url", "--api-url", dest="strapi_url", default=os.environ.get("KETA_API_URL") or os.environ.get("STRAPI_URL") or "http://localhost:3000",
+    parser.add_argument("--api-url", dest="api_url", default=os.environ.get("KETA_API_URL") or "http://localhost:3000",
                         help="Sitenin adresi (varsayılan: KETA_API_URL env, yoksa http://localhost:3000)")
-    parser.add_argument("--strapi-token", "--token", dest="strapi_token", default=os.environ.get("ICERIK_API_TOKEN") or os.environ.get("STRAPI_TOKEN"),
+    parser.add_argument("--token", dest="api_token", default=os.environ.get("ICERIK_API_TOKEN"),
                         help="İçerik API anahtarı (varsayılan: ICERIK_API_TOKEN env)")
     parser.add_argument("--canli", action="store_true", default=False,
                         help="Canlı siteyi kullan: KETA_API_URL_PROD (varsayılan https://ketalearn.cloud) ve ICERIK_API_TOKEN_PROD")
@@ -554,13 +554,13 @@ def build_parser() -> argparse.ArgumentParser:
 def use_live_site(args: argparse.Namespace) -> None:
     """--canli: adresi ve anahtarı canlı sitenin ortam değişkenlerinden alır."""
     # Canlı ayarlar yerelinkilerden ayrı tutulur: yanlışlıkla canlıya yazmak zorlaşır
-    args.strapi_url = os.environ.get("KETA_API_URL_PROD") or "https://ketalearn.cloud"
-    args.strapi_token = os.environ.get("ICERIK_API_TOKEN_PROD")
-    if not args.fetch_only and not args.strapi_token:
+    args.api_url = os.environ.get("KETA_API_URL_PROD") or "https://ketalearn.cloud"
+    args.api_token = os.environ.get("ICERIK_API_TOKEN_PROD")
+    if not args.fetch_only and not args.api_token:
         print("HATA: --canli için ICERIK_API_TOKEN_PROD tanımlı değil (.env ya da ortam değişkeni). "
               "Değeri Vercel'deki ICERIK_API_TOKEN ile aynı olmalı.", file=sys.stderr)
         sys.exit(1)
-    print(f"Canlı sunucu: {args.strapi_url}", file=sys.stderr)
+    print(f"Canlı sunucu: {args.api_url}", file=sys.stderr)
 
 
 def fetch_only(args: argparse.Namespace, playlist_url: Optional[str]) -> None:
@@ -577,34 +577,34 @@ def fetch_only(args: argparse.Namespace, playlist_url: Optional[str]) -> None:
     print("✅ Liste aktarılabilir: bütün videolar sitede oynatılabiliyor.")
 
 
-def connect(args: argparse.Namespace) -> Tuple[StrapiClient, bool]:
+def connect(args: argparse.Namespace) -> Tuple[ContentApi, bool]:
     """İstemciyi kurar; (istemci, site yerelde mi) döndürür."""
-    strapi = StrapiClient(args.strapi_url, args.strapi_token)
-    host = urllib.parse.urlparse(args.strapi_url).hostname or ""
+    api = ContentApi(args.api_url, args.api_token)
+    host = urllib.parse.urlparse(args.api_url).hostname or ""
     is_local = host in ("localhost", "127.0.0.1", "::1") or host.endswith(".localhost")
-    print(f"🌐 KetaLearn: {args.strapi_url}{'' if is_local else '  (UZAK SUNUCU)'}")
-    return strapi, is_local
+    print(f"🌐 KetaLearn: {args.api_url}{'' if is_local else '  (UZAK SUNUCU)'}")
+    return api, is_local
 
 
 def require_write_permission(args: argparse.Namespace, is_local: bool) -> None:
     """Yerel olmayan bir siteye yalnızca --dry-run ya da --yes ile devam edilir."""
     if not is_local and not args.dry_run and not args.yes:
-        print(f"HATA: {args.strapi_url} yerel değil. Önce --dry-run ile bakın; yazmak için --yes ekleyin.", file=sys.stderr)
+        print(f"HATA: {args.api_url} yerel değil. Önce --dry-run ile bakın; yazmak için --yes ekleyin.", file=sys.stderr)
         sys.exit(1)
 
 
-def list_courses(strapi: StrapiClient) -> None:
+def list_courses(api: ContentApi) -> None:
     """--list-courses: sitedeki kurslar."""
-    res = strapi.request("courses?status=draft&fields[0]=slug&fields[1]=title&populate[course_lessons][fields][0]=order&pagination[pageSize]=100&sort=title")
+    res = api.request("courses?status=draft&fields[0]=slug&fields[1]=title&populate[course_lessons][fields][0]=order&pagination[pageSize]=100&sort=title")
     for c in res.get("data", []):
         print(f"  {c.get('slug') or '(slug yok)'}\t{c.get('title')}\t{len(c.get('course_lessons') or [])} ders")
 
 
-def course_videos(strapi: StrapiClient, course_id: str) -> List[Dict[str, str]]:
+def course_videos(api: ContentApi, course_id: str) -> List[Dict[str, str]]:
     """Kurstaki videolu dersler, sırasıyla: başlık ve video adresi."""
     videos, page = [], 1
     while True:
-        res = strapi.request(
+        res = api.request(
             f"course-lessons?filters[course][documentId][$eq]={course_id}"
             f"&populate[lesson][fields][0]=title&populate[lesson][fields][1]=videoURL"
             f"&sort=order:asc&pagination[page]={page}&pagination[pageSize]=100"
@@ -618,21 +618,21 @@ def course_videos(strapi: StrapiClient, course_id: str) -> List[Dict[str, str]]:
         page += 1
 
 
-def check_course(strapi: StrapiClient, slug: str) -> int:
+def check_course(api: ContentApi, slug: str) -> int:
     """--check-course: kursun videoları sitede oynatılabiliyor mu? Çıkış kodunu döndürür."""
-    course = strapi.find_one("courses", "slug", slug)
+    course = api.find_one("courses", "slug", slug)
     if not course:
         print(f'HATA: "{slug}" kursu bulunamadı.', file=sys.stderr)
         return 1
-    videos = course_videos(strapi, course["documentId"])
+    videos = course_videos(api, course["documentId"])
     print(f"📚 {course.get('title')}: videolu {len(videos)} ders")
     bad = annotate_embed(videos)
     return 1 if bad else 0
 
 
-def list_topics(strapi: StrapiClient) -> None:
+def list_topics(api: ContentApi) -> None:
     """--konular: sitedeki konular."""
-    rows = strapi.all_pages(
+    rows = api.all_pages(
         "konular?fields[0]=ad&populate[ders][fields][0]=title&populate[siniflar][fields][0]=title"
         "&populate[dersVideolari][fields][0]=slug&sort=ad"
     )
@@ -643,15 +643,15 @@ def list_topics(strapi: StrapiClient) -> None:
     print(f"Toplam {len(rows)} konu.")
 
 
-def list_lessons_without_topic(strapi: StrapiClient, course_slug: Optional[str]) -> None:
+def list_lessons_without_topic(api: ContentApi, course_slug: Optional[str]) -> None:
     """--konusuz: hiçbir konuya bağlı olmayan dersler, kurs kurs."""
-    topics = TopicIndex(strapi, dry_run=True)
+    topics = TopicIndex(api, dry_run=True)
     with_topic = topics.lessons_with_topic()
-    res = strapi.request("courses?status=draft&fields[0]=slug&fields[1]=title&pagination[pageSize]=100&sort=slug")
+    res = api.request("courses?status=draft&fields[0]=slug&fields[1]=title&pagination[pageSize]=100&sort=slug")
     courses = [c for c in res.get("data", []) if not course_slug or c.get("slug") == course_slug]
     total = 0
     for c in courses:
-        missing = [les for les in course_lessons(strapi, c["documentId"]) if les["documentId"] not in with_topic]
+        missing = [les for les in course_lessons(api, c["documentId"]) if les["documentId"] not in with_topic]
         if missing:
             total += len(missing)
             print(f"\n📚 {c.get('slug')}: konusuz {len(missing)} ders")
@@ -660,18 +660,18 @@ def list_lessons_without_topic(strapi: StrapiClient, course_slug: Optional[str])
     print(f"\nToplam konusuz ders bağlantısı: {total}")
 
 
-def run_read_only_mode(strapi: StrapiClient, args: argparse.Namespace) -> bool:
+def run_read_only_mode(api: ContentApi, args: argparse.Namespace) -> bool:
     """Hiçbir şey yazmayan modlardan biri istendiyse onu çalıştırır ve True döndürür."""
     if args.list_courses:
-        list_courses(strapi)
+        list_courses(api)
         return True
     if args.check_course:
-        sys.exit(check_course(strapi, args.check_course))
+        sys.exit(check_course(api, args.check_course))
     if args.konular:
-        list_topics(strapi)
+        list_topics(api)
         return True
     if args.konusuz:
-        list_lessons_without_topic(strapi, args.course)
+        list_lessons_without_topic(api, args.course)
         return True
     return False
 
@@ -700,18 +700,18 @@ def attach_lesson_topics(
             print(f"❌ {label}: {e}", file=sys.stderr)
 
 
-def assign_topics(strapi: StrapiClient, args: argparse.Namespace, is_local: bool) -> int:
+def assign_topics(api: ContentApi, args: argparse.Namespace, is_local: bool) -> int:
     """--konu-ata: kurstaki mevcut dersleri CSV'deki konulara bağlar. Çıkış kodunu döndürür."""
     if not args.csv:
         print("HATA: --konu-ata için --csv <dosya ya da klasör> gerekir ('konu' sütunu olan).", file=sys.stderr)
         return 1
     require_write_permission(args, is_local)
-    course = course_context(strapi, args.course)
+    course = course_context(api, args.course)
     if not course:
         print(f'HATA: "{args.course}" kursu bulunamadı.', file=sys.stderr)
         return 1
     topic_map = read_topic_map(args.csv)
-    topics = TopicIndex(strapi, dry_run=args.dry_run)
+    topics = TopicIndex(api, dry_run=args.dry_run)
     subject = course.get("subject")
     grade_ids = [g["documentId"] for g in (course.get("grades") or [])]
     print(f"📚 Kurs: {course.get('title')}  ·  ders: {(subject or {}).get('title') or '(yok)'}"
@@ -719,7 +719,7 @@ def assign_topics(strapi: StrapiClient, args: argparse.Namespace, is_local: bool
     if not subject:
         print("⚠  Kursun dersi (subject) seçili değil: yeni konular derssiz oluşur. Admin panelinden seçin.\n")
     counts = {"linked": 0, "already": 0, "no_topic": 0, "failed": 0}
-    for les in course_lessons(strapi, course["documentId"]):
+    for les in course_lessons(api, course["documentId"]):
         names = topic_map.get(video_id(les.get("videoURL") or ""))
         attach_lesson_topics(les, names, topics, subject, grade_ids, counts)
     print(
@@ -732,7 +732,7 @@ def assign_topics(strapi: StrapiClient, args: argparse.Namespace, is_local: bool
     return 1 if counts["failed"] else 0
 
 
-def linked_lessons(strapi: StrapiClient, course_id: str) -> Tuple[Set[str], int]:
+def linked_lessons(api: ContentApi, course_id: str) -> Tuple[Set[str], int]:
     """Kursa bağlı mevcut derslerin slug'ları ve en yüksek sıra numarası."""
     linked_slugs: Set[str] = set()
     order = 0
@@ -743,7 +743,7 @@ def linked_lessons(strapi: StrapiClient, course_id: str) -> Tuple[Set[str], int]
             f"&populate[lesson][fields][0]=slug"
             f"&pagination[page]={page}&pagination[pageSize]=100"
         )
-        res = strapi.request(path)
+        res = api.request(path)
         for link in res.get("data", []):
             order = max(order, link.get("order") or 0)
             lesson_rel = link.get("lesson")
@@ -759,9 +759,9 @@ def linked_lessons(strapi: StrapiClient, course_id: str) -> Tuple[Set[str], int]
 class CourseImporter:
     """Videoları sırayla derse çevirir; dersi kursa ve (CSV'de 'konu' varsa) konularına bağlar."""
 
-    def __init__(self, strapi: StrapiClient, args: argparse.Namespace, course: Dict[str, Any],
+    def __init__(self, api: ContentApi, args: argparse.Namespace, course: Dict[str, Any],
                  linked_slugs: Set[str], order: int, topics: Optional[TopicIndex]):
-        self.strapi = strapi
+        self.api = api
         self.args = args
         self.course_id = course["documentId"]
         self.course_title = course.get("title", args.course)
@@ -789,13 +789,13 @@ class CourseImporter:
         self.stats["skipped"] += 1
         print(f"⏭  {label}: zaten bu kursta")
         if self.topics:
-            existing = self.strapi.find_one("lessons", "slug", lesson_slug)
+            existing = self.api.find_one("lessons", "slug", lesson_slug)
             if existing:
                 self.link_topics(v, existing["documentId"])
 
     def is_linked(self, lesson: Dict[str, Any]) -> bool:
         """Ders bu kursa bağlı mı?"""
-        link_check = self.strapi.request(
+        link_check = self.api.request(
             f"course-lessons?filters[course][documentId][$eq]={self.course_id}"
             f"&filters[lesson][documentId][$eq]={lesson['documentId']}&pagination[pageSize]=1"
         )
@@ -803,7 +803,7 @@ class CourseImporter:
 
     def create_lesson(self, v: Dict[str, str], title: str, url: str, lesson_slug: str, label: str) -> Dict[str, Any]:
         # Başlık çakışması kontrolü
-        title_taken = self.strapi.find_one("lessons", "title", title)
+        title_taken = self.api.find_one("lessons", "title", title)
         final_title = f"{title} ({self.course_title})" if title_taken else title
 
         seo = build_seo(
@@ -828,7 +828,7 @@ class CourseImporter:
             lesson = {"documentId": "(dry-run)"}
         else:
             endpoint = "lessons?status=draft" if self.args.draft else "lessons"
-            created_resp = self.strapi.request(endpoint, method="POST", data={"data": lesson_data})
+            created_resp = self.api.request(endpoint, method="POST", data={"data": lesson_data})
             lesson = created_resp.get("data", {})
             extra_note = f' ("{final_title}")' if final_title != title else ""
             print(f"✅ {label}: ders oluşturuldu{extra_note}")
@@ -840,7 +840,7 @@ class CourseImporter:
         # Kurs-Ders bağlantısını oluştur (order += 10)
         self.order += 10
         if not self.args.dry_run:
-            self.strapi.request("course-lessons", method="POST", data={
+            self.api.request("course-lessons", method="POST", data={
                 "data": {
                     "course": self.course_id,
                     "lesson": lesson["documentId"],
@@ -866,7 +866,7 @@ class CourseImporter:
             return
 
         # sitede bu slug ile ders var mı?
-        lesson = self.strapi.find_one("lessons", "slug", lesson_slug)
+        lesson = self.api.find_one("lessons", "slug", lesson_slug)
         if lesson:
             # Bağlantıyı kontrol et
             if self.is_linked(lesson):
@@ -907,10 +907,10 @@ class CourseImporter:
         )
 
 
-def import_lessons(strapi: StrapiClient, args: argparse.Namespace, playlist_url: Optional[str]) -> None:
+def import_lessons(api: ContentApi, args: argparse.Namespace, playlist_url: Optional[str]) -> None:
     """Çalma listesindeki (ya da CSV'deki) videoları kursa ders olarak aktarır."""
     # 1. Kursu bul (dersi ve sınıflarıyla: konular bunlarla oluşturulur)
-    course = course_context(strapi, args.course)
+    course = course_context(api, args.course)
     if not course:
         print(f'HATA: "{args.course}" slug\'ına sahip kurs sitede bulunamadı! (--list-courses ile bakın)', file=sys.stderr)
         sys.exit(1)
@@ -920,7 +920,7 @@ def import_lessons(strapi: StrapiClient, args: argparse.Namespace, playlist_url:
     print(f"📚 Kurs: {course_title} ({course_id})\n")
 
     # 2. Kursa bağlı mevcut dersleri ve en yüksek sıra numarasını al
-    linked_slugs, order = linked_lessons(strapi, course_id)
+    linked_slugs, order = linked_lessons(api, course_id)
 
     # 3. Videoları listele (YouTube veya CSV)
     if playlist_url:
@@ -940,8 +940,8 @@ def import_lessons(strapi: StrapiClient, args: argparse.Namespace, playlist_url:
         write_csv(args.save_csv, videos, course_title)
 
     # 6. siteye aktarım döngüsü
-    topics = TopicIndex(strapi, dry_run=args.dry_run) if any(v.get("konu") for v in videos) else None
-    importer = CourseImporter(strapi, args, course, linked_slugs, order, topics)
+    topics = TopicIndex(api, dry_run=args.dry_run) if any(v.get("konu") for v in videos) else None
+    importer = CourseImporter(api, args, course, linked_slugs, order, topics)
     for idx, v in enumerate(videos, start=1):
         importer.import_video(idx, v)
 
@@ -965,13 +965,13 @@ def main():
         fetch_only(args, playlist_url)
         return
 
-    if not args.strapi_url or not args.strapi_token:
+    if not args.api_url or not args.api_token:
         print("HATA: KETA_API_URL ve ICERIK_API_TOKEN tanımlanmalıdır (terminal ortamında, .env dosyasında veya parametre olarak).", file=sys.stderr)
         sys.exit(1)
 
-    strapi, is_local = connect(args)
+    api, is_local = connect(args)
 
-    if run_read_only_mode(strapi, args):
+    if run_read_only_mode(api, args):
         return
 
     if not args.course:
@@ -979,13 +979,13 @@ def main():
         sys.exit(1)
 
     if args.konu_ata:
-        sys.exit(assign_topics(strapi, args, is_local))
+        sys.exit(assign_topics(api, args, is_local))
     if not playlist_url and not args.csv:
         print("HATA: Çalma listesi URL'si veya --csv <dosya> belirtilmelidir.", file=sys.stderr)
         sys.exit(1)
     require_write_permission(args, is_local)
 
-    import_lessons(strapi, args, playlist_url)
+    import_lessons(api, args, playlist_url)
 
 
 if __name__ == "__main__":

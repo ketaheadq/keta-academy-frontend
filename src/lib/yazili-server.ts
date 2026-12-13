@@ -1,9 +1,9 @@
 import "server-only";
 import { cache } from "react";
+import type { CmsCourse } from "./cms";
 import { getPublishedCourses } from "./content";
 import type { DenemeSummary } from "./deneme";
 import { getDenemeler } from "./deneme-server";
-import type { StrapiCourse } from "./strapi";
 import { compareYazili, parseYazili, trSlug, type Yazili } from "./yazili";
 
 /** One yazılı page: the exams that prepare for it and the topics they cover. */
@@ -59,7 +59,7 @@ const gradeNumber = (title: string | null | undefined) =>
  * The course that teaches a grade's subject ("9. Sınıf Matematik"), to link the yazılı pages to
  * the lessons. Null when there is none or the courses can't be read.
  */
-export async function findCourse(sinif: number, dersSlug: string): Promise<StrapiCourse | null> {
+export async function findCourse(sinif: number, dersSlug: string): Promise<CmsCourse | null> {
 	try {
 		const courses = await getPublishedCourses(undefined, 3600);
 		return (
@@ -77,7 +77,7 @@ export async function findCourse(sinif: number, dersSlug: string): Promise<Strap
 
 /** The yazılı pages of a course's grade and subject, for the course page. */
 export async function yaziliForCourse(
-	course: Pick<StrapiCourse, "subject" | "grades">,
+	course: Pick<CmsCourse, "subject" | "grades">,
 ): Promise<YaziliGroup[]> {
 	if (!course.subject?.title) return [];
 	const dersSlug = trSlug(course.subject.title);

@@ -179,7 +179,7 @@ Kaynaklar: [Elektronik ticaret yönetmeliği](https://www.mevzuat.gov.tr/mevzuat
 - Ön kayıt formunun ilk kutusu "aydınlatma metnini okudum ve anladım" diyor: karara uygun.
 - Arama için rıza kutusu yok. İlk tasarımdaki zorunlu "aranmayı kabul ediyorum" kutusu, velinin kendi istediği arama için zorunlu rıza anlamına geldiğinden kaldırıldı; yerinde bir bilgilendirme cümlesi var.
 - Deneme raporu ve veli formlarındaki kutu "okudum, onaylıyorum" diyor: kararın açıkça hatalı saydığı kalıp.
-- Kayıt (e-posta ya da Google) ve Google ile giriş, sitede de mobil uygulamada da iki zorunlu kutu istiyor: "Hizmet Şartları'nı okudum ve kabul ediyorum" (sözleşme) ve "aydınlatma metnini okudum ve anladım". Açık rıza istenmiyor. Onaylanan metin sürümü (`HESAP_METNI_SURUMU`) kullanıcı kaydında `onaySurumu` olarak, zamanı `onayTarihi` olarak Strapi'de saklanıyor; zamanı sunucu yazıyor.
+- Kayıt (e-posta ya da Google) ve Google ile giriş, sitede de mobil uygulamada da iki zorunlu kutu istiyor: "Hizmet Şartları'nı okudum ve kabul ediyorum" (sözleşme) ve "aydınlatma metnini okudum ve anladım". Açık rıza istenmiyor. Onaylanan metin sürümü (`HESAP_METNI_SURUMU`) kullanıcı kaydında `onaySurumu` olarak, zamanı `onayTarihi` olarak arka uçta saklanıyor; zamanı sunucu yazıyor.
 - Yalnızca e-posta ve şifreyle giriş yapan, bu değişiklikten önce açılmış hesapların kaydında onay sürümü yok; bu kullanıcılar Google ile girene kadar boş kalır.
 
 **Yapılacaklar.**

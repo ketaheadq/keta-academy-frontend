@@ -1,6 +1,4 @@
-import type { BlocksContent } from "@strapi/blocks-react-renderer";
-
-export interface StrapiImage {
+export interface CmsImage {
 	id: number;
 	documentId: string;
 	name: string;
@@ -25,7 +23,7 @@ export interface StrapiImage {
 	publishedAt: string;
 }
 
-export interface StrapiPageCategory {
+export interface CmsPageCategory {
 	id: number;
 	documentId: string;
 	slug: string;
@@ -33,113 +31,113 @@ export interface StrapiPageCategory {
 	createdAt: string;
 	updatedAt: string;
 	publishedAt: string;
-	pages: StrapiPage[];
+	pages: CmsPage[];
 }
 
 // Video Types
-export interface StrapiVideo {
+export interface CmsVideo {
 	id: number;
 	documentId: string;
 	title: string;
 	slug: string;
 	href: string;
-	related_datas?: StrapiVideo[];
-	page?: StrapiPage;
+	related_datas?: CmsVideo[];
+	page?: CmsPage;
 	isPopular: boolean;
 	createdAt: string;
 	updatedAt: string;
 	publishedAt: string;
-	SEO?: StrapiSEO;
+	SEO?: CmsSEO;
 }
 
 // Blog Types
-export interface StrapiBlog {
+export interface CmsBlog {
 	id: number;
 	documentId: string;
 	title: string;
 	slug: string;
-	content: StrapiBlock[];
-	image?: StrapiImage;
+	content: CmsBlock[];
+	image?: CmsImage;
 	category?: string;
-	related_datas?: StrapiBlog[];
-	page?: StrapiPage;
+	related_datas?: CmsBlog[];
+	page?: CmsPage;
 	isPopular: boolean;
 	createdAt: string;
 	updatedAt: string;
 	publishedAt: string;
-	SEO?: StrapiSEO;
+	SEO?: CmsSEO;
 }
 
 // University Types
-interface StrapiUniversity {
+interface CmsUniversity {
 	id: number;
 	documentId: string;
 	title: string;
 	description?: string;
-	content?: StrapiBlock[];
+	content?: CmsBlock[];
 	slug: string;
 	ranking?: number;
 	seoTitle?: string;
 	seoDescription?: string;
-	admission_score?: StrapiAdmissionScore;
+	admission_score?: CmsAdmissionScore;
 	createdAt: string;
 	updatedAt: string;
 	publishedAt: string;
 }
 
 // Department Types
-interface StrapiDepartment {
+interface CmsDepartment {
 	id: number;
 	documentId: string;
 	titile: string; // Note: keeping the typo "titile" as per the schema
-	content?: StrapiBlock[];
-	admission_score?: StrapiAdmissionScore;
+	content?: CmsBlock[];
+	admission_score?: CmsAdmissionScore;
 	createdAt: string;
 	updatedAt: string;
 	publishedAt: string;
 }
 
 // Updated Admission Score Types
-export interface StrapiAdmissionScore {
+export interface CmsAdmissionScore {
 	id: number;
 	documentId: string;
 	title: string;
 	slug: string;
-	content: StrapiBlock[];
+	content: CmsBlock[];
 	tableData: string;
-	related_datas?: StrapiAdmissionScore[];
-	page?: StrapiPage;
+	related_datas?: CmsAdmissionScore[];
+	page?: CmsPage;
 	isPopular: boolean;
 	createdAt: string;
 	updatedAt: string;
 	publishedAt: string;
-	university: StrapiUniversity;
-	department: StrapiDepartment;
-	SEO?: StrapiSEO;
+	university: CmsUniversity;
+	department: CmsDepartment;
+	SEO?: CmsSEO;
 }
 
-// SEO component (`seo.seo` in Strapi)
-export interface StrapiSEO {
+// SEO component (`seo.seo` in the content model)
+export interface CmsSEO {
 	id: number;
 	metaTitle: string;
 	metaDescription: string;
 	keywords?: string;
 	metaRobots?: string;
-	metaImage?: StrapiImage;
+	metaImage?: CmsImage;
 }
 
-export interface StrapiPageSEO {
+export interface CmsPageSEO {
 	id: number;
 	metaTitle: string;
 	metaDescription: string;
 	keywords?: string;
 	canonicalURL?: string;
 	preventIndexing?: boolean;
-	metaImage?: StrapiImage;
+	metaImage?: CmsImage;
 	structuredData?: Record<string, unknown> | null;
 }
 
-export interface StrapiPage {
+export interface CmsPage {
 	id: number;
 	documentId: string;
 	title: string;
@@ -153,14 +151,14 @@ export interface StrapiPage {
 		| "Videolar"
 		| "Bloglar"
 		| "Hesaplama Araçları";
-	page_category?: StrapiPageCategory;
-	admission_scores?: StrapiAdmissionScore[];
-	videos?: StrapiVideo[];
-	blogs?: StrapiBlog[];
-	SEO?: StrapiPageSEO; // SEO component
+	page_category?: CmsPageCategory;
+	admission_scores?: CmsAdmissionScore[];
+	videos?: CmsVideo[];
+	blogs?: CmsBlog[];
+	SEO?: CmsPageSEO; // SEO component
 }
 
-export interface StrapiSubject {
+export interface CmsSubject {
 	id: number;
 	documentId: string;
 	title: string;
@@ -173,37 +171,37 @@ export interface StrapiSubject {
 		id: number;
 		name: string;
 	};
-	SEO?: StrapiSEO | null;
+	SEO?: CmsSEO | null;
 }
 
-export interface StrapiLesson {
+export interface CmsLesson {
 	id: number;
 	documentId: string;
 	title: string;
 	description: string;
 	videoURL?: string | null;
-	content?: StrapiBlock[];
+	content?: CmsBlock[];
 	attachments?: { id: number; url: string; name: string }[];
-	quiz?: StrapiQuiz | null;
+	quiz?: CmsQuiz | null;
 	createdAt: string;
 	updatedAt: string;
 	publishedAt: string;
 	slug: string;
-	SEO?: StrapiSEO | null;
+	SEO?: CmsSEO | null;
 }
 
-export interface StrapiCourseLesson {
+export interface CmsCourseLesson {
 	id: number;
 	documentId: string;
 	order: number;
 	createdAt: string;
 	updatedAt: string;
 	publishedAt: string;
-	lesson: StrapiLesson;
-	course: StrapiCourse | number;
+	lesson: CmsLesson;
+	course: CmsCourse | number;
 }
 
-export interface StrapiCourse {
+export interface CmsCourse {
 	id: number;
 	documentId: string;
 	title: string;
@@ -213,21 +211,21 @@ export interface StrapiCourse {
 	updatedAt: string;
 	publishedAt: string;
 	slug: string;
-	thumbnail: StrapiImage;
-	image?: StrapiImage | null;
-	/** Optional in Strapi: a course can be published without a subject. */
-	subject: StrapiSubject | null;
+	thumbnail: CmsImage;
+	image?: CmsImage | null;
+	/** Optional: a course can be published without a subject. */
+	subject: CmsSubject | null;
 	icon?: {
 		id: number;
 		name: string;
 	};
-	grades: StrapiGrade[];
+	grades: CmsGrade[];
 	isPopular: boolean | null;
-	course_lessons: StrapiCourseLesson[];
-	SEO?: StrapiSEO | null;
+	course_lessons: CmsCourseLesson[];
+	SEO?: CmsSEO | null;
 }
 
-export interface StrapiGrade {
+export interface CmsGrade {
 	id: number;
 	documentId: string;
 	title: string;
@@ -238,11 +236,70 @@ export interface StrapiGrade {
 	order: number;
 }
 
-// Strapi Block Content Type (for rich text fields)
-export type StrapiBlock = BlocksContent[number];
+// Rich text ("blocks"): a list of block nodes, each holding inline nodes.
+export interface CmsTextNode {
+	type: "text";
+	text: string;
+	bold?: boolean;
+	italic?: boolean;
+	underline?: boolean;
+	strikethrough?: boolean;
+	code?: boolean;
+}
+
+export interface CmsLinkNode {
+	type: "link";
+	url: string;
+	children: CmsTextNode[];
+}
+
+export type CmsInlineNode = CmsTextNode | CmsLinkNode;
+
+export interface CmsListItemNode {
+	type: "list-item";
+	children: CmsInlineNode[];
+}
+
+export interface CmsListNode {
+	type: "list";
+	format: "ordered" | "unordered";
+	children: (CmsListItemNode | CmsListNode)[];
+}
+
+export interface CmsImageNode {
+	type: "image";
+	image: {
+		name: string;
+		alternativeText?: string | null;
+		url: string;
+		caption?: string | null;
+		width: number;
+		height: number;
+		formats?: Record<string, unknown>;
+		hash: string;
+		ext: string;
+		mime: string;
+		size: number;
+		previewUrl?: string | null;
+		provider: string;
+		provider_metadata?: unknown;
+		createdAt: string;
+		updatedAt: string;
+	};
+	children: [{ type: "text"; text: "" }];
+}
+
+/** One block of a rich-text field. */
+export type CmsBlock =
+	| { type: "paragraph"; children: CmsInlineNode[] }
+	| { type: "quote"; children: CmsInlineNode[] }
+	| { type: "code"; children: CmsInlineNode[] }
+	| { type: "heading"; level: 1 | 2 | 3 | 4 | 5 | 6; children: CmsInlineNode[] }
+	| CmsListNode
+	| CmsImageNode;
 
 // Answer Option Type
-interface StrapiAnswerOption {
+interface CmsAnswerOption {
 	id: number;
 	documentId: string;
 	text: string;
@@ -253,20 +310,20 @@ interface StrapiAnswerOption {
 type QuestionType = "multipleChoice" | "trueFalse";
 
 // Question Type
-interface StrapiQuestion {
+interface CmsQuestion {
 	id: number;
 	documentId: string;
-	text: StrapiBlock[];
+	text: CmsBlock[];
 	type: QuestionType;
 	order?: number;
-	options: StrapiAnswerOption[];
+	options: CmsAnswerOption[];
 	createdAt: string;
 	updatedAt: string;
 	publishedAt: string;
 }
 
 // Quiz Progress Type
-interface StrapiQuizProgress {
+interface CmsQuizProgress {
 	id: number;
 	documentId: string;
 	score?: number;
@@ -279,7 +336,7 @@ interface StrapiQuizProgress {
 }
 
 // Quiz Type
-export interface StrapiQuiz {
+export interface CmsQuiz {
 	id: number;
 	documentId: string;
 	title: string;
@@ -289,26 +346,26 @@ export interface StrapiQuiz {
 	maxAttempts?: number;
 	shuffleQuestions?: boolean;
 	showCorrectAnswers?: boolean;
-	questions: StrapiQuestion[];
-	lessons?: StrapiLesson[];
-	quiz_progresses?: StrapiQuizProgress[];
+	questions: CmsQuestion[];
+	lessons?: CmsLesson[];
+	quiz_progresses?: CmsQuizProgress[];
 	createdAt: string;
 	updatedAt: string;
 	publishedAt: string;
 	slug: string;
-	thumbnail?: StrapiImage;
-	subject?: StrapiSubject;
-	grades?: StrapiGrade[];
+	thumbnail?: CmsImage;
+	subject?: CmsSubject;
+	grades?: CmsGrade[];
 }
 
 /**
  * API calls the browser makes. They go to this site's own route handlers (`src/app/api`),
- * which replaced Strapi; server components read content through `lib/content.ts` instead.
+ * ; server components read content through `lib/content.ts` instead.
  */
 const API = "/api";
 
 /** Courses with the given documentIds, in that order (for client components). */
-export async function getCoursesByDocumentIds(documentIds: string[]): Promise<StrapiCourse[]> {
+export async function getCoursesByDocumentIds(documentIds: string[]): Promise<CmsCourse[]> {
 	if (!documentIds.length) return [];
 	const response = await fetch(
 		`${API}/courses?ids=${documentIds.map(encodeURIComponent).join(",")}`,
@@ -321,7 +378,7 @@ export async function getCoursesByDocumentIds(documentIds: string[]): Promise<St
 }
 
 /** Every course-lesson link with its course and lesson (progress overview). */
-export async function getAllCourseLessons(_token?: string): Promise<StrapiCourseLesson[]> {
+export async function getAllCourseLessons(_token?: string): Promise<CmsCourseLesson[]> {
 	const response = await fetch(`${API}/course-lessons`, { cache: "no-store" });
 	if (!response.ok) throw new Error(`Course lessons request failed: ${response.status}`);
 	return (await response.json()).data;
@@ -330,7 +387,7 @@ export async function getAllCourseLessons(_token?: string): Promise<StrapiCourse
 type CourseStatus = "not_started" | "in_progress" | "completed";
 
 // Progress-related interfaces
-export interface StrapiLessonProgress {
+export interface CmsLessonProgress {
 	documentId: string;
 	isCompleted: boolean;
 }
@@ -347,7 +404,7 @@ export interface QuizResult {
 		selectedAnswer: string;
 		correctAnswer: string;
 		isCorrect: boolean;
-		explanation: StrapiBlock[];
+		explanation: CmsBlock[];
 	}[];
 }
 
@@ -361,7 +418,7 @@ async function learningRequest<T>(path: string, token: string, options?: Request
 }
 
 export async function getUserLessonProgress(documentIds: string[] | undefined, token: string) {
-	const rows = await learningRequest<StrapiLessonProgress[]>("lesson-progress", token);
+	const rows = await learningRequest<CmsLessonProgress[]>("lesson-progress", token);
 	if (!documentIds) return rows;
 	const requested = new Set(documentIds);
 	return rows.filter((row) => requested.has(row.documentId));
@@ -382,7 +439,7 @@ export function startCourse(documentId: string, token: string) {
 }
 
 export function updateLessonProgress(documentId: string, isCompleted: boolean, token: string) {
-	return learningRequest<StrapiLessonProgress>(
+	return learningRequest<CmsLessonProgress>(
 		`lesson-progress/${encodeURIComponent(documentId)}`,
 		token,
 		{
@@ -432,7 +489,7 @@ export function downloadQuizPdf(documentId: string, fileName: string, token: str
 }
 
 // Tutoring Profile Types
-export interface StrapiTutoringProfile {
+export interface CmsTutoringProfile {
 	id: number;
 	documentId: string;
 	name: string;
@@ -441,7 +498,7 @@ export interface StrapiTutoringProfile {
 	title: string;
 	/** Used for the WhatsApp and call buttons; falls back to the contact page phone. */
 	phone?: string | null;
-	content: StrapiBlock[];
+	content: CmsBlock[];
 	experties: string; // Note: keeping the typo from API
 	price: number;
 	/** Legacy, manually entered value. Satisfaction now comes from member reviews. */
@@ -451,13 +508,13 @@ export interface StrapiTutoringProfile {
 	createdAt: string;
 	updatedAt: string;
 	publishedAt: string;
-	subjects: StrapiSubject[];
-	profilePicture: StrapiImage;
-	SEO?: StrapiSEO | null;
+	subjects: CmsSubject[];
+	profilePicture: CmsImage;
+	SEO?: CmsSEO | null;
 }
 
 /** URL segment for a tutor's page: the slug, or the documentId when no slug is set. */
-export function tutorPath(tutor: Pick<StrapiTutoringProfile, "slug" | "documentId">) {
+export function tutorPath(tutor: Pick<CmsTutoringProfile, "slug" | "documentId">) {
 	return `/ozel-ders/${encodeURIComponent(tutor.slug || tutor.documentId)}`;
 }
 
@@ -514,7 +571,7 @@ export function deleteTutorReview(tutorDocumentId: string, token: string) {
 }
 
 // Contact Page Types
-export interface StrapiContactPage {
+export interface CmsContactPage {
 	id: number;
 	documentId: string;
 	createdAt: string;

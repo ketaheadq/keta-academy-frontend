@@ -1,9 +1,9 @@
-import type { StrapiBlock } from "@/lib/strapi";
+import type { CmsBlock } from "@/lib/cms";
 
 /** Free mock exams ("deneme sınavları"): types and API calls. */
 
 /** Browser calls go to this site's own API; server components use `deneme-server.ts`. */
-const STRAPI_URL = "";
+const API = "/api";
 
 export type Media = { url: string; alt: string; width?: number; height?: number } | null;
 
@@ -31,7 +31,7 @@ export type DenemeSummary = {
 
 type Soru = {
 	no: number;
-	metin: StrapiBlock[];
+	metin: CmsBlock[];
 	gorsel: Media;
 	secenekler: { harf: string; metin: string; gorsel: Media }[];
 };
@@ -83,7 +83,7 @@ export class DenemeApiError extends Error {
  */
 async function post<T>(path: string, body: unknown, jwt?: string | null): Promise<T> {
 	const send = (token?: string | null) =>
-		fetch(`${STRAPI_URL}/api/${path}`, {
+		fetch(`${API}/${path}`, {
 			method: "POST",
 			headers: {
 				"Content-Type": "application/json",
@@ -162,7 +162,7 @@ export type MyDenemeResult = {
 
 /** The member's own exam results, newest first. Throws on network or auth errors. */
 export async function getMyDenemeResults(jwt: string): Promise<MyDenemeResult[]> {
-	const response = await fetch(`${STRAPI_URL}/api/denemeler/benim`, {
+	const response = await fetch(`${API}/denemeler/benim`, {
 		headers: { Authorization: `Bearer ${jwt}` },
 		cache: "no-store",
 	});
@@ -176,7 +176,7 @@ export function addParentNumber(raporAnahtari: string, input: Omit<RaporTalebiIn
 }
 
 export async function getRaporOzeti(key: string): Promise<RaporOzeti | null> {
-	const response = await fetch(`${STRAPI_URL}/api/raporlar/${encodeURIComponent(key)}`, {
+	const response = await fetch(`${API}/raporlar/${encodeURIComponent(key)}`, {
 		cache: "no-store",
 	});
 	if (response.status === 404) return null;

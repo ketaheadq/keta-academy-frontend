@@ -9,7 +9,7 @@ import { GoalStep, GradeStep, StepProgress } from "@/components/onboarding/profi
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { GoogleIcon } from "@/components/ui/brand-icons";
 import { Button } from "@/components/ui/button";
-import { convertStrapiUser, type Hedef, type StrapiAuthResponse } from "@/lib/auth";
+import { type AuthResponse, type Hedef, userFromApi } from "@/lib/auth";
 import { HESAP_METNI_SURUMU } from "@/lib/consent";
 import {
 	clearPendingProfile,
@@ -25,7 +25,7 @@ const benefits = [
 	{ icon: BarChart3, text: "İlerleme takibi ve konu konu rapor" },
 ];
 
-/** Strapi's English sign-up errors, in Turkish. */
+/** The API's English sign-up errors, in Turkish. */
 function registerError(message: string | undefined) {
 	if (!message) return "Kayıt tamamlanamadı. Lütfen tekrar deneyin.";
 	if (/already taken/i.test(message)) return "Bu e-posta ya da kullanıcı adı zaten kullanılıyor.";
@@ -104,18 +104,12 @@ export default function SignUpPage() {
 					headers: { "Content-Type": "application/json" },
 					body: JSON.stringify({ ...fields, ...extra }),
 				});
-			type RegisterBody = Partial<StrapiAuthResponse> & { error?: { message?: string } };
+			type RegisterBody = Partial<AuthResponse> & { error?: { message?: string } };
 			const read = (res: Response) => res.json().catch(() => ({})) as Promise<RegisterBody>;
 
-			// The accepted account-text version is stored with the account (Strapi sets the time).
-			let response = await register({ onaySurumu: HESAP_METNI_SURUMU });
-			let body = await read(response);
-			// A Strapi deployed before it knew this field refuses it: sign up without it rather
-			// than block the student. Remove once that Strapi version is live everywhere.
-			if (!response.ok && /Invalid parameters: onaySurumu/i.test(body.error?.message ?? "")) {
-				response = await register({});
-				body = await read(response);
-			}
+			// The accepted account-text version is stored with the account (the API sets the time).
+			const response = await register({ onaySurumu: HESAP_METNI_SURUMU });
+			const body = await read(response);
 			if (!response.ok) {
 				setFormError(registerError(body.error?.message));
 				return;
@@ -128,7 +122,7 @@ export default function SignUpPage() {
 			}
 			useAuthStore.setState({
 				jwt: body.jwt,
-				user: convertStrapiUser(body.user),
+				user: userFromApi(body.user),
 				isAuthenticated: true,
 			});
 			router.push(coursesUrl);

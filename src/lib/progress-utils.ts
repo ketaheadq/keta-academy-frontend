@@ -1,8 +1,8 @@
-import type { StrapiCourseLesson, StrapiLessonProgress } from "@/lib/strapi";
+import type { CmsCourseLesson, CmsLessonProgress } from "@/lib/cms";
 
 export function calculateCourseProgressById(
-	courseLessons: StrapiCourseLesson[],
-	lessonProgress: StrapiLessonProgress[],
+	courseLessons: CmsCourseLesson[],
+	lessonProgress: CmsLessonProgress[],
 ): Map<number, number> {
 	const completed = new Set(
 		lessonProgress.filter((row) => row.isCompleted).map((row) => row.documentId),

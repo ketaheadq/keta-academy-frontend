@@ -1,6 +1,6 @@
 "use server";
 
-import type { StrapiAuthResponse } from "@/lib/auth";
+import type { AuthResponse } from "@/lib/auth";
 import { toMember } from "@/server/http";
 import { checkPassword, findByIdentifier, session } from "@/server/members";
 
@@ -9,7 +9,7 @@ import { checkPassword, findByIdentifier, session } from "@/server/members";
  * environment (DEMO_LOGIN_EMAIL, DEMO_LOGIN_PASSWORD) and never reaches the browser bundle.
  * Returns null when the demo login is turned off, not configured, or the credentials don't match.
  */
-export async function demoSignIn(): Promise<StrapiAuthResponse | null> {
+export async function demoSignIn(): Promise<AuthResponse | null> {
 	if (process.env.NEXT_PUBLIC_KETA_DEMO_LOGIN !== "true") return null;
 	const identifier = process.env.DEMO_LOGIN_EMAIL;
 	const password = process.env.DEMO_LOGIN_PASSWORD;
@@ -17,7 +17,7 @@ export async function demoSignIn(): Promise<StrapiAuthResponse | null> {
 	try {
 		const row = await findByIdentifier(identifier);
 		if (!row || row.blocked || !(await checkPassword(password, row.password))) return null;
-		return (await session(toMember(row))) as unknown as StrapiAuthResponse;
+		return (await session(toMember(row))) as unknown as AuthResponse;
 	} catch {
 		return null;
 	}

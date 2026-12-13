@@ -6,11 +6,11 @@ import Link from "next/link";
 import { Badge } from "@/components/ui/badge";
 import { buttonVariants } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
-import type { StrapiVideo } from "@/lib/strapi";
+import type { CmsVideo } from "@/lib/cms";
 import { extractYouTubeVideoId } from "@/lib/utils";
 
 interface VideoCardProps {
-	video: StrapiVideo;
+	video: CmsVideo;
 }
 
 export default function VideoCard({ video }: Readonly<VideoCardProps>) {

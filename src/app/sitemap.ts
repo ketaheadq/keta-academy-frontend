@@ -1,5 +1,6 @@
 import type { MetadataRoute } from "next";
 import { blogPath, lastModified } from "@/lib/blog";
+import { tutorPath } from "@/lib/cms";
 import {
 	getAllBlogs,
 	getPageCategories,
@@ -8,7 +9,6 @@ import {
 	getTutoringProfiles,
 } from "@/lib/content";
 import { getDenemeler } from "@/lib/deneme-server";
-import { tutorPath } from "@/lib/strapi";
 import { dersPath, sinifPath, YAZILI_BASE_PATH, yaziliPath } from "@/lib/yazili";
 import { getYaziliCatalog } from "@/lib/yazili-server";
 

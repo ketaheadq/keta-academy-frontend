@@ -24,7 +24,7 @@ export default function ErrorPage({
 		console.error(error);
 	}, [error]);
 
-	// reset() alone only re-renders on the client; a page whose server render failed (e.g. Strapi
+	// reset() alone only re-renders on the client; a page whose server render failed (e.g. the database
 	// was restarting) must be fetched from the server again.
 	const retry = () =>
 		startTransition(() => {

@@ -36,7 +36,6 @@ dist/
 build/
 .cache
 .parcel-cache
-.strapi-updater.json
 .tmp
 database
 public/uploads

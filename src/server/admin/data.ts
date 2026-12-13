@@ -247,7 +247,7 @@ export async function loadForEdit(type: AdminType, id: number) {
 	};
 }
 
-/** A Strapi-shaped document back to column names (for titleOf). */
+/** A document (camelCase field names) back to column names (for titleOf). */
 function mapToRow(type: AdminType, doc: Doc) {
 	const row: Record<string, unknown> = { id: doc.id };
 	for (const f of type.fields) if (f.type !== "relation") row[f.column ?? f.name] = doc[f.name];

@@ -1,19 +1,19 @@
 import "server-only";
 import type {
-	StrapiAdmissionScore,
-	StrapiBlock,
-	StrapiBlog,
-	StrapiContactPage,
-	StrapiCourse,
-	StrapiCourseLesson,
-	StrapiGrade,
-	StrapiPage,
-	StrapiPageCategory,
-	StrapiSubject,
-	StrapiTutoringProfile,
-	StrapiVideo,
+	CmsAdmissionScore,
+	CmsBlock,
+	CmsBlog,
+	CmsContactPage,
+	CmsCourse,
+	CmsCourseLesson,
+	CmsGrade,
+	CmsPage,
+	CmsPageCategory,
+	CmsSubject,
+	CmsTutoringProfile,
+	CmsVideo,
 	TutorRatingSummary,
-} from "@/lib/strapi";
+} from "@/lib/cms";
 import { type Doc, findMany, findOne } from "@/server/content/repo";
 import { db } from "@/server/db";
 
@@ -21,7 +21,7 @@ export { idOf } from "@/server/content/repo";
 
 /**
  * Site content, read straight from Postgres (server components and route handlers only).
- * Same function names and return shapes as the old Strapi REST calls in `lib/strapi.ts`.
+ * The content types are in `lib/cms.ts`.
  */
 
 const as = <T>(value: unknown) => value as T;
@@ -39,16 +39,16 @@ export async function getSettings() {
 	};
 }
 
-export async function getPageCategories(): Promise<StrapiPageCategory[]> {
+export async function getPageCategories(): Promise<CmsPageCategory[]> {
 	return as(await findMany("api::page-category.page-category", { populate: "*" }));
 }
 
 /** The page, or null when there is no such page. A failed query throws (see sayfalar/[slug]). */
-export async function getPageBySlug(slug: string): Promise<StrapiPage | null> {
+export async function getPageBySlug(slug: string): Promise<CmsPage | null> {
 	return as(await findOne("api::page.page", { where: { slug }, populate: "*" }));
 }
 
-export async function getCourse(slug: string): Promise<StrapiCourse | undefined> {
+export async function getCourse(slug: string): Promise<CmsCourse | undefined> {
 	const course = await findOne("api::course.course", {
 		where: { slug },
 		populate: { subject: true, grades: true, course_lessons: true },
@@ -56,7 +56,7 @@ export async function getCourse(slug: string): Promise<StrapiCourse | undefined>
 	return as(course ?? undefined);
 }
 
-export async function getLessonsByCourseId(courseId: number): Promise<StrapiCourseLesson[]> {
+export async function getLessonsByCourseId(courseId: number): Promise<CmsCourseLesson[]> {
 	const links = await findMany("api::course-lesson.course-lesson", {
 		where: { course: courseId },
 		populate: { lesson: { quiz: true } },
@@ -65,11 +65,11 @@ export async function getLessonsByCourseId(courseId: number): Promise<StrapiCour
 	return as(links.filter((link) => link.lesson));
 }
 
-export async function getSubjects(): Promise<StrapiSubject[]> {
+export async function getSubjects(): Promise<CmsSubject[]> {
 	return as(await findMany("api::subject.subject", { orderBy: "id" }));
 }
 
-export async function getGrades(): Promise<StrapiGrade[]> {
+export async function getGrades(): Promise<CmsGrade[]> {
 	return as(await findMany("api::grade.grade", { orderBy: "id" }));
 }
 
@@ -96,7 +96,7 @@ async function courseCards(options: Parameters<typeof findMany>[1]) {
 	return courses;
 }
 
-export async function getCoursesByDocumentIds(documentIds: string[]): Promise<StrapiCourse[]> {
+export async function getCoursesByDocumentIds(documentIds: string[]): Promise<CmsCourse[]> {
 	if (!documentIds.length) return [];
 	const courses = await courseCards({ where: { documentId: documentIds } });
 	const position = new Map(documentIds.map((id, index) => [id, index]));
@@ -107,21 +107,21 @@ export async function getCoursesByDocumentIds(documentIds: string[]): Promise<St
 export async function getPublishedCourses(
 	limit?: number,
 	_revalidate?: number,
-): Promise<StrapiCourse[]> {
+): Promise<CmsCourse[]> {
 	return as(await courseCards({ orderBy: "title", limit }));
 }
 
-export async function getCoursesBySubject(subjectSlug: string): Promise<StrapiCourse[]> {
+export async function getCoursesBySubject(subjectSlug: string): Promise<CmsCourse[]> {
 	const subject = await findOne("api::subject.subject", { where: { slug: subjectSlug } });
 	if (!subject) return [];
 	return as(await courseCards({ where: { subject: subject.id } }));
 }
 
-export async function getSubjectBySlug(slug: string): Promise<StrapiSubject | undefined> {
+export async function getSubjectBySlug(slug: string): Promise<CmsSubject | undefined> {
 	return as((await findOne("api::subject.subject", { where: { slug } })) ?? undefined);
 }
 
-type LegalText = { text: StrapiBlock[] | null; updatedAt: string };
+type LegalText = { text: CmsBlock[] | null; updatedAt: string };
 
 export async function getPrivacyPolicy(): Promise<LegalText | null> {
 	return as(await findOne("api::privacy-policy.privacy-policy"));
@@ -136,7 +136,7 @@ const withoutTable = (doc: Doc) => {
 	return rest;
 };
 
-export async function getAdmissionScoreBySlug(slug: string): Promise<StrapiAdmissionScore | null> {
+export async function getAdmissionScoreBySlug(slug: string): Promise<CmsAdmissionScore | null> {
 	const score = await findOne("api::admission-score.admission-score", {
 		where: { slug },
 		populate: { university: true, department: true, page: true, related_datas: true },
@@ -144,7 +144,7 @@ export async function getAdmissionScoreBySlug(slug: string): Promise<StrapiAdmis
 	return as(score ? withoutTable(score) : null);
 }
 
-export async function getAdmissionScoresByPage(pageSlug: string): Promise<StrapiAdmissionScore[]> {
+export async function getAdmissionScoresByPage(pageSlug: string): Promise<CmsAdmissionScore[]> {
 	const page = await findOne("api::page.page", { where: { slug: pageSlug } });
 	if (!page) return [];
 	const scores = await findMany("api::admission-score.admission-score", {
@@ -162,11 +162,11 @@ export async function getAdmissionScoreTableDataBySlug(slug: string): Promise<st
 	return (row?.table_data as string) ?? null;
 }
 
-export async function getVideoBySlug(slug: string): Promise<StrapiVideo | null> {
+export async function getVideoBySlug(slug: string): Promise<CmsVideo | null> {
 	return as(await findOne("api::video.video", { where: { slug }, populate: "*" }));
 }
 
-export async function getVideosByPage(pageSlug: string): Promise<StrapiVideo[]> {
+export async function getVideosByPage(pageSlug: string): Promise<CmsVideo[]> {
 	const page = await findOne("api::page.page", { where: { slug: pageSlug } });
 	if (!page) return [];
 	return as(
@@ -175,7 +175,7 @@ export async function getVideosByPage(pageSlug: string): Promise<StrapiVideo[]> 
 }
 
 /** Every published post that belongs to a blog page, newest first (sitemap, feed, llms.txt). */
-export async function getAllBlogs(): Promise<StrapiBlog[]> {
+export async function getAllBlogs(): Promise<CmsBlog[]> {
 	const blogs = await findMany("api::blog.blog", {
 		populate: { page: true },
 		orderBy: "publishedAt:desc",
@@ -183,7 +183,7 @@ export async function getAllBlogs(): Promise<StrapiBlog[]> {
 	return as(blogs.filter((blog) => blog.page?.slug && blog.page.pageType === "Bloglar"));
 }
 
-export async function getBlogBySlug(slug: string): Promise<StrapiBlog | null> {
+export async function getBlogBySlug(slug: string): Promise<CmsBlog | null> {
 	return as(
 		await findOne("api::blog.blog", {
 			where: { slug },
@@ -192,7 +192,7 @@ export async function getBlogBySlug(slug: string): Promise<StrapiBlog | null> {
 	);
 }
 
-export async function getBlogsByPage(pageSlug: string): Promise<StrapiBlog[]> {
+export async function getBlogsByPage(pageSlug: string): Promise<CmsBlog[]> {
 	const page = await findOne("api::page.page", { where: { slug: pageSlug } });
 	if (!page) return [];
 	return as(
@@ -204,8 +204,8 @@ export async function getBlogsByPage(pageSlug: string): Promise<StrapiBlog[]> {
  * Guides to link from the home page: the ones marked popular first, then the newest, so the
  * section is full even before anything is marked. Posts without a page have no URL and are left out.
  */
-export async function getFeaturedBlogs(count = 8): Promise<StrapiBlog[]> {
-	const blogs: StrapiBlog[] = as(
+export async function getFeaturedBlogs(count = 8): Promise<CmsBlog[]> {
+	const blogs: CmsBlog[] = as(
 		await findMany("api::blog.blog", {
 			populate: { page: true, image: true },
 			orderBy: "publishedAt:desc",
@@ -219,14 +219,14 @@ export async function getFeaturedBlogs(count = 8): Promise<StrapiBlog[]> {
 	].slice(0, count);
 }
 
-export async function getTutoringProfiles(): Promise<StrapiTutoringProfile[]> {
+export async function getTutoringProfiles(): Promise<CmsTutoringProfile[]> {
 	return as(
 		await findMany("api::tutoring-profile.tutoring-profile", { populate: { subjects: true } }),
 	);
 }
 
 /** Finds a tutor by slug, falling back to documentId (for tutors without a slug). */
-export async function getTutoringProfile(slugOrId: string): Promise<StrapiTutoringProfile | null> {
+export async function getTutoringProfile(slugOrId: string): Promise<CmsTutoringProfile | null> {
 	const populate = { subjects: true } as const;
 	const bySlug = await findOne("api::tutoring-profile.tutoring-profile", {
 		where: { slug: slugOrId },
@@ -268,7 +268,7 @@ export function ratingSummary(count: number, average: number): TutorRatingSummar
 	};
 }
 
-export async function getContactPage(): Promise<StrapiContactPage | null> {
+export async function getContactPage(): Promise<CmsContactPage | null> {
 	return as(await findOne("api::contact-page.contact-page"));
 }
 

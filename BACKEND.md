@@ -1,7 +1,7 @@
 # Backend
 
 This Next.js app is the whole backend: the site's content, members, mock exams, the admin panel
-and the mobile app's API. Strapi is gone (its repo, `keta-academy-strapi`, is history only).
+and the mobile app's API.
 
 |             | Where                                                                                |
 | ----------- | ------------------------------------------------------------------------------------ |
@@ -10,8 +10,6 @@ and the mobile app's API. Strapi is gone (its repo, `keta-academy-strapi`, is hi
 | Files       | Cloudinary; without its settings (local only) `public/uploads`                       |
 | Admin panel | `/admin`                                                                             |
 | Production  | Vercel, <https://ketalearn.cloud>. The API is the same address plus `/api`           |
-
-How the move from Strapi was done: [docs/strapi-free.md](docs/strapi-free.md) (Turkish).
 
 ## Run it locally
 
@@ -118,7 +116,7 @@ The app's endpoints also send CORS headers (`next.config.ts`), for its web build
 | `/api/icerik/…`      | `Authorization: Bearer <ICERIK_API_TOKEN>` | The scripts below, `playlist-aktar`, `quiz-yazari` |
 | `/api/soru-yazari/…` | `x-soru-yazari-token: <SORU_YAZARI_TOKEN>` | `deneme-yazari`                                    |
 
-`/api/icerik/<collection>` speaks the part of Strapi's REST API the scripts use (filters, populate,
+`/api/icerik/<collection>` takes the REST query syntax the scripts use (filters, populate,
 sort, pagination, `status=draft`), for GET, POST, PUT and DELETE. Collections and syntax are at the top
 of `src/server/content-api.ts`. Both secrets have at least 32 characters; without one, that API is off.
 They can read drafts and write anything, so never put one in the app, the site's client code or a chat.

@@ -3,12 +3,12 @@ import Link from "next/link";
 import RichTextRenderer from "@/components/shared/content/rich-text-renderer";
 import { PageHeader } from "@/components/shared/page-header";
 import { Button } from "@/components/ui/button";
-import type { StrapiBlock } from "@/lib/strapi";
+import type { CmsBlock } from "@/lib/cms";
 
-type LegalDocument = { text?: StrapiBlock[] | null; updatedAt?: string } | null;
+type LegalDocument = { text?: CmsBlock[] | null; updatedAt?: string } | null;
 
 /**
- * Privacy policy, terms of service and similar pages: the text comes from a Strapi single type
+ * Privacy policy, terms of service and similar pages: the text comes from a single type in the panel
  * (headings, lists and links kept), the contact e-mail from the contact page.
  */
 export function LegalPage({

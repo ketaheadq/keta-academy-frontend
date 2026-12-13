@@ -1,4 +1,4 @@
-// Generated from the Strapi schemas by scripts/strapi-export/generate-model.py; edit by hand from now on.
+// The content model: every content type and component, with its table and fields. Edited by hand.
 import type { ComponentDef, ContentType } from "./types";
 
 export const CONTENT_TYPES = {

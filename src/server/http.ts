@@ -5,12 +5,10 @@ import { NextResponse } from "next/server";
 import { db } from "@/server/db";
 
 /**
- * Shared bits for the route handlers under src/app/api: Strapi-compatible JSON errors and the
+ * Shared bits for the route handlers under src/app/api: JSON errors as { data: null, error } and the
  * member's session.
  *
- * Members sign in with a JWT (HS256, payload { id }), the same token Strapi's
- * users-permissions plugin issued. With the same JWT_SECRET and the same user ids, tokens
- * issued before the move keep working.
+ * Members sign in with a JWT (HS256, payload { id }) signed with JWT_SECRET.
  */
 
 /**
@@ -48,7 +46,7 @@ function secret() {
 	return new TextEncoder().encode(value);
 }
 
-/** 30 days, like Strapi's default. */
+/** 30 days. */
 const SESSION_DAYS = 30;
 
 export async function issueJwt(userId: number) {

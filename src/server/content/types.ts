@@ -1,4 +1,4 @@
-/** Shape of the content model in `model.ts` (generated once from the Strapi schemas). */
+/** Shape of the content model in `model.ts`. */
 
 export type FieldType =
 	| "string"

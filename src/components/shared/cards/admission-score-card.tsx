@@ -5,10 +5,10 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { Badge } from "@/components/ui/badge";
 import { Card, CardContent } from "@/components/ui/card";
-import type { StrapiAdmissionScore } from "@/lib/strapi";
+import type { CmsAdmissionScore } from "@/lib/cms";
 
 interface AdmissionScoreCardProps {
-	admissionScore: StrapiAdmissionScore;
+	admissionScore: CmsAdmissionScore;
 	showRelatedData?: boolean;
 }
 

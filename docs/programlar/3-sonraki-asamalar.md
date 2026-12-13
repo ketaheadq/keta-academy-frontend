@@ -39,7 +39,7 @@ Kural: **bir aşama yayınlanmadan sonrakine başlanmaz.** Her aşama başlamada
 3. Toplantı bağlantısı grup başına sabit mi olacak, her ders için ayrı mı?
 4. Ders kayıtları nerede duracak (Zoom bulutu, liste dışı YouTube, Drive), kim görebilecek, ne kadar süre saklanacak?
 5. Yoklama tutulacak mı? Tutulacaksa kim işaretler ve veli takibinde görünür mü?
-6. Öğretmenler Strapi panelinde mi çalışacak, yoksa sitede bir öğretmen ekranı mı gerekecek? Birden çok öğretmen olursa her biri yalnızca kendi gruplarını mı görmeli?
+6. Öğretmenler yönetim panelinde mi çalışacak, yoksa sitede bir öğretmen ekranı mı gerekecek? Birden çok öğretmen olursa her biri yalnızca kendi gruplarını mı görmeli?
 7. Ders iptali ya da saat değişikliği öğrenciye ve veliye nasıl duyurulacak? Bugün sistemde SMS ya da WhatsApp gönderimi yok.
 8. Grup dolmadan (4 kişinin altında) dersler başlar mı? Başlamazsa ön kaydı kesinleşen aileye ne söylenir?
 9. Bir öğrenci aynı anda iki programın grubunda olabilir mi (ör. paket ve kamp)? Takvim çakışması nasıl görünür?
@@ -49,7 +49,7 @@ Kural: **bir aşama yayınlanmadan sonrakine başlanmaz.** Her aşama başlamada
 
 **Teknik notlar.**
 
-- Grup, ders oturumu ve gruba üyelik kayıtları kişisel veri taşır; ön kayıtta olduğu gibi Strapi'de özel (herkese kapalı) içerik türü olmalı.
+- Grup, ders oturumu ve gruba üyelik kayıtları kişisel veri taşır; ön kayıtta olduğu gibi arka uçta özel (herkese kapalı) içerik türü olmalı.
 - Öğrenciye özel veriler için mevcut `learning` API'sindeki kalıp kullanılabilir: JWT ile kimlik, her sorguda sahiplik denetimi.
 - Tarih ve saatlerde tek saat dilimi: Europe/Istanbul.
 

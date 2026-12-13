@@ -3,7 +3,7 @@ import { notFound, unstable_rethrow } from "next/navigation";
 import type { ReactNode } from "react";
 import BlogCollection from "@/components/features/blog/blog-collection";
 import { BreadcrumbNav } from "@/components/layout/breadcrum-nav";
-import PermissionWarning from "@/components/shared/feedback/permission-warning";
+import EmptyContent from "@/components/shared/feedback/empty-content";
 import AdmissionGrid from "@/components/shared/grids/admission-grid";
 import VideoGrid from "@/components/shared/grids/video-grid";
 import { JsonLd } from "@/components/shared/json-ld";
@@ -79,12 +79,7 @@ async function loadPageContent(
 			itemCount = admissionScores.length;
 
 			if (admissionScores.length === 0) {
-				content = (
-					<PermissionWarning
-						contentType="Taban Puanları"
-						endpoint={`admission-scores?filters[page][slug][$eq]=${slug}`}
-					/>
-				);
+				content = <EmptyContent what="taban puanı" />;
 			} else {
 				// Popular admission scores
 				const popularAdmissionScores = admissionScores.filter((item) => item.isPopular);
@@ -113,12 +108,7 @@ async function loadPageContent(
 			itemCount = videos.length;
 
 			if (videos.length === 0) {
-				content = (
-					<PermissionWarning
-						contentType="Videolar"
-						endpoint={`videos?filters[page][slug][$eq]=${slug}`}
-					/>
-				);
+				content = <EmptyContent what="video" />;
 			} else {
 				// Popular videos
 				const popularVideos = videos.filter((item) => item.isPopular);
@@ -218,7 +208,7 @@ export default async function Page({ params }: Readonly<PageProps>) {
 			</>
 		);
 	} catch (error) {
-		// notFound() is rethrown as is. Any other failure (Strapi unreachable) must not become a
+		// notFound() is rethrown as is. Any other failure (the database unreachable) must not become a
 		// cached 404: thrown, it keeps the last good copy and Google sees a retryable 5xx.
 		unstable_rethrow(error);
 		console.error("Error fetching page:", error);

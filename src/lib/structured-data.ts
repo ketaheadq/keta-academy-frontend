@@ -8,8 +8,8 @@ import {
 	sortByNewest,
 	truncate,
 } from "./blog";
+import type { CmsBlog, CmsCourse, CmsImage, CmsPage } from "./cms";
 import { SITE_ORIGIN } from "./seo";
-import type { StrapiBlog, StrapiCourse, StrapiImage, StrapiPage } from "./strapi";
 
 /**
  * schema.org descriptions of the site and its blog, as JSON-LD graphs.
@@ -77,7 +77,7 @@ function breadcrumbNode(id: string, crumbs: Crumb[]) {
 	};
 }
 
-function imageNode(image: StrapiImage, id?: string) {
+function imageNode(image: CmsImage, id?: string) {
 	return {
 		"@type": "ImageObject",
 		...(id && { "@id": id }),
@@ -88,10 +88,10 @@ function imageNode(image: StrapiImage, id?: string) {
 	};
 }
 
-type BlogCollection = Pick<StrapiPage, "slug" | "title">;
+type BlogCollection = Pick<CmsPage, "slug" | "title">;
 
 /** One blog post: the article, the page it is on, its breadcrumb and any questions it answers. */
-export function blogPostingGraph(blog: StrapiBlog, page: BlogCollection) {
+export function blogPostingGraph(blog: CmsBlog, page: BlogCollection) {
 	const url = absoluteUrl(blogPath(blog, page.slug));
 	const collectionUrl = absoluteUrl(`/sayfalar/${page.slug}`);
 	const article = buildArticle(blog);
@@ -168,7 +168,7 @@ export function blogPostingGraph(blog: StrapiBlog, page: BlogCollection) {
 }
 
 /** A blog collection page: the blog itself and every post in it, newest first. */
-export function blogCollectionGraph(page: StrapiPage, blogs: StrapiBlog[], description: string) {
+export function blogCollectionGraph(page: CmsPage, blogs: CmsBlog[], description: string) {
 	const url = absoluteUrl(`/sayfalar/${page.slug}`);
 
 	return {
@@ -221,7 +221,7 @@ export function blogCollectionGraph(page: StrapiPage, blogs: StrapiBlog[], descr
  * One course page: the free online course, who teaches it and where it sits on the site.
  * `offers` and `hasCourseInstance` are what Google's course rich results ask for.
  */
-export function courseGraph(course: StrapiCourse) {
+export function courseGraph(course: CmsCourse) {
 	const url = absoluteUrl(`/kurslar/${course.slug}`);
 	const description = truncate(
 		course.SEO?.metaDescription || course.description || `${course.title} ücretsiz konu anlatımı`,

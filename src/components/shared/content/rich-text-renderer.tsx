@@ -1,17 +1,20 @@
 "use client";
 
-import { BlocksRenderer } from "@strapi/blocks-react-renderer";
 import Image from "next/image";
 import type React from "react";
-import type { StrapiBlock } from "@/lib/strapi";
+import { Fragment } from "react";
+import type {
+	CmsBlock,
+	CmsImageNode,
+	CmsInlineNode,
+	CmsListItemNode,
+	CmsTextNode,
+} from "@/lib/cms";
 
 interface RichTextRendererProps {
-	content: StrapiBlock[];
+	content: CmsBlock[];
 	className?: string;
 }
-
-type BlocksProp = NonNullable<React.ComponentProps<typeof BlocksRenderer>["blocks"]>;
-type ModifiersProp = NonNullable<React.ComponentProps<typeof BlocksRenderer>["modifiers"]>;
 
 const HEADING_CLASSES = {
 	1: "text-3xl font-bold text-foreground mb-6 mt-8",
@@ -77,7 +80,7 @@ function Link({ children, url }: Readonly<{ children?: React.ReactNode; url: str
 	);
 }
 
-const BlockImage: BlocksProp["image"] = ({ image }) => {
+function BlockImage({ image }: Readonly<{ image: CmsImageNode["image"] }>) {
 	if (!image?.url) return null;
 
 	return (
@@ -98,7 +101,7 @@ const BlockImage: BlocksProp["image"] = ({ image }) => {
 			)}
 		</div>
 	);
-};
+}
 
 function Bold({ children }: Readonly<{ children?: React.ReactNode }>) {
 	return <strong>{children}</strong>;
@@ -120,18 +123,7 @@ function InlineCode({ children }: Readonly<{ children?: React.ReactNode }>) {
 	return <code className="bg-secondary rounded px-1 py-0.5 font-mono text-sm">{children}</code>;
 }
 
-const BLOCKS: BlocksProp = {
-	paragraph: Paragraph,
-	heading: Heading,
-	list: List,
-	"list-item": ListItem,
-	quote: Quote,
-	code: CodeBlock,
-	link: Link,
-	image: BlockImage,
-};
-
-const MODIFIERS: ModifiersProp = {
+const MODIFIERS: Record<string, React.ComponentType<{ children?: React.ReactNode }>> = {
 	bold: Bold,
 	italic: Italic,
 	underline: Underline,
@@ -139,10 +131,70 @@ const MODIFIERS: ModifiersProp = {
 	code: InlineCode,
 };
 
+/** A text node: line breaks become <br>, then each mark that is set wraps the result. */
+function TextRun({ node }: Readonly<{ node: CmsTextNode }>) {
+	const { type: _type, text, ...marks } = node;
+	const lines = text.split(/\r?\n|\r/g);
+	let run: React.ReactNode = lines.map((line, index) => (
+		// biome-ignore lint/suspicious/noArrayIndexKey: the lines of one text never reorder
+		<Fragment key={index}>
+			{index > 0 && <br />}
+			{line}
+		</Fragment>
+	));
+	for (const [name, on] of Object.entries(marks)) {
+		const Mark = MODIFIERS[name];
+		if (on && Mark) run = <Mark>{run}</Mark>;
+	}
+	return run;
+}
+
+type AnyNode = CmsBlock | CmsInlineNode | CmsListItemNode;
+
+/** One node of the blocks tree, with its children; an unknown type renders nothing. */
+function BlockNode({ node }: Readonly<{ node: AnyNode }>) {
+	if (node.type === "text") return <TextRun node={node} />;
+	if (node.type === "image") return <BlockImage image={node.image} />;
+	const [only] = node.children;
+	// An empty paragraph is how the editor stores a blank line.
+	if (
+		node.type === "paragraph" &&
+		node.children.length === 1 &&
+		only.type === "text" &&
+		only.text === ""
+	)
+		return <br />;
+	const children = (node.children as AnyNode[]).map((child, index) => (
+		// biome-ignore lint/suspicious/noArrayIndexKey: stored content has no ids and is never reordered here
+		<BlockNode key={index} node={child} />
+	));
+	switch (node.type) {
+		case "paragraph":
+			return <Paragraph>{children}</Paragraph>;
+		case "heading":
+			return <Heading level={node.level}>{children}</Heading>;
+		case "list":
+			return <List format={node.format}>{children}</List>;
+		case "list-item":
+			return <ListItem>{children}</ListItem>;
+		case "quote":
+			return <Quote>{children}</Quote>;
+		case "code":
+			return <CodeBlock>{children}</CodeBlock>;
+		case "link":
+			return <Link url={node.url}>{children}</Link>;
+		default:
+			return null;
+	}
+}
+
 const RichTextRenderer: React.FC<RichTextRendererProps> = ({ content, className = "" }) => {
 	return (
 		<div className={`prose prose-lg max-w-none ${className}`}>
-			<BlocksRenderer content={content} blocks={BLOCKS} modifiers={MODIFIERS} />
+			{content.map((block, index) => (
+				// biome-ignore lint/suspicious/noArrayIndexKey: stored content has no ids and is never reordered here
+				<BlockNode key={index} node={block} />
+			))}
 		</div>
 	);
 };
