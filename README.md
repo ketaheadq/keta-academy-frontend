@@ -111,11 +111,58 @@ Static pages are prerendered and refreshed every 5 minutes since the root layout
 
 ### 📍 Phase 5: Product
 
-- [ ] **Course progress dashboard:** `/derslerim` lists started courses; add completion percentages and last-watched lesson.
-- [ ] **Quiz enhancements:** timed exams and per-topic performance analytics in `quiz.tsx`.
-- [ ] **PWA / offline:** [Serwist](https://serwist.pages.dev) for offline reading of blog posts and lecture notes.
-- [ ] **Gamification:** achievements and certificates on course completion.
-- [ ] **KVKK / İYS review (legal, not technical):** the parent ("veli") form collects a separate marketing-call consent. Outbound commercial calls and SMS require İYS registration under 6563 sayılı Kanun, and this applies to a natural person as data controller too — worth confirming before that checkbox is used for anything beyond sending the report.
+Product features are in the [feature roadmap](#-feature-roadmap) below.
+
+## 🧭 Feature roadmap
+
+What to build next for visitors and for the admin panel, in order. It follows the marketing overview kept in the panel (Pazarlama → Profil ve haritalar): the first goal is that students take the free exam and parents ask for the report, so features that serve that come first. Effort is a rough guess.
+
+### 🟢 Now
+
+- [ ] **Open the topic report right after the exam.** Today the report is behind the phone form. Show it at once and ask for a number only when someone wants to keep it, send it or be called. _Waits on the owner's decision; watch five people take the exam first._ (days)
+- [ ] **"Bu soruda hata var" button and a dated correction note.** A report button during the exam and on the result screen (question number and a short note only, no name or phone), and a short dated note on the result page when a question is corrected. (days)
+- [ ] **The site's name and short address on every report.** A plain line at the foot of each PDF page and in the shared link's preview card, saying where to take the exam. It must not make the report look like a school or official record. (days)
+- [ ] **One group, one sentence on the first screen.** Rewrite the first screen of the home page and of the exam page for the group chosen first (TYT and AYT candidates and their parents), under a single site name. _The name is still to be decided._ (days)
+- [ ] **Who is behind the site, on İletişim;** the privacy text matches what the forms collect. (days)
+- [ ] **Tutor ratings only where a purchase stands behind them.** Hide ratings and reviews on tutor profiles until each can be tied to a bought lesson; the profile texts stay. (days)
+
+### 🟡 Next
+
+- [ ] **More full exams for the chosen group.** A second and third full exam, each always open, then a new one every month, so a student has a reason to come back. Own questions only; never tied to one fixed date for everyone. (weeks per exam)
+- [ ] **A 12-question short test in front of the long exam,** for visitors who will not start with a full one.
+- [ ] **A practice exam for the bursluluk sınavı,** live by the end of February 2027 (the exam is on 25 April 2027; check the date again before planning).
+- [ ] **One page with the dates of the nationwide mock exams.**
+- [ ] **Something a parent can forward to the class group:** a short page or card that explains the free exam and report.
+- [ ] **Course progress on `/derslerim`:** completion percentages and the last-watched lesson.
+
+### 🔵 Later
+
+- [ ] **A narrow calculation ("hesaplama") page** for one search people already make.
+- [ ] **A printed answer sheet that is photographed and marked.**
+- [ ] **A progress chart across a student's exams.**
+- [ ] **Quiz improvements:** timed quizzes and per-topic results.
+- [ ] **PWA / offline** ([Serwist](https://serwist.pages.dev)) for blog posts and lecture notes.
+
+### ⏸️ Deferred on purpose
+
+Not doing these is cheaper than removing them later.
+
+- **New report screens: target-school gap, coach view, class view.** The time goes to more exams instead. Revisit if users ask for a target school, or a school visit asks for a class summary.
+- **One exam date for everyone, student rankings, certificates and other gamification.** A ranking needs everyone on the same date, and the users are minors whose results are never shown. Publish always-open exams instead.
+
+### 🛠️ Admin panel: Pazarlama
+
+Done: the marketing report, the conversion funnel (by source, campaign and exam), the UTM link builder and the AI visibility log.
+
+- [ ] **Search Console:** queries, clicks, impressions and indexed pages, through the API with a Google service account.
+- [ ] **Google Analytics 4 through its Data API:** sessions by channel beside the funnel. It only counts visitors who allowed analytics cookies, so it supplements the funnel rather than replacing it.
+- [ ] **Advert spend beside the funnel** (Meta, Google Ads), for the cost of one report request. Only once adverts run.
+- [ ] **AI visibility log:** fill in a past month that has no entries yet.
+- [ ] **Funnel:** tell a trial run that never asked for a report apart from a real visitor.
+
+### ⚖️ Open legal review (not technical)
+
+- [ ] **KVKK / İYS:** the parent ("veli") form collects a separate marketing-call consent. Outbound commercial calls and SMS require İYS registration under 6563 sayılı Kanun, and this applies to a natural person as data controller too. Confirm before that checkbox is used for anything beyond sending the report.
 
 ## 📄 License
 
