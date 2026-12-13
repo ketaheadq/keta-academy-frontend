@@ -50,7 +50,9 @@ export default function AdmissionScoreCard({
 					<div className="text-muted-foreground mt-4 flex flex-wrap gap-4 font-mono text-[0.62rem]">
 						<span className="flex items-center gap-1.5">
 							<Calendar className="size-3.5" />
-							{new Date(admissionScore.publishedAt).toLocaleDateString("tr-TR")}
+							{new Date(admissionScore.publishedAt).toLocaleDateString("tr-TR", {
+								timeZone: "Europe/Istanbul",
+							})}
 						</span>
 						<span className="flex items-center gap-1.5">
 							<FileText className="size-3.5" />

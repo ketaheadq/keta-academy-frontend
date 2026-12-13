@@ -3,7 +3,7 @@ import { unlink } from "node:fs/promises";
 import path from "node:path";
 import { CONTENT_TYPES } from "@/server/content/model";
 import type { ContentType } from "@/server/content/types";
-import { db } from "@/server/db";
+import { containsPattern, db } from "@/server/db";
 import { cloudinarySignature, fileJson } from "@/server/media";
 import { adminTypeByUid } from "./catalog";
 import { titleOf } from "./data";
@@ -71,7 +71,7 @@ export async function listFiles({ q, page = 1 }: { q?: string; page?: number }) 
 	await requireAdmin();
 	const sql = db();
 	const text = q?.trim();
-	const like = `%${text}%`;
+	const like = containsPattern(text ?? "");
 	const search = text
 		? sql`where name ilike ${like} or alternative_text ilike ${like} or url ilike ${like}`
 		: sql``;

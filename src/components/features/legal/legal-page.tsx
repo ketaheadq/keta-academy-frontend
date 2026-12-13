@@ -18,7 +18,7 @@ export function LegalPage({
 }: Readonly<{ title: string; document: LegalDocument; email: string | null }>) {
 	const blocks = Array.isArray(document?.text) ? document.text : [];
 	const updatedAt = document?.updatedAt
-		? new Date(document.updatedAt).toLocaleDateString("tr-TR")
+		? new Date(document.updatedAt).toLocaleDateString("tr-TR", { timeZone: "Europe/Istanbul" })
 		: null;
 
 	return (

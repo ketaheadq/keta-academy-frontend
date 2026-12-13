@@ -50,7 +50,9 @@ const ROUTES: Record<string, Handler> = {
 		const subject = query.get("subject");
 		if (subject) return getCoursesBySubject(subject);
 		const limit = Number(query.get("limit"));
-		return getPublishedCourses(Number.isInteger(limit) && limit > 0 ? limit : undefined);
+		return getPublishedCourses(
+			Number.isInteger(limit) && limit > 0 ? Math.min(limit, 200) : undefined,
+		);
 	},
 	"courses/:slug": ([slug]) => getCourse(slug),
 	"courses/:slug/lessons": async ([slug]) => {

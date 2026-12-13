@@ -1,6 +1,6 @@
 import "server-only";
 import { courseGradeNumbers } from "@/lib/subject-style";
-import { db } from "@/server/db";
+import { containsPattern, db } from "@/server/db";
 
 /** One lesson that matched a search, with the course it is taught in. */
 export type LessonHit = {
@@ -56,8 +56,8 @@ export async function searchLessons(query: string): Promise<LessonHit[]> {
 
 	const slug = toSlug(text);
 	const sql = db();
-	const titlePattern = `%${text}%`;
-	const slugPattern = `%${slug}%`;
+	const titlePattern = containsPattern(text);
+	const slugPattern = containsPattern(slug);
 	const slugFilter = slug ? sql`or l.slug ilike ${slugPattern}` : sql``;
 	const rows = await sql`
 		select cl.id, l.title as lesson_title, l.slug as lesson_slug, c.title as course_title, c.slug as course_slug,

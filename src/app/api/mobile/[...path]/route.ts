@@ -1,3 +1,4 @@
+import { decodeSlug } from "@/lib/utils";
 import { error, json } from "@/server/http";
 import { mobileContent } from "@/server/mobile-api";
 
@@ -5,7 +6,7 @@ type Params = { params: Promise<{ path: string[] }> };
 
 /** Public content for the mobile app; see src/server/mobile-api.ts. */
 export async function GET(request: Request, { params }: Params) {
-	const path = (await params).path.map(decodeURIComponent);
+	const path = (await params).path.map(decodeSlug);
 	try {
 		const data = await mobileContent(path, new URL(request.url).searchParams);
 		if (data === undefined) return error(404, "Not Found");

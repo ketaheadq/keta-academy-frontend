@@ -150,7 +150,11 @@ function drawHeader({ doc, left, width, paragraph }: Sheet, input: PdfInput) {
 		.font("regular")
 		.fontSize(10)
 		.fillColor("#cbd5e1")
-		.text(`${input.tarih.toLocaleDateString("tr-TR")} · Hazırlayan: Çağlar Hoca`, left, 82);
+		.text(
+			`${input.tarih.toLocaleDateString("tr-TR", { timeZone: "Europe/Istanbul" })} · Hazırlayan: Çağlar Hoca`,
+			left,
+			82,
+		);
 	doc.y = 135;
 	doc.font("bold").fontSize(13).fillColor(C.ink).text(`Merhaba ${input.ad},`, left, doc.y);
 	doc.moveDown(0.3);

@@ -34,4 +34,9 @@ export function db(): Sql {
 	return globalForDb.ketaSql;
 }
 
+/** A LIKE/ILIKE pattern that finds `text` anywhere; its own %, _ and \ match themselves. */
+export function containsPattern(text: string) {
+	return `%${text.replace(/[\\%_]/g, "\\$&")}%`;
+}
+
 export type { Sql };

@@ -1,3 +1,4 @@
+import { decodeSlug } from "@/lib/utils";
 import { parseAnswers, scoreExam } from "@/server/deneme/scoring";
 import { publishedDeneme, saveResult } from "@/server/deneme/service";
 import { videoSolutions } from "@/server/deneme/video";
@@ -8,7 +9,7 @@ import { body, currentMember, error, json } from "@/server/http";
  * and also to the member's account when they are signed in (so they see it on any device).
  */
 export async function POST(request: Request, { params }: { params: Promise<{ slug: string }> }) {
-	const deneme = await publishedDeneme({ slug: decodeURIComponent((await params).slug) });
+	const deneme = await publishedDeneme({ slug: decodeSlug((await params).slug) });
 	if (!deneme) return error(404, "Not Found");
 	const questions = deneme.sorular;
 	const input = await body<Record<string, unknown>>(request);

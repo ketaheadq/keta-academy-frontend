@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { RedirectType, redirect } from "next/navigation";
+import { notFound } from "next/navigation";
 import CoursePage from "@/components/features/course/course";
 import { CardGrid, Section, YaziliCard } from "@/components/features/yazili/yazili-parts";
 import { JsonLd } from "@/components/shared/json-ld";
@@ -76,9 +76,7 @@ export default async function DerslerPage({
 	const { ders_ismi } = await searchParams;
 
 	const course = await getCourse(slug);
-	if (!course) {
-		redirect("/?error_message=courseNotFound", RedirectType.replace);
-	}
+	if (!course) notFound();
 	const courseLessons = await getLessonsByCourseId(course.id);
 	// Extract lessons from course-lessons (they're already sorted by order)
 	const lessons = courseLessons.map((courseLesson) => courseLesson.lesson);

@@ -2,7 +2,7 @@ import "server-only";
 import { cache } from "react";
 import { contentType, type Doc, findOne } from "@/server/content/repo";
 import type { FieldDef } from "@/server/content/types";
-import { db } from "@/server/db";
+import { containsPattern, db } from "@/server/db";
 import { type AdminType, adminTypeByUid, COMPONENT_DEFS } from "./catalog";
 import { requireAdmin } from "./session";
 
@@ -93,7 +93,7 @@ export async function listDocuments(
 	const text = q?.trim();
 	let matches = sql`true`;
 	if (text) {
-		const like = `%${text}%`;
+		const like = containsPattern(text);
 		const inColumns = searchable.reduce(
 			(acc, column) => sql`${acc} or ${sql(column)}::text ilike ${like}`,
 			sql`false`,

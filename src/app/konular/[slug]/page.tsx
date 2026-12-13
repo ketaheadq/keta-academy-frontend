@@ -1,6 +1,7 @@
 import { ArrowLeft } from "lucide-react";
 import type { Metadata } from "next";
 import Link from "next/link";
+import { notFound } from "next/navigation";
 import { BreadcrumbNav } from "@/components/layout/breadcrum-nav";
 import CourseGrid from "@/components/shared/grids/course-grid-wrapper";
 import { PageHeader } from "@/components/shared/page-header";
@@ -31,6 +32,8 @@ export async function generateMetadata(
 export default async function SubjectPage(props: Readonly<{ params: Promise<{ slug: string }> }>) {
 	const slug = decodeSlug((await props.params).slug);
 	const [subject, grades] = await Promise.all([getSubjectBySlug(slug), getGrades()]);
+	// An unknown subject is a 404; a known one without courses yet gets the notice below.
+	if (!subject) notFound();
 	const courses = subject?.slug
 		? (await getCoursesBySubject(subject.slug)).map(toCourseCardData)
 		: undefined;

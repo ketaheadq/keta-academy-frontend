@@ -1,3 +1,4 @@
+import { decodeSlug } from "@/lib/utils";
 import { db } from "@/server/db";
 import { error, requireMember } from "@/server/http";
 import { getPdf, pdfResponse } from "@/server/printable-pdf/cache";
@@ -8,7 +9,7 @@ export const runtime = "nodejs";
 export async function GET(request: Request, { params }: { params: Promise<{ slug: string }> }) {
 	const { member, response } = await requireMember(request);
 	if (!member) return response ?? error(401, "Unauthorized");
-	const slug = decodeURIComponent((await params).slug);
+	const slug = decodeSlug((await params).slug);
 	const sql = db();
 	const [deneme] =
 		await sql`select document_id, slug from denemeler where slug = ${slug} and published_at is not null`;

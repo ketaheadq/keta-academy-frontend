@@ -44,7 +44,9 @@ export default function VideoCard({ video }: Readonly<VideoCardProps>) {
 					<div className="absolute top-3 left-3">
 						<Badge>
 							<Calendar />
-							{new Date(video.publishedAt).toLocaleDateString("tr-TR")}
+							{new Date(video.publishedAt).toLocaleDateString("tr-TR", {
+								timeZone: "Europe/Istanbul",
+							})}
 						</Badge>
 					</div>
 					{video.isPopular && (
