@@ -18,6 +18,10 @@ export default async function PanelLayout({ children }: { children: React.ReactN
 			.sort((a, b) => menuOrder(a.key) - menuOrder(b.key))
 			.map((t) => ({ href: `/admin/${t.key}`, label: t.label, badge: badges[t.key] })),
 	})).filter((g) => g.items.length);
+	groups.splice(1, 0, {
+		group: "Marketing",
+		items: [{ href: "/admin/marketing", label: "Profil ve haritalar" }],
+	});
 	groups.push({ group: "Medya", items: [{ href: "/admin/dosyalar", label: "Dosyalar" }] });
 	return (
 		<div className="flex min-h-full flex-col md:flex-row">

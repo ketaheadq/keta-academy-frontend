@@ -17,6 +17,22 @@ const HTML_LIMITED_BOTS = new RegExp(
 	"i",
 );
 
+/**
+ * For the private documents the admin panel frames (/api/admin/belge/…, the marketing report):
+ * the document gets an origin of its own, so it has no admin cookie and cannot call the site,
+ * and it loads nothing from elsewhere except images. Set here because a header from this file
+ * replaces one of the same name set by the route.
+ */
+const PRIVATE_DOCUMENT_POLICY = [
+	"sandbox allow-scripts allow-popups allow-popups-to-escape-sandbox",
+	"default-src 'none'",
+	"style-src 'unsafe-inline'",
+	"script-src 'unsafe-inline'",
+	"img-src data: https:",
+	"font-src data:",
+	"frame-ancestors 'self'",
+].join("; ");
+
 const nextConfig: NextConfig = {
 	output: "standalone",
 	poweredByHeader: false,
@@ -41,6 +57,11 @@ const nextConfig: NextConfig = {
 					{ key: "Content-Security-Policy", value: "frame-ancestors 'self'" },
 					{ key: "Permissions-Policy", value: "camera=(), microphone=(), geolocation=()" },
 				],
+			},
+			{
+				// Later entries win, so this replaces the site-wide policy above for these documents.
+				source: "/api/admin/belge/:key",
+				headers: [{ key: "Content-Security-Policy", value: PRIVATE_DOCUMENT_POLICY }],
 			},
 			{
 				// What the mobile app calls, so its web build (`npm run web` in ../expo) works from

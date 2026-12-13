@@ -570,3 +570,13 @@ create table if not exists files (
   created_at timestamptz not null default now(),
   updated_at timestamptz not null default now()
 );
+
+-- Private documents shown only inside the admin panel (the marketing report on /admin/marketing).
+-- Kept in the database, never in the repository or under public/.
+create table if not exists yonetim_belgeleri (
+  key text primary key,
+  dosya_adi text,
+  icerik text not null,
+  boyut integer not null,
+  updated_at timestamptz not null default now()
+);
