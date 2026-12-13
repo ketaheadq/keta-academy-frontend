@@ -48,6 +48,8 @@ export async function GET(request: Request) {
 		});
 		const google = await profileResponse.json();
 		if (!google.email) throw new Error("Email not provided by Google");
+		// An address Google has not verified could belong to someone else: never sign in or merge on it.
+		if (google.email_verified !== true) throw new Error("Google e-mail is not verified");
 
 		const onay = onaySurumu(state.onay);
 		const sql = db();

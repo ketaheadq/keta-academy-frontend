@@ -1,6 +1,6 @@
 import { db } from "@/server/db";
 import { retentionDays } from "@/server/deneme/config";
-import { error, json } from "@/server/http";
+import { error, hasBearer, json } from "@/server/http";
 
 /**
  * Nightly cleanup (vercel.json → crons): deletes report requests, exam results and contact-form
@@ -10,9 +10,7 @@ import { error, json } from "@/server/http";
  * Vercel calls it with `Authorization: Bearer <CRON_SECRET>`; any other caller is refused.
  */
 export async function GET(request: Request) {
-	const secret = process.env.CRON_SECRET;
-	if (!secret || request.headers.get("authorization") !== `Bearer ${secret}`)
-		return error(401, "Unauthorized");
+	if (!hasBearer(request, process.env.CRON_SECRET)) return error(401, "Unauthorized");
 	const before = new Date(Date.now() - retentionDays() * 24 * 60 * 60 * 1000);
 	const sql = db();
 	const talepler = await sql`delete from rapor_talepleri where created_at < ${before}`;

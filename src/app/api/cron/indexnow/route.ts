@@ -1,6 +1,6 @@
 import sitemap from "@/app/sitemap";
 import { submitToIndexNow } from "@/lib/indexnow";
-import { error, json } from "@/server/http";
+import { error, hasBearer, json } from "@/server/http";
 
 /**
  * Nightly IndexNow ping (vercel.json → crons): sends Bing, Yandex and the other IndexNow
@@ -13,9 +13,7 @@ import { error, json } from "@/server/http";
 const WINDOW_MS = 26 * 60 * 60 * 1000;
 
 export async function GET(request: Request) {
-	const secret = process.env.CRON_SECRET;
-	if (!secret || request.headers.get("authorization") !== `Bearer ${secret}`)
-		return error(401, "Unauthorized");
+	if (!hasBearer(request, process.env.CRON_SECRET)) return error(401, "Unauthorized");
 
 	const all = new URL(request.url).searchParams.get("tumu") === "1";
 	const since = Date.now() - WINDOW_MS;

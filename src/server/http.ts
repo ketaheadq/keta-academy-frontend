@@ -1,4 +1,5 @@
 import "server-only";
+import { createHash, timingSafeEqual } from "node:crypto";
 import { jwtVerify, SignJWT } from "jose";
 import { NextResponse } from "next/server";
 import { db } from "@/server/db";
@@ -11,6 +12,17 @@ import { db } from "@/server/db";
  * users-permissions plugin issued. With the same JWT_SECRET and the same user ids, tokens
  * issued before the move keep working.
  */
+
+/**
+ * Whether the request carries `Authorization: Bearer <secret>`. Both sides are hashed first, so
+ * the comparison takes the same time whatever was sent.
+ */
+export function hasBearer(request: Request, secret: string | undefined) {
+	if (!secret) return false;
+	const digest = (text: string) => createHash("sha256").update(text).digest();
+	const sent = request.headers.get("authorization") ?? "";
+	return timingSafeEqual(digest(sent), digest(`Bearer ${secret}`));
+}
 
 export function json(data: unknown, init?: number | ResponseInit) {
 	return NextResponse.json(data, typeof init === "number" ? { status: init } : init);

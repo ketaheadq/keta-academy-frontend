@@ -16,6 +16,10 @@ concurrency:
   group: ${{ github.event_name == 'workflow_dispatch' && 'deploy-production' || format('verify-{0}', github.ref) }}
   cancel-in-progress: false
 
+# The jobs only read the repository; the deploy reaches the server with its own SSH key.
+permissions:
+  contents: read
+
 env:
   NEXT_PUBLIC_FRONTEND_URL: https://ketalearn.cloud
 
@@ -42,13 +46,13 @@ jobs:
       DATABASE_URL: postgres://keta:keta@localhost:5432/keta
     steps:
       - name: Checkout code
-        uses: actions/checkout@v7
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
 
       - name: Setup pnpm
         uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
 
       - name: Setup Node
-        uses: actions/setup-node@v7
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
         with:
           node-version: 22
           cache: pnpm
@@ -74,7 +78,7 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - name: Executing remote ssh commands using password
-        uses: appleboy/ssh-action@v1.0.3
+        uses: appleboy/ssh-action@029f5b4aeeeb58fdfe1410a5d17f967dacf36262 # v1.0.3
         with:
           host: ${{ secrets.SSH_HOST }}
           username: ${{ secrets.SSH_USER }}

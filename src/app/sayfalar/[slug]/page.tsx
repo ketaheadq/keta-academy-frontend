@@ -6,6 +6,7 @@ import { BreadcrumbNav } from "@/components/layout/breadcrum-nav";
 import PermissionWarning from "@/components/shared/feedback/permission-warning";
 import AdmissionGrid from "@/components/shared/grids/admission-grid";
 import VideoGrid from "@/components/shared/grids/video-grid";
+import { JsonLd } from "@/components/shared/json-ld";
 import { PageHeader } from "@/components/shared/page-header";
 import { Badge } from "@/components/ui/badge";
 import { getAdmissionScoresByPage, getPageBySlug, getVideosByPage } from "@/lib/content";
@@ -192,12 +193,7 @@ export default async function Page({ params }: Readonly<PageProps>) {
 		return (
 			<>
 				{/* Structured Data */}
-				<script
-					type="application/ld+json"
-					dangerouslySetInnerHTML={{
-						__html: JSON.stringify(structuredData),
-					}}
-				/>
+				<JsonLd data={structuredData} />
 
 				<div>
 					<BreadcrumbNav breadcrumbs={[{ label: page.title, href: `/sayfalar/${slug}` }]} />
