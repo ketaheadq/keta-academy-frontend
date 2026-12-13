@@ -45,16 +45,7 @@ export async function POST(request: Request, { params }: Context) {
 	if (file.size > MAX_DOCUMENT_BYTES) return error(400, "Dosya 4 MB'tan büyük olamaz");
 	const html = await file.text();
 	if (!/<html[\s>]/i.test(html)) return error(400, "Bu dosya bir HTML sayfası değil");
-	try {
-		await storeDocument(key, file.name, html);
-	} catch (e) {
-		if ((e as { code?: string }).code === "42P01")
-			return error(
-				500,
-				"Veritabanında yonetim_belgeleri tablosu yok: önce migration çalıştırılmalı",
-			);
-		throw e;
-	}
+	await storeDocument(key, file.name, html);
 	return json({ data: { ok: true } });
 }
 

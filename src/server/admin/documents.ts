@@ -5,6 +5,9 @@ import { db } from "@/server/db";
  * Private HTML documents shown inside the admin panel, such as the marketing report. They live
  * in the database (table yonetim_belgeleri) because this repository is public and they hold
  * notes that must not be: nothing here may be written to the repository or to public/.
+ *
+ * The table is created on the first upload if it is missing, so a deployment needs no manual
+ * step; migrations/2026-12-13-yonetim-belgeleri.sql holds the same statement.
  */
 
 export const DOCUMENT_KEYS = ["marketing-overview"] as const;
@@ -18,11 +21,11 @@ export function isDocumentKey(key: string): key is DocumentKey {
 
 export type DocumentMeta = { fileName: string | null; bytes: number; updatedAt: string };
 
-/** "undefined_table": the migration that creates yonetim_belgeleri has not been run yet. */
+/** "undefined_table": yonetim_belgeleri does not exist yet (nothing was ever uploaded). */
 const tableMissing = (error: unknown) => (error as { code?: string })?.code === "42P01";
 
-/** The stored document's details; `null` when none is uploaded, "no-table" before the migration. */
-export async function documentMeta(key: DocumentKey): Promise<DocumentMeta | null | "no-table"> {
+/** The stored document's details; `null` when none is uploaded yet. */
+export async function documentMeta(key: DocumentKey): Promise<DocumentMeta | null> {
 	const sql = db();
 	try {
 		const [row] =
@@ -34,7 +37,7 @@ export async function documentMeta(key: DocumentKey): Promise<DocumentMeta | nul
 			updatedAt: new Date(row.updated_at).toISOString(),
 		};
 	} catch (error) {
-		if (tableMissing(error)) return "no-table";
+		if (tableMissing(error)) return null;
 		throw error;
 	}
 }
@@ -53,10 +56,23 @@ export async function documentHtml(key: DocumentKey): Promise<string | null> {
 export async function storeDocument(key: DocumentKey, fileName: string, html: string) {
 	const sql = db();
 	const bytes = Buffer.byteLength(html, "utf8");
-	await sql`insert into yonetim_belgeleri (key, dosya_adi, icerik, boyut, updated_at)
+	const save = () => sql`insert into yonetim_belgeleri (key, dosya_adi, icerik, boyut, updated_at)
 		values (${key}, ${fileName}, ${html}, ${bytes}, now())
 		on conflict (key) do update set dosya_adi = excluded.dosya_adi, icerik = excluded.icerik,
 			boyut = excluded.boyut, updated_at = now()`;
+	try {
+		await save();
+	} catch (error) {
+		if (!tableMissing(error)) throw error;
+		await sql`create table if not exists yonetim_belgeleri (
+			key text primary key,
+			dosya_adi text,
+			icerik text not null,
+			boyut integer not null,
+			updated_at timestamptz not null default now()
+		)`;
+		await save();
+	}
 }
 
 export async function removeDocument(key: DocumentKey) {

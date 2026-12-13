@@ -13,15 +13,7 @@ export default async function MarketingPage() {
 					sürümünü buradan yükleyin.
 				</p>
 			</div>
-			{meta === "no-table" ? (
-				<p className="border-accent/50 bg-accent/10 rounded-xl border px-4 py-3 text-sm">
-					Veritabanında <code>yonetim_belgeleri</code> tablosu yok. Önce{" "}
-					<code>src/server/db/migrations/2026-12-13-yonetim-belgeleri.sql</code> dosyasını
-					Supabase'de çalıştırın.
-				</p>
-			) : (
-				<MarketingReport meta={meta} />
-			)}
+			<MarketingReport meta={meta} />
 		</div>
 	);
 }
