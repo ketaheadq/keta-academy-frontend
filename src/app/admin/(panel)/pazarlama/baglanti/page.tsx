@@ -1,4 +1,5 @@
 import { UtmBuilder } from "@/components/admin/utm-builder";
+import { requireAdmin } from "@/server/admin/session";
 import { db } from "@/server/db";
 import { siteUrl } from "@/server/http";
 
@@ -12,6 +13,7 @@ const PAGES = [
 
 /** Marketing: builds links whose visitors the funnel can tell apart by source and campaign. */
 export default async function LinkBuilderPage() {
+	await requireAdmin();
 	const sql = db();
 	const exams = await sql`select slug, baslik from denemeler
 		where published_at is not null and slug is not null order by updated_at desc limit 200`;

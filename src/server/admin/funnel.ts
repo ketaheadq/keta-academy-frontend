@@ -1,5 +1,6 @@
 import "server-only";
 import { sourceName } from "@/lib/traffic-source";
+import { requireAdmin } from "@/server/admin/session";
 import { db } from "@/server/db";
 
 /**
@@ -96,6 +97,7 @@ function grouped(rows: Group[], limit: number): Group[] {
 }
 
 export async function funnel(period: Period) {
+	await requireAdmin();
 	const sql = db();
 	const days = PERIODS[period];
 	const since = days ? new Date(Date.now() - days * 24 * 60 * 60 * 1000) : null;

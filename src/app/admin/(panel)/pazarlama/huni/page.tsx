@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { cn } from "@/lib/utils";
 import { type Counts, funnel, type Group, PERIODS, type Period } from "@/server/admin/funnel";
+import { requireAdmin } from "@/server/admin/session";
 
 const PERIOD_LABELS: Record<Period, string> = {
 	"7": "Son 7 gün",
@@ -248,6 +249,7 @@ export default async function FunnelPage({
 }: Readonly<{
 	searchParams: Promise<{ donem?: string }>;
 }>) {
+	await requireAdmin();
 	const { donem } = await searchParams;
 	const period: Period = donem && donem in PERIODS ? (donem as Period) : "30";
 	const data = await funnel(period);

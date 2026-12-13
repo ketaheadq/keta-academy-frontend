@@ -7,6 +7,7 @@ import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 import { adminType } from "@/server/admin/catalog";
 import { listDocuments } from "@/server/admin/data";
+import { requireAdmin } from "@/server/admin/session";
 import { contentType } from "@/server/content/repo";
 import { db } from "@/server/db";
 
@@ -17,6 +18,7 @@ export default async function AdminList({
 	params: Promise<{ type: string }>;
 	searchParams: Promise<{ q?: string; sayfa?: string; durum?: string }>;
 }>) {
+	await requireAdmin();
 	const type = adminType((await params).type);
 	if (!type) notFound();
 	if (type.singleType) {

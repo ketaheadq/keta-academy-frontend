@@ -9,6 +9,7 @@ import {
 	isMonth,
 } from "@/lib/ai-visibility";
 import { sourceName } from "@/lib/traffic-source";
+import { requireAdmin } from "@/server/admin/session";
 import { db } from "@/server/db";
 
 /**
@@ -34,6 +35,7 @@ export function currentMonth() {
 
 /** Every saved entry, all months. */
 export async function aiEntries(): Promise<AiEntry[]> {
+	await requireAdmin();
 	const sql = db();
 	try {
 		const rows =
@@ -92,6 +94,7 @@ export async function saveAiEntry(entry: AiEntry) {
  * meant to grow. Results whose report request was marked "Test" are left out, as in the funnel.
  */
 export async function aiExamsByMonth(): Promise<Map<string, number>> {
+	await requireAdmin();
 	const sql = db();
 	const rows = await sql`
 		select to_char(s.created_at at time zone ${TIME_ZONE}, 'YYYY-MM') as ay, s.kaynak,

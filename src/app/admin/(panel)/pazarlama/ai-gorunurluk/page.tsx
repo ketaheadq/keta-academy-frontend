@@ -11,6 +11,7 @@ import {
 } from "@/lib/ai-visibility";
 import { cn } from "@/lib/utils";
 import { aiEntries, aiExamsByMonth, currentMonth } from "@/server/admin/ai-visibility";
+import { requireAdmin } from "@/server/admin/session";
 
 const monthLabel = (ay: string) =>
 	new Date(`${ay}-15T12:00:00Z`).toLocaleDateString("tr-TR", {
@@ -54,6 +55,7 @@ export default async function AiVisibilityPage({
 }: Readonly<{
 	searchParams: Promise<{ ay?: string }>;
 }>) {
+	await requireAdmin();
 	const { ay: requested } = await searchParams;
 	const thisMonth = currentMonth();
 	const ay = requested && isMonth(requested) ? requested : thisMonth;

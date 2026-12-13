@@ -3,6 +3,7 @@ import { notFound } from "next/navigation";
 import { DocumentForm, type FieldSpec } from "@/components/admin/document-form";
 import { adminType, COMPONENT_DEFS, FIELD_LABELS } from "@/server/admin/catalog";
 import { loadForEdit, relationOptions } from "@/server/admin/data";
+import { requireAdmin } from "@/server/admin/session";
 
 const when = (iso: string) =>
 	new Date(iso).toLocaleString("tr-TR", {
@@ -18,6 +19,7 @@ export default async function AdminEdit({
 	params: Promise<{ type: string; id: string }>;
 	searchParams: Promise<Record<string, string>>;
 }>) {
+	await requireAdmin();
 	const { type: key, id: rawId } = await params;
 	const type = adminType(key);
 	if (!type) notFound();

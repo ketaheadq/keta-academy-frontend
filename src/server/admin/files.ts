@@ -7,6 +7,7 @@ import { db } from "@/server/db";
 import { cloudinarySignature, fileJson } from "@/server/media";
 import { adminTypeByUid } from "./catalog";
 import { titleOf } from "./data";
+import { requireAdmin } from "./session";
 
 /** The admin panel's file library: uploaded files, where each one is used, and deleting them. */
 
@@ -67,6 +68,7 @@ export async function usagesOf(urls: string[]): Promise<Map<string, Usage[]>> {
 }
 
 export async function listFiles({ q, page = 1 }: { q?: string; page?: number }) {
+	await requireAdmin();
 	const sql = db();
 	const text = q?.trim();
 	const like = `%${text}%`;

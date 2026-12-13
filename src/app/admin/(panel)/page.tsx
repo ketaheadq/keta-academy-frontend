@@ -15,6 +15,7 @@ import { StatusPill } from "@/components/admin/status-pill";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 import { pendingCounts } from "@/server/admin/data";
+import { requireAdmin } from "@/server/admin/session";
 import { db } from "@/server/db";
 
 const TIME_ZONE = "Europe/Istanbul";
@@ -186,6 +187,7 @@ const CONTENT = [
 const join = (...parts: (string | null | undefined)[]) => parts.filter(Boolean).join(" · ");
 
 export default async function AdminHome() {
+	await requireAdmin();
 	const sql = db();
 	const [pending, weeks, content, [{ dosya }], requests, messages, results, members] =
 		await Promise.all([

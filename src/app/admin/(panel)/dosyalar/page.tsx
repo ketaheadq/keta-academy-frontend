@@ -2,6 +2,7 @@ import Link from "next/link";
 import { FileLibrary } from "@/components/admin/file-library";
 import { Button } from "@/components/ui/button";
 import { listFiles } from "@/server/admin/files";
+import { requireAdmin } from "@/server/admin/session";
 
 /** Every uploaded file (admin panel and question-writer API), newest first, with where it is used. */
 export default async function FilesPage({
@@ -9,6 +10,7 @@ export default async function FilesPage({
 }: Readonly<{
 	searchParams: Promise<{ q?: string; sayfa?: string }>;
 }>) {
+	await requireAdmin();
 	const { q, sayfa } = await searchParams;
 	const page = Math.max(1, Number(sayfa) || 1);
 	const list = await listFiles({ q, page });

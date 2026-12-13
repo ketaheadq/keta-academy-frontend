@@ -4,6 +4,7 @@ import { contentType, type Doc, findOne } from "@/server/content/repo";
 import type { FieldDef } from "@/server/content/types";
 import { db } from "@/server/db";
 import { type AdminType, adminTypeByUid, COMPONENT_DEFS } from "./catalog";
+import { requireAdmin } from "./session";
 
 export type Option = { value: string; label: string };
 
@@ -81,6 +82,7 @@ export async function listDocuments(
 	type: AdminType,
 	{ q, page = 1, status, pendingFirst }: ListOptions,
 ) {
+	await requireAdmin();
 	const sql = db();
 	const t = contentType(type.uid);
 	const searchable = t.fields
@@ -163,6 +165,7 @@ function choicesIn(fields: readonly FieldDef[], inComponent: boolean): Choice[] 
 
 /** Relation choices needed by a type's form, including relations inside its components. */
 export async function relationOptions(type: AdminType) {
+	await requireAdmin();
 	const unique = new Map(choicesIn(type.fields, false).map((choice) => [choice.key, choice]));
 	const lists = await Promise.all(
 		[...unique.values()].map(
@@ -213,6 +216,7 @@ async function nameRelated(type: AdminType, related: Record<string, Related[]>) 
 
 /** The document as form values: relations as ids, rich text and components as JSON. */
 export async function loadForEdit(type: AdminType, id: number) {
+	await requireAdmin();
 	const doc = await findOne(type.uid, {
 		where: { id },
 		status: "any",
