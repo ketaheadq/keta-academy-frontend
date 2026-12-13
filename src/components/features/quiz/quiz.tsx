@@ -13,7 +13,7 @@ import {
 	XCircle,
 } from "lucide-react";
 import Image from "next/image";
-import { useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
@@ -71,10 +71,12 @@ export default function Quiz({ quiz, onSubmit, onClose }: Readonly<QuizProps>) {
 	const [answers, setAnswers] = useState<Record<number, number>>({});
 	const [showResults, setShowResults] = useState(false);
 	const [quizResult, setQuizResult] = useState<QuizResult | null>(null);
-	const [timeRemaining, setTimeRemaining] = useState(quiz.timeLimit ? quiz.timeLimit * 60 : null);
+	const timeLimitSeconds = quiz.timeLimit ? quiz.timeLimit * 60 : null;
+	const [timeRemaining, setTimeRemaining] = useState(timeLimitSeconds);
 	const [isSubmitting, setIsSubmitting] = useState(false);
 	const [submitError, setSubmitError] = useState(false);
 	const submissionId = useRef<string | null>(null);
+	const expirySubmitAttempted = useRef(false);
 
 	const currentQuestion = quiz.questions[currentQuestionIndex];
 	const totalQuestions = quiz.questions.length;
@@ -99,7 +101,21 @@ export default function Quiz({ quiz, onSubmit, onClose }: Readonly<QuizProps>) {
 		}
 	};
 
-	const handleSubmitQuiz = async () => {
+	// Counts down against a fixed deadline, so a throttled background tab can't stretch the time.
+	// A retake flips `timerRunning` back on, which starts a fresh countdown.
+	const timerRunning = timeRemaining !== null && timeRemaining > 0 && !showResults;
+	useEffect(() => {
+		if (!timeLimitSeconds || !timerRunning) return;
+		const deadline = Date.now() + timeLimitSeconds * 1000;
+		const timer = setInterval(() => {
+			const seconds = Math.max(0, Math.ceil((deadline - Date.now()) / 1000));
+			setTimeRemaining(seconds);
+			if (seconds === 0) clearInterval(timer);
+		}, 1000);
+		return () => clearInterval(timer);
+	}, [timeLimitSeconds, timerRunning]);
+
+	const handleSubmitQuiz = useCallback(async () => {
 		setIsSubmitting(true);
 		setSubmitError(false);
 		submissionId.current ??= crypto.randomUUID();
@@ -112,15 +128,17 @@ export default function Quiz({ quiz, onSubmit, onClose }: Readonly<QuizProps>) {
 		} finally {
 			setIsSubmitting(false);
 		}
-	};
+	}, [answers, onSubmit]);
 
 	const handleRetakeQuiz = () => {
 		setCurrentQuestionIndex(0);
 		setAnswers({});
 		submissionId.current = null;
+		expirySubmitAttempted.current = false;
+		setSubmitError(false);
 		setShowResults(false);
 		setQuizResult(null);
-		setTimeRemaining(quiz.timeLimit ? quiz.timeLimit * 60 : null);
+		setTimeRemaining(timeLimitSeconds);
 	};
 
 	const formatTime = (seconds: number) => {
@@ -134,6 +152,17 @@ export default function Quiz({ quiz, onSubmit, onClose }: Readonly<QuizProps>) {
 	};
 
 	const allQuestionsAnswered = quiz.questions.every((q) => isAnswered(q.id));
+	const timeUp = timeRemaining === 0;
+	const timeExpiring = timeRemaining !== null && timeRemaining <= 10;
+
+	// When the time runs out a finished quiz is sent as it stands. The server only scores a
+	// complete answer sheet, so an unfinished one can't be sent and the learner starts over.
+	useEffect(() => {
+		if (!timeUp || !allQuestionsAnswered || showResults || isSubmitting) return;
+		if (expirySubmitAttempted.current) return;
+		expirySubmitAttempted.current = true;
+		void handleSubmitQuiz();
+	}, [timeUp, allQuestionsAnswered, showResults, isSubmitting, handleSubmitQuiz]);
 
 	if (showResults && quizResult) {
 		return (
@@ -296,8 +325,12 @@ export default function Quiz({ quiz, onSubmit, onClose }: Readonly<QuizProps>) {
 					</Button>
 				</div>
 				<div className="flex items-center justify-between gap-3">
-					{timeRemaining ? (
-						<div className="text-muted-foreground flex items-center gap-2 text-sm tabular-nums">
+					{timeRemaining !== null ? (
+						<div
+							role="timer"
+							aria-label="Kalan süre"
+							className={`flex items-center gap-2 text-sm tabular-nums ${timeExpiring ? "text-destructive font-medium" : "text-muted-foreground"}`}
+						>
 							<Clock className="h-4 w-4" />
 							<span>{formatTime(timeRemaining)}</span>
 						</div>
@@ -328,6 +361,7 @@ export default function Quiz({ quiz, onSubmit, onClose }: Readonly<QuizProps>) {
 							<RadioGroup
 								value={answers[currentQuestion.id]?.toString() || ""}
 								onValueChange={(value) => handleAnswerChange(currentQuestion.id, Number(value))}
+								disabled={timeUp || isSubmitting}
 								className="gap-3"
 							>
 								{currentQuestion.options
@@ -336,7 +370,7 @@ export default function Quiz({ quiz, onSubmit, onClose }: Readonly<QuizProps>) {
 										<Label
 											key={option.id}
 											htmlFor={`option-${option.id}`}
-											className="hover:bg-secondary border-border has-[[data-state=checked]]:border-primary has-[[data-state=checked]]:bg-primary/10 min-h-12 cursor-pointer gap-3 rounded-xl border p-3.5 leading-snug transition-colors"
+											className="hover:bg-secondary border-border has-[[data-state=checked]]:border-primary has-[[data-state=checked]]:bg-primary/10 min-h-12 cursor-pointer gap-3 rounded-xl border p-3.5 leading-snug transition-colors has-[:disabled]:cursor-not-allowed has-[:disabled]:opacity-60"
 										>
 											<RadioGroupItem
 												value={String(option.id)}
@@ -365,7 +399,22 @@ export default function Quiz({ quiz, onSubmit, onClose }: Readonly<QuizProps>) {
 				{submitError && <p role="alert">Quiz kaydedilemedi. Tekrar deneyin.</p>}
 				{/* Navigation */}
 				<div className="space-y-3">
-					{!allQuestionsAnswered && (
+					{timeUp && !allQuestionsAnswered && (
+						<div
+							role="alert"
+							className="bg-destructive/10 flex flex-col gap-3 rounded-xl p-3.5 sm:flex-row sm:items-center sm:justify-between"
+						>
+							<div className="text-destructive flex items-start gap-2 text-sm">
+								<Clock className="mt-0.5 h-4 w-4 shrink-0" />
+								<span>Süre doldu. Tüm sorular cevaplanmadığı için quiz gönderilemedi.</span>
+							</div>
+							<Button onClick={handleRetakeQuiz} className="flex shrink-0 items-center gap-2">
+								<RotateCcw className="h-4 w-4" />
+								<span>Tekrar Dene</span>
+							</Button>
+						</div>
+					)}
+					{!timeUp && !allQuestionsAnswered && (
 						<div className="text-electric flex items-center justify-center gap-2 text-sm sm:justify-end">
 							<AlertCircle className="h-4 w-4 shrink-0" />
 							<span>Göndermek için tüm soruları cevaplayın</span>
