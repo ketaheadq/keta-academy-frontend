@@ -264,7 +264,7 @@ export function HomeSlider({ slides }: Readonly<{ slides: Slide[] }>) {
 								onClick={() => scrollToCard(index)}
 								aria-label={`${index + 1}. kart: ${slide.baslik}`}
 								aria-current={active === index ? "true" : undefined}
-								className="flex h-6 items-center justify-center px-1"
+								className="flex h-6 min-w-6 items-center justify-center px-1"
 							>
 								<span
 									className={cn(

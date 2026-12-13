@@ -35,8 +35,19 @@ export function YaziliCard({ group, title }: Readonly<{ group: YaziliGroup; titl
 	);
 }
 
-export function CardGrid({ children }: Readonly<{ children: ReactNode }>) {
-	return <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">{children}</div>;
+/** `heading` names the grid for screen readers when it follows the page title directly. */
+export function CardGrid({
+	children,
+	heading,
+}: Readonly<{ children: ReactNode; heading?: string }>) {
+	const grid = <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">{children}</div>;
+	if (!heading) return grid;
+	return (
+		<section>
+			<h2 className="sr-only">{heading}</h2>
+			{grid}
+		</section>
+	);
 }
 
 export function Section({

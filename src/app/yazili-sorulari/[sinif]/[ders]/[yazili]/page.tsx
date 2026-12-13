@@ -170,7 +170,7 @@ export default async function YaziliPage({ params }: PageProps) {
 				}
 			/>
 
-			<CardGrid>
+			<CardGrid heading="Sınavlar">
 				{group.denemeler.map((deneme) => (
 					<DenemeCard key={deneme.slug} deneme={deneme} />
 				))}

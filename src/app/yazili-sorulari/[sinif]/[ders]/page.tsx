@@ -89,7 +89,7 @@ export default async function DersYaziliPage({ params }: PageProps) {
 				title={`${label} yazılı soruları`}
 				description={`${schoolYear()} eğitim yılı ${label} yazılılarına dönem dönem hazırlan. Her yazılı için ayrı bir seviye tespit sınavı var: kayıt olmadan çöz, bitince netini ve hangi konulara çalışman gerektiğini gör.`}
 			/>
-			<CardGrid>
+			<CardGrid heading="Yazılılar">
 				{groups.map((group) => (
 					<YaziliCard key={yaziliPath(group)} group={group} />
 				))}
