@@ -23,49 +23,50 @@ const BADGE =
 const FOOTER_ACTION =
 	"text-muted-foreground hover:bg-muted hover:text-foreground flex items-center gap-2 rounded-lg px-3 py-2 text-sm transition-colors";
 
-// Which menu groups the admin has folded, kept on this device so the menu stays as they left it.
-const COLLAPSED_KEY = "admin-nav-collapsed";
+// Which menu groups the admin has opened, kept on this device so the menu stays as they left it.
+// Every group starts folded.
+const OPENED_KEY = "admin-nav-opened";
 const NONE: string[] = [];
-const collapsedListeners = new Set<() => void>();
-let collapsedCache: { raw: string | null; value: string[] } = { raw: null, value: NONE };
+const openedListeners = new Set<() => void>();
+let openedCache: { raw: string | null; value: string[] } = { raw: null, value: NONE };
 
-function readCollapsed(): string[] {
+function readOpened(): string[] {
 	let raw: string | null;
 	try {
-		raw = localStorage.getItem(COLLAPSED_KEY);
+		raw = localStorage.getItem(OPENED_KEY);
 	} catch {
 		return NONE;
 	}
-	if (raw !== collapsedCache.raw) {
+	if (raw !== openedCache.raw) {
 		let value = NONE;
 		try {
 			const parsed: unknown = JSON.parse(raw ?? "[]");
 			if (Array.isArray(parsed)) value = parsed.filter((item) => typeof item === "string");
 		} catch {
-			// A broken value just means nothing is folded.
+			// A broken value just means every group is folded.
 		}
-		collapsedCache = { raw, value };
+		openedCache = { raw, value };
 	}
-	return collapsedCache.value;
+	return openedCache.value;
 }
 
-function toggleCollapsed(group: string) {
-	const current = readCollapsed();
+function toggleOpened(group: string) {
+	const current = readOpened();
 	const next = current.includes(group)
 		? current.filter((item) => item !== group)
 		: [...current, group];
 	try {
-		localStorage.setItem(COLLAPSED_KEY, JSON.stringify(next));
+		localStorage.setItem(OPENED_KEY, JSON.stringify(next));
 	} catch {
-		// Storage is off: the fold won't be remembered.
+		// Storage is off: the choice won't be remembered.
 	}
-	for (const listener of collapsedListeners) listener();
+	for (const listener of openedListeners) listener();
 }
 
-function subscribeCollapsed(listener: () => void) {
-	collapsedListeners.add(listener);
+function subscribeOpened(listener: () => void) {
+	openedListeners.add(listener);
 	return () => {
-		collapsedListeners.delete(listener);
+		openedListeners.delete(listener);
 	};
 }
 
@@ -74,7 +75,7 @@ export function AdminSidebar({ groups }: Readonly<{ groups: AdminNavGroup[] }>) 
 	const pathname = usePathname();
 	const [open, setOpen] = useState(false);
 	const close = () => setOpen(false);
-	const collapsed = useSyncExternalStore(subscribeCollapsed, readCollapsed, () => NONE);
+	const opened = useSyncExternalStore(subscribeOpened, readOpened, () => NONE);
 	// The current page is the menu entry with the longest address the page sits under, so
 	// /admin/pazarlama/huni does not light up /admin/pazarlama as well.
 	const current = groups
@@ -127,14 +128,14 @@ export function AdminSidebar({ groups }: Readonly<{ groups: AdminNavGroup[] }>) 
 						Genel bakış
 					</Link>
 					{groups.map(({ group, items }) => {
-						const isOpen = !collapsed.includes(group);
+						const isOpen = opened.includes(group);
 						const listId = `admin-nav-${group.toLocaleLowerCase("tr").replaceAll(/\s+/g, "-")}`;
 						const badgeTotal = items.reduce((sum, item) => sum + (item.badge ?? 0), 0);
 						return (
 							<div key={group} className="border-t pt-3">
 								<button
 									type="button"
-									onClick={() => toggleCollapsed(group)}
+									onClick={() => toggleOpened(group)}
 									aria-expanded={isOpen}
 									aria-controls={listId}
 									className="text-foreground hover:bg-muted flex w-full items-center gap-2 rounded-lg px-3 py-1.5 text-left text-sm font-bold tracking-wide uppercase transition-colors"

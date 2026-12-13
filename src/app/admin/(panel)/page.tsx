@@ -150,16 +150,19 @@ function RecentList({
 				<ul className="divide-y">
 					{rows.map((row) => (
 						<li key={row.id} className="hover:bg-muted/60 flex items-center transition-colors">
-							{row.action && <span className="pl-5">{row.action}</span>}
+							{row.action && <span className="shrink-0 pl-5">{row.action}</span>}
 							<Link
 								href={`/admin/${typeKey}/${row.id}`}
-								className="flex min-w-0 flex-1 items-center gap-3 px-5 py-3"
+								className={cn(
+									"flex min-w-0 flex-1 items-center gap-4 py-3 pr-5",
+									row.action ? "pl-3" : "pl-5",
+								)}
 							>
 								<span className="min-w-0 flex-1">
 									<span className="block truncate font-medium">{row.title}</span>
 									<span className="text-muted-foreground block truncate text-sm">{row.detail}</span>
 								</span>
-								<span className="flex shrink-0 flex-col items-end gap-1">
+								<span className="flex shrink-0 flex-col items-end gap-1.5">
 									{row.status !== undefined && <StatusPill status={row.status} />}
 									<span className="text-muted-foreground text-xs whitespace-nowrap">
 										{ago(row.at)}
@@ -234,13 +237,13 @@ export default async function AdminHome() {
 		year: "numeric",
 	});
 	return (
-		<div className="space-y-10">
-			<header className="flex flex-wrap items-end justify-between gap-4">
+		<div className="space-y-8 md:space-y-10">
+			<header className="flex flex-wrap items-end justify-between gap-4 border-b pb-6">
 				<div>
 					<p className="text-muted-foreground text-sm font-medium first-letter:uppercase">
 						{today}
 					</p>
-					<h1 className="font-display text-3xl font-semibold tracking-tight">Genel bakış</h1>
+					<h1 className="font-display mt-1 text-3xl font-semibold tracking-tight">Genel bakış</h1>
 				</div>
 				<div className="flex flex-wrap gap-2">
 					<Button asChild size="sm">
@@ -261,9 +264,9 @@ export default async function AdminHome() {
 				</div>
 			</header>
 
-			<section className="space-y-4">
+			<section className="space-y-3">
 				<SectionTitle>Bekleyen işler</SectionTitle>
-				<div className="grid gap-4 lg:grid-cols-2">
+				<div className="grid gap-4 md:gap-5 lg:grid-cols-2">
 					<TodoCard
 						href="/admin/rapor-talebi"
 						icon={PhoneCall}
@@ -281,9 +284,9 @@ export default async function AdminHome() {
 				</div>
 			</section>
 
-			<section className="space-y-4">
+			<section className="space-y-3">
 				<SectionTitle>Son 7 gün</SectionTitle>
-				<div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+				<div className="grid gap-4 sm:grid-cols-2 md:gap-5 xl:grid-cols-4">
 					<WeekCard href="/admin/user" label="Yeni üye" {...week("uye")} />
 					<WeekCard href="/admin/sinav-sonucu" label="Çözülen deneme" {...week("sonuc")} />
 					<WeekCard href="/admin/rapor-talebi" label="Rapor talebi" {...week("talep")} />
@@ -291,7 +294,7 @@ export default async function AdminHome() {
 				</div>
 			</section>
 
-			<div className="grid gap-6 xl:grid-cols-2">
+			<div className="grid gap-4 md:gap-5 xl:grid-cols-2">
 				<RecentList
 					title="Rapor talepleri"
 					href="/admin/rapor-talebi"
@@ -346,9 +349,9 @@ export default async function AdminHome() {
 				/>
 			</div>
 
-			<section className="space-y-4">
+			<section className="space-y-3">
 				<SectionTitle>İçerik</SectionTitle>
-				<div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
+				<div className="grid gap-4 sm:grid-cols-2 md:gap-5 xl:grid-cols-3">
 					{CONTENT.map((item) => {
 						const row = content.find((c) => c.key === item.key);
 						return (
