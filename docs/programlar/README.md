@@ -37,7 +37,7 @@ Bu klasör, KetaLearn'ün ücretli grup programları (tek ders, paket, kamp) iç
 
 ## Kod nerede
 
-| Yer    | Dosyalar                                                                                                                                                                                                  |
-| ------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Yer          | Dosyalar                                                                                                                                                                                                  |
+| ------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | Eski arka uç | `src/api/program/`, `src/api/on-kayit/`, `src/program/` (kurallar, ön kayıt, varsayılan programlar), `config/cron-tasks.ts` (silme), `src/admin/widgets/` (arama listesi)                                 |
-| Site   | `src/lib/programlar.ts`, `src/app/programlar/`, `src/components/features/programlar/`, `src/components/features/home/home-sections.tsx` (Kamplar bölümü), `src/components/onboarding/grade-shortcuts.tsx` |
+| Site         | `src/lib/programlar.ts`, `src/app/programlar/`, `src/components/features/programlar/`, `src/components/features/home/home-sections.tsx` (Kamplar bölümü), `src/components/onboarding/grade-shortcuts.tsx` |

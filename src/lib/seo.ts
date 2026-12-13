@@ -15,13 +15,7 @@ import { tutorPath } from "./cms";
 
 // Types for different content that can have SEO
 export type SEOContent =
-	| CmsPage
-	| CmsCourse
-	| CmsBlog
-	| CmsVideo
-	| CmsAdmissionScore
-	| CmsSubject
-	| CmsLesson;
+	CmsPage | CmsCourse | CmsBlog | CmsVideo | CmsAdmissionScore | CmsSubject | CmsLesson;
 
 interface SEOImage {
 	url: string;

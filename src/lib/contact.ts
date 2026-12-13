@@ -39,11 +39,7 @@ export function trackTutorContact(method: "whatsapp" | "phone", tutorName: strin
 }
 
 export type IletisimKategori =
-	| "genel"
-	| "teknik_destek"
-	| "ozel_ders"
-	| "is_birligi"
-	| "geri_bildirim";
+	"genel" | "teknik_destek" | "ozel_ders" | "is_birligi" | "geri_bildirim";
 
 export const ILETISIM_KATEGORILERI: { value: IletisimKategori; label: string }[] = [
 	{ value: "genel", label: "Genel Bilgi" },

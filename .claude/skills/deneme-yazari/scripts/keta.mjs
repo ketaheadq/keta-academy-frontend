@@ -430,7 +430,7 @@ switch (command) {
 		const file = rest[0];
 		const exam = await readExam(file);
 		const full = resolve(file);
-		const cachePath = full.replace(/\.json$/i, "") + ".gorseller.json";
+		const cachePath = `${full.replace(/\.json$/i, "")}.gorseller.json`;
 		// Validate first, so a broken exam doesn't upload images for nothing.
 		const missing = missingImages(exam, dirname(full));
 		if (missing.length) {
