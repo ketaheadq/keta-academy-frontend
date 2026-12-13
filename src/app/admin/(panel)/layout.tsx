@@ -20,7 +20,10 @@ export default async function PanelLayout({ children }: { children: React.ReactN
 	})).filter((g) => g.items.length);
 	groups.splice(1, 0, {
 		group: "Marketing",
-		items: [{ href: "/admin/marketing", label: "Profil ve haritalar" }],
+		items: [
+			{ href: "/admin/marketing/huni", label: "Dönüşüm hunisi" },
+			{ href: "/admin/marketing", label: "Profil ve haritalar" },
+		],
 	});
 	groups.push({ group: "Medya", items: [{ href: "/admin/dosyalar", label: "Dosyalar" }] });
 	return (

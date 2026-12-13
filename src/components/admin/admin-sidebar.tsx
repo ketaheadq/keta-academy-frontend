@@ -26,7 +26,13 @@ export function AdminSidebar({ groups }: Readonly<{ groups: AdminNavGroup[] }>) 
 	const pathname = usePathname();
 	const [open, setOpen] = useState(false);
 	const close = () => setOpen(false);
-	const isActive = (href: string) => pathname === href || pathname.startsWith(`${href}/`);
+	// The current page is the menu entry with the longest address the page sits under, so
+	// /admin/marketing/huni does not light up /admin/marketing as well.
+	const current = groups
+		.flatMap((group) => group.items.map((item) => item.href))
+		.filter((href) => pathname === href || pathname.startsWith(`${href}/`))
+		.sort((a, b) => b.length - a.length)[0];
+	const isActive = (href: string) => href === current;
 	return (
 		<aside className="bg-sidebar border-b md:sticky md:top-0 md:flex md:h-screen md:w-72 md:shrink-0 md:flex-col md:border-r md:border-b-0">
 			<div className="flex items-center justify-between gap-3 px-4 py-3 md:px-5 md:py-5">
