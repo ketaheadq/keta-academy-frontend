@@ -14,11 +14,13 @@ export async function GET(request: Request) {
 	const courses = new Map<string, string>(
 		started.map((r) => [r.document_id as string, r.course_status as string]),
 	);
-	const ownKeys = `${member.id}_%`;
+	// starts_with, not LIKE: in a LIKE pattern "_" matches any character, so member 5's "5_%"
+	// would also match the keys of members 50 to 59.
+	const ownPrefix = `${member.id}_`;
 	const fromLessons = await sql`select distinct c.document_id from lesson_progresses p
 		join lessons l on l.id = p.lesson_id
 		join course_lessons cl on cl.lesson_id = l.id join courses c on c.id = cl.course_id
-		where p.is_completed and p.user_plus_lesson_id like ${ownKeys}`;
+		where p.is_completed and starts_with(p.user_plus_lesson_id, ${ownPrefix})`;
 	for (const r of fromLessons)
 		if (!courses.has(r.document_id)) courses.set(r.document_id, "in_progress");
 	return json({ data: [...courses].map(([documentId, status]) => ({ documentId, status })) });
