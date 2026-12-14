@@ -7,7 +7,13 @@
 	},
 	"files": {
 		"ignoreUnknown": false,
-		"includes": ["**", "!**/node_modules", "!**/.next", "!brand-kit"]
+		"includes": [
+			"**",
+			"!**/node_modules",
+			"!**/.next",
+			"!brand-kit",
+			"!docs/pazarlama/marketing-brief.md"
+		]
 	},
 	"formatter": {
 		"enabled": true,
