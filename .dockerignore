@@ -40,6 +40,9 @@ build/
 database
 public/uploads
 
+# Brand kit (design files, not part of the app)
+brand-kit/
+
 # Secrets
 secrets/
 *.key
