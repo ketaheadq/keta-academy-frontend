@@ -1,12 +1,12 @@
-// Renders ad.html to an MP4, frame by frame (1080×1920, 30 fps, 15 s, silent audio track).
+// Renders ad.html to an MP4, frame by frame (30 fps, 15 s, silent audio track).
 //
-//   node render.mjs [out.mp4]
+//   node render.mjs [--square] [out.mp4]      vertical 1080×1920, or square 1080×1080 with --square
 //
 // Needs, outside this repo (nothing is added to package.json):
 //   PUPPETEER_DIR  a folder where `npm i puppeteer-core` was run   (default: this folder)
 //   CHROME         path to chrome.exe / msedge.exe                  (default: Chrome's usual place)
 //   FFMPEG         path to ffmpeg                                   (default: "ffmpeg" on PATH)
-// Stills instead of a video:  node render.mjs --stills 1.5,5.6,10.5,13.5 <folder>
+// Stills instead of a video:  node render.mjs [--square] --stills 1.5,5.6,10.5,13.5 <folder>
 
 import { spawn } from "node:child_process";
 import { mkdirSync, writeFileSync } from "node:fs";
@@ -21,16 +21,19 @@ const puppeteer = require("puppeteer-core");
 const FPS = 30;
 const SECONDS = 15;
 const W = 1080;
-const H = 1920;
+
 const chrome = process.env.CHROME ?? "C:/Program Files/Google/Chrome/Application/chrome.exe";
 const ffmpeg = process.env.FFMPEG ?? "ffmpeg";
 
-const args = process.argv.slice(2);
+const argv = process.argv.slice(2);
+const square = argv.includes("--square");
+const args = argv.filter((a) => a !== "--square");
+const H = square ? 1080 : 1920;
 const stills = args[0] === "--stills" ? args[1].split(",").map(Number) : null;
 const out = path.resolve(
 	stills
 		? (args[2] ?? "stills")
-		: (args[0] ?? path.join(here, "ketalearn-reklam-15sn-1080x1920.mp4")),
+		: (args[0] ?? path.join(here, `ketalearn-reklam-15sn-${W}x${H}.mp4`)),
 );
 
 const browser = await puppeteer.launch({
@@ -40,9 +43,12 @@ const browser = await puppeteer.launch({
 });
 const page = await browser.newPage();
 await page.setViewport({ width: W, height: H, deviceScaleFactor: 1 });
-await page.goto(`${pathToFileURL(path.join(here, "ad.html")).href}?render`, {
-	waitUntil: "networkidle0",
-});
+await page.goto(
+	`${pathToFileURL(path.join(here, "ad.html")).href}?render${square ? "&format=square" : ""}`,
+	{
+		waitUntil: "networkidle0",
+	},
+);
 await page.evaluate(() => document.fonts.ready);
 
 const frame = async (t) => {

@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <title>KetaLearn · 15 sn reklam · 1080×1920</title>
 <!--
-  15 saniyelik dikey reklam (Instagram Reels / Story, 1080×1920, 30 fps).
+  15 saniyelik reklam, 30 fps. Dikey 1080×1920 (Reels / Story); ?format=square ile kare 1080×1080 (akış).
   Hedef: veliler ("siz"). Kaynak: ../marketing-brief.md ve ../../../brand-kit.
   Tarayıcıda açınca döngüde oynar; MP4 için: node render.mjs
   Her kare zamanın saf fonksiyonudur: window.seek(saniye).
@@ -30,6 +30,9 @@ body.render { display: block; }
 .bg { position: absolute; inset: 0; background-size: cover; background-position: center; transform-origin: 80% 10%; }
 .group { position: absolute; inset: 0; }
 .abs { position: absolute; left: 80px; width: 860px; }
+.s1-eye { top: 540px; } .s1-h { top: 618px; font-size: 112px; } .s1-sub { top: 1062px; width: 800px; }
+.s2-eye { top: 262px; } .s2-h { top: 326px; font-size: 86px; }
+.s3-eye { top: 262px; } .s3-h { top: 356px; font-size: 94px; }
 
 /* Type */
 .eyebrow { display: flex; align-items: center; gap: 20px; font-weight: 600; font-size: 27px; letter-spacing: .09em; }
@@ -52,7 +55,8 @@ h1 { font-weight: 800; letter-spacing: -.045em; line-height: 1.07; }
 .light .foot { border-color: var(--border); } .light .foot span { color: var(--slate); }
 
 /* Scene 2: exam */
-.exam { top: 570px; padding: 44px; border-radius: 36px; background: var(--card-dark); border: 2px solid var(--border-dark); box-shadow: 0 40px 80px -30px rgba(0,0,0,.55); }
+.examwrap { top: 570px; }
+.exam { padding: 44px; border-radius: 36px; background: var(--card-dark); border: 2px solid var(--border-dark); box-shadow: 0 40px 80px -30px rgba(0,0,0,.55); }
 .exam-head { display: flex; justify-content: space-between; align-items: center; }
 .exam-head small { display: block; font-weight: 600; font-size: 22px; letter-spacing: .1em; color: #94A3B8; margin-bottom: 6px; }
 .exam-head b { font-weight: 700; font-size: 36px; letter-spacing: -.02em; color: #fff; }
@@ -73,7 +77,8 @@ h1 { font-weight: 800; letter-spacing: -.045em; line-height: 1.07; }
 .chip svg { width: 30px; height: 30px; stroke: var(--amber-on-dark); }
 
 /* Scene 3: report */
-.report { top: 620px; padding: 46px 48px 52px; border-radius: 40px; background: #fff; border: 2px solid var(--border); box-shadow: 0 40px 80px -40px rgba(15,23,42,.22); }
+.reportwrap { top: 620px; }
+.report { padding: 46px 48px 52px; border-radius: 40px; background: #fff; border: 2px solid var(--border); box-shadow: 0 40px 80px -40px rgba(15,23,42,.22); }
 .report small { display: block; font-weight: 600; font-size: 22px; letter-spacing: .1em; color: var(--slate); }
 .report h2 { font-weight: 700; font-size: 42px; letter-spacing: -.03em; color: var(--ink); margin: 8px 0 30px; }
 .report hr { border: 0; border-top: 2px solid var(--border); margin-bottom: 34px; }
@@ -98,6 +103,24 @@ h1 { font-weight: 800; letter-spacing: -.045em; line-height: 1.07; }
 .url { top: 1094px; }
 .url span { display: inline-block; padding: 20px 40px; border-radius: 999px; background: #fff; color: var(--blue); font-weight: 700; font-size: 40px; letter-spacing: -.01em; }
 .cap { top: 1226px; font-weight: 500; font-size: 29px; letter-spacing: .01em; color: rgba(255,255,255,.78); }
+
+/* 1:1 cut, 1080×1080: 80 px margins and the footer line at 900, as in the kit's square posts */
+.stage.sq { height: 1080px; }
+.sq .abs, .sq .foot { width: 920px; }
+.sq .foot { top: 900px; }
+.sq .s1-eye { top: 250px; } .sq .s1-h { top: 314px; font-size: 96px; } .sq .s1-sub { top: 684px; width: 780px; font-size: 34px; }
+.sq .s2-eye { top: 80px; } .sq .s2-h { top: 134px; font-size: 64px; }
+.sq .examwrap { top: 304px; } .sq .exam { width: 1314px; transform: scale(.7); transform-origin: 0 0; }
+.sq .exam .q .sk:nth-child(3) { display: none; }
+.sq .chip { top: 790px; }
+.sq .s3-eye { top: 64px; } .sq .s3-h { top: 136px; font-size: 64px; }
+.sq .reportwrap { top: 318px; } .sq .report { width: 1150px; transform: scale(.8); transform-origin: 0 0; }
+.sq .share { top: 786px; font-size: 30px; gap: 20px; } .sq .share s { width: 64px; height: 64px; border-radius: 18px; } .sq .share br { display: none; }
+.sq .tile { top: 270px; height: 170px; } .sq .tile img { width: 170px; height: 170px; }
+.sq .ring { left: 589px; top: 307px; transform: scale(.77); transform-origin: 0 0; }
+.sq .blue h1 { top: 492px; font-size: 92px; }
+.sq .url { top: 636px; } .sq .cap { top: 760px; }
+.sq .blue .wash { background: radial-gradient(ellipse 95% 75% at 82% 8%, rgba(255,255,255,.17), transparent 70%); }
 </style>
 </head>
 <body>
@@ -109,23 +132,23 @@ h1 { font-weight: 800; letter-spacing: -.045em; line-height: 1.07; }
 
     <!-- 1 · hook -->
     <div class="group" data-out="3.0">
-      <div class="abs eyebrow" style="top:540px" data-in="0.25"><i></i>VELİLER İÇİN</div>
-      <h1 class="abs" style="top:618px;font-size:112px">
+      <div class="abs eyebrow s1-eye" data-in="0.25"><i></i>VELİLER İÇİN</div>
+      <h1 class="abs s1-h">
         <span class="line"><span data-mask="0.4">Çocuğunuz</span></span>
         <span class="line"><span data-mask="0.54">nerede eksik,</span></span>
         <span class="line"><span data-mask="0.68"><em>birlikte görün.</em></span></span>
       </h1>
-      <p class="abs sub" style="top:1062px;width:800px" data-in="1.25">Ücretsiz deneme çözüldükten sonra konu bazlı analiz hazırlanır.</p>
+      <p class="abs sub s1-sub" data-in="1.25">Ücretsiz deneme çözüldükten sonra konu bazlı analiz hazırlanır.</p>
     </div>
 
     <!-- 2 · exam -->
     <div class="group" data-out="7.0">
-      <div class="abs eyebrow" style="top:262px" data-in="3.4"><i></i>DENEME SINAVI</div>
-      <h1 class="abs" style="top:326px;font-size:86px">
+      <div class="abs eyebrow s2-eye" data-in="3.4"><i></i>DENEME SINAVI</div>
+      <h1 class="abs s2-h">
         <span class="line"><span data-mask="3.5">Tam süreli deneme.</span></span>
         <span class="line"><span data-mask="3.64"><em>Üyelik yok.</em></span></span>
       </h1>
-      <div class="abs exam" data-in="3.85" data-rise="70">
+      <div class="abs examwrap" data-in="3.85" data-rise="70"><div class="exam">
         <div class="exam-head">
           <div><small>MATEMATİK</small><b>Soru 7 <span>/ 20</span></b></div>
           <div class="timer">
@@ -146,7 +169,7 @@ h1 { font-weight: 800; letter-spacing: -.045em; line-height: 1.07; }
           <div class="opt" data-in="4.45" data-rise="24"><u>C</u><div class="sk" style="width:38%"></div></div>
           <div class="opt" data-in="4.55" data-rise="24"><u>D</u><div class="sk" style="width:51%"></div></div>
         </div>
-      </div>
+      </div></div>
       <div class="abs chip" data-in="5.85" data-rise="24">
         <svg viewBox="0 0 24 24" fill="none" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="m8.2 12.3 2.6 2.6 5-5.4"/></svg>
         Soruları öğretmen hazırladı
@@ -163,22 +186,22 @@ h1 { font-weight: 800; letter-spacing: -.045em; line-height: 1.07; }
   <section class="scene light" data-wipe="7.2">
     <div class="bg" style="background-image:url('../../../brand-kit/social/backgrounds/ketalearn-paper-1080x1920.png')" data-drift="7.2,4.9"></div>
     <div class="group">
-      <div class="abs" style="top:262px" data-in="7.65"><span class="pill">KONU RAPORU</span></div>
-      <h1 class="abs" style="top:356px;font-size:94px">
+      <div class="abs s3-eye" data-in="7.65"><span class="pill">KONU RAPORU</span></div>
+      <h1 class="abs s3-h">
         <span class="line"><span data-mask="7.75">Net anında.</span></span>
         <span class="line"><span data-mask="7.89"><em>Rapor konu konu.</em></span></span>
       </h1>
-      <div class="abs report" data-in="8.1" data-rise="70">
+      <div class="abs reportwrap" data-in="8.1" data-rise="70"><div class="report">
         <small>ÖRNEK RAPOR · KONU ANALİZİ</small>
         <h2>Konu bazlı başarı</h2>
         <hr>
         <div class="meter"><div>Üslü İfadeler <b data-count="83,8.55">%0</b></div><p><i style="width:83%;background:#2952E3" data-grow="8.55,1.3"></i></p></div>
         <div class="meter"><div>Çarpanlar ve Katlar <b data-count="60,8.75">%0</b></div><p><i style="width:60%;background:#F5A524" data-grow="8.75,1.3"></i></p></div>
         <div class="meter"><div>Kareköklü İfadeler <b data-count="25,8.95">%0</b></div><p><i style="width:25%;background:#E5484D" data-grow="8.95,1.3"></i></p></div>
-      </div>
+      </div></div>
       <div class="abs share" data-in="9.9" data-rise="24">
         <s><svg viewBox="0 0 24 24" fill="none" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M20.5 11.6a8.4 8.4 0 0 1-12.3 7.4L3.5 20.5l1.5-4.6A8.4 8.4 0 1 1 20.5 11.6Z"/><path d="m8.6 11.9 2.3 2.3 4.5-4.8"/></svg></s>
-        <span>Çocuğunuz raporu size<br>WhatsApp’tan gönderebilir.</span>
+        <span>Çocuğunuz raporu size <br>WhatsApp’tan gönderebilir.</span>
       </div>
     </div>
     <div class="foot">
@@ -201,6 +224,14 @@ h1 { font-weight: 800; letter-spacing: -.045em; line-height: 1.07; }
 <script>
 const DURATION = 15, OUT = "cubic-bezier(.16,1,.3,1)", INOUT = "cubic-bezier(.65,0,.35,1)";
 const ms = s => s * 1000;
+const params = new URLSearchParams(location.search);
+const stage = document.getElementById("stage");
+const SQUARE = params.get("format") === "square";
+if (SQUARE) {
+  stage.classList.add("sq");
+  for (const bg of document.querySelectorAll(".bg")) bg.style.backgroundImage = bg.style.backgroundImage.replace("1080x1920", "1080x1080");
+}
+const STAGE_H = SQUARE ? 1080 : 1920;
 const anims = [];
 const add = (el, frames, o) => {
   const a = el.animate(frames, { fill: "both", easing: OUT, ...o });
@@ -246,15 +277,14 @@ window.seek = t => {
   }
 };
 
-if (new URLSearchParams(location.search).has("render")) {
+if (params.has("render")) {
   document.body.classList.add("render");
   seek(0);
 } else {
   // Preview: fit to the window and loop
-  const stage = document.getElementById("stage");
-  const fit = () => { stage.style.transform = `scale(${Math.min(innerHeight / 1920, innerWidth / 1080)})`; };
+  const fit = () => { stage.style.transform = `scale(${Math.min(innerHeight / STAGE_H, innerWidth / 1080)})`; };
   addEventListener("resize", fit); fit();
-  const fixed = new URLSearchParams(location.search).get("t");
+  const fixed = params.get("t");
   if (fixed !== null) seek(Number(fixed));
   else { const t0 = performance.now(); (function loop(now) { seek(((now - t0) / 1000) % (DURATION + 0.6)); requestAnimationFrame(loop); })(t0); }
 }
