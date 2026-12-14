@@ -1,0 +1,248 @@
+{
+  "palette": {
+    "Blue": {
+      "hex": "#2952E3",
+      "rgb": [
+        41,
+        82,
+        227
+      ],
+      "role": "Acts: buttons, links, focus, the tile."
+    },
+    "Amber": {
+      "hex": "#F5A524",
+      "rgb": [
+        245,
+        165,
+        36
+      ],
+      "role": "Highlights: badges, the dot, one number. Never a button."
+    },
+    "Ink": {
+      "hex": "#0F172A",
+      "rgb": [
+        15,
+        23,
+        42
+      ],
+      "role": "Text, and the always-dark console panels."
+    },
+    "Bone": {
+      "hex": "#F7F8FC",
+      "rgb": [
+        247,
+        248,
+        252
+      ],
+      "role": "The cool paper background. Text on ink."
+    },
+    "Mist": {
+      "hex": "#EEF1F7",
+      "rgb": [
+        238,
+        241,
+        247
+      ],
+      "role": "Quiet surfaces: chips, filters, muted fills."
+    },
+    "Slate": {
+      "hex": "#5B6478",
+      "rgb": [
+        91,
+        100,
+        120
+      ],
+      "role": "Secondary text on light backgrounds."
+    },
+    "Night": {
+      "hex": "#0B1120",
+      "rgb": [
+        11,
+        17,
+        32
+      ],
+      "role": "The dark theme's background."
+    },
+    "Blue on dark": {
+      "hex": "#6B8CFF",
+      "rgb": [
+        107,
+        140,
+        255
+      ],
+      "role": "Buttons and actions in the dark theme."
+    },
+    "Electric": {
+      "hex": "#8FA8FF",
+      "rgb": [
+        143,
+        168,
+        255
+      ],
+      "role": "Links and labels on ink and in the dark theme."
+    },
+    "Amber on dark": {
+      "hex": "#FBBF24",
+      "rgb": [
+        251,
+        191,
+        36
+      ],
+      "role": "Highlights in the dark theme."
+    }
+  },
+  "subjects": {
+    "Matematik, Geometri": {
+      "hex": "#364FC7",
+      "rgb": [
+        54,
+        79,
+        199
+      ]
+    },
+    "Fen": {
+      "hex": "#0B7285",
+      "rgb": [
+        11,
+        114,
+        133
+      ]
+    },
+    "Kimya": {
+      "hex": "#C2410C",
+      "rgb": [
+        194,
+        65,
+        12
+      ]
+    },
+    "Biyoloji": {
+      "hex": "#2B7A3B",
+      "rgb": [
+        43,
+        122,
+        59
+      ]
+    },
+    "Fizik": {
+      "hex": "#5F3DC4",
+      "rgb": [
+        95,
+        61,
+        196
+      ]
+    },
+    "İngilizce / yabancı dil": {
+      "hex": "#A61E4D",
+      "rgb": [
+        166,
+        30,
+        77
+      ]
+    },
+    "Türkçe, Edebiyat": {
+      "hex": "#9C36B5",
+      "rgb": [
+        156,
+        54,
+        181
+      ]
+    },
+    "Tarih, Sosyal, İnkılap": {
+      "hex": "#8F5B00",
+      "rgb": [
+        143,
+        91,
+        0
+      ]
+    },
+    "Coğrafya": {
+      "hex": "#1864AB",
+      "rgb": [
+        24,
+        100,
+        171
+      ]
+    }
+  },
+  "light": {
+    "ink": "#0F172A",
+    "bone": "#F7F8FC",
+    "lime": "#F5A524",
+    "primary": "#2952E3",
+    "primary-foreground": "#FFFFFF",
+    "accent": "#F5A524",
+    "accent-foreground": "#0F172A",
+    "electric": "#2952E3",
+    "coral": "#F5A524",
+    "background": "#F7F8FC",
+    "background-foreground": "#0F172A",
+    "foreground": "#0F172A",
+    "card": "#FFFFFF",
+    "card-foreground": "#0F172A",
+    "popover": "#FFFFFF",
+    "popover-foreground": "#0F172A",
+    "secondary": "#EEF1F7",
+    "secondary-foreground": "#1E293B",
+    "muted": "#EEF1F7",
+    "muted-foreground": "#5B6478",
+    "destructive": "#C4321F",
+    "destructive-foreground": "#FFFFFF",
+    "border": "#E3E7F0",
+    "input": "#D5DBE7",
+    "ring": "#2952E3",
+    "chart-1": "#2952E3",
+    "chart-2": "#F5A524",
+    "chart-3": "#0F172A",
+    "chart-4": "#8792A8",
+    "chart-5": "#E8EEFF",
+    "sidebar": "#FFFFFF",
+    "sidebar-foreground": "#0F172A",
+    "sidebar-primary": "#2952E3",
+    "sidebar-primary-foreground": "#FFFFFF",
+    "sidebar-accent": "#EEF1F7",
+    "sidebar-accent-foreground": "#0F172A",
+    "sidebar-border": "#E3E7F0",
+    "sidebar-ring": "#2952E3"
+  },
+  "dark": {
+    "ink": "#0F172A",
+    "bone": "#F7F8FC",
+    "lime": "#FBBF24",
+    "primary": "#6B8CFF",
+    "primary-foreground": "#0B1120",
+    "accent": "#FBBF24",
+    "accent-foreground": "#0F172A",
+    "electric": "#8FA8FF",
+    "coral": "#FBBF24",
+    "background": "#0B1120",
+    "background-foreground": "#E2E8F0",
+    "foreground": "#E2E8F0",
+    "card": "#111A2E",
+    "card-foreground": "#E2E8F0",
+    "popover": "#16213A",
+    "popover-foreground": "#E2E8F0",
+    "secondary": "#1E293B",
+    "secondary-foreground": "#CBD5E1",
+    "muted": "#16213A",
+    "muted-foreground": "#94A3B8",
+    "destructive": "#FF8A78",
+    "destructive-foreground": "#0F172A",
+    "border": "#243049",
+    "input": "#2C3A57",
+    "ring": "#8FA8FF",
+    "chart-1": "#6B8CFF",
+    "chart-2": "#FBBF24",
+    "chart-3": "#E2E8F0",
+    "chart-4": "#8792A8",
+    "chart-5": "#243049",
+    "sidebar": "#0D1526",
+    "sidebar-foreground": "#E2E8F0",
+    "sidebar-primary": "#8FA8FF",
+    "sidebar-primary-foreground": "#0F172A",
+    "sidebar-accent": "#1E293B",
+    "sidebar-accent-foreground": "#E2E8F0",
+    "sidebar-border": "#243049",
+    "sidebar-ring": "#8FA8FF"
+  }
+}

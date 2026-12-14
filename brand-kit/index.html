@@ -1,0 +1,280 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>KetaLearn Brand Kit</title>
+<style>
+@font-face{font-family:"Plus Jakarta Sans";src:url("fonts/PlusJakartaSans_400Regular.ttf") format("truetype");font-weight:400;font-display:swap}
+@font-face{font-family:"Plus Jakarta Sans";src:url("fonts/PlusJakartaSans_500Medium.ttf") format("truetype");font-weight:500;font-display:swap}
+@font-face{font-family:"Plus Jakarta Sans";src:url("fonts/PlusJakartaSans_600SemiBold.ttf") format("truetype");font-weight:600;font-display:swap}
+@font-face{font-family:"Plus Jakarta Sans";src:url("fonts/PlusJakartaSans_700Bold.ttf") format("truetype");font-weight:700;font-display:swap}
+@font-face{font-family:"Plus Jakarta Sans";src:url("fonts/PlusJakartaSans_800ExtraBold.ttf") format("truetype");font-weight:800;font-display:swap}
+:root{color-scheme:light;--bg:#F7F8FC;--card:#fff;--text:#0F172A;--muted:#5B6478;--line:#E3E7F0;--mist:#EEF1F7;--blue:#2952E3;--amber:#F5A524;--ink:#0F172A;--electric:#8FA8FF;--font:"Plus Jakarta Sans",system-ui,"Segoe UI",sans-serif}
+@media screen and (prefers-color-scheme:dark){:root:not([data-theme="light"]){color-scheme:dark;--bg:#0B1120;--card:#111A2E;--text:#E2E8F0;--muted:#94A3B8;--line:#243049;--mist:#16213A;--blue:#6B8CFF}}
+:root[data-theme="dark"]{color-scheme:dark;--bg:#0B1120;--card:#111A2E;--text:#E2E8F0;--muted:#94A3B8;--line:#243049;--mist:#16213A;--blue:#6B8CFF}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font:400 16px/1.6 var(--font);-webkit-font-smoothing:antialiased}
+main{max-width:1120px;margin:0 auto;padding:0 24px 96px}
+h1,h2,h3,p,figure{margin:0}
+h1,h2,h3{font-weight:800;text-wrap:balance}
+h1{font-size:clamp(38px,6vw,64px);line-height:1.04;letter-spacing:-.035em}
+h2{font-size:clamp(28px,4vw,42px);line-height:1.08;letter-spacing:-.035em}
+h3{font-size:20px;line-height:1.25;letter-spacing:-.02em;margin-top:40px;font-weight:700}
+.accent{color:var(--blue)}
+p{max-width:68ch;text-wrap:pretty}
+a{color:var(--blue)}
+code{font:600 .82em/1 var(--font);background:var(--mist);padding:2px 6px;border-radius:6px;overflow-wrap:anywhere}
+.eyebrow{display:flex;align-items:center;gap:10px;font-size:12px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+.eyebrow::before{content:"";width:15px;height:1.5px;border-radius:1px;background:linear-gradient(90deg,#2952E3,#F5A524)}
+section{padding-top:72px}
+section>.eyebrow+h2{margin-top:14px}
+section>h2+p{margin-top:16px;color:var(--muted)}
+h3+p,h3+.grid,h3+.table-wrap,h3+ul{margin-top:14px}
+p+p,p+ul,ul+p,.grid+p,.table-wrap+p,p+.grid,p+.table-wrap{margin-top:14px}
+ul{margin:0;padding-left:20px;max-width:68ch}
+li+li{margin-top:6px}
+li::marker{color:var(--blue)}
+.muted{color:var(--muted)}
+.cover{position:relative;overflow:hidden;margin-top:24px;padding:clamp(32px,6vw,72px);border-radius:32px;color:#F7F8FC;background:radial-gradient(120% 90% at 100% 0%,rgba(143,168,255,.16),transparent 55%),radial-gradient(90% 80% at 0% 100%,rgba(245,165,36,.1),transparent 60%),#0F172A}
+.cover img{height:52px;display:block}
+.cover .eyebrow{color:#CBD5E1;margin-top:56px}
+.cover h1{margin-top:18px;max-width:16ch}
+.cover h1 span{color:#8FA8FF}
+.cover h1 .stop{margin-left:-.05em}
+.cover p{margin-top:22px;color:#CBD5E1;font-size:18px}
+.cover .meta{margin-top:36px;font-size:12px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:#94A3B8}
+.toc{display:flex;flex-wrap:wrap;gap:8px;margin:24px 0 0;padding:0;list-style:none;max-width:none}
+.toc li{margin:0}
+.toc a{display:inline-flex;min-height:40px;align-items:center;padding:0 16px;border:1px solid var(--line);border-radius:999px;background:var(--card);color:var(--text);text-decoration:none;font-weight:600;font-size:14px}
+.grid{display:grid;gap:14px;grid-template-columns:repeat(auto-fill,minmax(var(--min,220px),1fr))}
+.tile{display:flex;flex-direction:column;min-width:0;border:1px solid var(--line);border-radius:20px;overflow:hidden;background:var(--card)}
+.tile .stage{position:relative;aspect-ratio:var(--ratio,4/3)}
+.tile .stage img{position:absolute;inset:0;margin:auto;width:calc(100% - 2*var(--pad,14%));height:calc(100% - 2*var(--pad,14%));object-fit:contain}
+.tile.flush .stage{aspect-ratio:auto}
+.tile.flush .stage img{position:static;display:block;width:100%;height:auto}
+.tile.light .stage{background:#F7F8FC}
+.tile.white .stage{background:#fff}
+.tile.ink .stage{background:#0F172A}
+.tile.blue .stage{background:#2952E3}
+.tile figcaption{padding:12px 14px 14px;border-top:1px solid var(--line);font-size:13px;line-height:1.45;color:var(--muted)}
+.tile figcaption b{display:block;font-size:15px;font-weight:700;color:var(--text)}
+.tile figcaption code{display:inline-block;margin-top:6px;font-size:11px}
+.table-wrap{overflow-x:auto;border:1px solid var(--line);border-radius:16px;background:var(--card)}
+table{width:100%;border-collapse:collapse;font-size:14.5px;line-height:1.45}
+th,td{padding:11px 14px;text-align:left;vertical-align:top;border-bottom:1px solid var(--line)}
+tbody tr:last-child td{border-bottom:0}
+th{font-size:11.5px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);white-space:nowrap}
+.swatches{--min:190px}
+.swatch{display:flex;flex-direction:column;min-width:0;padding:0;border:1px solid var(--line);border-radius:20px;overflow:hidden;background:var(--card);color:inherit;font:inherit;text-align:left;cursor:pointer}
+.swatch .chip{display:flex;align-items:flex-end;height:100px;padding:12px 14px;font-weight:600;font-size:15px}
+.swatch .info{padding:12px 14px 14px;border-top:1px solid var(--line)}
+.swatch b{display:block;font-size:17px;font-weight:800;letter-spacing:-.01em}
+.swatch small{display:block;margin-top:2px;font-size:12px;color:var(--muted)}
+.swatch span.role{display:block;margin-top:6px;font-size:13px;line-height:1.4;color:var(--muted)}
+.swatch:focus-visible,.toc a:focus-visible{outline:2px solid var(--blue);outline-offset:3px}
+.subjects{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+.subjects button{border:0;border-radius:999px;padding:8px 14px;color:#fff;font:600 14px/1 var(--font);cursor:pointer}
+.specimen{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.6fr);gap:8px 28px;padding:22px;border:1px solid var(--line);border-radius:20px;background:var(--card)}
+.specimen+.specimen{margin-top:12px}
+.specimen .sample{line-height:1.1;overflow-wrap:anywhere}
+.specimen h3{margin:4px 0 0}
+.specimen p{font-size:14px;color:var(--muted);margin-top:6px}
+.specimen p.sample{color:var(--text);margin-top:0}
+.donts{--min:180px}
+.dont{border:1px solid var(--line);border-radius:20px;overflow:hidden;background:var(--card)}
+.dont svg,.dont .name{display:block;width:100%;aspect-ratio:240/150}
+.dont .name{display:grid;place-content:center;gap:4px;background:#F7F8FC;color:#0F172A;font-weight:800;font-size:22px;text-align:center}
+.dont figcaption{padding:12px 14px 14px;border-top:1px solid var(--line);font-size:13px;line-height:1.45;color:var(--muted)}
+.dont figcaption::before{content:"✕ ";color:#C4321F;font-weight:800}
+.note{margin-top:20px;padding:18px 20px;border-radius:18px;background:#FEF3C7;color:#78350F;max-width:none}
+.copy{padding:18px 20px;border:1px solid var(--line);border-radius:18px;background:var(--card)}
+.copy .who{font-size:11.5px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);margin-bottom:6px}
+.pair{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:14px;margin-top:14px}
+.tree{margin-top:14px;padding:20px;border:1px solid var(--line);border-radius:18px;background:var(--card);font-size:13.5px;line-height:1.8;white-space:pre-wrap}
+.tree b{color:var(--blue);font-weight:700}
+.tree i{font-style:normal;color:var(--muted)}
+footer{margin-top:72px;padding-top:24px;border-top:1px solid var(--line);font-size:13px;color:var(--muted)}
+#toast{position:fixed;left:50%;bottom:24px;translate:-50% 0;padding:10px 16px;border-radius:999px;background:var(--text);color:var(--bg);font-weight:600;font-size:14px;opacity:0;pointer-events:none;transition:opacity .2s}
+#toast.on{opacity:1}
+@media (max-width:640px){main{padding:0 16px 64px}.specimen{grid-template-columns:1fr}.cover{border-radius:24px}.swatches,.donts{--min:140px}}
+@media print{
+@page{size:A4;margin:13mm 12mm}
+*{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+body{background:#fff;font-size:10.5pt}
+main{max-width:none;padding:0}
+section{padding-top:0;break-before:page}
+section.first{break-before:auto}
+.cover{margin:0;min-height:268mm;display:flex;flex-direction:column;justify-content:flex-end;padding:48px}
+.cover img{position:absolute;top:48px;left:48px}
+.cover .eyebrow{margin-top:0}
+.cover h1{font-size:68px}
+.toc,#toast{display:none}
+h3{break-after:avoid}h3+p{break-after:avoid}
+.tile,.swatch,.dont,.specimen,.copy,.note,tr{break-inside:avoid}
+.grid{gap:9px;--min:150px!important}
+.grid.wide{--min:230px!important}
+.specimen{padding:14px}
+.cover h1 .stop{margin-left:-.05em}
+.tile figcaption,.dont figcaption{font-size:8.5pt;padding:8px 10px}
+table{font-size:9pt}th,td{padding:6px 9px}
+}</style>
+</head>
+<body>
+<main>
+<div class="cover">
+<img src="logo/lockup/ketalearn-lockup-horizontal-on-dark.svg" alt="KetaLearn">
+<p class="eyebrow">Brand kit</p>
+<h1>Merak ettiğin yere <span>başla<span class="stop">.</span></span></h1>
+<p>Logos, colours, type, graphic parts, posts and thumbnails for KetaLearn, with the rules for using them. Calm and readable: cool paper, ink panels, blue that acts and amber that highlights.</p>
+<p class="meta">212 files · SVG · PNG · PDF · swatches · fonts · built 2026-12-09</p>
+</div>
+<ul class="toc">
+<li><a href="#logo">Logo</a></li><li><a href="#colour">Colour</a></li><li><a href="#type">Typography</a></li><li><a href="#motifs">Graphic language</a></li><li><a href="#social">Social media</a></li><li><a href="#voice">Voice and copy</a></li><li><a href="#files">Files</a></li>
+</ul>
+<section id="logo" class="first">
+<p class="eyebrow">01 · Logo</p>
+<h2>The <span class="accent">K tile</span></h2>
+<p>A blue rounded square with a white K and an amber dot: the favicon, the app icon and the header mark. Every logo file comes as SVG (Canva, Figma, the web) and as a large transparent PNG.</p>
+<h3>The pieces</h3>
+<div class="grid wide" style="--min:250px;--ratio:16/9"><figure class="tile light "><div class="stage"><img src="logo/tile/ketalearn-tile-blue.svg" alt="" loading="lazy"></div><figcaption><b>The tile</b>Blue, a white K, an amber dot. Corner radius 25% of the side.<code>logo/tile/</code></figcaption></figure><figure class="tile light "><div class="stage"><img src="logo/lockup/ketalearn-lockup-horizontal-on-light.svg" alt="" loading="lazy"></div><figcaption><b>Lockup, on light</b>As in the site header.<code>…horizontal-on-light</code></figcaption></figure><figure class="tile ink "><div class="stage"><img src="logo/lockup/ketalearn-lockup-horizontal-on-dark.svg" alt="" loading="lazy"></div><figcaption><b>Lockup, on dark</b>The name in bone.<code>…horizontal-on-dark</code></figcaption></figure><figure class="tile blue "><div class="stage"><img src="logo/lockup/ketalearn-lockup-horizontal-on-blue.svg" alt="" loading="lazy"></div><figcaption><b>Lockup, on blue</b>White tile, blue K, white name.<code>…horizontal-on-blue</code></figcaption></figure><figure class="tile light "><div class="stage"><img src="logo/lockup/ketalearn-lockup-stacked-on-light.svg" alt="" loading="lazy"></div><figcaption><b>Stacked</b>For square and narrow spaces.<code>…stacked-on-light</code></figcaption></figure><figure class="tile light "><div class="stage"><img src="logo/wordmark/ketalearn-wordmark-ink.svg" alt="" loading="lazy"></div><figcaption><b>Wordmark</b>Plus Jakarta Sans ExtraBold, −0.03em.<code>logo/wordmark/</code></figcaption></figure></div>
+<h3>Which file where</h3>
+<div class="table-wrap"><table><thead><tr><th>Where</th><th>Use</th><th>File</th></tr></thead><tbody><tr><td>White, bone, any light background</td><td>Lockup, on light</td><td><code>logo/lockup/ketalearn-lockup-horizontal-on-light</code></td></tr><tr><td>Ink, night, dark photos</td><td>Lockup, on dark</td><td><code>logo/lockup/ketalearn-lockup-horizontal-on-dark</code></td></tr><tr><td>The brand blue</td><td>Lockup, on blue</td><td><code>logo/lockup/ketalearn-lockup-horizontal-on-blue</code></td></tr><tr><td>Profile picture</td><td>The blue avatar</td><td><code>social/profile/ketalearn-avatar-blue</code></td></tr><tr><td>App stores, platforms that round corners themselves</td><td>The square tile</td><td><code>logo/tile/ketalearn-tile-blue-square</code></td></tr><tr><td>One-colour print, stamps, embroidery</td><td>One-colour tile and lockup</td><td><code>logo/lockup/ketalearn-lockup-horizontal-mono-ink</code></td></tr></tbody></table></div>
+<h3>The tile in every approved version</h3>
+<p class="muted">Each also comes square (no rounded corners). The one-colour tiles cut the K and the dot out, so the background shows through.</p>
+<div class="grid" style="--min:170px;--ratio:1/1;--pad:20%"><figure class="tile light "><div class="stage"><img src="logo/tile/ketalearn-tile-blue.svg" alt="" loading="lazy"></div><figcaption><b>blue</b>On light, ink or photo. The mark. First choice everywhere.<code>ketalearn-tile-blue</code></figcaption></figure><figure class="tile blue "><div class="stage"><img src="logo/tile/ketalearn-tile-white.svg" alt="" loading="lazy"></div><figcaption><b>white</b>On blue or photo. White tile, blue K: for blue backgrounds.<code>ketalearn-tile-white</code></figcaption></figure><figure class="tile light "><div class="stage"><img src="logo/tile/ketalearn-tile-mono-ink.svg" alt="" loading="lazy"></div><figcaption><b>One colour, ink</b>On light. One colour: print, stamps, embroidery.<code>ketalearn-tile-mono-ink</code></figcaption></figure><figure class="tile light "><div class="stage"><img src="logo/tile/ketalearn-tile-mono-blue.svg" alt="" loading="lazy"></div><figcaption><b>One colour, blue</b>On light. One colour in the brand blue.<code>ketalearn-tile-mono-blue</code></figcaption></figure><figure class="tile ink "><div class="stage"><img src="logo/tile/ketalearn-tile-mono-white.svg" alt="" loading="lazy"></div><figcaption><b>One colour, white</b>On ink, blue or photo. One colour, on dark.<code>ketalearn-tile-mono-white</code></figcaption></figure><figure class="tile white "><div class="stage"><img src="logo/tile/ketalearn-tile-mono-black.svg" alt="" loading="lazy"></div><figcaption><b>One colour, black</b>On white. One-colour print only.<code>ketalearn-tile-mono-black</code></figcaption></figure></div>
+<h3>Rules</h3>
+<ul>
+<li><b>Name:</b> KetaLearn, one word, capital K and L.</li>
+<li><b>Clear space:</b> at least a quarter of the tile’s width on every side.</li>
+<li><b>Smallest size:</b> 24 px tall on screen, 8 mm in print. Below that, the dot disappears.</li>
+<li><b>Lockup:</b> the tile, a gap of about a quarter of its width, the name at 55% of its height, centred on it (the site header: a 36 px tile, a 10 px gap, the name at 20 px).</li>
+</ul>
+<h3>Don’t</h3>
+<div class="grid donts"><figure class="dont"><svg viewBox="0 0 240 150" aria-hidden="true"><defs></defs><rect width="240" height="150" fill="#F7F8FC"/><g transform="translate(120 75) scale(1.5 0.8) translate(-120 -75)"><g transform="translate(74 29) scale(0.17969)"><rect width="512" height="512" rx="128" fill="#2952E3"/><path d="M136 112h80v116l112-116h104L304 244l136 156H328L216 272v128h-80V112Z" fill="#FFFFFF"/><circle cx="404" cy="110" r="44" fill="#F5A524" stroke="#2952E3" stroke-width="18"/></g></g></svg><figcaption>Don’t stretch or squeeze it.</figcaption></figure><figure class="dont"><svg viewBox="0 0 240 150" aria-hidden="true"><defs></defs><rect width="240" height="150" fill="#F7F8FC"/><g transform="rotate(-18 120 75)"><g transform="translate(74 29) scale(0.17969)"><rect width="512" height="512" rx="128" fill="#2952E3"/><path d="M136 112h80v116l112-116h104L304 244l136 156H328L216 272v128h-80V112Z" fill="#FFFFFF"/><circle cx="404" cy="110" r="44" fill="#F5A524" stroke="#2952E3" stroke-width="18"/></g></g></svg><figcaption>Don’t rotate it.</figcaption></figure><figure class="dont"><svg viewBox="0 0 240 150" aria-hidden="true"><defs><mask id="d2-cut" maskUnits="userSpaceOnUse" x="0" y="0" width="512" height="512"><rect width="512" height="512" fill="#FFFFFF"/><path d="M136 112h80v116l112-116h104L304 244l136 156H328L216 272v128h-80V112Z" fill="#000000"/><circle cx="404" cy="110" r="53" fill="#FFFFFF"/><circle cx="404" cy="110" r="35" fill="#000000"/></mask></defs><rect width="240" height="150" fill="#F7F8FC"/><g transform="translate(74 29) scale(0.17969)"><rect width="512" height="512" rx="128" fill="#F5A524" mask="url(#d2-cut)"/></g></svg><figcaption>Don’t make the tile amber. Amber highlights; it never carries the brand.</figcaption></figure><figure class="dont"><svg viewBox="0 0 240 150" aria-hidden="true"><defs></defs><rect width="240" height="150" fill="#F7F8FC"/><g transform="translate(74 29) scale(0.17969)"><rect width="512" height="512" rx="128" fill="#2952E3"/><path d="M136 112h80v116l112-116h104L304 244l136 156H328L216 272v128h-80V112Z" fill="#F5A524"/><circle cx="404" cy="110" r="44" fill="#FFFFFF" stroke="#2952E3" stroke-width="18"/></g></svg><figcaption>Don’t recolour the K or the dot, or drop the dot.</figcaption></figure><figure class="dont"><svg viewBox="0 0 240 150" aria-hidden="true"><defs></defs><rect width="240" height="150" fill="#F7F8FC"/><g style="filter:drop-shadow(6px 8px 0 #0F172A55)"><g transform="translate(74 29) scale(0.17969)"><rect width="512" height="512" rx="128" fill="#2952E3"/><path d="M136 112h80v116l112-116h104L304 244l136 156H328L216 272v128h-80V112Z" fill="#FFFFFF"/><circle cx="404" cy="110" r="44" fill="#F5A524" stroke="#2952E3" stroke-width="18"/></g></g><rect x="68" y="23" width="104" height="104" rx="30" fill="none" stroke="#F5A524" stroke-width="3"/></svg><figcaption>Don’t add outlines, shadows or glows.</figcaption></figure><figure class="dont"><div class="name"><span>Keta Learn</span><span>Ketalearn</span><span>KETALEARN</span></div><figcaption>Don’t respell the name. It is KetaLearn: one word, capital K and L.</figcaption></figure></div>
+</section>
+<section id="colour">
+<p class="eyebrow">02 · Colour</p>
+<h2>Gece Mavisi: <span class="accent">blue acts</span>, amber highlights</h2>
+<p>Cool paper, ink panels, one blue that does things and one amber that points at things. Click a colour to copy its code; in Canva, paste each into Brand Kit › Brand colours.</p>
+<div class="grid swatches" style="margin-top:20px"><button class="swatch" type="button" data-copy="#2952E3" aria-label="Copy Blue #2952E3"><span class="chip" style="background:#2952E3;color:#FFFFFF">#2952E3</span><span class="info"><b>Blue</b><small>RGB 41 82 227</small><span class="role">Acts: buttons, links, focus, the tile.</span></span></button><button class="swatch" type="button" data-copy="#F5A524" aria-label="Copy Amber #F5A524"><span class="chip" style="background:#F5A524;color:#0F172A">#F5A524</span><span class="info"><b>Amber</b><small>RGB 245 165 36</small><span class="role">Highlights: badges, the dot, one number. Never a button.</span></span></button><button class="swatch" type="button" data-copy="#0F172A" aria-label="Copy Ink #0F172A"><span class="chip" style="background:#0F172A;color:#FFFFFF">#0F172A</span><span class="info"><b>Ink</b><small>RGB 15 23 42</small><span class="role">Text, and the always-dark console panels.</span></span></button><button class="swatch" type="button" data-copy="#F7F8FC" aria-label="Copy Bone #F7F8FC"><span class="chip" style="background:#F7F8FC;color:#0F172A">#F7F8FC</span><span class="info"><b>Bone</b><small>RGB 247 248 252</small><span class="role">The cool paper background. Text on ink.</span></span></button><button class="swatch" type="button" data-copy="#EEF1F7" aria-label="Copy Mist #EEF1F7"><span class="chip" style="background:#EEF1F7;color:#0F172A">#EEF1F7</span><span class="info"><b>Mist</b><small>RGB 238 241 247</small><span class="role">Quiet surfaces: chips, filters, muted fills.</span></span></button><button class="swatch" type="button" data-copy="#5B6478" aria-label="Copy Slate #5B6478"><span class="chip" style="background:#5B6478;color:#FFFFFF">#5B6478</span><span class="info"><b>Slate</b><small>RGB 91 100 120</small><span class="role">Secondary text on light backgrounds.</span></span></button><button class="swatch" type="button" data-copy="#0B1120" aria-label="Copy Night #0B1120"><span class="chip" style="background:#0B1120;color:#FFFFFF">#0B1120</span><span class="info"><b>Night</b><small>RGB 11 17 32</small><span class="role">The dark theme's background.</span></span></button><button class="swatch" type="button" data-copy="#6B8CFF" aria-label="Copy Blue on dark #6B8CFF"><span class="chip" style="background:#6B8CFF;color:#FFFFFF">#6B8CFF</span><span class="info"><b>Blue on dark</b><small>RGB 107 140 255</small><span class="role">Buttons and actions in the dark theme.</span></span></button><button class="swatch" type="button" data-copy="#8FA8FF" aria-label="Copy Electric #8FA8FF"><span class="chip" style="background:#8FA8FF;color:#0F172A">#8FA8FF</span><span class="info"><b>Electric</b><small>RGB 143 168 255</small><span class="role">Links and labels on ink and in the dark theme.</span></span></button><button class="swatch" type="button" data-copy="#FBBF24" aria-label="Copy Amber on dark #FBBF24"><span class="chip" style="background:#FBBF24;color:#0F172A">#FBBF24</span><span class="info"><b>Amber on dark</b><small>RGB 251 191 36</small><span class="role">Highlights in the dark theme.</span></span></button></div>
+<h3>Rules</h3>
+<ul>
+<li><b>Blue is for action:</b> buttons, links, the accent words of a headline, the tile.</li>
+<li><b>Amber is for highlights only:</b> a badge, the status dot, one number, the start of the eyebrow line. Never a button, never a background, never text on light.</li>
+<li><b>Ink panels for emphasis:</b> heroes, the parents’ section and the footer sit on the always-dark console.</li>
+<li><b>On ink, blue text turns electric</b> (#8FA8FF): the brand blue is too dark to read there.</li>
+</ul>
+<h3>Subject colours</h3>
+<p class="muted">Course covers, chips and section markers wear their subject’s colour, so a lesson is recognisable at a glance. White text reads on every one.</p>
+<div class="subjects"><button type="button" data-copy="#364FC7" style="background:#364FC7" aria-label="Copy Matematik, Geometri #364FC7">Matematik, Geometri · #364FC7</button><button type="button" data-copy="#0B7285" style="background:#0B7285" aria-label="Copy Fen #0B7285">Fen · #0B7285</button><button type="button" data-copy="#C2410C" style="background:#C2410C" aria-label="Copy Kimya #C2410C">Kimya · #C2410C</button><button type="button" data-copy="#2B7A3B" style="background:#2B7A3B" aria-label="Copy Biyoloji #2B7A3B">Biyoloji · #2B7A3B</button><button type="button" data-copy="#5F3DC4" style="background:#5F3DC4" aria-label="Copy Fizik #5F3DC4">Fizik · #5F3DC4</button><button type="button" data-copy="#A61E4D" style="background:#A61E4D" aria-label="Copy İngilizce / yabancı dil #A61E4D">İngilizce / yabancı dil · #A61E4D</button><button type="button" data-copy="#9C36B5" style="background:#9C36B5" aria-label="Copy Türkçe, Edebiyat #9C36B5">Türkçe, Edebiyat · #9C36B5</button><button type="button" data-copy="#8F5B00" style="background:#8F5B00" aria-label="Copy Tarih, Sosyal, İnkılap #8F5B00">Tarih, Sosyal, İnkılap · #8F5B00</button><button type="button" data-copy="#1864AB" style="background:#1864AB" aria-label="Copy Coğrafya #1864AB">Coğrafya · #1864AB</button></div>
+<h3>Contrast of common pairs</h3>
+<div class="table-wrap"><table><thead><tr><th>Text</th><th>On</th><th>Contrast</th><th>Use for</th></tr></thead><tbody><tr><td>Ink</td><td>Bone</td><td><b>16.8</b></td><td>Any text</td></tr><tr><td>Slate</td><td>Bone</td><td><b>5.6</b></td><td>Secondary text</td></tr><tr><td>White</td><td>Blue</td><td><b>6.2</b></td><td>Buttons, text on blue</td></tr><tr><td>Blue</td><td>Bone</td><td><b>5.8</b></td><td>Links, accent words</td></tr><tr><td>Bone</td><td>Ink</td><td><b>16.8</b></td><td>Any text on the console</td></tr><tr><td>Electric</td><td>Ink</td><td><b>7.8</b></td><td>Accent words on the console</td></tr><tr><td>Ink</td><td>Amber</td><td><b>8.7</b></td><td>Text on an amber badge</td></tr><tr><td>Blue</td><td>Ink</td><td><b>2.9</b></td><td><b>Never</b>: use electric</td></tr><tr><td>Amber</td><td>Bone</td><td><b>1.9</b></td><td><b>Never</b> as text</td></tr></tbody></table></div>
+<p class="muted">Body text needs 4.5 or more; large text (24 px and up) needs 3.0.</p>
+<h3>Files</h3>
+<div class="table-wrap"><table><thead><tr><th>File</th><th>For</th></tr></thead><tbody><tr><td><code>colours/ketalearn-palette.png</code></td><td>The palette and the subject colours as one picture</td></tr><tr><td><code>colours/ketalearn-palette.ase</code></td><td>Adobe swatches: Illustrator, Photoshop, InDesign</td></tr><tr><td><code>colours/ketalearn-palette.gpl</code></td><td>GIMP, Inkscape and Krita swatches</td></tr><tr><td><code>colours/ketalearn-colours.css</code></td><td>CSS variables: the palette, the subjects and both themes</td></tr><tr><td><code>colours/ketalearn-colours.json</code></td><td>The same values for Figma plugins and scripts</td></tr></tbody></table></div>
+</section>
+<section id="type">
+<p class="eyebrow">03 · Typography</p>
+<h2>One family, <span class="accent">five weights</span></h2>
+<p>Plus Jakarta Sans sets every headline, number and label; the website sets long text in Manrope. Both are free (SIL Open Font License), on Google Fonts and in Canva, and both have the Turkish letters. The Jakarta files are in <code>fonts/</code>; get Manrope from Google Fonts if a tool needs it installed.</p>
+<div style="margin-top:20px">
+<div class="specimen"><div><p class="eyebrow">Headlines</p><h3>ExtraBold 800</h3><p>Post and page titles, big numbers. Letter spacing −0.035em, line spacing 1.05.</p></div><div><p class="sample" style="font-weight:800;font-size:clamp(28px,4.4vw,46px);letter-spacing:-.035em">Merak ettiğin yere başla.</p></div></div>
+<div class="specimen"><div><p class="eyebrow">Titles</p><h3>Bold 700</h3><p>Card titles, step titles, the report’s heading.</p></div><div><p class="sample" style="font-weight:700;font-size:clamp(22px,3vw,30px);letter-spacing:-.02em">Netini hemen gör</p></div></div>
+<div class="specimen"><div><p class="eyebrow">Labels</p><h3>SemiBold 600</h3><p>Eyebrows and badges: capitals, letter spacing +0.08em, after the blue-to-amber line. Buttons and chips.</p></div><div><p class="sample" style="font-weight:600;font-size:15px;letter-spacing:.08em">DENEME SINAVLARI · KONU ANLATIMLARI</p></div></div>
+<div class="specimen"><div><p class="eyebrow">Text</p><h3>Medium 500 · Regular 400</h3><p>Supporting lines on posts. On the website, long text is Manrope.</p></div><div><p class="sample" style="font-weight:500;font-size:19px;line-height:1.5">Bitirdiğin an netin ve konu konu başarı oranın hazır.</p></div></div>
+</div>
+<h3>Sizes on a 1080 px wide post</h3>
+<div class="table-wrap"><table><thead><tr><th>Style</th><th>Weight</th><th>Size</th><th>Spacing</th></tr></thead><tbody><tr><td>Eyebrow</td><td>SemiBold, capitals</td><td>26 px</td><td>+80</td></tr><tr><td>Headline</td><td>ExtraBold</td><td>96–132 px</td><td>−35, line spacing 1.05</td></tr><tr><td>Step or card title</td><td>ExtraBold or Bold</td><td>40 px</td><td>−15</td></tr><tr><td>Supporting line</td><td>Medium</td><td>28–34 px</td><td>0, line spacing 1.4</td></tr><tr><td>Address, small print</td><td>SemiBold</td><td>26 px</td><td>0</td></tr></tbody></table></div>
+<h3>Set up once in Canva</h3>
+<div class="table-wrap"><table><thead><tr><th>Canva text style</th><th>Font</th><th>Notes</th></tr></thead><tbody><tr><td>Title</td><td>Plus Jakarta Sans ExtraBold</td><td>Letter spacing −35, line spacing 1.05</td></tr><tr><td>Heading</td><td>Plus Jakarta Sans Bold</td><td>Letter spacing −20</td></tr><tr><td>Subheading</td><td>Plus Jakarta Sans SemiBold</td><td>Capitals, letter spacing +80</td></tr><tr><td>Body</td><td>Manrope Medium (or Plus Jakarta Sans Medium)</td><td>Line spacing 1.4</td></tr></tbody></table></div>
+<p class="muted">Write Turkish capitals carefully: İ for i, I for ı (DENEME SINAVLARI, VELİLER İÇİN).</p>
+</section>
+<section id="motifs">
+<p class="eyebrow">04 · Graphic language</p>
+<h2>Calm and <span class="accent">readable</span></h2>
+<p>Cool paper, plain cards, one soft shadow. The aurora, lab grid and neon glows of the old palette are switched off: don’t bring them back in posts. Subjects carry colour; everything else stays blue, ink and bone.</p>
+<h3>Icons and pictures</h3>
+<ul>
+<li>Icons are Lucide (line icons, 2 px stroke, round ends), the same set the site uses. The kit’s icons come from the site’s own package.</li>
+<li>Photos: real students at a desk or a table, natural light. No stock “genius” poses, no trophies or podiums.</li>
+<li>Course covers without a photo use the subject’s colour, as the thumbnails here do.</li>
+</ul>
+<h3>The parts</h3>
+<div class="grid" style="--min:240px;--ratio:4/3;--pad:9%;margin-top:20px"><figure class="tile flush light"><div class="stage"><img src="motifs/ketalearn-console-field.png" alt="" loading="lazy"></div><figcaption><b>The console</b>The always-dark ink panel: a faint blue light top right, a faint amber one bottom left.<code>console-field</code></figcaption></figure><figure class="tile flush light"><div class="stage"><img src="motifs/ketalearn-paper-field.png" alt="" loading="lazy"></div><figcaption><b>Paper</b>Cool bone with a faint blue wash in one corner.<code>paper-field</code></figcaption></figure><figure class="tile light "><div class="stage"><img src="motifs/ketalearn-eyebrow-on-light.svg" alt="" loading="lazy"></div><figcaption><b>The eyebrow</b>A short blue-to-amber line before a label in capitals.<code>eyebrow-on-light / -on-dark</code></figcaption></figure><figure class="tile light "><div class="stage"><img src="motifs/ketalearn-subject-chips.svg" alt="" loading="lazy"></div><figcaption><b>Subject chips</b>Each subject in its colour. One file per subject too.<code>chip-*, subject-chips</code></figcaption></figure><figure class="tile light "><div class="stage"><img src="motifs/ketalearn-subject-icon-matematik.svg" alt="" loading="lazy"></div><figcaption><b>Subject icons</b>The site’s Lucide icon for each subject, on its colour.<code>subject-icon-*</code></figcaption></figure><figure class="tile light "><div class="stage"><img src="motifs/ketalearn-exam-steps-on-light.svg" alt="" loading="lazy"></div><figcaption><b>Exam steps</b>The home page’s three steps, with amber numbers.<code>exam-steps-on-light / -on-dark</code></figcaption></figure><figure class="tile light "><div class="stage"><img src="motifs/ketalearn-topic-meters-on-light.svg" alt="" loading="lazy"></div><figcaption><b>Topic meters</b>Blue when strong, amber when middling, red when weak, as on the sample report.<code>topic-meters-*</code></figcaption></figure><figure class="tile light "><div class="stage"><img src="motifs/ketalearn-signal-dot.svg" alt="" loading="lazy"></div><figcaption><b>The signal dot</b>Amber, with a soft ring: new, live, now.<code>signal-dot</code></figcaption></figure><figure class="tile light "><div class="stage"><img src="motifs/ketalearn-accent-line.svg" alt="" loading="lazy"></div><figcaption><b>The accent line</b>Blue to amber: under a link, above a section.<code>accent-line</code></figcaption></figure></div>
+
+</section>
+<section id="social">
+<p class="eyebrow">05 · Social media</p>
+<h2>Posts, profiles <span class="accent">and thumbnails</span></h2>
+<p>The examples use the website’s own words: its titles, its three exam steps and its sample report. Margins are 80 px on a 1080 px canvas; one idea per post.</p>
+<h3>Profile picture</h3>
+<div class="grid" style="--min:180px"><figure class="tile flush light"><div class="stage"><img src="social/profile/ketalearn-avatar-blue.png" alt="" loading="lazy"></div><figcaption><b>Default</b><code>ketalearn-avatar-blue</code></figcaption></figure><figure class="tile flush light"><div class="stage"><img src="social/profile/ketalearn-avatar-bone.png" alt="" loading="lazy"></div><figcaption><b>On bone</b><code>ketalearn-avatar-bone</code></figcaption></figure><figure class="tile flush light"><div class="stage"><img src="social/profile/ketalearn-avatar-ink.png" alt="" loading="lazy"></div><figcaption><b>On ink</b><code>ketalearn-avatar-ink</code></figcaption></figure></div>
+<div class="pair">
+<div class="copy"><p class="who">Bio</p><p>5–12. sınıf için ücretsiz ders videoları ve deneme sınavları. Merak ettiğin yere başla 👇</p></div>
+<div class="copy"><p class="who">Link</p><p>ketalearn.cloud, with a <code>?ref=</code> value per platform</p></div>
+</div>
+<h3>Example posts</h3>
+<div class="grid" style="--min:240px;margin-top:14px"><figure class="tile flush light"><div class="stage"><img src="social/examples/ketalearn-lessons-1080x1350.png" alt="" loading="lazy"></div><figcaption><b>A · Statement, lessons</b>The console, subject chips, the headline with its accent words.<code>ketalearn-lessons-1080x1350</code></figcaption></figure><figure class="tile flush light"><div class="stage"><img src="social/examples/ketalearn-exams-statement-1080x1350.png" alt="" loading="lazy"></div><figcaption><b>A · Statement, exams</b>The same template with the site’s icon, large and faint.<code>ketalearn-exams-statement-1080x1350</code></figcaption></figure><figure class="tile flush light"><div class="stage"><img src="social/examples/ketalearn-exams-steps-1080x1350.png" alt="" loading="lazy"></div><figcaption><b>B · Steps</b>The three exam steps on paper. A dark 9:16 version too.<code>ketalearn-exams-steps-1080x1350</code></figcaption></figure><figure class="tile flush light"><div class="stage"><img src="social/examples/ketalearn-parents-1080x1350.png" alt="" loading="lazy"></div><figcaption><b>C · For parents</b>The sample report from the home page.<code>ketalearn-parents-1080x1350</code></figcaption></figure><figure class="tile flush light"><div class="stage"><img src="social/examples/ketalearn-closing-1080x1350.png" alt="" loading="lazy"></div><figcaption><b>D · Closing</b>The brand blue and the call to action. Last slide, end of a video.<code>ketalearn-closing-1080x1350</code></figcaption></figure><figure class="tile flush light"><div class="stage"><img src="social/examples/ketalearn-lessons-1600x900.png" alt="" loading="lazy"></div><figcaption><b>A · 16:9</b>Every lessons and exams card also comes in 16:9, 1:1 or 9:16.<code>ketalearn-lessons-1600x900</code></figcaption></figure></div>
+<h3>YouTube lesson thumbnails</h3>
+<div class="grid wide" style="--min:300px"><figure class="tile flush light"><div class="stage"><img src="social/thumbnails/ketalearn-thumbnail-example-1280x720.png" alt="" loading="lazy"></div><figcaption><b>Lesson thumbnail</b>Subject colour, class and subject, the lesson title.<code>ketalearn-thumbnail-example</code></figcaption></figure><figure class="tile flush light"><div class="stage"><img src="social/thumbnails/ketalearn-thumbnail-kimya-1280x720.png" alt="" loading="lazy"></div><figcaption><b>One per subject</b>With the subject as the title.<code>ketalearn-thumbnail-*</code></figcaption></figure><figure class="tile flush light"><div class="stage"><img src="social/thumbnails/blank/ketalearn-thumbnail-blank-cografya-1280x720.png" alt="" loading="lazy"></div><figcaption><b>Blank</b>Write the lesson title in white, ExtraBold, bottom left.<code>thumbnails/blank/</code></figcaption></figure></div>
+<h3>Covers</h3>
+<div class="grid wide" style="--min:340px"><figure class="tile flush light"><div class="stage"><img src="social/covers/ketalearn-x-header-1500x500.png" alt="" loading="lazy"></div><figcaption><b>X, LinkedIn, Facebook, YouTube</b>The text stays where no avatar or crop covers it.<code>social/covers/</code></figcaption></figure><figure class="tile flush light"><div class="stage"><img src="social/backgrounds/ketalearn-console-framed-1600x900.png" alt="" loading="lazy"></div><figcaption><b>Blank backgrounds</b>Console or paper, plain or with the foot, in six sizes.<code>social/backgrounds/</code></figcaption></figure></div>
+<h3>Formats</h3>
+<div class="table-wrap"><table><thead><tr><th>Format</th><th>Size (px)</th><th>In the kit</th></tr></thead><tbody><tr><td>Instagram and Facebook feed, LinkedIn (4:5)</td><td>1080 × 1350</td><td><code>social/backgrounds/…-1080x1350</code></td></tr><tr><td>Square post (1:1)</td><td>1080 × 1080</td><td><code>social/backgrounds/…-1080x1080</code></td></tr><tr><td>Story, Reel, TikTok, Short (9:16)</td><td>1080 × 1920</td><td><code>social/backgrounds/…-1080x1920</code></td></tr><tr><td>X image post (16:9)</td><td>1600 × 900</td><td><code>social/backgrounds/…-1600x900</code></td></tr><tr><td>YouTube thumbnail (16:9)</td><td>1280 × 720</td><td><code>social/backgrounds/…-1280x720</code></td></tr><tr><td>Link preview (1.91:1)</td><td>1200 × 630</td><td><code>social/backgrounds/…-1200x630</code></td></tr></tbody></table></div>
+<p class="muted">For 9:16, keep text and the logo out of the top 250 px, the bottom 400 px and the right 140 px: <code>social/ketalearn-story-safe-zones-1080x1920</code> marks them.</p>
+</section>
+<section id="voice">
+<p class="eyebrow">06 · Voice and copy</p>
+<h2>Turkish, plain, <span class="accent">and honest</span></h2>
+<ul style="margin-top:16px">
+<li><b>Students get “sen”</b> (“Merak ettiğin yere başla.”), <b>parents get “siz”</b> (“Çocuğunuz nerede eksik, birlikte görün.”).</li>
+<li><b>Say what the site gives:</b> free lessons, free mock exams, an instant score, a topic-by-topic report. Promise no grades, ranks or places.</li>
+<li><b>Short:</b> a headline is one thought; the second half takes the blue.</li>
+<li><b>The detailed PDF report is unlocked with a phone number.</b> Say so when you advertise it.</li>
+</ul>
+<h3>Lines from the site</h3>
+<div class="table-wrap"><table><thead><tr><th>Line</th><th>Where</th></tr></thead><tbody><tr><td>Ücretsiz dersler ve deneme sınavları</td><td>The home page’s title</td></tr><tr><td>Ücretsiz ders videolarını izle, deneme sınavı çöz, ilerlemeni takip et.</td><td>The home page’s description</td></tr><tr><td>Merak ettiğin yere başla.</td><td>Lessons</td></tr><tr><td>Hazır olduğunda, sınava gir.</td><td>Mock exams</td></tr><tr><td>LGS ve okul sınavlarına göre hazırlanmış denemeler. Hepsi ücretsiz.</td><td>Mock exams</td></tr><tr><td>Çocuğunuz nerede eksik, birlikte görün.</td><td>Parents</td></tr><tr><td>Ücretsiz deneme çöz</td><td>The call to action</td></tr></tbody></table></div>
+<h3>Words (from the site’s glossary)</h3>
+<div class="table-wrap"><table><thead><tr><th>Use</th><th>Not</th></tr></thead><tbody><tr><td>veli</td><td>ebeveyn, aile</td></tr><tr><td>sınıf (5–12)</td><td>seviye, şube</td></tr><tr><td>üyelik</td><td>kayıt, hesap kaydı</td></tr><tr><td>deneme sınavı, net, konu anlatımı, özel ders</td><td>—</td></tr></tbody></table></div>
+<p class="note"><b>Program, Kamp, Grup, Ön kayıt, Kesin kayıt and Canlı ders</b> belonged to the paid group programs taken off the site on 8 December 2026. Don’t use them in posts.</p>
+</section>
+<section id="files">
+<p class="eyebrow">07 · Files</p>
+<h2>What is in <span class="accent">the kit</span></h2>
+<p>212 files. <code>on-light</code>, <code>on-dark</code> and <code>on-blue</code> say which background a file is for; the numbers are sizes in pixels.</p>
+<div class="tree"><b>KetaLearn-brand-guide.pdf</b>  <i>this guide, to print or forward</i>
+<b>index.html</b>  <i>this guide, in a browser</i>
+<b>logo/tile/</b>  <i>the K tile: blue, white and one colour, rounded and square · SVG + PNG</i>
+<b>logo/wordmark/</b>  <i>the name alone · SVG + PNG</i>
+<b>logo/lockup/</b>  <i>tile and name, horizontal and stacked · SVG + PNG</i>
+<b>social/profile/</b>  <i>profile pictures, 1080 × 1080</i>
+<b>social/covers/</b>  <i>X, LinkedIn, Facebook, YouTube</i>
+<b>social/backgrounds/</b>  <i>console and paper, plain and framed, six sizes</i>
+<b>social/examples/</b>  <i>finished posts</i>
+<b>social/thumbnails/</b>  <i>YouTube thumbnails per subject, titled and blank</i>
+<b>motifs/</b>  <i>console, paper, eyebrow, chips, icons, steps, meters, dot, line</i>
+<b>colours/</b>  <i>palette picture, Adobe and GIMP swatches, CSS, JSON</i>
+<b>fonts/</b>  <i>Plus Jakarta Sans, five weights, with the licence</i></div>
+<h3>Which format</h3>
+<div class="table-wrap"><table><thead><tr><th>Format</th><th>Use it for</th></tr></thead><tbody><tr><td>SVG</td><td>Canva, Figma, Illustrator, the web: scales to any size. Text is already outlines.</td></tr><tr><td>PNG</td><td>Everything else. Logos and motifs are transparent.</td></tr><tr><td>PDF</td><td>This guide, to print or forward.</td></tr><tr><td>.ase / .gpl</td><td>Colour swatches for Adobe apps, GIMP, Inkscape and Krita.</td></tr><tr><td>TTF</td><td>Plus Jakarta Sans, for tools that need it installed.</td></tr></tbody></table></div>
+<p class="muted">The kit is generated from the website’s stylesheet, favicon master, DESIGN.md and icons, and the app’s fonts, so it cannot drift from the product. To rebuild it: <code>pnpm build:keta</code> in the brandkit-mastermind repository.</p>
+</section>
+<footer>KetaLearn brand kit, built 2026-12-09 from ketalearn.cloud’s own sources. Plus Jakarta Sans is under the SIL Open Font License (licence in <code>fonts/</code>); the icons are Lucide (ISC licence).</footer>
+</main>
+<div id="toast" role="status" aria-live="polite"></div>
+<script>
+(function () {
+  var toast = document.getElementById("toast");
+  var timer;
+  function say(text) { toast.textContent = text; toast.className = "on"; clearTimeout(timer); timer = setTimeout(function () { toast.className = ""; }, 1600); }
+  document.addEventListener("click", function (event) {
+    var button = event.target.closest ? event.target.closest("[data-copy]") : null;
+    if (!button) return;
+    var value = button.getAttribute("data-copy");
+    try { navigator.clipboard.writeText(value).then(function () { say("Copied " + value); }, function () { say(value); }); } catch (error) { say(value); }
+  });
+})();
+</script>
+</body>
+</html>
