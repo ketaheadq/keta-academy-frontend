@@ -1,4 +1,5 @@
 import "server-only";
+import { join } from "node:path";
 import { storeFile } from "@/server/media";
 
 /**
@@ -16,6 +17,9 @@ const SVG_DENSITY = 192;
 export async function storeImage(file: File, alt: string) {
 	if (file.size > MAX_UPLOAD_BYTES)
 		throw new Error(`Görsel en fazla ${MAX_UPLOAD_BYTES / 1024 / 1024} MB olabilir`);
+	// Without a font, SVG text comes out as empty boxes. Must be set before sharp first draws text.
+	if (process.env.VERCEL)
+		process.env.FONTCONFIG_FILE ??= join(process.cwd(), "assets/fonts/fonts.conf");
 	const sharp = (await import("sharp")).default;
 	const input = Buffer.from(await file.arrayBuffer());
 	const isSvg =
