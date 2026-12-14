@@ -1,0 +1,263 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<title>KetaLearn · 15 sn reklam · 1080×1920</title>
+<!--
+  15 saniyelik dikey reklam (Instagram Reels / Story, 1080×1920, 30 fps).
+  Hedef: veliler ("siz"). Kaynak: ../marketing-brief.md ve ../../../brand-kit.
+  Tarayıcıda açınca döngüde oynar; MP4 için: node render.mjs
+  Her kare zamanın saf fonksiyonudur: window.seek(saniye).
+-->
+<style>
+@font-face { font-family: "Plus Jakarta Sans"; font-weight: 400; src: url("../../../brand-kit/fonts/PlusJakartaSans_400Regular.ttf"); }
+@font-face { font-family: "Plus Jakarta Sans"; font-weight: 500; src: url("../../../brand-kit/fonts/PlusJakartaSans_500Medium.ttf"); }
+@font-face { font-family: "Plus Jakarta Sans"; font-weight: 600; src: url("../../../brand-kit/fonts/PlusJakartaSans_600SemiBold.ttf"); }
+@font-face { font-family: "Plus Jakarta Sans"; font-weight: 700; src: url("../../../brand-kit/fonts/PlusJakartaSans_700Bold.ttf"); }
+@font-face { font-family: "Plus Jakarta Sans"; font-weight: 800; src: url("../../../brand-kit/fonts/PlusJakartaSans_800ExtraBold.ttf"); }
+
+:root {
+  --blue: #2952E3; --amber: #F5A524; --ink: #0F172A; --bone: #F7F8FC; --mist: #EEF1F7;
+  --slate: #5B6478; --night: #0B1120; --blue-on-dark: #6B8CFF; --electric: #8FA8FF;
+  --amber-on-dark: #FBBF24; --card-dark: #111A2E; --border-dark: #243049; --border: #E3E7F0;
+}
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html, body { background: #05070d; height: 100%; }
+body { display: grid; place-items: center; overflow: hidden; font-family: "Plus Jakarta Sans", sans-serif; }
+body.render { display: block; }
+.stage { position: relative; width: 1080px; height: 1920px; overflow: hidden; background: var(--ink); flex: none; }
+.scene { position: absolute; inset: 0; overflow: hidden; }
+.bg { position: absolute; inset: 0; background-size: cover; background-position: center; transform-origin: 80% 10%; }
+.group { position: absolute; inset: 0; }
+.abs { position: absolute; left: 80px; width: 860px; }
+
+/* Type */
+.eyebrow { display: flex; align-items: center; gap: 20px; font-weight: 600; font-size: 27px; letter-spacing: .09em; }
+.eyebrow i { width: 34px; height: 3px; border-radius: 2px; background: linear-gradient(90deg, var(--electric), var(--amber-on-dark)); }
+.dark .eyebrow { color: #CBD5E1; }
+.pill { display: inline-block; padding: 13px 22px; border-radius: 999px; background: #E8EEFF; color: var(--blue); font-weight: 600; font-size: 25px; letter-spacing: .04em; }
+h1 { font-weight: 800; letter-spacing: -.045em; line-height: 1.07; }
+.line { display: block; overflow: hidden; padding: .14em 0 .16em; margin: -.14em 0 -.16em; }
+.line > span { display: block; white-space: nowrap; }
+.dark h1 { color: #fff; } .dark h1 em { color: var(--electric); font-style: normal; }
+.light h1 { color: var(--ink); } .light h1 em { color: var(--blue); font-style: normal; }
+.sub { font-weight: 500; font-size: 38px; line-height: 1.38; letter-spacing: -.012em; }
+.dark .sub { color: #94A3B8; } .light .sub { color: var(--slate); }
+
+/* Footer (as in the brand kit's posts) */
+.foot { position: absolute; left: 80px; width: 860px; top: 1420px; height: 100px; border-top: 2px solid; display: flex; align-items: flex-end; justify-content: space-between; }
+.foot img { height: 64px; display: block; }
+.foot span { font-weight: 500; font-size: 28px; line-height: 64px; letter-spacing: .005em; }
+.dark .foot { border-color: rgba(255,255,255,.09); } .dark .foot span { color: #CBD5E1; }
+.light .foot { border-color: var(--border); } .light .foot span { color: var(--slate); }
+
+/* Scene 2: exam */
+.exam { top: 570px; padding: 44px; border-radius: 36px; background: var(--card-dark); border: 2px solid var(--border-dark); box-shadow: 0 40px 80px -30px rgba(0,0,0,.55); }
+.exam-head { display: flex; justify-content: space-between; align-items: center; }
+.exam-head small { display: block; font-weight: 600; font-size: 22px; letter-spacing: .1em; color: #94A3B8; margin-bottom: 6px; }
+.exam-head b { font-weight: 700; font-size: 36px; letter-spacing: -.02em; color: #fff; }
+.exam-head b span { color: #64748B; font-weight: 600; }
+.timer { display: flex; align-items: center; gap: 14px; padding: 16px 26px 16px 22px; border-radius: 999px; background: #16213A; border: 2px solid var(--border-dark); color: #fff; font-weight: 700; font-size: 34px; font-variant-numeric: tabular-nums; letter-spacing: -.01em; }
+.timer svg { width: 32px; height: 32px; stroke: var(--electric); }
+.track { height: 6px; border-radius: 3px; background: #1E293B; margin: 30px 0 36px; overflow: hidden; }
+.track b { display: block; height: 100%; width: 35%; border-radius: 3px; background: var(--blue-on-dark); transform-origin: left; }
+.sk { height: 18px; border-radius: 9px; background: #1E293B; }
+.q .sk + .sk { margin-top: 16px; }
+.opts { margin-top: 38px; display: grid; gap: 14px; }
+.opt { position: relative; height: 72px; border-radius: 20px; border: 2px solid var(--border-dark); background: #0D1526; display: flex; align-items: center; gap: 22px; padding: 0 22px; }
+.opt u { text-decoration: none; flex: none; width: 42px; height: 42px; border-radius: 50%; border: 2px solid #2C3A57; display: grid; place-items: center; font-weight: 700; font-size: 21px; color: #94A3B8; }
+.opt .sk { height: 14px; background: #1B2740; }
+.opt .on { position: absolute; inset: -2px; border-radius: 20px; border: 2px solid var(--electric); background: rgba(143,168,255,.11); display: flex; align-items: center; padding: 0 22px; opacity: 0; }
+.opt .on u { border-color: var(--electric); background: var(--electric); color: var(--ink); }
+.chip { top: 1300px; width: auto; display: inline-flex; align-items: center; gap: 14px; padding: 15px 26px 15px 18px; border-radius: 999px; background: rgba(143,168,255,.1); border: 2px solid rgba(143,168,255,.28); color: #E2E8F0; font-weight: 600; font-size: 28px; letter-spacing: -.005em; }
+.chip svg { width: 30px; height: 30px; stroke: var(--amber-on-dark); }
+
+/* Scene 3: report */
+.report { top: 620px; padding: 46px 48px 52px; border-radius: 40px; background: #fff; border: 2px solid var(--border); box-shadow: 0 40px 80px -40px rgba(15,23,42,.22); }
+.report small { display: block; font-weight: 600; font-size: 22px; letter-spacing: .1em; color: var(--slate); }
+.report h2 { font-weight: 700; font-size: 42px; letter-spacing: -.03em; color: var(--ink); margin: 8px 0 30px; }
+.report hr { border: 0; border-top: 2px solid var(--border); margin-bottom: 34px; }
+.meter + .meter { margin-top: 38px; }
+.meter div { display: flex; justify-content: space-between; align-items: baseline; font-size: 35px; letter-spacing: -.015em; color: var(--ink); font-weight: 500; }
+.meter div b { font-weight: 600; color: var(--slate); font-variant-numeric: tabular-nums; }
+.meter p { height: 14px; border-radius: 7px; background: var(--mist); margin-top: 16px; overflow: hidden; }
+.meter p i { display: block; height: 100%; border-radius: 7px; transform-origin: left; }
+.share { top: 1262px; display: flex; align-items: center; gap: 24px; font-weight: 500; font-size: 33px; line-height: 1.32; letter-spacing: -.012em; color: var(--ink); }
+.share s { text-decoration: none; flex: none; width: 76px; height: 76px; border-radius: 22px; background: #E8EEFF; display: grid; place-items: center; }
+.share svg { width: 38px; height: 38px; stroke: var(--blue); }
+
+/* Scene 4: closing */
+.blue { background: var(--blue); color: #fff; }
+.blue .wash { position: absolute; inset: 0; background: radial-gradient(ellipse 95% 48% at 82% 8%, rgba(255,255,255,.17), transparent 70%); transform-origin: 80% 10%; }
+.center { position: absolute; left: 0; width: 1080px; text-align: center; }
+.tile { top: 640px; height: 220px; }
+.tile img { width: 220px; height: 220px; display: block; margin: 0 auto; filter: drop-shadow(0 30px 50px rgba(11,17,32,.2)); }
+.ring { position: absolute; left: 603px; top: 687px; width: 0; height: 0; }
+.ring i { position: absolute; left: -24px; top: -24px; width: 48px; height: 48px; border-radius: 50%; border: 3px solid var(--amber); opacity: 0; }
+.blue h1 { top: 930px; font-size: 104px; }
+.url { top: 1094px; }
+.url span { display: inline-block; padding: 20px 40px; border-radius: 999px; background: #fff; color: var(--blue); font-weight: 700; font-size: 40px; letter-spacing: -.01em; }
+.cap { top: 1226px; font-weight: 500; font-size: 29px; letter-spacing: .01em; color: rgba(255,255,255,.78); }
+</style>
+</head>
+<body>
+<div class="stage" id="stage">
+
+  <!-- SCENES 1–2 · console -->
+  <section class="scene dark">
+    <div class="bg" style="background-image:url('../../../brand-kit/social/backgrounds/ketalearn-console-1080x1920.png')" data-drift="0,7.6"></div>
+
+    <!-- 1 · hook -->
+    <div class="group" data-out="3.0">
+      <div class="abs eyebrow" style="top:540px" data-in="0.25"><i></i>VELİLER İÇİN</div>
+      <h1 class="abs" style="top:618px;font-size:112px">
+        <span class="line"><span data-mask="0.4">Çocuğunuz</span></span>
+        <span class="line"><span data-mask="0.54">nerede eksik,</span></span>
+        <span class="line"><span data-mask="0.68"><em>birlikte görün.</em></span></span>
+      </h1>
+      <p class="abs sub" style="top:1062px;width:800px" data-in="1.25">Ücretsiz deneme çözüldükten sonra konu bazlı analiz hazırlanır.</p>
+    </div>
+
+    <!-- 2 · exam -->
+    <div class="group" data-out="7.0">
+      <div class="abs eyebrow" style="top:262px" data-in="3.4"><i></i>DENEME SINAVI</div>
+      <h1 class="abs" style="top:326px;font-size:86px">
+        <span class="line"><span data-mask="3.5">Tam süreli deneme.</span></span>
+        <span class="line"><span data-mask="3.64"><em>Üyelik yok.</em></span></span>
+      </h1>
+      <div class="abs exam" data-in="3.85" data-rise="70">
+        <div class="exam-head">
+          <div><small>MATEMATİK</small><b>Soru 7 <span>/ 20</span></b></div>
+          <div class="timer">
+            <svg viewBox="0 0 24 24" fill="none" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 2M9.5 2.5h5"/></svg>
+            <span id="timer">27:18</span>
+          </div>
+        </div>
+        <div class="track"><b data-grow="4.2,1.2"></b></div>
+        <div class="q">
+          <div class="sk" style="width:100%"></div>
+          <div class="sk" style="width:91%"></div>
+          <div class="sk" style="width:56%"></div>
+        </div>
+        <div class="opts">
+          <div class="opt" data-in="4.25" data-rise="24"><u>A</u><div class="sk" style="width:46%"></div></div>
+          <div class="opt" data-in="4.35" data-rise="24"><u>B</u><div class="sk" style="width:58%"></div>
+            <div class="on" data-fade="5.35"><u>B</u></div></div>
+          <div class="opt" data-in="4.45" data-rise="24"><u>C</u><div class="sk" style="width:38%"></div></div>
+          <div class="opt" data-in="4.55" data-rise="24"><u>D</u><div class="sk" style="width:51%"></div></div>
+        </div>
+      </div>
+      <div class="abs chip" data-in="5.85" data-rise="24">
+        <svg viewBox="0 0 24 24" fill="none" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="m8.2 12.3 2.6 2.6 5-5.4"/></svg>
+        Soruları öğretmen hazırladı
+      </div>
+    </div>
+
+    <div class="foot" data-in="0.9" data-rise="0">
+      <img src="../../../brand-kit/logo/lockup/ketalearn-lockup-horizontal-on-dark.svg" alt="KetaLearn">
+      <span>ketalearn.cloud</span>
+    </div>
+  </section>
+
+  <!-- SCENE 3 · paper -->
+  <section class="scene light" data-wipe="7.2">
+    <div class="bg" style="background-image:url('../../../brand-kit/social/backgrounds/ketalearn-paper-1080x1920.png')" data-drift="7.2,4.9"></div>
+    <div class="group">
+      <div class="abs" style="top:262px" data-in="7.65"><span class="pill">KONU RAPORU</span></div>
+      <h1 class="abs" style="top:356px;font-size:94px">
+        <span class="line"><span data-mask="7.75">Net anında.</span></span>
+        <span class="line"><span data-mask="7.89"><em>Rapor konu konu.</em></span></span>
+      </h1>
+      <div class="abs report" data-in="8.1" data-rise="70">
+        <small>ÖRNEK RAPOR · KONU ANALİZİ</small>
+        <h2>Konu bazlı başarı</h2>
+        <hr>
+        <div class="meter"><div>Üslü İfadeler <b data-count="83,8.55">%0</b></div><p><i style="width:83%;background:#2952E3" data-grow="8.55,1.3"></i></p></div>
+        <div class="meter"><div>Çarpanlar ve Katlar <b data-count="60,8.75">%0</b></div><p><i style="width:60%;background:#F5A524" data-grow="8.75,1.3"></i></p></div>
+        <div class="meter"><div>Kareköklü İfadeler <b data-count="25,8.95">%0</b></div><p><i style="width:25%;background:#E5484D" data-grow="8.95,1.3"></i></p></div>
+      </div>
+      <div class="abs share" data-in="9.9" data-rise="24">
+        <s><svg viewBox="0 0 24 24" fill="none" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M20.5 11.6a8.4 8.4 0 0 1-12.3 7.4L3.5 20.5l1.5-4.6A8.4 8.4 0 1 1 20.5 11.6Z"/><path d="m8.6 11.9 2.3 2.3 4.5-4.8"/></svg></s>
+        <span>Çocuğunuz raporu size<br>WhatsApp’tan gönderebilir.</span>
+      </div>
+    </div>
+    <div class="foot">
+      <img src="../../../brand-kit/logo/lockup/ketalearn-lockup-horizontal-on-light.svg" alt="KetaLearn">
+      <span>ketalearn.cloud</span>
+    </div>
+  </section>
+
+  <!-- SCENE 4 · closing -->
+  <section class="scene blue" data-wipe="11.25">
+    <div class="wash" data-drift="11.25,3.75"></div>
+    <div class="ring"><i data-ring="12.55"></i></div>
+    <div class="center tile" data-pop="11.75"><img src="../../../brand-kit/logo/tile/ketalearn-tile-white.svg" alt="KetaLearn"></div>
+    <h1 class="center"><span class="line"><span data-mask="12.1" style="white-space:normal">Ücretsiz deneme</span></span></h1>
+    <div class="center url" data-in="12.4" data-rise="24"><span>ketalearn.cloud</span></div>
+    <p class="center cap" data-in="12.65" data-rise="16">5–12. sınıf · LGS · YKS · okul yazılıları</p>
+  </section>
+</div>
+
+<script>
+const DURATION = 15, OUT = "cubic-bezier(.16,1,.3,1)", INOUT = "cubic-bezier(.65,0,.35,1)";
+const ms = s => s * 1000;
+const anims = [];
+const add = (el, frames, o) => {
+  const a = el.animate(frames, { fill: "both", easing: OUT, ...o });
+  a.pause(); anims.push(a);
+};
+const each = (attr, fn) => document.querySelectorAll(`[${attr}]`).forEach(el => fn(el, el.getAttribute(attr).split(",").map(Number)));
+
+// Rise + fade in
+each("data-in", (el, [t]) => {
+  const y = el.dataset.rise ?? 36;
+  add(el, [{ opacity: 0, transform: `translateY(${y}px)` }, { opacity: 1, transform: "none" }], { delay: ms(t), duration: 900 });
+});
+// Headline lines slide up out of a mask
+each("data-mask", (el, [t]) => add(el, [{ transform: "translateY(150%)", visibility: "hidden" }, { transform: "none", visibility: "visible" }], { delay: ms(t), duration: 1000 }));
+// Whole group leaves
+each("data-out", (el, [t]) => add(el, [{ opacity: 1, transform: "none" }, { opacity: 0, transform: "translateY(-28px)" }], { delay: ms(t), duration: 420, easing: "cubic-bezier(.5,0,.75,0)" }));
+// Scene wipes up over the previous one
+each("data-wipe", (el, [t]) => add(el, [{ clipPath: "inset(100% 0 0 0)" }, { clipPath: "inset(0 0 0 0)" }], { delay: ms(t), duration: 760, easing: INOUT }));
+// Slow background drift, so holds are never frozen
+each("data-drift", (el, [t, d]) => add(el, [{ transform: "scale(1)" }, { transform: "scale(1.09)" }], { delay: ms(t), duration: ms(d), easing: "linear" }));
+// Bars
+each("data-grow", (el, [t, d]) => add(el, [{ transform: "scaleX(0)" }, { transform: "scaleX(1)" }], { delay: ms(t), duration: ms(d) }));
+// Selected option
+each("data-fade", (el, [t]) => add(el, [{ opacity: 0 }, { opacity: 1 }], { delay: ms(t), duration: 320, easing: "ease-out" }));
+// Logo tile
+each("data-pop", (el, [t]) => add(el, [{ opacity: 0, transform: "translateY(30px) scale(.84)" }, { opacity: 1, transform: "none" }], { delay: ms(t), duration: 1000 }));
+// One calm signal from the amber dot
+each("data-ring", (el, [t]) => add(el, [{ opacity: .9, transform: "scale(.6)" }, { opacity: 0, transform: "scale(3.2)" }], { delay: ms(t), duration: 1500, fill: "backwards" }));
+
+const timerEl = document.getElementById("timer");
+const counters = [...document.querySelectorAll("[data-count]")].map(el => {
+  const [to, t] = el.dataset.count.split(",").map(Number); return { el, to, t };
+});
+const easeOut = x => 1 - Math.pow(1 - x, 4);
+
+window.seek = t => {
+  for (const a of anims) a.currentTime = ms(t);
+  const left = 27 * 60 + 18 - Math.max(0, Math.floor(t - 3.85));
+  timerEl.textContent = `${Math.floor(left / 60)}:${String(left % 60).padStart(2, "0")}`;
+  for (const c of counters) {
+    const p = Math.min(1, Math.max(0, (t - c.t) / 1.3));
+    c.el.textContent = "%" + Math.round(c.to * easeOut(p));
+  }
+};
+
+if (new URLSearchParams(location.search).has("render")) {
+  document.body.classList.add("render");
+  seek(0);
+} else {
+  // Preview: fit to the window and loop
+  const stage = document.getElementById("stage");
+  const fit = () => { stage.style.transform = `scale(${Math.min(innerHeight / 1920, innerWidth / 1080)})`; };
+  addEventListener("resize", fit); fit();
+  const fixed = new URLSearchParams(location.search).get("t");
+  if (fixed !== null) seek(Number(fixed));
+  else { const t0 = performance.now(); (function loop(now) { seek(((now - t0) / 1000) % (DURATION + 0.6)); requestAnimationFrame(loop); })(t0); }
+}
+</script>
+</body>
+</html>
