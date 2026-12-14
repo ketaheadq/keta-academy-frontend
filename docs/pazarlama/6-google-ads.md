@@ -83,6 +83,16 @@ Google noktalama ve Türkçe karakter farklarını ("9 sinif matematik 2 yazili"
    Site rapor talebinde kaynağı ve UTM'yi kaydediyor. Sonek olmazsa reklamdan gelen veli "google.com" olarak, yani organik ile aynı görünür.
 4. **Bakılacak sayılar:** rapor talebi başına maliyet, 15 dk görüşme başına maliyet ve en önemlisi **ders almaya başlayan öğrenci başına maliyet**. Bir öğrencinin aylık değerinin altında kalıyorsa bütçe artırılır.
 
+## Sonra yapılacak: Google reklam izni (Consent Mode)
+
+_14 Aralık 2026: ertelendi, henüz uygulanmadı._
+
+`src/components/shared/analytics.tsx`, analitik çerezlere izin verilse bile `ad_storage`, `ad_user_data` ve `ad_personalization` değerlerini Google'a `denied` gönderiyor. Bu, Google Ads'in dönüşümü tıklamayla eşleştirmesini zayıflatabilir (etkisi ölçülmedi).
+
+- Öneri: `ad_storage` ve `ad_user_data` izinlerini çerez bannerındaki isteğe bağlı **Pazarlama** onayına bağlamak (`src/lib/consent.ts`); onay geri çekilirse `denied` göndermek. Kişiselleştirilmiş reklam kullanılmadıkça `ad_personalization` kapalı kalır.
+- Banner ve gizlilik metninde Meta'nın yanında Google'ın da geçtiği kontrol edilir; metin değişirse çerez metni sürümü artırılır.
+- Pazarlama ya da ölçüm izni zorunlu çerezlere eklenmez, önceden işaretli getirilmez.
+
 ## Dosyalar
 
 CSV dosyaları Google Ads Editor'a içe aktarılabilir (Hesap → İçe aktar → Dosyadan). Sütunlar: Campaign, Ad group, Keyword, Criterion Type, Final URL. Kampanyaları önce Editor'da oluştur, ayarları yukarıdaki gibi yap, sonra CSV'yi aktar; reklam metinlerini her reklam grubuna sınıf ve ders değiştirilerek ekle.
