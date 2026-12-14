@@ -6,25 +6,25 @@ Read this before changing anything a visitor reads or fills in: page and screen 
 
 ## The product
 
-| | |
-| --- | --- |
-| **What it is** | A Turkish education platform for grades 5 to 12: a free, timed practice exam with the score at once and no account, a topic-by-topic report, free lesson videos, and paid small-group programmes. |
-| **Used by** | Students in grades 5 to 12, preparing for LGS, YKS and school exams. Nearly all are minors. |
-| **Paid for by** | Parents. The number on a pre-registration is always the parent's. |
-| **Stage** | 🟢 Launch: the site is live and the free exam works. Only the free offer may be promoted; the paid programmes wait on the Ministry of Education permit question. |
-| **Goal for the next three months** | Students take the free practice exam, and parents leave a pre-registration. |
-| **Owner's time and money** | 10 hours a week, medium budget. Markets: Turkey, in Turkish. |
-| **Never** | Promise results, rankings or score gains · show students' names, photos or results · call it "kurs", "dershane" or "etüt" · advertise the paid programmes while the permit is open · use a pre-registration number for promotion. |
+|                                    |                                                                                                                                                                                                                                   |
+| ---------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **What it is**                     | A Turkish education platform for grades 5 to 12: a free, timed practice exam with the score at once and no account, a topic-by-topic report, free lesson videos, and paid small-group programmes.                                 |
+| **Used by**                        | Students in grades 5 to 12, preparing for LGS, YKS and school exams. Nearly all are minors.                                                                                                                                       |
+| **Paid for by**                    | Parents. The number on a pre-registration is always the parent's.                                                                                                                                                                 |
+| **Stage**                          | 🟢 Launch: the site is live and the free exam works. Only the free offer may be promoted; the paid programmes wait on the Ministry of Education permit question.                                                                  |
+| **Goal for the next three months** | Students take the free practice exam, and parents leave a pre-registration.                                                                                                                                                       |
+| **Owner's time and money**         | 10 hours a week, medium budget. Markets: Turkey, in Turkish.                                                                                                                                                                      |
+| **Never**                          | Promise results, rankings or score gains · show students' names, photos or results · call it "kurs", "dershane" or "etüt" · advertise the paid programmes while the permit is open · use a pre-registration number for promotion. |
 
 ## What may be said
 
 The documents hold no positioning statement. The product presents itself through the free practice exam and its report.
 
-Rules on what may be claimed and how contacts may be used, from *hukuki*. A roadmap must obey them:
+Rules on what may be claimed and how contacts may be used, from _hukuki_. A roadmap must obey them:
 
 - No promise of guaranteed results, rankings or score gains (§3).
 - No student names, photos or results (§3).
-- Avoid the words "kurs", "dershane" and "etüt" for what Keta offers, in the site and in promotion, while the permit question is open (§2). The site's own `/kurslar` address and lesson labels still use "kurs" for the free lessons; *hukuki* does not say whether that matters.
+- Avoid the words "kurs", "dershane" and "etüt" for what Keta offers, in the site and in promotion, while the permit question is open (§2). The site's own `/kurslar` address and lesson labels still use "kurs" for the free lessons; _hukuki_ does not say whether that matters.
 - A programme card may promise only what is really delivered (§1.4). Monthly reports and parent summaries are made by hand for now, so the card text must stay true.
 - No crossed-out earlier price unless it was the real price just before the discount, with the discount's start and end dates shown. Otherwise label it "Tanıtım fiyatı". Prices include VAT (§3). The 7,500 TL shown beside 6,750 TL was never charged.
 - No advertising of the paid programmes, and no taking payment, while the Ministry of Education permit question is open (§2).
@@ -33,7 +33,7 @@ Rules on what may be claimed and how contacts may be used, from *hukuki*. A road
 - Take only the student's name and grade, and confirm the parent on the call (§8.3).
 - Mention the use of AI in the privacy notice; exam data sent to an AI service is not automatically anonymous (§8.4).
 
-Legal work the documents list, as of 2026-12-05 (*hukuki*):
+Legal work the documents list, as of 2026-12-05 (_hukuki_):
 
 - **Done:** a cookie banner; analytics loads only after consent (§8.7). Terms and privacy-notice boxes on sign-up, with the accepted version stored (not yet ticked as a task).
 - **Open:** the privacy policy still says no name or phone is collected; consent boxes on the report and parent forms need rewording and splitting; İYS registration; distance-sales information, the withdrawal right and a contract; tax registration and invoicing, with no company set up; a separate cookie notice; whether the YouTube player's cookies need consent; disclosing the app's analytics, with the transfer-abroad paragraph and the store data forms; ETBİS once the site takes payment.
