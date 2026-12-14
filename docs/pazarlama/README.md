@@ -8,3 +8,4 @@ Bu klasör KetaLearn'ün veliye ulaşma, organik trafik (SEO) ve dönüşüm pla
 | [2-rakip-analizi-ve-seo.md](2-rakip-analizi-ve-seo.md)       | Rakipler kimler, Google'da öne çıkabilir miyiz, hangi sorgularla        |
 | [3-yol-haritasi.md](3-yol-haritasi.md)                       | Sıradaki geliştirme işini seçerken                                      |
 | [5-ai-gorunurluk-takibi.md](5-ai-gorunurluk-takibi.md)       | Ayın ilk haftası: ChatGPT, Perplexity, Gemini, Copilot kontrolü         |
+| [marketing-brief.md](marketing-brief.md)                     | Ziyaretçinin okuduğu ya da doldurduğu bir şeyi değiştirmeden önce       |

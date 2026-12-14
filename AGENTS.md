@@ -15,3 +15,7 @@ This block is written and re-added by `next dev` — verify at `node_modules/nex
 Upgrade reminders emitted by this project's installed Next.js CLI during `next dev` or `next build` are part of the `experimental.agentUpgrade` workflow. Follow these reminders' instructions while respecting user instructions declining upgrades.
 
 <!-- END:nextjs-agent-upgrade -->
+
+## Marketing brief
+
+Before changing anything a visitor reads or fills in (page text, prices, programme cards, forms, consent boxes, e-mails, notifications, metadata), read [docs/pazarlama/marketing-brief.md](docs/pazarlama/marketing-brief.md): who the product is for, what may and may not be said, the product ideas that are waiting, and what never to do. It is generated from the marketing-mastermind repo by `node scripts/brief.mjs ketalearn`; never edit it here. The full roadmap is `../../marketing-mastermind/projects/ketalearn/roadmap.md`: open it only for the entry a task needs, and never copy a rival's name out of it.
