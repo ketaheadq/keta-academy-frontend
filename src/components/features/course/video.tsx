@@ -2,7 +2,6 @@
 
 import { BookOpen, Eye, Play, Target, Video } from "lucide-react";
 import { AnimatePresence, m } from "motion/react";
-import Image from "next/image";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { useEffect, useMemo, useState } from "react";
 import { DetailLoadingSkeleton } from "@/components/shared/loading-skeletons";
@@ -41,11 +40,6 @@ export default function VideoPage({ video }: Readonly<VideoPageProps>) {
 
 		setCurrentVideo(targetVideo || video);
 	}, [currentVideoSlug, video, allVideos]);
-
-	function getYouTubeThumbnail(url: string): string {
-		const videoId = extractYouTubeVideoId(url);
-		return videoId ? `https://img.youtube.com/vi/${videoId}/mqdefault.jpg` : "/placeholder.svg";
-	}
 
 	const getCurrentVideoUrl = () => {
 		if (globalThis.window !== undefined) {
@@ -128,6 +122,10 @@ export default function VideoPage({ video }: Readonly<VideoPageProps>) {
 												<h1 className="text-foreground mb-3 text-2xl font-semibold tracking-[-0.04em] sm:text-3xl">
 													{currentVideo.title}
 												</h1>
+												<p className="text-muted-foreground mb-3 text-sm">
+													Video, yayınlandığı YouTube kanalından gösterilir; hakları kanal sahibine
+													aittir.
+												</p>
 												{currentVideo.isPopular && (
 													<Badge variant="secondary" className="mb-2">
 														Popüler
@@ -216,21 +214,6 @@ export default function VideoPage({ video }: Readonly<VideoPageProps>) {
 										)}
 									</div>
 								</div>
-
-								<div>
-									<div className="bg-secondary flex h-48 w-full items-center justify-center rounded-lg">
-										<Image
-											src={getYouTubeThumbnail(currentVideo.href)}
-											alt={currentVideo.title}
-											width={320}
-											height={180}
-											className="h-48 w-full rounded-lg object-cover"
-											onError={(e) => {
-												e.currentTarget.src = "/placeholder.svg";
-											}}
-										/>
-									</div>
-								</div>
 							</div>
 						</CardContent>
 					</Card>
@@ -267,17 +250,7 @@ export default function VideoPage({ video }: Readonly<VideoPageProps>) {
 												<div className="flex items-start space-x-3">
 													{/* Video Thumbnail */}
 													<div className="shrink-0">
-														<div className="bg-secondary relative h-12 w-16 overflow-hidden rounded">
-															<Image
-																src={getYouTubeThumbnail(videoItem.href)}
-																alt={videoItem.title}
-																fill
-																sizes="64px"
-																className="object-cover"
-																onError={(e) => {
-																	e.currentTarget.src = "/placeholder.svg";
-																}}
-															/>
+														<div className="bg-ink relative h-12 w-16 overflow-hidden rounded">
 															<div className="absolute inset-0 flex items-center justify-center">
 																<Play className="h-4 w-4 text-white drop-shadow-lg" />
 															</div>

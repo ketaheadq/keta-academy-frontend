@@ -1,9 +1,8 @@
 "use client";
 
-import { Play } from "lucide-react";
-import Image from "next/image";
 import Script from "next/script";
 import { useEffect, useRef, useState } from "react";
+import { VideoCover } from "./video-cover";
 
 interface YouTubePlayer {
 	destroy: () => void;
@@ -22,13 +21,23 @@ type YouTubeWindow = Window & {
 
 /**
  * The lesson's YouTube video. The player (about 1 MB of script) is loaded only when the visitor
- * presses play: until then the page shows the video's cover image with a play button.
+ * presses play: until then the page shows a cover of our own with a play button.
  */
 export default function LessonVideo({
 	videoId,
 	title,
+	label,
+	color,
 	onEnded,
-}: Readonly<{ videoId: string; title: string; onEnded: () => void }>) {
+}: Readonly<{
+	videoId: string;
+	title: string;
+	/** Small line over the title on the cover, such as the course. */
+	label?: string;
+	/** The cover's background: the subject's colour. */
+	color?: string;
+	onEnded: () => void;
+}>) {
 	const container = useRef<HTMLDivElement>(null);
 	const onEndedRef = useRef(onEnded);
 	const [started, setStarted] = useState(false);
@@ -97,19 +106,9 @@ export default function LessonVideo({
 						type="button"
 						onClick={() => setStarted(true)}
 						aria-label={`Videoyu oynat: ${title}`}
-						className="group absolute inset-0 flex items-center justify-center"
+						className="group absolute inset-0"
 					>
-						<Image
-							src={`https://img.youtube.com/vi/${encodeURIComponent(videoId)}/hqdefault.jpg`}
-							alt=""
-							fill
-							priority
-							sizes="(min-width: 1024px) 66vw, 100vw"
-							className="object-cover"
-						/>
-						<span className="bg-primary text-primary-foreground relative flex size-16 items-center justify-center rounded-full shadow-lg transition-transform group-hover:scale-105">
-							<Play className="size-7 translate-x-0.5" fill="currentColor" aria-hidden="true" />
-						</span>
+						<VideoCover title={title} label={label} color={color} />
 					</button>
 				)}
 			</div>

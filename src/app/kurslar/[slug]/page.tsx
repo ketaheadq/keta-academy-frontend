@@ -15,12 +15,6 @@ import { yaziliForCourse } from "@/lib/yazili-server";
 
 const FRONTEND_URL = process.env.NEXT_PUBLIC_FRONTEND_URL || "https://ketalearn.cloud";
 
-/** https://i.ytimg.com thumbnail for a YouTube URL (watch, youtu.be, embed, shorts). */
-function youtubeThumbnail(url?: string | null): string | undefined {
-	const id = url?.match(/(?:v=|youtu\.be\/|embed\/|shorts\/)([\w-]{11})/)?.[1];
-	return id ? `https://i.ytimg.com/vi/${id}/hqdefault.jpg` : undefined;
-}
-
 export async function generateMetadata({
 	params,
 	searchParams,
@@ -46,9 +40,9 @@ export async function generateMetadata({
 				url: `${FRONTEND_URL}/kurslar/${slug}?ders_ismi=${encodeURIComponent(lesson.slug)}`,
 				type: "article",
 			});
-			const fallbackImage = youtubeThumbnail(lesson.videoURL) ?? image?.url;
-			if (!lesson.SEO?.metaImage && fallbackImage && metadata.openGraph) {
-				metadata.openGraph.images = [{ url: fallbackImage, alt: lesson.title }];
+			// The course's own image, never the video's YouTube thumbnail: that is the channel's.
+			if (!lesson.SEO?.metaImage && image?.url && metadata.openGraph) {
+				metadata.openGraph.images = [{ url: image.url, alt: lesson.title }];
 			}
 			return metadata;
 		}
@@ -93,7 +87,7 @@ export default async function DerslerPage({
 
 	return (
 		<>
-			<JsonLd data={courseGraph(course)} />
+			<JsonLd data={courseGraph(course, channel)} />
 			<CoursePage
 				course={course}
 				lessons={lessons}

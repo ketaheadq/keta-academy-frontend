@@ -1,13 +1,12 @@
 "use client";
 
-import { ArrowUpRight, Calendar, Play, Star } from "lucide-react";
-import Image from "next/image";
+import { ArrowUpRight, Calendar, Star } from "lucide-react";
 import Link from "next/link";
+import { VideoCover } from "@/components/features/course/video-cover";
 import { Badge } from "@/components/ui/badge";
 import { buttonVariants } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import type { CmsVideo } from "@/lib/cms";
-import { extractYouTubeVideoId } from "@/lib/utils";
 
 interface VideoCardProps {
 	video: CmsVideo;
@@ -17,30 +16,12 @@ export default function VideoCard({ video }: Readonly<VideoCardProps>) {
 	const href = video.page?.slug
 		? `/sayfalar/${video.page.slug}/${video.slug}`
 		: `/videolar/${video.slug}`;
-	const videoId = extractYouTubeVideoId(video.href);
-	const thumbnailUrl = videoId
-		? `https://img.youtube.com/vi/${videoId}/maxresdefault.jpg`
-		: "/placeholder.svg";
 
 	return (
 		<Card className="group h-full gap-0 overflow-hidden py-0">
 			<CardContent className="p-0">
 				<div className="bg-ink relative aspect-video overflow-hidden">
-					<Image
-						src={thumbnailUrl}
-						alt={video.title}
-						width={1280}
-						height={720}
-						className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-[1.04]"
-						onError={(event) => {
-							event.currentTarget.src = "/placeholder.svg";
-						}}
-					/>
-					<span className="absolute inset-0 flex items-center justify-center">
-						<span className="bg-lime text-ink flex size-14 items-center justify-center rounded-full shadow-xl transition-transform duration-300 group-hover:scale-110">
-							<Play className="ml-0.5 size-5 fill-current" />
-						</span>
-					</span>
+					<VideoCover title={video.title} className="pt-14 sm:p-5 sm:pt-14" />
 					<div className="absolute top-3 left-3">
 						<Badge>
 							<Calendar />

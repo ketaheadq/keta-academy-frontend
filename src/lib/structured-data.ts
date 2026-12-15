@@ -218,10 +218,11 @@ export function blogCollectionGraph(page: CmsPage, blogs: CmsBlog[], description
 }
 
 /**
- * One course page: the free online course, who teaches it and where it sits on the site.
+ * One course page: the free online course, whose videos it lists and where it sits on the site.
+ * The site is the provider (it puts the list together); the videos' author is their channel.
  * `offers` and `hasCourseInstance` are what Google's course rich results ask for.
  */
-export function courseGraph(course: CmsCourse) {
+export function courseGraph(course: CmsCourse, channel?: { name: string; url: string } | null) {
 	const url = absoluteUrl(`/kurslar/${course.slug}`);
 	const description = truncate(
 		course.SEO?.metaDescription || course.description || `${course.title} ücretsiz konu anlatımı`,
@@ -242,6 +243,9 @@ export function courseGraph(course: CmsCourse) {
 				description,
 				...(image?.url && { image: absoluteUrl(image.url) }),
 				provider: { "@id": ORGANIZATION_ID },
+				...(channel && {
+					author: { "@type": "Organization", name: channel.name, url: channel.url },
+				}),
 				inLanguage: LANGUAGE,
 				isAccessibleForFree: true,
 				...(grades.length > 0 && { educationalLevel: grades.join(", ") }),

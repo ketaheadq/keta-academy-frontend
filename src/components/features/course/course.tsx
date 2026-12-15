@@ -29,6 +29,7 @@ import { useLessonProgress } from "@/hooks/useLessonProgress";
 import type { CmsCourse, CmsGrade, CmsLesson, CmsQuiz } from "@/lib/cms";
 import { downloadQuizPdf, startCourse, submitQuiz } from "@/lib/cms";
 import { DURATION, EASE_IN, EASE_OUT } from "@/lib/motion";
+import { subjectColor } from "@/lib/subject-style";
 import { extractYouTubeVideoId } from "@/lib/utils";
 import { useAuthStore } from "@/stores/auth-store";
 import LessonVideo from "./lesson-video";
@@ -269,6 +270,8 @@ export default function CoursePage({
 												key={currentLesson.documentId}
 												videoId={currentLesson.youtubeVideoId}
 												title={currentLesson.title}
+												label={course.title}
+												color={subjectColor(course.subject)}
 												onEnded={() => {
 													if (isAuthenticated && !lessonProgress[currentLesson.documentId]) {
 														void markLessonComplete(currentLesson.documentId);

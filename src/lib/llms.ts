@@ -15,10 +15,14 @@ export const TEXT_HEADERS = {
 };
 
 const SUMMARY =
-	"KetaLearn, 5–12. sınıf öğrencileri ve velileri için ücretsiz video dersler, deneme sınavları ve sınav hazırlığı üzerine rehber yazılar sunan Türkçe eğitim platformudur.";
+	"KetaLearn, 5–12. sınıf öğrencileri ve velileri için YouTube'daki konu anlatımı videolarını sınıf ve konu sırasıyla listeleyen, ücretsiz deneme sınavları ve sınav hazırlığı üzerine rehber yazılar sunan Türkçe eğitim platformudur.";
 
 const SECTIONS: { title: string; path: string; note: string }[] = [
-	{ title: "Dersler", path: "/kurslar", note: "Konu anlatımlı video dersler" },
+	{
+		title: "Dersler",
+		path: "/kurslar",
+		note: "Sınıf ve konu sırasıyla YouTube konu anlatımı videoları; hakları kanal sahiplerine aittir",
+	},
 	{
 		title: "Deneme sınavları",
 		path: "/deneme-sinavlari",
