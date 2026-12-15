@@ -553,10 +553,10 @@ function Stat({
 }
 
 const ANALIZ_MADDELERI = [
-	"Yanlış ve boş bıraktığın her soru: doğru cevap, çözüm ve hocanın ipucu",
+	"Yanlış ve boş bıraktığın her soru: doğru cevap, çözüm ve ipucu",
 	"Konu konu başarı oranın",
 	"Eksik konuların için izlemen gereken dersler",
-	"Çağlar Hoca'nın yorumu ve bir haftalık çalışma planı",
+	"Yapay zekâ ile hazırlanan konu yorumları ve bir haftalık çalışma planı",
 ];
 
 /** First two pages of the sample PDF report; links to the whole sample. */
@@ -665,7 +665,7 @@ function Result({
 							Geniş analiz raporunu ister misin?
 						</h2>
 						<p className="text-muted-foreground mt-1 text-sm">
-							Ücretsiz. Sonuçlarını Çağlar Hoca'nın gözünden inceleyip PDF olarak hemen burada
+							Ücretsiz. Sonuçlarını konu konu inceleyip raporunu PDF olarak hemen burada
 							hazırlıyoruz.
 						</p>
 						<m.ul
@@ -1000,7 +1000,7 @@ function ReportRequestForm({
 						<Link href="/gizlilik-politikasi" target="_blank" className="text-primary underline">
 							KVKK aydınlatma metnini
 						</Link>{" "}
-						okudum, onaylıyorum.
+						okudum ve anladım.
 					</span>
 				</label>
 				<label className="flex items-start gap-2 text-sm">

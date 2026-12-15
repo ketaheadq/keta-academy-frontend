@@ -83,11 +83,11 @@ export default async function ContactPage() {
 						</li>
 						<li className="flex items-center gap-3 text-sm">
 							<Users className="text-primary size-4 shrink-0" aria-hidden="true" />
-							<span>Uzman destek ekibi</span>
+							<span>Teknik destek</span>
 						</li>
 						<li className="flex items-center gap-3 text-sm">
 							<BookOpen className="text-primary size-4 shrink-0" aria-hidden="true" />
-							<span>Eğitim danışmanlığı</span>
+							<span>Dersler ve denemeler hakkında bilgi</span>
 						</li>
 					</ul>
 

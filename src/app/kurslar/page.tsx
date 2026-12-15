@@ -5,7 +5,7 @@ import { canonicalUrl } from "@/lib/seo";
 
 export const metadata: Metadata = {
 	title: "Dersler | KetaLearn",
-	description: "5–12. sınıf ücretsiz konu anlatımları: sınıfına ve dersine göre kursunu bul.",
+	description: "5–12. sınıf ücretsiz konu anlatımları: sınıfına ve dersine göre seç, izle.",
 	alternates: { canonical: canonicalUrl("/kurslar") },
 };
 

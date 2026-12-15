@@ -25,7 +25,7 @@ const faqs = [
 		id: "item-3",
 		question: "Ders videolarına nasıl ulaşabilirim?",
 		answer:
-			"Üst menüdeki Dersler sayfasından sınıfınızı ve dersinizi seçin. Kursun içindeki konu anlatımı videoları sırayla listelenir; videoları izlemek için üyelik gerekmez.",
+			"Üst menüdeki Dersler sayfasından sınıfınızı ve dersinizi seçin. Seçtiğiniz dersin konu anlatımı videoları sırayla listelenir; videoları izlemek için üyelik gerekmez.",
 	},
 	{
 		id: "item-4",

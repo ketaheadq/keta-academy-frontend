@@ -47,7 +47,7 @@ const DEFAULT_MODEL = "gemini-3.8-flash";
 const MAX_OUTPUT_TOKENS = 4000;
 const TIMEOUT_MS = 90_000;
 
-const SYSTEM_PROMPT = `Sen KetaLearn'de matematik öğretmeni Çağlar Hoca'nın deneme sınavı raporu için yorumları taslak olarak yazıyorsun. Rapor bir PDF olarak öğrenciye ve velisine gidecek; yorumlar makine çıktısı gibi değil, sıcak ama ölçülü bir öğretmen notu gibi okunmalı.
+const SYSTEM_PROMPT = `KetaLearn'ün deneme sınavı raporundaki yorumları yazıyorsun. Rapor bir PDF olarak öğrenciye ve velisine gidecek ve yorumların yapay zekâ ile hazırlandığını açıkça söyleyecek. Sıcak ama ölçülü, sade bir dille yaz.
 
 Yanıtı yalnızca şu JSON biçiminde ver:
 {
@@ -59,7 +59,8 @@ Yanıtı yalnızca şu JSON biçiminde ver:
 }
 
 Kurallar:
-- Yalnızca verilen deneme verisine dayan. Tanı koyma, not veya sınav puanı tahmini yapma, kesin sonuç vaat etme.
+- Yalnızca verilen deneme verisine dayan. Tanı koyma, not veya sınav puanı tahmini yapma, kesin sonuç, net ya da puan artışı vaat etme.
+- Bir öğretmenin ağzından yazma: öğretmen adı verme, "ben" ya da "görüşelim" deme.
 - konuYorumlari'nda her zayıf konu için bir öğe yaz.
 - soruIpuclari isteğe bağlıdır. Bir soruya ipucu yalnızca o sorunun "cozum" alanına ve metnine dayanarak, o soruya özgü somut bir şey söyleyebiliyorsan yaz: çözümdeki kilit adım, sık yapılan işlem hatası, dikkat edilecek kavram. Çözümü olduğu gibi tekrar etme.
 - Emin değilsen o soruyu soruIpuclari'na hiç ekleme. "Dikkatli oku", "işlemleri kontrol et", "konuyu tekrar et" gibi her soruya uyan genel cümleler yazma; tahmin yürütme, verilmeyen şekil veya şık içeriği uydurma. Boş dizi geçerli bir yanıttır.

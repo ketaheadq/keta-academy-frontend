@@ -138,6 +138,9 @@ function createSheet(doc: Doc, images: Map<string, Buffer>) {
 
 type Sheet = ReturnType<typeof createSheet>;
 
+const AI_NOTICE =
+	"Genel değerlendirme, konu yorumları, ipuçları ve çalışma planı yapay zekâ ile hazırlanmıştır. Yol göstermek içindir; resmî bir sonuç ya da başarı garantisi değildir.";
+
 function drawHeader({ doc, left, width, paragraph }: Sheet, input: PdfInput) {
 	doc.rect(0, 0, doc.page.width, 110).fill(C.primary);
 	doc.font("bold").fontSize(11).fillColor("#fbbf24").text("KetaLearn · Deneme Raporu", left, 32);
@@ -150,11 +153,7 @@ function drawHeader({ doc, left, width, paragraph }: Sheet, input: PdfInput) {
 		.font("regular")
 		.fontSize(10)
 		.fillColor("#cbd5e1")
-		.text(
-			`${input.tarih.toLocaleDateString("tr-TR", { timeZone: "Europe/Istanbul" })} · Hazırlayan: Çağlar Hoca`,
-			left,
-			82,
-		);
+		.text(input.tarih.toLocaleDateString("tr-TR", { timeZone: "Europe/Istanbul" }), left, 82);
 	doc.y = 135;
 	doc.font("bold").fontSize(13).fillColor(C.ink).text(`Merhaba ${input.ad},`, left, doc.y);
 	doc.moveDown(0.3);
@@ -164,6 +163,8 @@ function drawHeader({ doc, left, width, paragraph }: Sheet, input: PdfInput) {
 			color: C.muted,
 		},
 	);
+	// Said first, before any comment: a reader must not take the AI's words for the teacher's.
+	if (input.yorum) paragraph(AI_NOTICE, { color: C.muted, size: 9.5 });
 }
 
 function drawScoreBoxes({ doc, left, width, paragraph }: Sheet, data: ReportData) {
@@ -199,7 +200,7 @@ function drawScoreBoxes({ doc, left, width, paragraph }: Sheet, data: ReportData
 	}
 }
 
-/** General assessment and the teacher's note. */
+/** General assessment (written by the AI) and the note the teacher typed in the panel. */
 function drawAssessment(
 	{ doc, left, width, ensureSpace, heading, paragraph }: Sheet,
 	input: PdfInput,
@@ -327,7 +328,7 @@ function drawSolution(
 	const tip = yorum?.soruIpuclari.find((s) => s.no === q.no)?.ipucu;
 	if (tip) {
 		doc.moveDown(0.4);
-		doc.font("bold").fontSize(10).fillColor(C.ink).text("Hocanın ipucu", left, doc.y);
+		doc.font("bold").fontSize(10).fillColor(C.ink).text("İpucu", left, doc.y);
 		paragraph(tip);
 	}
 	if (q.videoCozum) {
@@ -499,7 +500,7 @@ export async function renderReportPdf(input: PdfInput): Promise<Buffer> {
 		size: "A4",
 		margins: { top: MARGIN, bottom: MARGIN + 20, left: MARGIN, right: MARGIN },
 		bufferPages: true,
-		info: { Title: `${data.deneme.baslik} – Deneme Raporu`, Author: "KetaLearn – Çağlar Hoca" },
+		info: { Title: `${data.deneme.baslik} – Deneme Raporu`, Author: "KetaLearn" },
 	});
 	doc.registerFont("regular", FONT);
 	doc.registerFont("bold", FONT_BOLD);

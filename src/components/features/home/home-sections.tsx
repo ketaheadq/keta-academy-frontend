@@ -190,12 +190,9 @@ export function HomeVeliler() {
 					</ul>
 					<div className="bg-card mt-7 rounded-2xl border p-4 text-sm leading-relaxed">
 						<span className="text-primary mb-1 block text-xs font-semibold tracking-[0.08em] uppercase">
-							Öğretmen notu
+							Örnek yorum
 						</span>
-						<span>
-							“Önce kareköklü ifadelere odaklanalım. Ardından sadeleştirme videosunu birlikte
-							izleyelim.”
-						</span>
+						<span>“Önce kareköklü ifadelere odaklan. Ardından sadeleştirme videosunu izle.”</span>
 					</div>
 					<a
 						href="/ornek-deneme-raporu.pdf"

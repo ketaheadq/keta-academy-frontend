@@ -186,7 +186,7 @@ export default async function CourseCatalog({ filters }: Readonly<{ filters: Cat
 						{filters.sinif ? <input type="hidden" name="sinif" value={filters.sinif} /> : null}
 						{filters.ders ? <input type="hidden" name="ders" value={filters.ders} /> : null}
 						<label htmlFor="catalog-search" className="sr-only">
-							Kurs veya konu ara
+							Ders veya konu ara
 						</label>
 						<Search
 							className="text-muted-foreground pointer-events-none absolute top-1/2 left-4 z-10 size-4 -translate-y-1/2"
@@ -197,7 +197,7 @@ export default async function CourseCatalog({ filters }: Readonly<{ filters: Cat
 							name="q"
 							type="search"
 							defaultValue={filters.q}
-							placeholder="Kurs veya konu ara…"
+							placeholder="Ders veya konu ara…"
 							className="bg-card focus-visible:border-primary focus-visible:ring-primary/20 h-12 w-full rounded-xl border pr-4 pl-11 text-[0.95rem] outline-none focus-visible:ring-[3px]"
 						/>
 					</form>
@@ -281,7 +281,7 @@ export default async function CourseCatalog({ filters }: Readonly<{ filters: Cat
 				) : null}
 				{sections.length === 0 && lessons.length === 0 ? (
 					<div className="bg-card rounded-2xl border p-8">
-						<p className="font-display text-lg font-bold">Bu filtrelere uyan kurs yok.</p>
+						<p className="font-display text-lg font-bold">Bu filtrelere uyan ders yok.</p>
 						<p className="text-muted-foreground mt-2">
 							Başka bir sınıf ya da ders seçmeyi dene.{" "}
 							<Link href="/kurslar" className="text-primary font-semibold hover:underline">
@@ -309,7 +309,7 @@ export default async function CourseCatalog({ filters }: Readonly<{ filters: Cat
 								{section.title}
 							</h2>
 							<span className="text-muted-foreground text-sm">
-								{section.courses.length} kurs
+								{section.courses.length} ders
 								{gradeRange(section.grades) ? ` · ${gradeRange(section.grades)}` : ""}
 							</span>
 						</div>

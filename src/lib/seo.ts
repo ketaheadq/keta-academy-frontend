@@ -312,7 +312,7 @@ function generateDefaultKeywords(content: SEOContent): string {
 		}
 	} else if ("subject" in content && content.subject) {
 		// Course content
-		baseKeywords.push("kurs", "ders", content.subject.title);
+		baseKeywords.push("ders", content.subject.title);
 	} else if ("href" in content) {
 		// Video content
 		baseKeywords.push("video", "eğitim videosu", "ders anlatımı");

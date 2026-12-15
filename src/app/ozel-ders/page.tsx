@@ -44,8 +44,8 @@ const highlights = [
 	},
 	{
 		icon: Award,
-		title: "Uzman öğretmenler",
-		text: "Profillerde branş, deneyim ve verdiği dersler.",
+		title: "Öğretmen profilleri",
+		text: "Her profilde branş, deneyim ve verdiği dersler.",
 	},
 	{
 		icon: CalendarCheck,
@@ -109,7 +109,7 @@ export default async function TutoringPage() {
 			<PageHeader
 				title={
 					<>
-						Uzman öğretmenlerle <span className="text-primary">birebir özel ders</span>
+						Öğretmeninizle <span className="text-primary">birebir özel ders</span>
 					</>
 				}
 				description="Öğretmeninizi seçin, ücretsiz deneme dersinizi planlayın, hedefinize göre çalışın."

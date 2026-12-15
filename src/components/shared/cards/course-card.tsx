@@ -23,8 +23,8 @@ interface CourseCardProps {
 function buttonLabel(progress: number, signedInAwaitingProgress: boolean): string {
 	if (progress === 100) return "Bitti";
 	if (progress > 0) return "Devam et";
-	if (signedInAwaitingProgress) return "Kursu aç";
-	return "Kursa başla";
+	if (signedInAwaitingProgress) return "Dersleri aç";
+	return "Derslere başla";
 }
 
 /** "7–8. sınıf" for a course spanning grades, "Sınıf" for a single grade, null for none. */

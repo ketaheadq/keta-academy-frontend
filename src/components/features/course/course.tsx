@@ -408,13 +408,13 @@ export default function CoursePage({
 							<CardHeader>
 								<CardTitle className="flex items-center space-x-2">
 									<BookOpen className="h-5 w-5" />
-									<span>Bu Kurs Hakkında</span>
+									<span>Bu Ders Hakkında</span>
 								</CardTitle>
 							</CardHeader>
 							<CardContent>
 								<div className="grid gap-6 md:grid-cols-2">
 									<div>
-										<h2 className="text-foreground mb-2 font-semibold">Kurs Açıklaması</h2>
+										<h2 className="text-foreground mb-2 font-semibold">Açıklama</h2>
 										<p className="text-muted-foreground mb-4">{course.description}</p>
 
 										<div className="space-y-2">
@@ -467,7 +467,7 @@ export default function CoursePage({
 						<Card className="sticky top-[116px] overflow-hidden">
 							<CardHeader>
 								<CardTitle className="flex items-center justify-between">
-									<span>Kurs Dersleri</span>
+									<span>Konular</span>
 									<Badge variant="secondary">
 										{completedLessons}/{totalLessons}
 									</Badge>

@@ -114,7 +114,7 @@ export function VeliForm({
 					<Link href="/gizlilik-politikasi" target="_blank" className="text-primary underline">
 						KVKK aydınlatma metnini
 					</Link>{" "}
-					okudum, onaylıyorum.
+					okudum ve anladım.
 				</span>
 			</label>
 			<label className="flex items-start gap-2 text-sm">

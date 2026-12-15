@@ -183,7 +183,7 @@ function LoginContent() {
 						Tekrar hoş geldin.
 					</h1>
 					<p className="text-muted-foreground mt-4 max-w-md text-sm leading-relaxed sm:text-base">
-						Kurslarına erişin, ilerlemenizi takip edin ve öğrenmeye kaldığınız yerden devam edin.
+						Derslerinize erişin, ilerlemenizi takip edin ve öğrenmeye kaldığınız yerden devam edin.
 					</p>
 				</div>
 
@@ -209,7 +209,7 @@ function LoginContent() {
 								Tekrar hoş geldin.
 							</h1>
 							<p className="text-muted-foreground mt-6 max-w-md text-base leading-relaxed">
-								Kurslarına erişin, ilerlemenizi takip edin ve öğrenmeye kaldığınız yerden devam
+								Derslerinize erişin, ilerlemenizi takip edin ve öğrenmeye kaldığınız yerden devam
 								edin.
 							</p>
 						</div>
@@ -253,7 +253,7 @@ function LoginContent() {
 								KetaLearn&apos;e giriş
 							</CardTitle>
 							<CardDescription className="mt-3 leading-relaxed">
-								Kurslarınıza erişin, ilerlemenizi takip edin ve öğrenmeye devam edin.
+								Derslerinize erişin, ilerlemenizi takip edin ve öğrenmeye devam edin.
 							</CardDescription>
 						</CardHeader>
 						<CardContent className="flex flex-1 flex-col gap-6 px-6 py-7 sm:px-8 sm:py-8">
