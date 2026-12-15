@@ -107,6 +107,7 @@ Bütün işlemler `scripts/quiz.py` ile yapılır (Python 3.10+, transkript içi
 - `trueFalse`: `correct` true ya da false. Şıklar (Doğru/Yanlış) otomatik eklenir.
 - `text` ve `explanation` düz metindir. Paragraf için boş satır bırak. Markdown ve HTML kullanma; sitede düz yazı görünür.
 - `quizDocumentId`'yi elle yazma; `gonder` ekler.
+- `videoCozum` (soruda, isteğe bağlı): sorunun video çözümünün `https://` linki. Bütün quiz tek videoda çözülüyorsa linki yalnızca 1. soruya yaz; tek videoda soruya özel başlangıç için YouTube linkine `?t=saniye` ekle. Linki uydurma; kullanıcı verdiyse ekle. Öğrenci linki yalnızca quizi bitirince, sonuç ekranında görür.
 - `image` (isteğe bağlı): sorunun görseli; yol, JSON dosyasına göredir (png, jpg, webp ya da svg; en çok 5 MB). Görsel, sitede soru metninin altında görünür ve sonuç ekranındaki soru incelemesinde tekrar gösterilir. `imageAlt` görseli olan soruda zorunludur.
 - `imageFile`'ı elle yazma: `gonder` görseli yükleyip buraya yazar. Dosya ve `imageAlt` değişmedikçe aynı görsel yeniden yüklenmez.
 

@@ -6,6 +6,7 @@ import {
 	ArrowRight,
 	CheckCircle,
 	Clock,
+	PlayCircle,
 	RotateCcw,
 	Target,
 	Trophy,
@@ -59,6 +60,21 @@ function QuestionImages({
 
 // The quiz sits over the lesson page: an opaque card that doesn't lift on hover keeps it readable.
 const QUIZ_CARD = "bg-card mx-auto w-full max-w-4xl hover:translate-y-0";
+
+/** A video solution on YouTube, opened in a new tab. */
+function VideoSolutionLink({
+	href,
+	children,
+	variant = "outline",
+}: Readonly<{ href: string; children: React.ReactNode; variant?: "default" | "outline" }>) {
+	return (
+		<Button asChild variant={variant} size="sm">
+			<a href={href} target="_blank" rel="noopener noreferrer">
+				<PlayCircle aria-hidden="true" /> {children}
+			</a>
+		</Button>
+	);
+}
 
 /** The score and a question-by-question review, shown once the quiz is sent. */
 function QuizResults({
@@ -124,6 +140,16 @@ function QuizResults({
 					</div>
 				</div>
 
+				{/* Sent only with the result: during the quiz it would give the answers away. */}
+				{result.videoCozum && (
+					<div className="bg-secondary flex flex-col items-center gap-3 rounded-xl p-4 text-center sm:flex-row sm:justify-between sm:text-left">
+						<p className="text-sm">Soruların çözümünü videodan adım adım izle.</p>
+						<VideoSolutionLink href={result.videoCozum} variant="default">
+							Videolu çözümü izle
+						</VideoSolutionLink>
+					</div>
+				)}
+
 				{/* Question Review */}
 				<div className="space-y-4">
 					<h3 className="text-lg font-semibold">Soru İncelemesi</h3>
@@ -175,6 +201,13 @@ function QuizResults({
 												{explanationText && (
 													<div className="bg-accent/20 text-foreground mt-2 rounded-lg p-3">
 														<strong>Açıklama:</strong> {explanationText}
+													</div>
+												)}
+												{attempt?.videoCozum && (
+													<div className="pt-1">
+														<VideoSolutionLink href={attempt.videoCozum}>
+															Çözümü izle
+														</VideoSolutionLink>
 													</div>
 												)}
 											</div>

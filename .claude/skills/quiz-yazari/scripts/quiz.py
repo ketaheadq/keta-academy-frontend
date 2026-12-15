@@ -264,6 +264,9 @@ def validate(quiz: Dict[str, Any], quiz_path: str = ".") -> List[str]:
         seen.add(text)
         if not str(q.get("explanation") or "").strip():
             errs.append(f"{p}: 'explanation' (çözüm) zorunlu")
+        video = q.get("videoCozum")
+        if video is not None and not re.match(r"^https://[^\s/]+\.[^\s]+$", str(video).strip()):
+            errs.append(f"{p}: 'videoCozum' https:// ile başlayan bir video adresi olmalı")
         t = q.get("type")
         if t == "trueFalse":
             if not isinstance(q.get("correct"), bool):
@@ -312,6 +315,7 @@ def to_api_questions(quiz: Dict[str, Any]) -> List[Dict[str, Any]]:
             "text": to_blocks(q["text"], image),
             "explanation": to_blocks(q["explanation"]),
             "options": options,
+            "videoCozum": str(q["videoCozum"]).strip() if q.get("videoCozum") else None,
         })
     return out
 

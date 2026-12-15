@@ -1,8 +1,9 @@
 import { db } from "@/server/db";
+import { videoSolutions } from "@/server/deneme/video";
 import { body, error, json, requireMember } from "@/server/http";
 
 type Option = { id: number; text: string; isCorrect?: boolean };
-type Question = { id: number; options?: Option[]; explanation?: unknown };
+type Question = { id: number; options?: Option[]; explanation?: unknown; videoCozum?: unknown };
 
 export async function GET(
 	request: Request,
@@ -55,8 +56,10 @@ export async function POST(
 		if (!questions.length || Object.keys(answers).length !== questions.length) {
 			return { status: 400, message: "Answer every quiz question" };
 		}
+		// Only now: during the quiz a video solution would give the answers away.
+		const videos = videoSolutions(questions);
 		const attempts = [];
-		for (const question of questions) {
+		for (const [index, question] of questions.entries()) {
 			const selected = question.options?.find((option) => option.id === answers[question.id]);
 			const correct = question.options?.find((option) => option.isCorrect);
 			if (!selected || !correct) return { status: 400, message: "Invalid quiz answers" };
@@ -68,6 +71,7 @@ export async function POST(
 				isCorrect,
 				points: isCorrect ? 1 : 0,
 				explanation: question.explanation ?? [],
+				videoCozum: videos.sorular.find((v) => v.no === index + 1)?.url ?? null,
 			});
 		}
 		const correctAnswers = attempts.filter((a) => a.isCorrect).length;
@@ -81,6 +85,8 @@ export async function POST(
 			passed: percentage >= 70,
 			totalPoints: totalQuestions,
 			earnedPoints: correctAnswers,
+			// One video for the whole quiz (a link on the first question alone).
+			videoCozum: videos.deneme,
 		};
 		await tx`insert into quiz_progresses ${tx({
 			learner_id: member.id,
