@@ -50,6 +50,25 @@ async function derivedTitles(type: AdminType, ids: number[]): Promise<Map<number
 			]),
 		);
 	}
+	if (type.key === "ders-kaydi") {
+		const rows = await sql`select k.id, k.ders_tarihi::text as tarih, k.belge_no, k.iptal,
+			k.kod_kullanim is not null as kullanildi, o.name from ders_kayitlari k
+			left join tutoring_profiles o on o.id = k.ogretmen_id where k.id in ${sql(ids)}`;
+		return new Map(
+			rows.map((r) => [
+				r.id as number,
+				[
+					r.name ?? "?",
+					r.tarih,
+					r.belge_no,
+					r.iptal && "iptal",
+					r.kullanildi ? "kod kullanıldı" : "kod bekliyor",
+				]
+					.filter(Boolean)
+					.join(" · "),
+			]),
+		);
+	}
 	const table = PROGRESS_TABLES[type.key];
 	if (table) {
 		const rows =

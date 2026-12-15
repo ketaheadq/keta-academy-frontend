@@ -16,6 +16,7 @@ import type {
 } from "@/lib/cms";
 import { type Doc, findMany, findOne } from "@/server/content/repo";
 import { db } from "@/server/db";
+import { provenReviews } from "@/server/tutor-reviews";
 
 export { idOf } from "@/server/content/repo";
 
@@ -241,12 +242,12 @@ export async function getTutoringProfile(slugOrId: string): Promise<CmsTutoringP
 	);
 }
 
-/** Rating summary of every tutor, keyed by tutor documentId. */
+/** Rating summary of every tutor, keyed by tutor documentId. Counts proven reviews only. */
 export async function getTutorRatingSummaries(): Promise<Record<string, TutorRatingSummary>> {
 	const sql = db();
 	const rows =
-		await sql`select tutor_document_id, count(*)::int as count, avg(rating)::float as average
-		from tutor_reviews group by tutor_document_id`;
+		await sql`select r.tutor_document_id, count(*)::int as count, avg(r.rating)::float as average
+		from ${provenReviews()} group by r.tutor_document_id`;
 	return Object.fromEntries(
 		rows.map((r) => [
 			r.tutor_document_id as string,

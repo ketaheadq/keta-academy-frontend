@@ -37,6 +37,7 @@ const LABELS: Record<string, [label: string, group: string]> = {
 	university: ["Üniversiteler", "Sayfalar"],
 	department: ["Bölümler", "Sayfalar"],
 	"tutoring-profile": ["Özel ders öğretmenleri", "Özel ders"],
+	"ders-kaydi": ["Ders kayıtları (ödenmiş)", "Özel ders"],
 	"tutor-review": ["Öğretmen yorumları", "Özel ders"],
 	"anasayfa-slayti": ["Anasayfa slaytları", "Site"],
 	setting: ["Site ayarları", "Site"],
@@ -80,6 +81,9 @@ const TITLE_CANDIDATES = [
 	"slug",
 ];
 
+/** Types whose `title` does not tell documents apart: a tutor's is their job, not their name. */
+const TITLE_FIELDS: Record<string, string> = { "tutoring-profile": "name" };
+
 function keyOf(uid: string) {
 	return uid.split(".").pop() as string;
 }
@@ -90,9 +94,11 @@ export const ADMIN_TYPES: AdminType[] = Object.entries(
 	const key = keyOf(uid);
 	const [label, group] = LABELS[key] ?? [type.displayName, "Diğer"];
 	const titleField =
+		TITLE_FIELDS[key] ??
 		TITLE_CANDIDATES.find((name) =>
 			type.fields.some((f) => f.name === name && f.type !== "relation"),
-		) ?? null;
+		) ??
+		null;
 	return {
 		key,
 		uid,
@@ -182,6 +188,14 @@ export const FIELD_LABELS: Record<string, string> = {
 	attachments: "Ekler",
 	dersVideolari: "Ders videoları",
 	siniflar: "Sınıflar",
+	ogretmen: "Öğretmen",
+	dersTarihi: "Ders tarihi",
+	belgeNo: "Fatura / makbuz no",
+	iptal: "İptal ya da iade edildi (yorumu gizler)",
+	kod: "Değerlendirme kodu (boş bırakın, kendiliğinden oluşur)",
+	kullanici: "Kodu kullanan üye",
+	kodKullanim: "Kodun kullanıldığı zaman",
+	dersKaydi: "Ders kaydı (yoksa yorum sitede görünmez)",
 };
 
 export const fieldLabel = (name: string) =>

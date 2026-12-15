@@ -85,7 +85,7 @@ sign out). Detail pages show a breadcrumb. The footer links the CMS pages and le
 | `/rapor/[key]/veli`                        | dynamic                   | Add a parent's number so the report also goes to them                                                                                                                                                   |
 | `/programlar`, `/programlar/*`             | redirect (308)            | Group programs were removed; old links go to `/ozel-ders` (`next.config.ts`)                                                                                                                            |
 | `/ozel-ders`                               | dynamic                   | Tutor list with rating summaries                                                                                                                                                                        |
-| `/ozel-ders/[slug]`                        | dynamic                   | Tutor profile, reviews, contact buttons; signed-in users can write one review                                                                                                                           |
+| `/ozel-ders/[slug]`                        | dynamic                   | Tutor profile, reviews, contact buttons; a member with a paid lesson on record can write one review                                                                                                                           |
 | `/sayfalar`                                | static, 5 min             | Index of CMS pages                                                                                                                                                                                      |
 | `/sayfalar/[slug]`                         | SSG + ISR, 5 min          | A CMS page: blogs, videos and admission-score tables attached to it                                                                                                                                     |
 | `/sayfalar/[slug]/[subSlug]`               | SSG + ISR, 5 min          | A blog post, video or admission-score table under its page. Also served as Markdown at `<address>.md`                                                                                                   |
@@ -100,6 +100,7 @@ sign out). Detail pages show a breadcrumb. The footer links the CMS pages and le
 | `/sitemap.xml`, `/robots.txt`              | static (sitemap 1 min)    | Courses, subjects, tutors, exams, programs, CMS pages                                                                                                                                                   |
 | `/feed.xml`                                | static, 5 min             | RSS 2.0 of the newest blog posts                                                                                                                                                                        |
 | `/llms.txt`, `/llms-full.txt`              | static, 5 min             | Site map and full blog text for AI assistants                                                                                                                                                           |
+| `/brand.json`                              | static, 5 min             | The brand for machines: facts, limits, logos, colours, tutors with proven ratings |
 
 Modes are from `pnpm build` (December 2026). "static, N min" pages are prerendered and
 refreshed in the background; "dynamic" pages render per request, usually because of one
@@ -206,7 +207,8 @@ form data after the retention period.
 - Metadata per route (Turkish titles `… | KetaLearn`, descriptions ≤160 chars, Open Graph).
 - `htmlLimitedBots` in `next.config.ts` lists search, social and AI crawlers so they get
   metadata in `<head>`.
-- JSON-LD: site graph in the root layout; `/ozel-ders`, CMS pages and blog collections.
+- JSON-LD: site graph in the root layout; `/ozel-ders` and tutor pages, exams, FAQ, CMS pages and blog
+  collections. The brand facts come from `src/lib/brand.ts`.
 - Sitemap, RSS, `llms.txt`; canonicals never point at routes that don't exist.
 
 ## 8. Non-functional requirements

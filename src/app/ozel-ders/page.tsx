@@ -14,12 +14,13 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import TutoringContent from "@/components/features/tutoring/tutoring-content";
 import { Reveal } from "@/components/motion/reveal";
+import { JsonLd } from "@/components/shared/json-ld";
 import { MetaViewContent } from "@/components/shared/meta-pixel";
 import { PageHeader } from "@/components/shared/page-header";
 import { Button } from "@/components/ui/button";
 import ScrollToSectionButton from "@/components/ui/scroll-to-section-button";
 import { getContactPage, getTutoringProfiles, getTutorRatingSummaries } from "@/lib/content";
-import { generateTutoringStructuredData } from "@/lib/seo";
+import { tutorListGraph } from "@/lib/structured-data";
 
 const PAGE_URL = `${process.env.NEXT_PUBLIC_FRONTEND_URL || "https://ketalearn.cloud"}/ozel-ders`;
 
@@ -95,17 +96,10 @@ export default async function TutoringPage() {
 		getContactPage().catch(() => null),
 	]);
 
-	const structuredData = generateTutoringStructuredData(tutoringProfiles, PAGE_URL);
-
 	return (
 		<>
 			<MetaViewContent name="Özel ders" category="ozel_ders" />
-			<script
-				type="application/ld+json"
-				dangerouslySetInnerHTML={{
-					__html: JSON.stringify(structuredData).replace(/</g, String.raw`\u003c`),
-				}}
-			/>
+			<JsonLd data={tutorListGraph(tutoringProfiles)} />
 
 			<PageHeader
 				title={

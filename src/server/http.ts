@@ -32,6 +32,7 @@ const NAMES: Record<number, string> = {
 	403: "ForbiddenError",
 	404: "NotFoundError",
 	409: "ConflictError",
+	422: "UnprocessableError",
 	429: "TooManyRequestsError",
 	500: "ApplicationError",
 };

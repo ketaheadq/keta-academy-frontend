@@ -46,6 +46,18 @@ Put the production database's address in `DATABASE_URL` only when you mean to: l
 searched, created, edited, deleted and switched between draft and "Yayında". A document has a
 single copy: editing a published one changes the site immediately, and drafting it takes it off the site.
 
+### Tutor reviews need a paid lesson
+
+A review is shown and counted only while a lesson record stands behind it (`src/server/tutor-reviews.ts`).
+
+1. After a paid lesson, add it under **Özel ders → Ders kayıtları**: tutor, date, invoice or receipt number.
+   Never write the student's name. Leave the code empty: saving creates it.
+2. Send the code to the student or parent. A member types it once, with their first review of that tutor.
+3. Lesson cancelled or refunded: switch on "İptal ya da iade edildi"; its review disappears.
+
+Reviews from before this rule are kept but hidden. To show one whose lesson was really paid for, add the
+record, choose the member in it, then choose the record in the review (**Öğretmen yorumları**).
+
 ## API
 
 Answers are `{ "data": … }`; errors are `{ "data": null, "error": { status, name, message } }`.
@@ -74,7 +86,7 @@ Send the token as `Authorization: Bearer <jwt>`. It lasts 30 days and is signed 
 | `GET /api/learning/course-progress/:documentId`          | Completed lessons, status, last quiz score                             |
 | `GET /api/learning/lesson-progress`, `PUT …/:documentId` | Finished lessons; `{ isCompleted }`                                    |
 | `POST /api/learning/quizzes/:documentId/attempts`        | `{ answers, submissionId }` → the scored result                        |
-| `GET` / `PUT` / `DELETE /api/tutor-reviews/:id[/mine]`   | Reading reviews is public; `mine`, PUT and DELETE are the member's own |
+| `GET` / `PUT` / `DELETE /api/tutor-reviews/:id[/mine]`   | Reading reviews is public; `mine`, PUT and DELETE are the member's own; a first PUT needs `code` (422 without) |
 | `GET /api/denemeler/benim`                               | The member's exam results                                              |
 
 ### Public
@@ -108,6 +120,12 @@ Code: `src/server/mobile-api.ts`; add a line to `ROUTES` there for anything new 
 
 Vercel caches these answers for a minute, so an edit in the panel reaches the app after that.
 The app's endpoints also send CORS headers (`next.config.ts`), for its web build.
+
+#### For search engines and AI assistants
+
+`/brand.json` (name, claims, limits, logos, colours, tutors with their proven ratings), `/llms.txt` and the
+JSON-LD on each page read the brand's facts from `src/lib/brand.ts`: change them there. The colours and
+logos come from `marketing/brand-kit`; after rebuilding the kit, update `brand.ts` and `public/brand/`.
 
 ### Scripts and Claude skills (secret needed)
 

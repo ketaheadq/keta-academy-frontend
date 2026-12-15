@@ -1,11 +1,12 @@
 "use client";
 
-import { Star } from "lucide-react";
+import { BadgeCheck, Star } from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useState } from "react";
 import { ReviewListSkeleton } from "@/components/shared/loading-skeletons";
 import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Textarea } from "@/components/ui/textarea";
 import {
@@ -13,6 +14,7 @@ import {
 	EMPTY_RATING,
 	getMyTutorReview,
 	getTutorReviews,
+	ReviewApiError,
 	saveTutorReview,
 	type TutorRatingSummary,
 	type TutorReview,
@@ -22,6 +24,7 @@ import { useIsAuthenticated, useJWT } from "@/stores/auth-store";
 import { RatingStars } from "./rating-stars";
 
 const RATING_LABELS = ["", "Çok kötü", "Kötü", "Orta", "İyi", "Mükemmel"];
+const GENERIC_ERROR = "Bir sorun oluştu, lütfen tekrar deneyin.";
 
 function StarInput({
 	value,
@@ -71,6 +74,10 @@ export function TutorReviews({
 	const [hasReview, setHasReview] = useState(false);
 	const [status, setStatus] = useState<"idle" | "saving" | "saved" | "error">("idle");
 	const [isLoading, setIsLoading] = useState(true);
+	// null until the server has said whether a paid lesson is on record for this member.
+	const [hasLessonRecord, setHasLessonRecord] = useState<boolean | null>(null);
+	const [code, setCode] = useState("");
+	const [errorText, setErrorText] = useState("");
 
 	const loadReviews = useCallback(async () => {
 		setIsLoading(true);
@@ -92,27 +99,35 @@ export function TutorReviews({
 	useEffect(() => {
 		if (!jwt) return;
 		getMyTutorReview(tutorDocumentId, jwt)
-			.then((mine) => {
-				setHasReview(Boolean(mine));
-				if (mine) {
-					setRating(mine.rating);
-					setComment(mine.comment);
+			.then(({ review, hasLessonRecord: onRecord }) => {
+				setHasLessonRecord(onRecord);
+				setHasReview(Boolean(review));
+				if (review) {
+					setRating(review.rating);
+					setComment(review.comment);
 				}
 			})
 			.catch((error) => console.error("Could not load your review", error));
 	}, [jwt, tutorDocumentId]);
+
+	const needsCode = hasLessonRecord === false;
 
 	const submit = async (event: React.FormEvent) => {
 		event.preventDefault();
 		if (!jwt || !rating) return;
 		setStatus("saving");
 		try {
-			await saveTutorReview(tutorDocumentId, { rating, comment }, jwt);
+			await saveTutorReview(tutorDocumentId, { rating, comment, ...(needsCode && { code }) }, jwt);
 			setHasReview(true);
+			setHasLessonRecord(true);
 			setStatus("saved");
 			await loadReviews();
 			router.refresh(); // re-render the server-side rating in the profile header
-		} catch {
+		} catch (error) {
+			// 422: the lesson code is missing, wrong or used; the server says which.
+			const refused = error instanceof ReviewApiError && error.status === 422;
+			setErrorText(refused ? error.message : GENERIC_ERROR);
+			if (refused) setHasLessonRecord(false);
 			setStatus("error");
 		}
 	};
@@ -129,6 +144,7 @@ export function TutorReviews({
 			await loadReviews();
 			router.refresh(); // re-render the server-side rating in the profile header
 		} catch {
+			setErrorText(GENERIC_ERROR);
 			setStatus("error");
 		}
 	};
@@ -167,6 +183,10 @@ export function TutorReviews({
 					{!isLoading && summary.count === 0 && (
 						<p className="text-muted-foreground mt-1 text-sm">Henüz değerlendirme yok.</p>
 					)}
+					<p className="text-muted-foreground mt-2 max-w-prose text-sm">
+						Yalnızca bu öğretmenden ücretli ders aldığı kayıtlarımızla doğrulanan üyelerin
+						değerlendirmeleri yayımlanır; olumlu ya da olumsuz ayrımı yapılmaz.
+					</p>
 				</div>
 				{!isLoading && summary.satisfaction !== null && (
 					<div className="bg-accent/20 rounded-xl px-4 py-3 text-center">
@@ -206,8 +226,37 @@ export function TutorReviews({
 						placeholder="Deneyiminizi diğer öğrenci ve velilerle paylaşın (isteğe bağlı)"
 						className="bg-card mt-3"
 					/>
+					{needsCode && (
+						<div className="mt-3">
+							<label htmlFor="review-code" className="text-foreground text-sm font-medium">
+								Değerlendirme kodu
+							</label>
+							<Input
+								id="review-code"
+								value={code}
+								onChange={(e) => {
+									setCode(e.target.value);
+									setStatus("idle");
+								}}
+								maxLength={20}
+								autoComplete="off"
+								autoCapitalize="characters"
+								spellCheck={false}
+								placeholder="XXXX-XXXX-XXXX"
+								aria-describedby="review-code-help"
+								className="bg-card mt-1.5 max-w-60 font-mono uppercase placeholder:normal-case"
+							/>
+							<p id="review-code-help" className="text-muted-foreground mt-1.5 text-sm">
+								Ücretli dersinizden sonra size verilen tek kullanımlık kod.
+								{hasReview && " Kodu girene kadar değerlendirmeniz sitede görünmez."}
+							</p>
+						</div>
+					)}
 					<div className="mt-3 flex flex-wrap items-center gap-3">
-						<Button type="submit" disabled={!rating || status === "saving"}>
+						<Button
+							type="submit"
+							disabled={!rating || (needsCode && !code.trim()) || status === "saving"}
+						>
 							{submitLabel}
 						</Button>
 						{hasReview && (
@@ -222,7 +271,7 @@ export function TutorReviews({
 						)}
 						{status === "error" && (
 							<span role="alert" className="text-destructive text-sm">
-								Bir sorun oluştu, lütfen tekrar deneyin.
+								{errorText}
 							</span>
 						)}
 					</div>
@@ -253,6 +302,11 @@ export function TutorReviews({
 								<span className="text-muted-foreground text-xs">
 									{new Date(review.updatedAt).toLocaleDateString("tr-TR")}
 								</span>
+								{review.verified && (
+									<span className="text-primary inline-flex items-center gap-1 text-xs font-medium">
+										<BadgeCheck className="size-3.5" aria-hidden="true" /> Ders kaydı doğrulandı
+									</span>
+								)}
 							</div>
 							{review.comment && (
 								<p className="text-muted-foreground text-sm whitespace-pre-line">

@@ -7,10 +7,12 @@ import { TutorContactButtons } from "@/components/features/tutoring/tutor-contac
 import { TutorReviews } from "@/components/features/tutoring/tutor-reviews";
 import { BreadcrumbNav } from "@/components/layout/breadcrum-nav";
 import RichTextRenderer from "@/components/shared/content/rich-text-renderer";
+import { JsonLd } from "@/components/shared/json-ld";
 import { MetaViewContent } from "@/components/shared/meta-pixel";
 import { BrandMark } from "@/components/ui/brand-mark";
 import { EMPTY_RATING, tutorPath } from "@/lib/cms";
 import { getContactPage, getTutoringProfile, getTutorRatingSummaries } from "@/lib/content";
+import { tutorGraph } from "@/lib/structured-data";
 
 const FRONTEND_URL = process.env.NEXT_PUBLIC_FRONTEND_URL || "https://ketalearn.cloud";
 
@@ -72,6 +74,7 @@ export default async function TutorPage({ params }: PageProps) {
 	return (
 		<>
 			<MetaViewContent name={tutor.name} category="ozel_ders" />
+			<JsonLd data={tutorGraph(tutor, rating)} />
 			<BreadcrumbNav
 				breadcrumbs={[
 					{ label: "Özel Ders", href: "/ozel-ders" },

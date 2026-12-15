@@ -358,6 +358,22 @@ create table tutor_reviews (
   comment text,
   author_id integer,
   user_plus_tutor_id text unique,
+  ders_kaydi_id integer unique,
+  created_at timestamptz not null default now(),
+  updated_at timestamptz not null default now()
+);
+
+-- Paid lessons, entered by the admin: the purchase behind each tutor review (src/server/tutor-reviews.ts).
+create table ders_kayitlari (
+  id serial primary key,
+  document_id text not null unique default replace(gen_random_uuid()::text, '-', ''),
+  ogretmen_id integer,
+  ders_tarihi date,
+  belge_no text,
+  iptal boolean default false,
+  kod text unique,
+  kullanici_id integer,
+  kod_kullanim timestamptz,
   created_at timestamptz not null default now(),
   updated_at timestamptz not null default now()
 );
@@ -541,6 +557,11 @@ alter table sinav_sonuclari add foreign key (kullanici_id) references users(id) 
 create index on sinav_sonuclari (kullanici_id);
 alter table tutor_reviews add foreign key (author_id) references users(id) on delete cascade deferrable initially deferred;
 create index on tutor_reviews (author_id);
+alter table tutor_reviews add foreign key (ders_kaydi_id) references ders_kayitlari(id) on delete set null deferrable initially deferred;
+alter table ders_kayitlari add foreign key (ogretmen_id) references tutoring_profiles(id) on delete set null deferrable initially deferred;
+create index on ders_kayitlari (ogretmen_id);
+alter table ders_kayitlari add foreign key (kullanici_id) references users(id) on delete set null deferrable initially deferred;
+create index on ders_kayitlari (kullanici_id);
 alter table user_course_progresses add foreign key (learner_id) references users(id) on delete cascade deferrable initially deferred;
 create index on user_course_progresses (learner_id);
 alter table user_course_progresses add foreign key (course_id) references courses(id) on delete set null deferrable initially deferred;

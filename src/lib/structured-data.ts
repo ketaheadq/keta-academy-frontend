@@ -8,7 +8,17 @@ import {
 	sortByNewest,
 	truncate,
 } from "./blog";
-import type { CmsBlog, CmsCourse, CmsImage, CmsPage } from "./cms";
+import { BRAND } from "./brand";
+import {
+	type CmsBlog,
+	type CmsCourse,
+	type CmsImage,
+	type CmsPage,
+	type CmsTutoringProfile,
+	type TutorRatingSummary,
+	tutorPath,
+} from "./cms";
+import type { DenemeDetail } from "./deneme";
 import { SITE_ORIGIN } from "./seo";
 
 /**
@@ -23,25 +33,34 @@ const LANGUAGE = "tr-TR";
 const ORGANIZATION_ID = `${SITE_ORIGIN}/#organization`;
 const WEBSITE_ID = `${SITE_ORIGIN}/#website`;
 
-/** Official profiles, as linked in the footer. */
-const SOCIAL_PROFILES = ["https://www.instagram.com/keta.akademi/"];
-
 type Crumb = { name: string; url: string };
 
-function organizationNode(name = "KetaLearn", description?: string | null) {
+/** Who runs the site: the same facts on every page, all from lib/brand.ts. */
+function organizationNode(name: string = BRAND.name) {
 	return {
 		"@type": "EducationalOrganization",
 		"@id": ORGANIZATION_ID,
 		name,
+		alternateName: BRAND.alternateNames,
 		url: SITE_ORIGIN,
+		description: BRAND.description,
+		slogan: BRAND.slogan,
 		logo: {
 			"@type": "ImageObject",
 			url: `${SITE_ORIGIN}/favicon/android-chrome-512x512.png`,
 			width: 512,
 			height: 512,
 		},
-		...(description && { description }),
-		sameAs: SOCIAL_PROFILES,
+		areaServed: { "@type": "Country", name: BRAND.country },
+		knowsLanguage: BRAND.language,
+		audience: BRAND.audience.map((audienceType) => ({ "@type": "Audience", audienceType })),
+		contactPoint: {
+			"@type": "ContactPoint",
+			contactType: "customer support",
+			url: absoluteUrl("/iletisim"),
+			availableLanguage: BRAND.language,
+		},
+		sameAs: BRAND.profiles,
 	};
 }
 
@@ -50,7 +69,7 @@ export function siteGraph(name: string, description: string) {
 	return {
 		"@context": "https://schema.org",
 		"@graph": [
-			organizationNode(name, description),
+			organizationNode(name),
 			{
 				"@type": "WebSite",
 				"@id": WEBSITE_ID,
@@ -327,6 +346,151 @@ export function yaziliGraph(input: {
 			breadcrumbNode(`${url}#breadcrumb`, [
 				{ name: "Ana Sayfa", url: SITE_ORIGIN },
 				...input.crumbs,
+			]),
+		],
+	};
+}
+
+/** A page of questions and answers. */
+export function faqGraph(path: string, name: string, faq: { question: string; answer: string }[]) {
+	const url = absoluteUrl(path);
+	return {
+		"@context": "https://schema.org",
+		"@type": "FAQPage",
+		"@id": `${url}#webpage`,
+		url,
+		name,
+		isPartOf: { "@id": WEBSITE_ID },
+		about: { "@id": ORGANIZATION_ID },
+		inLanguage: LANGUAGE,
+		mainEntity: faq.map(({ question, answer }) => ({
+			"@type": "Question",
+			name: question,
+			acceptedAnswer: { "@type": "Answer", text: answer },
+		})),
+	};
+}
+
+/** One practice exam: free, timed, and what it covers. The answers are never included. */
+export function examGraph(exam: DenemeDetail) {
+	const url = absoluteUrl(`/deneme-sinavlari/${exam.slug}`);
+	return {
+		"@context": "https://schema.org",
+		"@graph": [
+			organizationNode(),
+			{
+				"@type": "Quiz",
+				"@id": `${url}#quiz`,
+				url,
+				name: exam.baslik,
+				...(exam.aciklama && { description: truncate(exam.aciklama, 300) }),
+				inLanguage: LANGUAGE,
+				isAccessibleForFree: true,
+				learningResourceType: "Practice exam",
+				timeRequired: `PT${exam.sureDakika}M`,
+				...(exam.sinif && { educationalLevel: exam.sinif.title }),
+				...((exam.ders || exam.konular.length > 0) && {
+					about: [exam.ders?.title, ...exam.konular.map((konu) => konu.ad)]
+						.filter(Boolean)
+						.map((name) => ({ "@type": "Thing", name })),
+				}),
+				datePublished: exam.publishedAt,
+				publisher: { "@id": ORGANIZATION_ID },
+				isPartOf: { "@id": WEBSITE_ID },
+			},
+		],
+	};
+}
+
+const tutorUrl = (tutor: CmsTutoringProfile) => absoluteUrl(tutorPath(tutor));
+
+/**
+ * A tutor as a person. Only what the profile can stand behind: the typed-in student count,
+ * years and success rate are left out, because nothing on record proves them.
+ */
+function tutorNode(tutor: CmsTutoringProfile) {
+	const url = tutorUrl(tutor);
+	const image = tutor.profilePicture?.url;
+	const expertise = (tutor.experties ?? "").split(",").map((item) => item.trim());
+	const knowsAbout = [...(tutor.subjects ?? []).map((subject) => subject.title), ...expertise];
+	return {
+		"@type": "Person",
+		"@id": `${url}#person`,
+		url,
+		name: tutor.name,
+		...(tutor.title && { jobTitle: tutor.title }),
+		...(image && { image: absoluteUrl(image) }),
+		...(knowsAbout.some(Boolean) && { knowsAbout: [...new Set(knowsAbout.filter(Boolean))] }),
+		affiliation: { "@id": ORGANIZATION_ID },
+	};
+}
+
+/** The tutor list on /ozel-ders. */
+export function tutorListGraph(tutors: CmsTutoringProfile[]) {
+	const url = absoluteUrl("/ozel-ders");
+	return {
+		"@context": "https://schema.org",
+		"@graph": [
+			organizationNode(),
+			{
+				"@type": "ItemList",
+				"@id": `${url}#list`,
+				url,
+				itemListElement: tutors.map((tutor, index) => ({
+					"@type": "ListItem",
+					position: index + 1,
+					item: tutorNode(tutor),
+				})),
+			},
+		],
+	};
+}
+
+/**
+ * One tutor's page: the person, the lessons they give and, when there are any, the rating.
+ * `rating` counts only reviews with a paid lesson on record (server/tutor-reviews.ts). Prices
+ * are left out on purpose: see "Never" in docs/pazarlama/marketing-brief.md.
+ */
+export function tutorGraph(tutor: CmsTutoringProfile, rating: TutorRatingSummary) {
+	const url = tutorUrl(tutor);
+	return {
+		"@context": "https://schema.org",
+		"@graph": [
+			organizationNode(),
+			{
+				"@type": "ProfilePage",
+				"@id": `${url}#webpage`,
+				url,
+				name: tutor.name,
+				mainEntity: { "@id": `${url}#person` },
+				isPartOf: { "@id": WEBSITE_ID },
+				breadcrumb: { "@id": `${url}#breadcrumb` },
+				inLanguage: LANGUAGE,
+				dateModified: tutor.updatedAt,
+			},
+			tutorNode(tutor),
+			{
+				"@type": "Service",
+				"@id": `${url}#lessons`,
+				name: `${tutor.name} ile birebir özel ders`,
+				serviceType: "Birebir özel ders",
+				url,
+				provider: { "@id": `${url}#person` },
+				areaServed: { "@type": "Country", name: BRAND.country },
+				...(rating.count > 0 && {
+					aggregateRating: {
+						"@type": "AggregateRating",
+						ratingValue: rating.average,
+						ratingCount: rating.count,
+						bestRating: 5,
+						worstRating: 1,
+					},
+				}),
+			},
+			breadcrumbNode(`${url}#breadcrumb`, [
+				{ name: "Ana sayfa", url: SITE_ORIGIN },
+				{ name: "Özel ders", url: absoluteUrl("/ozel-ders") },
+				{ name: tutor.name, url },
 			]),
 		],
 	};

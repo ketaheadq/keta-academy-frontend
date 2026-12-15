@@ -13,6 +13,7 @@ import type { FieldDef } from "@/server/content/types";
 import { db } from "@/server/db";
 import { hashPassword } from "@/server/members";
 import { forgetPdf } from "@/server/printable-pdf/cache";
+import { newReviewCode } from "@/server/tutor-reviews";
 
 /** A form field as text; a file or a missing field counts as empty. */
 function formText(form: FormData, name: string) {
@@ -205,6 +206,8 @@ async function rulesProblem(
 
 /** Writes the document and returns its id (the new one for a created document). */
 async function store(type: AdminType, id: number | null, data: Doc): Promise<number> {
+	// A lesson record's review code is made here, never typed: an empty one gets a new code.
+	if (type.key === "ders-kaydi" && (!id || "kod" in data) && !data.kod) data.kod = newReviewCode();
 	if (!id) return (await create(type.uid, data)).id;
 	await update(type.uid, id, data);
 	return id;

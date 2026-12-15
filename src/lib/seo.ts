@@ -8,10 +8,8 @@ import type {
 	CmsPageSEO,
 	CmsSEO,
 	CmsSubject,
-	CmsTutoringProfile,
 	CmsVideo,
 } from "./cms";
-import { tutorPath } from "./cms";
 
 // Types for different content that can have SEO
 export type SEOContent =
@@ -353,38 +351,4 @@ function generateDefaultURL(content: SEOContent): string | undefined {
 	}
 	// CmsLesson: shown inside its course, addressed with ?ders_ismi=<lesson slug>.
 	return undefined;
-}
-
-/**
- * Structured data (schema.org ItemList of Person) for the tutoring listing.
- * Uses each profile's SEO component when filled in, falling back to its own fields.
- */
-export function generateTutoringStructuredData(
-	profiles: CmsTutoringProfile[],
-	url: string,
-): object {
-	return {
-		"@context": "https://schema.org",
-		"@type": "ItemList",
-		url,
-		itemListElement: profiles.map((profile, index) => {
-			const image = profile.SEO?.metaImage?.url || profile.profilePicture?.url;
-			return {
-				"@type": "ListItem",
-				position: index + 1,
-				item: {
-					"@type": "Person",
-					url: `${new URL(url).origin}${tutorPath(profile)}`,
-					name: profile.SEO?.metaTitle || profile.name,
-					jobTitle: profile.title,
-					description: profile.SEO?.metaDescription || profile.experties || undefined,
-					...(image && { image }),
-					...(profile.subjects?.length && {
-						knowsAbout: profile.subjects.map((subject) => subject.title),
-					}),
-					worksFor: { "@type": "Organization", name: DEFAULT_SEO.siteName },
-				},
-			};
-		}),
-	};
 }

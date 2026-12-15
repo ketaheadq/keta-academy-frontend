@@ -3,9 +3,11 @@ import { notFound } from "next/navigation";
 import { DenemeRunner } from "@/components/features/deneme/deneme-runner";
 import { SoruOnizleme } from "@/components/features/yazili/soru-onizleme";
 import { BreadcrumbNav } from "@/components/layout/breadcrum-nav";
+import { JsonLd } from "@/components/shared/json-ld";
 import { Badge } from "@/components/ui/badge";
 import { SINAV_TURU_LABEL } from "@/lib/deneme";
 import { getDeneme } from "@/lib/deneme-server";
+import { examGraph } from "@/lib/structured-data";
 import { decodeSlug } from "@/lib/utils";
 import { yaziliFullLabel, yaziliPath } from "@/lib/yazili";
 import { yaziliOfDeneme } from "@/lib/yazili-server";
@@ -53,6 +55,7 @@ export default async function DenemePage({ params }: PageProps) {
 
 	return (
 		<>
+			<JsonLd data={examGraph(deneme)} />
 			<BreadcrumbNav
 				breadcrumbs={[
 					yazili

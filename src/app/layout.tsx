@@ -8,6 +8,7 @@ import { CookieConsent } from "@/components/shared/feedback/cookie-consent";
 import { JsonLd } from "@/components/shared/json-ld";
 import { MetaPixel } from "@/components/shared/meta-pixel";
 import { ThemeScript } from "@/components/theme/theme-provider";
+import { BRAND, BRAND_JSON_PATH } from "@/lib/brand";
 import { getSettings } from "@/lib/content";
 import { SITE_ORIGIN } from "@/lib/seo";
 import { siteGraph } from "@/lib/structured-data";
@@ -29,7 +30,7 @@ const jakarta = Plus_Jakarta_Sans({
 /** Google Tag Manager container for ketalearn.cloud. */
 const GTM_ID = "GTM-MZMPBMCF";
 
-const SITE_NAME = "KetaLearn";
+const SITE_NAME = BRAND.name;
 const DEFAULT_DESCRIPTION =
 	"Öğrencilere üniversite sınavında başarı için tüm derslerde konu anlatımları, güncel taban-tavan puanları, bloglar ve yayınlar sunan etkileşimli eğitim platformu";
 
@@ -118,6 +119,8 @@ export default async function RootLayout({
 		<html lang="tr" suppressHydrationWarning className={`${manrope.variable} ${jakarta.variable}`}>
 			<head>
 				<ThemeScript />
+				{/* The brand's facts, colours, logos and review policy as JSON (app/brand.json). */}
+				<link rel="describedby" type="application/json" href={BRAND_JSON_PATH} />
 			</head>
 			<body>
 				{/* Who runs the site and what it is, for search engines and AI assistants. */}

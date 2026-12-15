@@ -525,8 +525,25 @@ export type TutorRatingSummary = {
 	/** Average rating as a percentage of 5 stars; null when there are too few reviews. */
 	satisfaction: number | null;
 };
-export type TutorReview = { rating: number; comment: string; author: string; updatedAt: string };
+/** Only reviews with a paid lesson behind them are listed, so `verified` is always true. */
+export type TutorReview = {
+	rating: number;
+	comment: string;
+	author: string;
+	updatedAt: string;
+	verified: boolean;
+};
 type MyTutorReview = { rating: number; comment: string };
+
+/** A refused review request, with the server's message. */
+export class ReviewApiError extends Error {
+	constructor(
+		message: string,
+		readonly status: number,
+	) {
+		super(message);
+	}
+}
 
 export const EMPTY_RATING: TutorRatingSummary = { count: 0, average: 0, satisfaction: null };
 
@@ -539,7 +556,13 @@ async function reviewRequest<T>(path: string, options: RequestInit = {}, token?:
 			...(token ? { Authorization: `Bearer ${token}` } : {}),
 		},
 	});
-	if (!response.ok) throw new Error(`Review request failed: ${response.status}`);
+	if (!response.ok) {
+		const answer = await response.json().catch(() => null);
+		throw new ReviewApiError(
+			answer?.error?.message || `Review request failed: ${response.status}`,
+			response.status,
+		);
+	}
 	return (await response.json()) as T;
 }
 
@@ -549,16 +572,21 @@ export function getTutorReviews(tutorDocumentId: string) {
 	);
 }
 
+/** The member's own review, and whether a paid lesson with this tutor is on record for them. */
 export async function getMyTutorReview(tutorDocumentId: string, token: string) {
-	const response = await reviewRequest<{ data: MyTutorReview | null }>(
-		`${encodeURIComponent(tutorDocumentId)}/mine`,
-		{},
-		token,
-	);
-	return response.data;
+	const response = await reviewRequest<{
+		data: MyTutorReview | null;
+		meta: { hasLessonRecord: boolean };
+	}>(`${encodeURIComponent(tutorDocumentId)}/mine`, {}, token);
+	return { review: response.data, hasLessonRecord: response.meta.hasLessonRecord };
 }
 
-export function saveTutorReview(tutorDocumentId: string, review: MyTutorReview, token: string) {
+/** `code` is the one-time code from the lesson record; not needed once the member has used it. */
+export function saveTutorReview(
+	tutorDocumentId: string,
+	review: MyTutorReview & { code?: string },
+	token: string,
+) {
 	return reviewRequest(
 		encodeURIComponent(tutorDocumentId),
 		{ method: "PUT", body: JSON.stringify(review) },

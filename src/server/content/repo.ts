@@ -98,6 +98,8 @@ function toDoc(type: ContentType, row: Row, includePrivate: boolean): Doc {
 function fieldValue(field: FieldDef, row: Row, includePrivate: boolean): unknown {
 	let value = row[field.column ?? field.name];
 	if (value instanceof Date) value = value.toISOString();
+	// A plain date has no time of day: "2026-12-15", as a date input expects.
+	if (field.type === "date" && typeof value === "string") value = value.slice(0, 10);
 	if (field.type === "component" && !includePrivate && field.component)
 		value = stripComponent(value, componentDef(field.component));
 	if ((field.type === "decimal" || field.type === "float") && typeof value === "string")

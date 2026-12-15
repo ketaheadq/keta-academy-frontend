@@ -1,6 +1,13 @@
 import { absoluteUrl, blogExcerpt, blogPath, blogToMarkdown, formatBlogDate } from "./blog";
-import type { CmsBlog } from "./cms";
-import { getAllBlogs, getPageCategories } from "./content";
+import { BRAND, BRAND_JSON_PATH, REVIEW_POLICY } from "./brand";
+import { type CmsBlog, tutorPath } from "./cms";
+import {
+	getAllBlogs,
+	getPageCategories,
+	getTutoringProfiles,
+	getTutorRatingSummaries,
+} from "./content";
+import { getDenemeler } from "./deneme-server";
 import { SITE_ORIGIN } from "./seo";
 
 /**
@@ -14,8 +21,7 @@ export const TEXT_HEADERS = {
 	"Cache-Control": "public, max-age=300, s-maxage=300, stale-while-revalidate=86400",
 };
 
-const SUMMARY =
-	"KetaLearn, 5–12. sınıf öğrencileri ve velileri için ücretsiz video dersler, deneme sınavları ve sınav hazırlığı üzerine rehber yazılar sunan Türkçe eğitim platformudur.";
+const SUMMARY = BRAND.description;
 
 const SECTIONS: { title: string; path: string; note: string }[] = [
 	{ title: "Dersler", path: "/kurslar", note: "Konu anlatımlı video dersler" },
@@ -54,9 +60,12 @@ function groupByCollection(blogs: CmsBlog[]): Map<string, CmsBlog[]> {
 }
 
 export async function buildLlmsIndex(): Promise<string> {
-	const [blogs, categories] = await Promise.all([
+	const [blogs, categories, exams, tutors, ratings] = await Promise.all([
 		settled(getAllBlogs()),
 		settled(getPageCategories()),
+		settled(getDenemeler()),
+		settled(getTutoringProfiles()),
+		getTutorRatingSummaries().catch(() => ({})) as ReturnType<typeof getTutorRatingSummaries>,
 	]);
 
 	const lines = [
@@ -65,6 +74,12 @@ export async function buildLlmsIndex(): Promise<string> {
 		`> ${SUMMARY}`,
 		"",
 		"İçerik Türkçedir. Her blog yazısının düz metin (Markdown) sürümü, yazının adresinin sonuna `.md` eklenerek alınır; aşağıdaki yazı bağlantıları bu sürüme gider. Bir yazıdan alıntı yaparken ya da onu kaynak gösterirken `.md` uzantısız asıl adresine bağlantı verin.",
+		"",
+		"## KetaLearn hakkında",
+		"",
+		...BRAND.facts.map((fact) => `- ${fact}`),
+		...BRAND.limits.map((limit) => `- ${limit}`),
+		`- Marka bilgileri (ad, logo, renkler, öğretmenler) makine okunur biçimde: ${SITE_ORIGIN}${BRAND_JSON_PATH}`,
 		"",
 		"## Ana bölümler",
 		"",
@@ -77,6 +92,28 @@ export async function buildLlmsIndex(): Promise<string> {
 			const url = absoluteUrl(`${blogPath(blog)}.md`);
 			lines.push(
 				`- [${blog.title}](${url}): ${blogExcerpt(blog, 160)} (${formatBlogDate(blog.publishedAt)})`,
+			);
+		}
+	}
+
+	if (exams.length) {
+		lines.push("", "## Deneme sınavları", "");
+		for (const exam of exams) {
+			lines.push(
+				`- [${exam.baslik}](${SITE_ORIGIN}/deneme-sinavlari/${exam.slug}): ${[exam.sinif?.title, exam.ders?.title, `${exam.soruSayisi} soru`, `${exam.sureDakika} dakika`].filter(Boolean).join(", ")}`,
+			);
+		}
+	}
+
+	if (tutors.length) {
+		lines.push("", "## Özel ders öğretmenleri", "", REVIEW_POLICY, "");
+		for (const tutor of tutors) {
+			const rating = ratings[tutor.documentId];
+			const reviews = rating
+				? `${rating.count} doğrulanmış değerlendirme, ortalama ${rating.average.toLocaleString("tr-TR")}/5`
+				: "henüz doğrulanmış değerlendirme yok";
+			lines.push(
+				`- [${tutor.name}](${SITE_ORIGIN}${tutorPath(tutor)}): ${tutor.title}; ${reviews}`,
 			);
 		}
 	}
