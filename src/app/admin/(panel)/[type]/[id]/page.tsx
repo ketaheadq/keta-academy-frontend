@@ -51,6 +51,17 @@ export default async function AdminEdit({
 						<span className="mt-0.5 block text-xs">documentId {loaded.documentId}</span>
 					</p>
 				)}
+				{/* Opening it here never counts as the family's open (api/raporlar/[key]/pdf). */}
+				{type.key === "rapor-talebi" && loaded?.values.raporAnahtari && (
+					<a
+						href={`/rapor/${encodeURIComponent(loaded.values.raporAnahtari)}?onizleme=1`}
+						target="_blank"
+						rel="noopener"
+						className="text-primary inline-flex min-h-11 items-center text-sm font-semibold underline underline-offset-4"
+					>
+						Raporu aç (PDF)
+					</a>
+				)}
 			</div>
 			<DocumentForm
 				typeKey={type.key}

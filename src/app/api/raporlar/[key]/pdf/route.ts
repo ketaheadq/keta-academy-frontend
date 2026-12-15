@@ -1,4 +1,5 @@
 import { after } from "next/server";
+import { isAdmin } from "@/server/admin/session";
 import { db } from "@/server/db";
 import { renderReportPdf } from "@/server/deneme/pdf";
 import { type ReportData, retryStuckReport } from "@/server/deneme/service";
@@ -8,7 +9,8 @@ export const runtime = "nodejs";
 
 /**
  * The report PDF, by its unguessable key (opened through the site's /rapor/<key> link).
- * `?onizleme=1` (teacher's preview) doesn't count as an open.
+ * Only the family's opens are counted: not those of a browser signed in to the panel, nor
+ * `?onizleme=1` (a preview from a browser that isn't).
  */
 export async function GET(request: Request, { params }: { params: Promise<{ key: string }> }) {
 	const sql = db();
@@ -35,7 +37,9 @@ export async function GET(request: Request, { params }: { params: Promise<{ key:
 		hocaNotu: talep.hoca_notu ?? null,
 		tarih: new Date(talep.created_at),
 	});
-	if (new URL(request.url).searchParams.get("onizleme") !== "1") {
+	const preview = new URL(request.url).searchParams.get("onizleme") === "1";
+	// The report must open even when the panel's settings are missing.
+	if (!preview && !(await isAdmin().catch(() => false))) {
 		await sql`update rapor_talepleri set rapor_acilma_sayisi = coalesce(rapor_acilma_sayisi, 0) + 1,
 			ilk_acilma = coalesce(ilk_acilma, now()) where id = ${talep.id}`;
 	}
