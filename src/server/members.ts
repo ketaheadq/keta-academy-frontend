@@ -2,7 +2,7 @@ import "server-only";
 import bcrypt from "bcryptjs";
 import { after } from "next/server";
 import { db } from "@/server/db";
-import { sendTeacherEmail } from "@/server/deneme/notify";
+import { notifyTeam } from "@/server/deneme/notify";
 import { issueJwt, type Member, toMember } from "@/server/http";
 
 /**
@@ -81,16 +81,7 @@ function notifyNewMember(member: Member) {
 	if (SMTP_VARS.some((name) => !process.env[name])) return;
 	after(async () => {
 		try {
-			const sql = db();
-			const [{ n }] = await sql`select count(*)::int as n from users`;
-			const lines = [
-				`E-posta: ${member.email ?? "—"}`,
-				`Kullanıcı adı: ${member.username ?? "—"}`,
-				`Kayıt yöntemi: ${member.provider === "google" ? "Google" : "E-posta ve şifre"}`,
-				`Hesap metni onayı: ${member.onaySurumu || "—"}`,
-				`Toplam üye: ${n}`,
-			];
-			await sendTeacherEmail(`Yeni üye: ${member.email ?? member.username}`, lines.join("\n"));
+			await notifyTeam("user", member.id);
 		} catch (error) {
 			console.error(
 				`[üyelik] Notification failed for user #${member.id}: ${(error as Error).message}`,

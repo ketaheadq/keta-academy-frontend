@@ -171,7 +171,7 @@ buttons, rich text rendered from blocks, and a Markdown alternate.
 links the message to their account). Fields: category, name, e-mail, optional phone, subject,
 message (10–5000 characters) and the KVKK notice checkbox; a hidden honeypot field drops bots.
 The site stores the message as **İletişim Mesajı** (panel only, status Yeni → Yanıtlandı /
-Kapatıldı), e-mails `NOTIFY_EMAIL` with the sender as Reply-To, and records a failed e-mail on the
+Kapatıldı), tells `NOTIFY_EMAIL` that one came (a panel link, no personal data), and records a failed e-mail on the
 message. At most 5 messages per e-mail address per day; messages are deleted with the other
 form data after the retention period.
 

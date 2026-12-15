@@ -11,7 +11,7 @@ import {
 	VIDEOS_PER_TOPIC,
 	WEAK_TOPIC_COUNT,
 } from "./config";
-import { sendTeacherEmail } from "./notify";
+import { notifyTeam } from "./notify";
 import { maskMobile, normalizeMobile } from "./phone";
 import { LETTERS, type QuestionForScoring, type TopicStat, weakestTopics } from "./scoring";
 import { blocksToText } from "./text";
@@ -515,27 +515,16 @@ async function prepareReport(talepId: number) {
 
 async function notifyTeacher(talepId: number) {
 	const sql = db();
-	const [talep] = await sql`select * from rapor_talepleri where id = ${talepId}`;
+	const [talep] = await sql`select yapay_zeka_hatasi, bildirim_hatasi from rapor_talepleri
+		where id = ${talepId}`;
 	if (!talep) return;
-	const lines = [
-		`Ad soyad: ${talep.ad_soyad} (${talep.yakinlik})`,
-		`Telefon: 0${talep.telefon}`,
-		`Deneme: ${talep.deneme_baslik} — net ${talep.net}`,
-		`En zayıf konular: ${talep.zayif_konular || "—"}`,
-		`Kaynak: ${talep.kaynak || "doğrudan"}`,
-		`Rapor için arama izni: ${talep.arama_izni ? "var" : "YOK (aranmayacak)"}`,
-		`Pazarlama izni (özel ders önerisi, kampanya): ${talep.pazarlama_izni ? "var" : "YOK, satış/kampanya araması ve mesajı yapılmaz"}`,
-		`Durum: ${talep.durum}`,
-		talep.yapay_zeka_hatasi
-			? `\nYapay zeka yorumu yazılamadı (${talep.yapay_zeka_hatasi}). Rapor yorumsuz açılıyor; panelden 'Hoca notu' ekleyebilirsiniz.`
-			: "",
-		"",
-		`Rapor: ${talep.rapor_linki}?onizleme=1`,
-	];
 	try {
-		await sendTeacherEmail(
-			`Yeni rapor talebi: ${talep.ad_soyad} – ${talep.deneme_baslik}`,
-			lines.join("\n"),
+		await notifyTeam(
+			"rapor-talebi",
+			talepId,
+			talep.yapay_zeka_hatasi
+				? "Yapay zekâ yorumu yazılamadı; rapor yorumsuz açılıyor. Panelden 'Hoca notu' ekleyebilirsiniz."
+				: undefined,
 		);
 		if (talep.bildirim_hatasi)
 			await sql`update rapor_talepleri set bildirim_hatasi = null where id = ${talepId}`;

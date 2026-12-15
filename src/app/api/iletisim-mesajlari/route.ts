@@ -1,23 +1,17 @@
 import { after } from "next/server";
 import { isEmail } from "@/lib/email";
 import { db } from "@/server/db";
-import { sendTeacherEmail } from "@/server/deneme/notify";
+import { notifyTeam } from "@/server/deneme/notify";
 import { body, currentMember, error, json } from "@/server/http";
 
 /**
- * Public contact form (/iletisim). The message is stored for the admin panel and e-mailed to
- * NOTIFY_EMAIL after the response, with the sender's address as Reply-To. A member's JWT, when
- * one is sent, links the message to their account.
+ * Public contact form (/iletisim). The message is stored for the admin panel; after the response
+ * NOTIFY_EMAIL is told that one came, without its contents (see notifyTeam). A member's JWT,
+ * when one is sent, links the message to their account.
  */
 
-const KATEGORILER = {
-	genel: "Genel bilgi",
-	teknik_destek: "Teknik destek",
-	ozel_ders: "Özel ders",
-	is_birligi: "İş birliği",
-	geri_bildirim: "Geri bildirim",
-} as const;
-type Kategori = keyof typeof KATEGORILER;
+const KATEGORILER = ["genel", "teknik_destek", "ozel_ders", "is_birligi", "geri_bildirim"] as const;
+type Kategori = (typeof KATEGORILER)[number];
 
 /** Max new messages per e-mail address in 24 hours (limits abuse). */
 const MAX_MESSAGES_PER_EMAIL_PER_DAY = 5;
@@ -33,9 +27,7 @@ export async function POST(request: Request) {
 	// Honeypot: a hidden field people never fill in. A bot gets the usual answer; nothing is stored.
 	if (text(input.website)) return json({ data: { gonderildi: true } });
 
-	const kategori: Kategori = (Object.keys(KATEGORILER) as Kategori[]).includes(
-		input.kategori as Kategori,
-	)
+	const kategori: Kategori = KATEGORILER.includes(input.kategori as Kategori)
 		? (input.kategori as Kategori)
 		: "genel";
 	const adSoyad = text(input.adSoyad);
@@ -78,19 +70,8 @@ export async function POST(request: Request) {
 	})} returning id`;
 
 	after(async () => {
-		const lines = [
-			`Kategori: ${KATEGORILER[kategori]}`,
-			`Ad soyad: ${adSoyad}`,
-			`E-posta: ${eposta}`,
-			`Telefon: ${telefon || "-"}`,
-			`Kaynak: ${kaynak}`,
-			"",
-			mesaj,
-			"",
-			`Panelde: /admin → İletişim Mesajı #${kayit.id}`,
-		];
 		try {
-			await sendTeacherEmail(`İletişim formu: ${konu}`, lines.join("\n"), eposta);
+			await notifyTeam("iletisim-mesaji", kayit.id);
 		} catch (e) {
 			console.error(
 				`[iletisim] Notification failed for message #${kayit.id}: ${(e as Error).message}`,
