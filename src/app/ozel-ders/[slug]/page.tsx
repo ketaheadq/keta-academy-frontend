@@ -211,8 +211,8 @@ export default async function TutorPage({ params }: PageProps) {
 								Ücretsiz deneme dersi
 							</span>
 							<p className="text-muted-foreground mt-4 text-sm leading-relaxed">
-								Ücretsiz deneme dersi ve seviye tespiti için {tutor.name} ile doğrudan iletişime
-								geçin.
+								Ücretsiz deneme dersi, ders saatleri ve ödeme için {tutor.name} ile doğrudan
+								iletişime geçin.
 							</p>
 							<TutorContactButtons tutorName={tutor.name} phone={phone} className="mt-6" />
 							{!phone && (

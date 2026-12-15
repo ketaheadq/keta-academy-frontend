@@ -614,7 +614,8 @@ export async function handleNewRequest(sonuc: Row, body: Record<string, unknown>
 		throw new RequestError(400, "Geçerli bir cep telefonu numarası girin (05xx xxx xx xx)");
 	if (!["Veli", "Ogrenci", "Diger"].includes(String(body.yakinlik)))
 		throw new RequestError(400, "Yakınlık seçin");
-	if (body.raporIzni !== true) throw new RequestError(400, "KVKK aydınlatma metnini onaylayın");
+	if (body.raporIzni !== true)
+		throw new RequestError(400, "KVKK aydınlatma metnini okuduğunuzu işaretleyin");
 
 	const sql = db();
 	const [{ n }] = await sql`select count(*)::int as n from rapor_talepleri

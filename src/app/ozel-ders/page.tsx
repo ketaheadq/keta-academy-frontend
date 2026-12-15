@@ -50,12 +50,12 @@ const highlights = [
 	{
 		icon: CalendarCheck,
 		title: "Rapora göre plan",
-		text: "Ders, ücretsiz deneme raporundaki eksik konulardan başlar.",
+		text: "Deneme raporunuzu öğretmeninize gönderin; dersi eksik konulara göre planlasın.",
 	},
 	{
 		icon: Gift,
 		title: "Ücretsiz deneme dersi",
-		text: "İlk ders ücretsiz; devam etmeye sonra karar verirsiniz.",
+		text: "Öğretmenler ilk dersi ücretsiz veriyor; devam etmeye sonra siz karar verirsiniz.",
 	},
 ];
 
@@ -70,7 +70,8 @@ const steps = [
 	{
 		number: "02",
 		title: "WhatsApp'tan Yaz",
-		description: "Öğretmene WhatsApp'tan yazın ya da arayın; hedefinizi ve uygun saatleri konuşun.",
+		description:
+			"Öğretmene WhatsApp'tan yazın ya da arayın. Hedefinizi, ücreti ve ders saatlerini öğretmenle doğrudan kararlaştırın.",
 		icon: MessageCircle,
 		iconClassName: "bg-electric text-white dark:text-ink",
 	},
@@ -78,7 +79,7 @@ const steps = [
 		number: "03",
 		title: "Deneme Dersiyle Başla",
 		description:
-			"İlk ders ücretsiz. Deneme raporunuz varsa öğretmeninize gönderin; ders doğrudan eksik konulardan başlasın.",
+			"Öğretmen ilk dersi ücretsiz verir. Deneme raporunuz varsa gönderin; öğretmeniniz dersi eksik konulardan başlatabilir.",
 		icon: GraduationCap,
 		iconClassName: "bg-primary text-primary-foreground",
 	},
@@ -160,8 +161,8 @@ export default async function TutoringPage() {
 				<div className="min-w-0 flex-1">
 					<p className="font-display font-bold">Önce ölçelim: hangi konuda eksik?</p>
 					<p className="text-muted-foreground mt-1 text-sm leading-relaxed">
-						Ücretsiz denemeyi kayıt olmadan çözün, konu konu raporu alın. Öğretmeniniz ilk derse
-						raporunuzla hazırlanır.
+						Ücretsiz denemeyi kayıt olmadan çözün, konu konu raporu alın. Raporu öğretmeninize
+						gönderirseniz ilk derse onunla hazırlanabilir.
 					</p>
 				</div>
 				<Button asChild variant="outline" className="group shrink-0 rounded-xl shadow-none">
@@ -232,6 +233,12 @@ export default async function TutoringPage() {
 						</Reveal>
 					))}
 				</ol>
+
+				<p className="text-muted-foreground mt-8 max-w-3xl text-sm leading-relaxed">
+					KetaLearn özel ders vermez; bağımsız öğretmenleri listeler ve sizi onlarla buluşturur.
+					Ders ücretini her öğretmen kendisi belirler; ders saatini ve ödemeyi öğretmenle doğrudan
+					kararlaştırırsınız.
+				</p>
 			</section>
 
 			{/* CTA Section */}

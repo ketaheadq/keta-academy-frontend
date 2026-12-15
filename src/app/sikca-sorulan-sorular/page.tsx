@@ -13,7 +13,7 @@ const faqs = [
 		id: "item-1",
 		question: "KetaLearn nedir?",
 		answer:
-			"KetaLearn, 5–12. sınıf öğrencileri için YouTube'daki konu anlatımı videolarını sınıf ve konu sırasıyla bir araya getiren, ücretsiz konu quizleri ve deneme sınavları sunan bir eğitim sitesidir. İsteyen veliler öğretmenlerimizden birebir özel ders de alabilir.",
+			"KetaLearn, 5–12. sınıf öğrencileri için YouTube'daki konu anlatımı videolarını sınıf ve konu sırasıyla bir araya getiren, ücretsiz konu quizleri ve deneme sınavları sunan bir eğitim sitesidir. Sitede listelenen bağımsız öğretmenlerden isteyen veliler birebir özel ders de alabilir.",
 	},
 	{
 		id: "item-2",
@@ -31,13 +31,13 @@ const faqs = [
 		id: "item-4",
 		question: "Özel ders nasıl alabilirim?",
 		answer:
-			"Özel Ders sayfasından bir öğretmen seçip WhatsApp'tan yazabilir ya da arayabilirsiniz. İlk ders ücretsizdir. Deneme raporunuz varsa öğretmeninize gönderin; ders doğrudan eksik konulardan başlasın.",
+			"Özel Ders sayfasından bir öğretmen seçip WhatsApp'tan yazabilir ya da arayabilirsiniz. Öğretmenler ilk dersi ücretsiz verir. Ücreti, ders saatlerini ve ödemeyi öğretmenle doğrudan kararlaştırırsınız; KetaLearn özel ders vermez, öğretmenleri listeler. Deneme raporunuz varsa öğretmeninize gönderin; dersi eksik konulara göre planlayabilir.",
 	},
 	{
 		id: "item-5",
 		question: "KetaLearn ücretsiz mi?",
 		answer:
-			"Ders videoları, quizler, deneme sınavları, analiz raporu ve blog yazıları ücretsizdir. Yalnızca birebir özel dersler ücretlidir; saat ücreti her öğretmenin profilinde yazar.",
+			"Ders videoları, quizler, deneme sınavları, analiz raporu ve blog yazıları ücretsizdir. Ücretli olan yalnızca birebir özel derstir; saat ücretini her öğretmen kendisi belirler ve profilinde yazar.",
 	},
 	{
 		id: "item-6",

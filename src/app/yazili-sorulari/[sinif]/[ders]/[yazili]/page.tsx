@@ -284,9 +284,9 @@ export default async function YaziliPage({ params }: PageProps) {
 				<p className="text-muted-foreground">
 					Raporda eksik çıkan konuları bir öğretmenle çalışmak istersen{" "}
 					<Link href="/ozel-ders" className="text-foreground font-semibold underline">
-						özel ders veren öğretmenlerimizi
+						özel ders veren öğretmenleri
 					</Link>{" "}
-					incele; ilk görüşmede raporunu birlikte değerlendirelim.
+					incele; raporunu öğretmene gönderirsen ilk görüşmede birlikte değerlendirebilirsiniz.
 				</p>
 			</Section>
 		</>

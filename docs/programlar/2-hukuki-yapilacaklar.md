@@ -59,6 +59,21 @@ Bu maddeler sitenin koduna ve yayındaki metinlere bakılarak tespit edildi.
 - [ ] Görüş gelene kadar sitede ve tanıtımlarda "kurs", "dershane", "etüt" sözcüklerinden ve sınav sonucu vaatlerinden kaçının.
 - [ ] Bu soru yanıtlanmadan tahsilat yapmayın ve programları reklamla duyurmayın.
 
+### Özel ders: ilan modeli (Aralık 2026)
+
+Ücretli grup programları 10 Aralık 2026'da kaldırıldı. Şimdi ücretli olan tek hizmet birebir özel ders. Model şu: bağımsız öğretmenler başvuruyor, KetaLearn onları listeliyor ve veliyle buluşturuyor. Ücreti öğretmen belirliyor, profilinde yazıyor; veli öğretmene WhatsApp'tan ya da telefonla doğrudan ulaşıyor.
+
+Bu modelin korunması, yazının gerçekle aynı olmasına bağlı. Sitedeki metinler 15 Aralık 2026'da buna göre düzeltildi ("öğretmenlerimiz" yerine "listelenen bağımsız öğretmenler"; ücretsiz ilk ders ve rapora göre plan öğretmenin kararı olarak; özel ders sayfasında "KetaLearn özel ders vermez" notu).
+
+- [ ] Avukata sorun: bu model 5580 kapsamında "kurum" ya da "program" sayılır mı? Deneme raporunun özel derse yönlendirmesi bunu değiştirir mi?
+- [ ] KetaLearn öğretmenden komisyon ya da ücret alıyor mu, ödemeyi kim tahsil ediyor: avukat ve mali müşavirle netleştirin (aracı hizmet sağlayıcı yükümlülükleri, fatura).
+- [ ] Öğretmenlerle yazılı bir listeleme sözleşmesi: bağımsız oldukları, ücreti ve faturayı kendilerinin düzenlediği, ilk dersi ücretsiz verdikleri (sitede bu söz veriliyor).
+- [ ] Hizmet şartlarına (panel) avukat onayından sonra eklenecek taslak:
+
+  > **Özel ders.** KetaLearn özel ders vermez. Özel Ders sayfasında, KetaLearn ile işçi ya da temsil ilişkisi olmayan bağımsız öğretmenler listelenir. Ders ücretini her öğretmen kendisi belirler. Dersin konusu, saati, ücreti ve ödemesi veli ile öğretmen arasında kararlaştırılır; özel ders sözleşmesi veli ile öğretmen arasında kurulur ve KetaLearn bu sözleşmenin tarafı değildir. KetaLearn, öğretmen profillerinde yer alan bilgileri yayımlamadan önce kontrol eder; şikâyetlerinizi [e-posta] adresine iletebilirsiniz.
+
+- [ ] Yazılı sayfalarında "öğretmenlerimizin hazırladığı seviye tespit sınavı" ifadesi var (`src/app/yazili-sorulari/[sinif]/page.tsx`). Ek madde 2 "deneme ya da seviye sınavı" sözünü açıkça sayıyor; avukatın deneme sınavı görüşüne göre bu ifade de gözden geçirilmeli.
+
 Kaynaklar: [5580 sayılı Kanun](https://www.mevzuat.gov.tr/mevzuat?MevzuatNo=5580&MevzuatTur=1&MevzuatTertip=5), [Özel Öğretim Kurumları Yönetmeliği](https://www.mevzuat.gov.tr/mevzuat?MevzuatNo=15970&MevzuatTur=7&MevzuatTertip=5), [Bakanlık sık sorulan sorular](https://ookgm.meb.gov.tr/www/sss.php), [izinsiz faaliyet genelgesi haberi](https://www.meb.gov.tr/izinsiz-egitim-faaliyetlerine-yonelik-genelge-illere-gonderildi/haber/39844/tr).
 
 ## 3. İndirimli fiyat ve reklam
@@ -97,13 +112,13 @@ Kaynaklar: [Fiyat Etiketi Yönetmeliği](https://www.mevzuat.gov.tr/mevzuat?Mevz
 **Sitedeki durum.**
 
 - Ön kayıt formu, numaranın yalnızca ön kaydı tamamlamak için aranacağını söylüyor. Pazarlama onayı alınmıyor.
-- Deneme raporu ve veli formlarındaki kutu ise "rapor hakkında bilgi verilmesi **ve kampanyalar** için aranmak ve mesaj almak" diyor. İki amacı tek kutuda birleştiriyor ve bu onaylar İYS'ye kaydedilmiyor.
+- Deneme raporu ve veli formlarında 10 Aralık 2026'dan beri iki ayrı kutu var: rapor için aranma ve isteğe bağlı, işaretsiz pazarlama izni (özel ders önerisi, kampanya; arama, SMS, WhatsApp). Onaylar metin sürümüyle (`ILETISIM_ONAY_SURUMU`) saklanıyor ama İYS'ye kaydedilmiyor; kaydedilmeyen onay geçersiz olduğundan bu numaralar İYS kaydına kadar tanıtım için kullanılamaz.
 
 **Yapılacaklar.**
 
 - [ ] Ön kayıt numaralarını yalnızca o ön kayıt için arayın; tanıtım içeriği eklemeyin. WhatsApp yanıtlarını da soruyla sınırlı tutun.
 - [ ] Tanıtım yapmak istiyorsanız: İYS'ye kaydolun, formlara ayrı, isteğe bağlı ve işaretsiz bir pazarlama onayı ekletin, onayları 3 iş günü içinde İYS'ye işleyin.
-- [ ] Deneme raporu formundaki birleşik kutuyu ikiye ayırtın: rapor için arama ve kampanya izni.
+- [x] Deneme raporu formundaki birleşik kutuyu ikiye ayırtın: rapor için arama ve kampanya izni.
 - [ ] Aramalarda işletmenin adını söyleyin; her form gönderiminin kaydını saklayın.
 
 Kaynaklar: [6563 sayılı Kanun](https://www.mevzuat.gov.tr/mevzuat?MevzuatNo=6563&MevzuatTur=1&MevzuatTertip=5), [Ticari İletişim Yönetmeliği](https://www.mevzuat.gov.tr/mevzuat?MevzuatNo=20914&MevzuatTur=7&MevzuatTertip=5), [İYS sık sorulan sorular](https://iys.org.tr/iys/sss).
@@ -178,14 +193,14 @@ Kaynaklar: [Elektronik ticaret yönetmeliği](https://www.mevzuat.gov.tr/mevzuat
 
 - Ön kayıt formunun ilk kutusu "aydınlatma metnini okudum ve anladım" diyor: karara uygun.
 - Arama için rıza kutusu yok. İlk tasarımdaki zorunlu "aranmayı kabul ediyorum" kutusu, velinin kendi istediği arama için zorunlu rıza anlamına geldiğinden kaldırıldı; yerinde bir bilgilendirme cümlesi var.
-- Deneme raporu ve veli formlarındaki kutu "okudum, onaylıyorum" diyor: kararın açıkça hatalı saydığı kalıp.
+- Deneme raporu ve veli formlarındaki aydınlatma kutusu 15 Aralık 2026'dan beri "okudum ve anladım" diyor (önceden "okudum, onaylıyorum", kararın hatalı saydığı kalıp).
 - Kayıt (e-posta ya da Google) ve Google ile giriş, sitede de mobil uygulamada da iki zorunlu kutu istiyor: "Hizmet Şartları'nı okudum ve kabul ediyorum" (sözleşme) ve "aydınlatma metnini okudum ve anladım". Açık rıza istenmiyor. Onaylanan metin sürümü (`HESAP_METNI_SURUMU`) kullanıcı kaydında `onaySurumu` olarak, zamanı `onayTarihi` olarak arka uçta saklanıyor; zamanı sunucu yazıyor.
 - Yalnızca e-posta ve şifreyle giriş yapan, bu değişiklikten önce açılmış hesapların kaydında onay sürümü yok; bu kullanıcılar Google ile girene kadar boş kalır.
 
 **Yapılacaklar.**
 
 - [ ] Ön kayıt için dayanılan işleme şartını (sözleşmenin kurulması, yedek olarak meşru menfaat) avukata teyit ettirin ve aydınlatma metnine yazdırın.
-- [ ] Deneme raporu ve veli formlarındaki "okudum, onaylıyorum" ifadesini "okudum ve anladım" yaptırın; kampanya iznini ayrı ve isteğe bağlı bir kutuya ayırtın (bölüm 4).
+- [x] Deneme raporu ve veli formlarındaki "okudum, onaylıyorum" ifadesini "okudum ve anladım" yaptırın; kampanya iznini ayrı ve isteğe bağlı bir kutuya ayırtın (bölüm 4).
 - [ ] Not alanı serbest metindir: formda "sağlık gibi özel bilgiler yazmayın" uyarısı var. Özel nitelikli veri sözleşme ya da meşru menfaate dayanarak işlenemez.
 - [ ] Bu numaraları tanıtım için kullanmayın: Kurul 2026'da geri arama için alınan numaraları pazarlamada kullanan bir şirkete 1.000.000 TL ceza verdi (ikincil kaynak).
 

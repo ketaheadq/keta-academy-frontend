@@ -112,7 +112,7 @@ export function RaporOgretmeniKarti({
 			<p className="text-muted-foreground mt-3 text-xs">
 				Başka bir öğretmenle çalışmak isterseniz{" "}
 				<Link href="/ozel-ders" className="underline">
-					tüm öğretmenlerimizi
+					sitedeki tüm öğretmenleri
 				</Link>{" "}
 				inceleyebilirsiniz.
 			</p>

@@ -120,7 +120,9 @@ export function submitDeneme(
 /**
  * The two call/message consents on the report forms, kept apart (Ticari İleti Yönetmeliği:
  * marketing consent is separate, optional and never pre-ticked). The version is stored with
- * each request; bump it whenever a text changes, and keep the old text in git history.
+ * each request and also covers the forms' privacy-notice box ("okudum ve anladım", KVKK ilke
+ * kararı 2026/347); bump it whenever any of these texts changes, and keep the old text in git
+ * history.
  */
 export const ILETISIM_ONAY_SURUMU = "2026-12-15";
 export const ARAMA_IZNI_METNI =

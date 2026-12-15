@@ -103,7 +103,7 @@ export function RaporHazir({
 						<div className="min-w-0 flex-1">
 							<p className="font-semibold">Eksik konuları birebir çalışmak ister misin?</p>
 							<p className="text-muted-foreground mt-1 text-sm">
-								Raporundaki konulara göre ders veren öğretmenlerimizi tanı, WhatsApp'tan yaz.
+								Raporundaki konularda ders veren öğretmenleri tanı, WhatsApp'tan yaz.
 							</p>
 						</div>
 						<Link

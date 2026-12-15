@@ -461,7 +461,7 @@ function drawCallToAction({ doc, left, width, ensureSpace }: Sheet, input: PdfIn
 	doc
 		.font("bold")
 		.fillColor(C.link)
-		.text("→ Eksik konular için birebir ders: öğretmenlerimizi tanıyın", left + 16, ctaLinkY + 24, {
+		.text("→ Eksik konular için birebir ders: öğretmenleri tanıyın", left + 16, ctaLinkY + 24, {
 			link: `${siteUrl()}/ozel-ders?utm_source=rapor&utm_medium=pdf&utm_campaign=ozel-ders`,
 			underline: true,
 		});
