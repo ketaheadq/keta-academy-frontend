@@ -281,7 +281,14 @@ export default function CoursePage({
 										)}
 										<div className="blog-content p-4 sm:p-7">
 											<div className="mb-4">
-												<h2 className="text-foreground mb-3 text-2xl font-semibold tracking-[-0.035em] wrap-break-word sm:text-3xl">
+												{/* The cover already shows the title; screen readers and search engines read it here. */}
+												<h2
+													className={
+														currentLesson.youtubeVideoId
+															? "sr-only"
+															: "text-foreground mb-3 text-2xl font-semibold tracking-[-0.035em] wrap-break-word sm:text-3xl"
+													}
+												>
 													{currentLesson.title}
 												</h2>
 												<p className="text-muted-foreground">{currentLesson.description}</p>

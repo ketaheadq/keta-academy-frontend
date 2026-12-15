@@ -4,14 +4,15 @@ import { cn } from "@/lib/utils";
 /**
  * The cover a video shows before it plays, drawn by us: the subject's colour, the title and a
  * play mark. Never YouTube's own thumbnail: it belongs to the channel and often shows the
- * teacher's face. Decorative: the button or link around it carries the accessible name.
+ * teacher's face. Leave `title` out where it is already written beside the cover.
+ * Decorative: the button or link around it carries the accessible name.
  */
 export function VideoCover({
 	title,
 	label,
 	color = "#0F172A",
 	className,
-}: Readonly<{ title: string; label?: string | null; color?: string; className?: string }>) {
+}: Readonly<{ title?: string; label?: string | null; color?: string; className?: string }>) {
 	return (
 		<span
 			aria-hidden="true"
@@ -30,9 +31,11 @@ export function VideoCover({
 						{label}
 					</span>
 				)}
-				<span className="font-display line-clamp-3 text-xl leading-tight font-bold text-balance sm:text-3xl">
-					{title}
-				</span>
+				{title && (
+					<span className="font-display line-clamp-3 text-xl leading-tight font-bold text-balance sm:text-3xl">
+						{title}
+					</span>
+				)}
 			</span>
 			<span className="text-ink flex size-14 items-center justify-center rounded-full bg-white shadow-lg transition-transform group-hover:scale-105 sm:size-16">
 				<Play className="size-6 translate-x-0.5 sm:size-7" fill="currentColor" />

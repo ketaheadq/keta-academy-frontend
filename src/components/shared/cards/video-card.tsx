@@ -21,7 +21,7 @@ export default function VideoCard({ video }: Readonly<VideoCardProps>) {
 		<Card className="group h-full gap-0 overflow-hidden py-0">
 			<CardContent className="p-0">
 				<div className="bg-ink relative aspect-video overflow-hidden">
-					<VideoCover title={video.title} className="pt-14 sm:p-5 sm:pt-14" />
+					<VideoCover className="sm:p-5" />
 					<div className="absolute top-3 left-3">
 						<Badge>
 							<Calendar />
