@@ -93,6 +93,10 @@ export default async function Footer() {
 						5–12. sınıf öğrencileri için ücretsiz konu anlatımları, deneme sınavları ve konu bazlı
 						raporlar.
 					</p>
+					<p className="text-muted-foreground max-w-xs text-sm leading-relaxed">
+						KetaLearn ücretsizdir; sitede hiçbir şey için ödeme alınmaz. Özel dersi, sitede
+						listelenen bağımsız öğretmenler kendi ücretleriyle verir.
+					</p>
 					<div className="flex gap-2">
 						<Link
 							href="https://www.instagram.com/keta.akademi/"

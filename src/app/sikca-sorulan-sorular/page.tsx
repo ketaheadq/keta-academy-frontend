@@ -37,7 +37,7 @@ const faqs = [
 		id: "item-5",
 		question: "KetaLearn ücretsiz mi?",
 		answer:
-			"Ders videoları, quizler, deneme sınavları, analiz raporu ve blog yazıları ücretsizdir. Ücretli olan yalnızca birebir özel derstir; saat ücretini her öğretmen kendisi belirler ve profilinde yazar.",
+			"Evet. Ders videoları, quizler, deneme sınavları, analiz raporu, blog yazıları ve üyelik ücretsizdir; sitede hiçbir şey için ödeme alınmaz. Özel Ders sayfasında listelenen bağımsız öğretmenler ise birebir dersi kendi ücretleriyle verir: saat ücretini her öğretmen kendisi belirler ve profilinde yazar, ödemeyi öğretmenle doğrudan kararlaştırırsınız.",
 	},
 	{
 		id: "item-6",

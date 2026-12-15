@@ -31,7 +31,7 @@ const GTM_ID = "GTM-MZMPBMCF";
 
 const SITE_NAME = "KetaLearn";
 const DEFAULT_DESCRIPTION =
-	"Öğrencilere üniversite sınavında başarı için tüm derslerde konu anlatımları, güncel taban-tavan puanları, bloglar ve yayınlar sunan etkileşimli eğitim platformu";
+	"5–12. sınıf öğrencileri için ücretsiz eğitim platformu: konu anlatımları, deneme sınavları ve konu bazlı raporlar. Hepsi ücretsiz, kayıt gerekmez.";
 
 const ICONS: Metadata["icons"] = {
 	icon: [
