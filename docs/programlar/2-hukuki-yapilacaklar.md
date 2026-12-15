@@ -66,7 +66,7 @@ Bu maddeler sitenin koduna ve yayındaki metinlere bakılarak tespit edildi.
 Bu modelin korunması, yazının gerçekle aynı olmasına bağlı. Sitedeki metinler 15 Aralık 2026'da buna göre düzeltildi ("öğretmenlerimiz" yerine "listelenen bağımsız öğretmenler"; ücretsiz ilk ders ve rapora göre plan öğretmenin kararı olarak; özel ders sayfasında "KetaLearn özel ders vermez" notu).
 
 - [ ] Avukata sorun: bu model 5580 kapsamında "kurum" ya da "program" sayılır mı? Deneme raporunun özel derse yönlendirmesi bunu değiştirir mi?
-- [ ] KetaLearn öğretmenden komisyon ya da ücret alıyor mu, ödemeyi kim tahsil ediyor: avukat ve mali müşavirle netleştirin (aracı hizmet sağlayıcı yükümlülükleri, fatura).
+- [x] KetaLearn öğretmenden komisyon ya da ücret alıyor mu, ödemeyi kim tahsil ediyor? **Karar (15 Aralık 2026): KetaLearn ne öğretmenden ne veliden ücret ya da komisyon alır ve almayacak; ödeme veli ile öğretmen arasında yapılır.** Site bunu özel ders sayfasında ve SSS'de söylüyor. Bu değişirse o metinler, bu belge ve mali müşavirle fatura konusu yeniden ele alınmalı.
 - [ ] Öğretmenlerle yazılı bir listeleme sözleşmesi: bağımsız oldukları, ücreti ve faturayı kendilerinin düzenlediği, ilk dersi ücretsiz verdikleri (sitede bu söz veriliyor).
 - [ ] Hizmet şartlarına (panel) avukat onayından sonra eklenecek taslak:
 

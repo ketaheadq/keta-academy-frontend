@@ -237,7 +237,7 @@ export default async function TutoringPage() {
 				<p className="text-muted-foreground mt-8 max-w-3xl text-sm leading-relaxed">
 					KetaLearn özel ders vermez; bağımsız öğretmenleri listeler ve sizi onlarla buluşturur.
 					Ders ücretini her öğretmen kendisi belirler; ders saatini ve ödemeyi öğretmenle doğrudan
-					kararlaştırırsınız.
+					kararlaştırırsınız. KetaLearn ne sizden ne de öğretmenden ücret ya da komisyon alır.
 				</p>
 			</section>
 
