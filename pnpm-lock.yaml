@@ -231,8 +231,8 @@ importers:
         specifier: 16.5.1
         version: 16.5.1(@types/node@26.6.6)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
       nodemailer:
-        specifier: ^10.6.6
-        version: 10.6.6
+        specifier: ^10.6.7
+        version: 10.6.7
       pdfkit:
         specifier: ^0.21.0
         version: 0.21.0
@@ -1495,8 +1495,8 @@ packages:
       sass:
         optional: true
 
-  nodemailer@10.6.6:
-    resolution: {integrity: sha512-ExGtgSByaI7csV6iLLlyFGMRo8c9xvVR+p8zvnguI4/ndjIHpAiSlA3mK7G6GGzl6IkCUvdt2ibUnf4SBDOHoA==}
+  nodemailer@10.6.7:
+    resolution: {integrity: sha512-oM3qCUHeOdWD7Y88IymeI/zl33dbg585hKl49e1inGhb5Z9fSOGSdrXXTCkbw6389t6Dhwf369nyF1z2tGnvLQ==}
     engines: {node: '>=20.0.0'}
 
   pdfkit@0.21.0:
@@ -2606,7 +2606,7 @@ snapshots:
       - '@types/node'
       - babel-plugin-macros
 
-  nodemailer@10.6.6: {}
+  nodemailer@10.6.7: {}
 
   pdfkit@0.21.0:
     dependencies:
