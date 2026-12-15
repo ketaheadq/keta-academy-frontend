@@ -60,6 +60,147 @@ function QuestionImages({
 // The quiz sits over the lesson page: an opaque card that doesn't lift on hover keeps it readable.
 const QUIZ_CARD = "bg-card mx-auto w-full max-w-4xl hover:translate-y-0";
 
+/** The score and a question-by-question review, shown once the quiz is sent. */
+function QuizResults({
+	quiz,
+	result,
+	onRetake,
+	onClose,
+}: Readonly<{ quiz: CmsQuiz; result: QuizResult; onRetake: () => void; onClose: () => void }>) {
+	return (
+		<Card className={QUIZ_CARD}>
+			<CardHeader className="relative text-center">
+				<Button
+					variant="ghost"
+					size="sm"
+					aria-label="Quizi kapat"
+					onClick={onClose}
+					className="absolute -top-2 right-3"
+				>
+					<X className="h-4 w-4" />
+				</Button>
+				<div className="mb-4 flex justify-center">
+					{result.passed ? (
+						<div className="bg-primary/10 rounded-full p-3">
+							<Trophy className="text-primary h-8 w-8" />
+						</div>
+					) : (
+						<div className="bg-destructive/10 rounded-full p-3">
+							<XCircle className="text-destructive h-8 w-8" />
+						</div>
+					)}
+				</div>
+				<CardTitle className="text-2xl">
+					{result.passed ? "Harika iş çıkardın." : "Bir kez daha dene."}
+				</CardTitle>
+				<CardDescription>
+					{result.passed
+						? "Quizi başarıyla tamamladınız!"
+						: `Geçmek için %${quiz.passingScore || 70} gerekli. Puanınız %${result.percentage.toFixed(1)}`}
+				</CardDescription>
+			</CardHeader>
+			<CardContent className="space-y-6">
+				{/* Score Summary */}
+				<div className="grid grid-cols-2 gap-3 sm:gap-4 md:grid-cols-4">
+					<div className="bg-primary/10 rounded-lg p-4 text-center">
+						<div className="text-primary text-2xl font-bold">{result.percentage.toFixed(1)}%</div>
+						<div className="text-muted-foreground text-sm">Final Puan</div>
+					</div>
+					<div className="bg-primary/10 rounded-lg p-4 text-center">
+						<div className="text-primary text-2xl font-bold">{result.correctAnswers}</div>
+						<div className="text-muted-foreground text-sm">Doğru</div>
+					</div>
+					<div className="bg-destructive/10 rounded-lg p-4 text-center">
+						<div className="text-destructive text-2xl font-bold">
+							{result.totalQuestions - result.correctAnswers}
+						</div>
+						<div className="text-muted-foreground text-sm">Yanlış</div>
+					</div>
+					<div className="bg-primary/10 rounded-lg p-4 text-center">
+						<div className="text-primary text-2xl font-bold">
+							{result.earnedPoints}/{result.totalPoints}
+						</div>
+						<div className="text-muted-foreground text-sm">Puan</div>
+					</div>
+				</div>
+
+				{/* Question Review */}
+				<div className="space-y-4">
+					<h3 className="text-lg font-semibold">Soru İncelemesi</h3>
+					{quiz.questions.map((question, index) => {
+						const attempt = result.attempts.find((a) => a.questionId === question.id);
+						const questionText = extractTextFromBlocks(question.text);
+						const explanationText = extractTextFromBlocks(attempt?.explanation ?? []);
+
+						return (
+							<Card
+								key={question.id}
+								className={`border-l-4 py-0 hover:translate-y-0 ${attempt?.isCorrect ? "border-l-[#8fbd46]" : "border-l-destructive"}`}
+							>
+								<CardContent className="p-4">
+									<div className="flex items-start gap-3">
+										<div className="mt-0.5 shrink-0">
+											{attempt?.isCorrect ? (
+												<CheckCircle className="text-primary h-5 w-5" />
+											) : (
+												<XCircle className="text-destructive h-5 w-5" />
+											)}
+										</div>
+										<div className="min-w-0 flex-1">
+											<p className="text-foreground mb-2 leading-snug font-medium">
+												{index + 1}. {questionText}
+											</p>
+											<QuestionImages blocks={question.text} className="mb-3 max-w-md" />
+											<div className="space-y-2 text-sm">
+												<div>
+													<span className="text-muted-foreground">Cevabınız: </span>
+													<span
+														className={
+															attempt?.isCorrect
+																? "text-primary font-medium"
+																: "text-destructive font-medium"
+														}
+													>
+														{attempt?.selectedAnswer?.toString()}
+													</span>
+												</div>
+												{!attempt?.isCorrect && (
+													<div>
+														<span className="text-muted-foreground">Doğru cevap: </span>
+														<span className="text-primary font-medium">
+															{attempt?.correctAnswer}
+														</span>
+													</div>
+												)}
+												{explanationText && (
+													<div className="bg-accent/20 text-foreground mt-2 rounded-lg p-3">
+														<strong>Açıklama:</strong> {explanationText}
+													</div>
+												)}
+											</div>
+										</div>
+									</div>
+								</CardContent>
+							</Card>
+						);
+					})}
+				</div>
+
+				{/* Action Buttons */}
+				<div className="flex flex-col gap-3 sm:flex-row sm:justify-center">
+					<Button onClick={onRetake} className="flex items-center gap-2">
+						<RotateCcw className="h-4 w-4" />
+						<span>Tekrar Dene</span>
+					</Button>
+					<Button variant="outline" onClick={onClose}>
+						Quizi Kapat
+					</Button>
+				</div>
+			</CardContent>
+		</Card>
+	);
+}
+
 interface QuizProps {
 	quiz: CmsQuiz;
 	onSubmit: (answers: Record<number, number>, submissionId: string) => Promise<QuizResult>;
@@ -166,138 +307,7 @@ export default function Quiz({ quiz, onSubmit, onClose }: Readonly<QuizProps>) {
 
 	if (showResults && quizResult) {
 		return (
-			<Card className={QUIZ_CARD}>
-				<CardHeader className="relative text-center">
-					<Button
-						variant="ghost"
-						size="sm"
-						aria-label="Quizi kapat"
-						onClick={onClose}
-						className="absolute -top-2 right-3"
-					>
-						<X className="h-4 w-4" />
-					</Button>
-					<div className="mb-4 flex justify-center">
-						{quizResult.passed ? (
-							<div className="bg-primary/10 rounded-full p-3">
-								<Trophy className="text-primary h-8 w-8" />
-							</div>
-						) : (
-							<div className="bg-destructive/10 rounded-full p-3">
-								<XCircle className="text-destructive h-8 w-8" />
-							</div>
-						)}
-					</div>
-					<CardTitle className="text-2xl">
-						{quizResult.passed ? "Harika iş çıkardın." : "Bir kez daha dene."}
-					</CardTitle>
-					<CardDescription>
-						{quizResult.passed
-							? "Quizi başarıyla tamamladınız!"
-							: `Geçmek için %${quiz.passingScore || 70} gerekli. Puanınız %${quizResult.percentage.toFixed(1)}`}
-					</CardDescription>
-				</CardHeader>
-				<CardContent className="space-y-6">
-					{/* Score Summary */}
-					<div className="grid grid-cols-2 gap-3 sm:gap-4 md:grid-cols-4">
-						<div className="bg-primary/10 rounded-lg p-4 text-center">
-							<div className="text-primary text-2xl font-bold">
-								{quizResult.percentage.toFixed(1)}%
-							</div>
-							<div className="text-muted-foreground text-sm">Final Puan</div>
-						</div>
-						<div className="bg-primary/10 rounded-lg p-4 text-center">
-							<div className="text-primary text-2xl font-bold">{quizResult.correctAnswers}</div>
-							<div className="text-muted-foreground text-sm">Doğru</div>
-						</div>
-						<div className="bg-destructive/10 rounded-lg p-4 text-center">
-							<div className="text-destructive text-2xl font-bold">
-								{quizResult.totalQuestions - quizResult.correctAnswers}
-							</div>
-							<div className="text-muted-foreground text-sm">Yanlış</div>
-						</div>
-						<div className="bg-primary/10 rounded-lg p-4 text-center">
-							<div className="text-primary text-2xl font-bold">
-								{quizResult.earnedPoints}/{quizResult.totalPoints}
-							</div>
-							<div className="text-muted-foreground text-sm">Puan</div>
-						</div>
-					</div>
-
-					{/* Question Review */}
-					<div className="space-y-4">
-						<h3 className="text-lg font-semibold">Soru İncelemesi</h3>
-						{quiz.questions.map((question, index) => {
-							const attempt = quizResult.attempts.find((a) => a.questionId === question.id);
-							const questionText = extractTextFromBlocks(question.text);
-							const explanationText = extractTextFromBlocks(attempt?.explanation ?? []);
-
-							return (
-								<Card
-									key={question.id}
-									className={`border-l-4 py-0 hover:translate-y-0 ${attempt?.isCorrect ? "border-l-[#8fbd46]" : "border-l-destructive"}`}
-								>
-									<CardContent className="p-4">
-										<div className="flex items-start gap-3">
-											<div className="mt-0.5 shrink-0">
-												{attempt?.isCorrect ? (
-													<CheckCircle className="text-primary h-5 w-5" />
-												) : (
-													<XCircle className="text-destructive h-5 w-5" />
-												)}
-											</div>
-											<div className="min-w-0 flex-1">
-												<p className="text-foreground mb-2 leading-snug font-medium">
-													{index + 1}. {questionText}
-												</p>
-												<QuestionImages blocks={question.text} className="mb-3 max-w-md" />
-												<div className="space-y-2 text-sm">
-													<div>
-														<span className="text-muted-foreground">Cevabınız: </span>
-														<span
-															className={
-																attempt?.isCorrect
-																	? "text-primary font-medium"
-																	: "text-destructive font-medium"
-															}
-														>
-															{attempt?.selectedAnswer?.toString()}
-														</span>
-													</div>
-													{!attempt?.isCorrect && (
-														<div>
-															<span className="text-muted-foreground">Doğru cevap: </span>
-															<span className="text-primary font-medium">
-																{attempt?.correctAnswer}
-															</span>
-														</div>
-													)}
-													{explanationText && (
-														<div className="bg-accent/20 text-foreground mt-2 rounded-lg p-3">
-															<strong>Açıklama:</strong> {explanationText}
-														</div>
-													)}
-												</div>
-											</div>
-										</div>
-									</CardContent>
-								</Card>
-							);
-						})}
-					</div>
-
-					{/* Action Buttons */}
-					<div className="flex flex-col gap-3 sm:flex-row sm:justify-center">
-						<Button onClick={handleRetakeQuiz} className="flex items-center gap-2">
-							<RotateCcw className="h-4 w-4" />
-							<span>Tekrar Dene</span>
-						</Button>
-						<Button variant="outline" onClick={onClose}>
-							Quizi Kapat
-						</Button>
-					</div>
-				</CardContent>
-			</Card>
+			<QuizResults quiz={quiz} result={quizResult} onRetake={handleRetakeQuiz} onClose={onClose} />
 		);
 	}
 

@@ -28,10 +28,10 @@ WORKDIR /app
 ENV NODE_ENV=production
 ENV NEXT_TELEMETRY_DISABLED=1
 
-# fontconfig + DejaVu: sharp needs a font to render the text in question SVGs
-RUN apk add --no-cache fontconfig font-dejavu
-
-RUN addgroup --system --gid 1001 nodejs && \
+# fontconfig + DejaVu (sharp needs a font to render the text in question SVGs), and an
+# unprivileged user to run the site.
+RUN apk add --no-cache fontconfig font-dejavu && \
+  addgroup --system --gid 1001 nodejs && \
   adduser --system --uid 1001 nextjs
 
 COPY --from=builder /app/public ./public

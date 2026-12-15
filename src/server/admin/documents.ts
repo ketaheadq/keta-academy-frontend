@@ -125,13 +125,13 @@ export async function removeDocument(key: DocumentKey) {
  * and hands each click to the panel around it, which saves it: the frame itself cannot reach the
  * site. The panel answers a failed save with the box's previous state.
  */
-const FRAME_SCRIPT = `(() => {
+const FRAME_SCRIPT = String.raw`(() => {
 	const saved = window.__ISARETLER__ || {};
 	const boxes = new Map();
 	const seen = new Map();
 	for (const box of document.querySelectorAll('input[type="checkbox"]')) {
 		const item = box.closest("li") || box.parentElement;
-		const text = (item ? item.textContent : "").replace(/\\s+/g, " ").trim().slice(0, 500);
+		const text = (item ? item.textContent : "").replace(/\s+/g, " ").trim().slice(0, 500);
 		if (!text) continue;
 		const count = (seen.get(text) || 0) + 1;
 		seen.set(text, count);
@@ -181,7 +181,7 @@ const FRAME_SCRIPT = `(() => {
 /** The document as served to the panel's frame: the original plus the helper script. */
 export function forFrame(html: string, ticks: Ticks) {
 	// "<" is escaped so an item's text can never close the script element.
-	const saved = JSON.stringify(ticks).replaceAll("<", "\\u003c");
+	const saved = JSON.stringify(ticks).replaceAll("<", String.raw`\u003c`);
 	const script = `<script>window.__ISARETLER__ = ${saved};${FRAME_SCRIPT}</script>`;
 	const end = html.lastIndexOf("</body>");
 	return end < 0 ? html + script : html.slice(0, end) + script + html.slice(end);
