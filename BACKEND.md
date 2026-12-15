@@ -74,7 +74,7 @@ Send the token as `Authorization: Bearer <jwt>`. It lasts 30 days and is signed 
 | `GET /api/learning/course-progress/:documentId`          | Completed lessons, status, last quiz score                             |
 | `GET /api/learning/lesson-progress`, `PUT …/:documentId` | Finished lessons; `{ isCompleted }`                                    |
 | `POST /api/learning/quizzes/:documentId/attempts`        | `{ answers, submissionId }` → the scored result                        |
-| `GET` / `PUT` / `DELETE /api/tutor-reviews/:id[/mine]`   | Reading reviews is public; `mine`, PUT and DELETE are the member's own |
+| `GET` / `PUT` / `DELETE /api/tutor-reviews/:id[/mine]`   | Reviews are closed: GET is empty, PUT answers 409; members can delete their own |
 | `GET /api/denemeler/benim`                               | The member's exam results                                              |
 
 ### Public
@@ -86,7 +86,7 @@ Send the token as `Authorization: Bearer <jwt>`. It lasts 30 days and is signed 
 | `POST /api/denemeler/:slug/sonuc`                  | Scores an exam                              |
 | `POST /api/denemeler/rapor-talebi`                 | Name, phone and consent open the report     |
 | `GET /api/raporlar/:key[/pdf]`, `POST …/:key/veli` | The report, its PDF; adds a parent's number |
-| `GET /api/tutor-reviews/summary`                   | Every tutor's rating                        |
+| `GET /api/tutor-reviews/summary`                   | Every tutor's rating (empty while reviews are closed) |
 | `POST /api/iletisim-mesajlari`                     | The contact form                            |
 
 #### Mobile content: `GET /api/mobile/<path>`

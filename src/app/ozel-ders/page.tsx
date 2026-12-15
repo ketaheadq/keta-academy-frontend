@@ -45,7 +45,7 @@ const highlights = [
 	{
 		icon: Award,
 		title: "Uzman öğretmenler",
-		text: "Profillerde branş, verdiği dersler ve öğrenci yorumları.",
+		text: "Profillerde branş, deneyim ve verdiği dersler.",
 	},
 	{
 		icon: CalendarCheck,
@@ -63,8 +63,7 @@ const steps = [
 	{
 		number: "01",
 		title: "Öğretmeni Seç",
-		description:
-			"Öğretmen profillerini, verdiği dersleri ve öğrenci değerlendirmelerini inceleyin.",
+		description: "Öğretmen profillerini ve verdiği dersleri inceleyin.",
 		icon: Search,
 		iconClassName: "bg-accent text-accent-foreground",
 	},

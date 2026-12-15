@@ -1,16 +1,14 @@
-import { Award, BookOpen, Clock, Users } from "lucide-react";
+import { BookOpen, Clock, Users } from "lucide-react";
 import type { Metadata } from "next";
 import Image from "next/image";
 import { notFound } from "next/navigation";
-import { RatingStars } from "@/components/features/tutoring/rating-stars";
 import { TutorContactButtons } from "@/components/features/tutoring/tutor-contact-buttons";
-import { TutorReviews } from "@/components/features/tutoring/tutor-reviews";
 import { BreadcrumbNav } from "@/components/layout/breadcrum-nav";
 import RichTextRenderer from "@/components/shared/content/rich-text-renderer";
 import { MetaViewContent } from "@/components/shared/meta-pixel";
 import { BrandMark } from "@/components/ui/brand-mark";
-import { EMPTY_RATING, tutorPath } from "@/lib/cms";
-import { getContactPage, getTutoringProfile, getTutorRatingSummaries } from "@/lib/content";
+import { tutorPath } from "@/lib/cms";
+import { getContactPage, getTutoringProfile } from "@/lib/content";
 
 const FRONTEND_URL = process.env.NEXT_PUBLIC_FRONTEND_URL || "https://ketalearn.cloud";
 
@@ -46,14 +44,12 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
 
 export default async function TutorPage({ params }: PageProps) {
 	const { slug } = await params;
-	const [tutor, summaries, contactPage] = await Promise.all([
+	const [tutor, contactPage] = await Promise.all([
 		getTutoringProfile(decodeURIComponent(slug)),
-		getTutorRatingSummaries(),
 		getContactPage().catch(() => null),
 	]);
 	if (!tutor) notFound();
 
-	const rating = summaries[tutor.documentId] ?? EMPTY_RATING;
 	// Tutor's own number first, then the site's contact number.
 	const phone = tutor.phone || contactPage?.phone;
 	const expertise = (tutor.experties ?? "")
@@ -62,9 +58,6 @@ export default async function TutorPage({ params }: PageProps) {
 		.filter(Boolean);
 
 	const stats = [
-		...(rating.satisfaction !== null
-			? [{ icon: Award, value: `%${rating.satisfaction}`, label: "Memnuniyet" }]
-			: []),
 		{ icon: Users, value: tutor.studentCount, label: "Öğrenci" },
 		{ icon: Clock, value: tutor.exprienceYears, label: "Yıl deneyim" },
 	];
@@ -117,24 +110,6 @@ export default async function TutorPage({ params }: PageProps) {
 								<p className="text-sidebar-foreground/70 mt-3 text-lg font-medium sm:text-xl">
 									{tutor.title}
 								</p>
-								<div className="mt-4 flex flex-wrap items-center gap-2 text-sm">
-									{rating.count > 0 ? (
-										<>
-											<RatingStars value={rating.average} />
-											<span className="font-semibold">
-												{rating.average.toLocaleString("tr-TR")}
-											</span>
-											<a
-												href="#reviews-title"
-												className="text-sidebar-foreground/70 decoration-primary hover:text-primary underline underline-offset-4"
-											>
-												{rating.count} değerlendirme
-											</a>
-										</>
-									) : (
-										<span className="text-sidebar-foreground/60">Henüz değerlendirme yok</span>
-									)}
-								</div>
 							</div>
 						</div>
 
@@ -177,7 +152,7 @@ export default async function TutorPage({ params }: PageProps) {
 				</section>
 
 				<div className="mt-6 grid gap-6 lg:grid-cols-[minmax(0,1fr)_320px] lg:items-start">
-					{/* Left: profile, about, reviews */}
+					{/* Left: profile, about */}
 					<div className="min-w-0 space-y-6">
 						{(!!tutor.content?.length || expertise.length > 0) && (
 							<section
@@ -214,10 +189,6 @@ export default async function TutorPage({ params }: PageProps) {
 								) : null}
 							</section>
 						)}
-
-						<div className="[&_section]:p-6 sm:[&_section]:p-8">
-							<TutorReviews tutorDocumentId={tutor.documentId} tutorName={tutor.name} />
-						</div>
 					</div>
 
 					{/* Right: price + contact (desktop) */}

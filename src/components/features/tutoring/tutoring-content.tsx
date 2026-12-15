@@ -47,17 +47,13 @@ function TutorCard({
 						</Link>
 					</h3>
 					<p className="text-muted-foreground mt-1 text-sm font-medium">{tutor.title}</p>
-					<div className="mt-3 flex flex-wrap items-center gap-2 text-sm">
-						{rating.count > 0 ? (
-							<>
-								<RatingStars value={rating.average} />
-								<span className="font-semibold">{rating.average.toLocaleString("tr-TR")}</span>
-								<span className="text-muted-foreground">({rating.count})</span>
-							</>
-						) : (
-							<span className="text-muted-foreground">Henüz değerlendirme yok</span>
-						)}
-					</div>
+					{rating.count > 0 && (
+						<div className="mt-3 flex flex-wrap items-center gap-2 text-sm">
+							<RatingStars value={rating.average} />
+							<span className="font-semibold">{rating.average.toLocaleString("tr-TR")}</span>
+							<span className="text-muted-foreground">({rating.count})</span>
+						</div>
+					)}
 				</div>
 			</div>
 
@@ -130,7 +126,7 @@ export default function TutoringContent({
 	const ratingOf = (tutor: CmsTutoringProfile) => ratings[tutor.documentId] ?? EMPTY_RATING;
 	const [selectedSubject, setSelectedSubject] = useState("all");
 	const [searchQuery, setSearchQuery] = useState("");
-	const [sortBy, setSortBy] = useState("rating");
+	const [sortBy, setSortBy] = useState("experience");
 
 	const subjects = [
 		{ id: "all", name: "Tüm dersler", count: tutors.length },
@@ -158,8 +154,6 @@ export default function TutoringContent({
 		})
 		.sort((a, b) => {
 			switch (sortBy) {
-				case "rating":
-					return ratingOf(b).average - ratingOf(a).average || ratingOf(b).count - ratingOf(a).count;
 				case "price":
 					return a.price - b.price;
 				case "experience":
@@ -213,9 +207,8 @@ export default function TutoringContent({
 							onChange={(event) => setSortBy(event.target.value)}
 							className="border-input bg-card focus:ring-ring/50 h-11 min-w-0 rounded-lg border px-3 text-sm focus:ring-[3px] focus:outline-none"
 						>
-							<option value="rating">Puana göre</option>
-							<option value="price">Fiyata göre</option>
 							<option value="experience">Deneyime göre</option>
+							<option value="price">Fiyata göre</option>
 						</select>
 					</div>
 				</div>

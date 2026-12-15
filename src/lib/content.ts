@@ -241,18 +241,12 @@ export async function getTutoringProfile(slugOrId: string): Promise<CmsTutoringP
 	);
 }
 
-/** Rating summary of every tutor, keyed by tutor documentId. */
+/**
+ * Rating summary of every tutor, keyed by tutor documentId. Empty for now: reviews are off the
+ * site and the app until each can be tied to a paid lesson. They are kept in tutor_reviews.
+ */
 export async function getTutorRatingSummaries(): Promise<Record<string, TutorRatingSummary>> {
-	const sql = db();
-	const rows =
-		await sql`select tutor_document_id, count(*)::int as count, avg(rating)::float as average
-		from tutor_reviews group by tutor_document_id`;
-	return Object.fromEntries(
-		rows.map((r) => [
-			r.tutor_document_id as string,
-			ratingSummary(r.count as number, r.average as number),
-		]),
-	);
+	return {};
 }
 
 /** A satisfaction percentage from one or two reviews ("%100") would mislead parents. */
