@@ -1,0 +1,5 @@
+# Not part of the site. Production code is src/, public/ and assets/ (see .dockerignore).
+/marketing
+/docs
+/scripts
+/python

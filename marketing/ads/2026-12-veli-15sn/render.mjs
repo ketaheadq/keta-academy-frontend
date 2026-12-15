@@ -2,6 +2,8 @@
 //
 //   node render.mjs [--square] [out.mp4]      vertical 1080×1920, or square 1080×1080 with --square
 //
+// The MP4 goes to renders/ (git-ignored) unless another path is given.
+//
 // Needs, outside this repo (nothing is added to package.json):
 //   PUPPETEER_DIR  a folder where `npm i puppeteer-core` was run   (default: this folder)
 //   CHROME         path to chrome.exe / msedge.exe                  (default: Chrome's usual place)
@@ -33,7 +35,7 @@ const stills = args[0] === "--stills" ? args[1].split(",").map(Number) : null;
 const out = path.resolve(
 	stills
 		? (args[2] ?? "stills")
-		: (args[0] ?? path.join(here, `ketalearn-reklam-15sn-${W}x${H}.mp4`)),
+		: (args[0] ?? path.join(here, "renders", `veli-15sn-${W}x${H}.mp4`)),
 );
 
 const browser = await puppeteer.launch({
@@ -59,8 +61,8 @@ const frame = async (t) => {
 	return page.screenshot({ type: "png", clip: { x: 0, y: 0, width: W, height: H } });
 };
 
+mkdirSync(stills ? out : path.dirname(out), { recursive: true });
 if (stills) {
-	mkdirSync(out, { recursive: true });
 	for (const t of stills) writeFileSync(path.join(out, `t${t.toFixed(2)}.png`), await frame(t));
 } else {
 	const ff = spawn(

@@ -1,49 +1,21 @@
-# Dependencies
-node_modules
-npm-debug.log
+# Allowlist: images are built from these files only. Everything else in the repository
+# (docs/, marketing/, scripts/, tooling) never reaches a build. Add a path here on purpose.
+*
+!package.json
+!pnpm-lock.yaml
+!pnpm-workspace.yaml
+!next.config.ts
+!next-env.d.ts
+!postcss.config.mjs
+!tsconfig.json
+!src
+!public
+!assets
 
-# Environment variables
-.env*
-!.env.example
-
-# Git
-.git
-.gitignore
-
-# IDE files
-.vscode
-.idea
-*.swp
-*.swo
-
-# Logs
-coverage
-.nyc_output
-*.log
-logs/
-
-# OS files
-.DS_Store
-Thumbs.db
-
-# Tests
-test/
-tests/
-
-# Build artifacts from other environments
-.next/
-dist/
-build/
-.cache
-.parcel-cache
-.tmp
-database
+# Never, even inside the folders above
 public/uploads
-
-# Brand kit (design files, not part of the app)
-brand-kit/
-
-# Secrets
-secrets/
-*.key
-*.pem
+**/.env*
+**/*.key
+**/*.pem
+**/.DS_Store
+**/Thumbs.db

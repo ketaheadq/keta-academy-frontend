@@ -7,13 +7,7 @@
 	},
 	"files": {
 		"ignoreUnknown": false,
-		"includes": [
-			"**",
-			"!**/node_modules",
-			"!**/.next",
-			"!brand-kit",
-			"!docs/pazarlama/marketing-brief.md"
-		]
+		"includes": ["src/**", "public/**", "*.json", "*.ts", "*.mjs", "!**/node_modules", "!**/.next"]
 	},
 	"formatter": {
 		"enabled": true,

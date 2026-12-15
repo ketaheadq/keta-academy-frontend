@@ -69,3 +69,6 @@ next-env.d.ts
 
 # Python
 __pycache__/
+
+# Ad videos: rendered from their source with render.mjs, shared outside git
+marketing/ads/*/renders/
