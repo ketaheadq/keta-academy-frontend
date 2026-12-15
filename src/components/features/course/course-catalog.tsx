@@ -285,7 +285,7 @@ export default async function CourseCatalog({ filters }: Readonly<{ filters: Cat
 						<p className="text-muted-foreground mt-2">
 							Başka bir sınıf ya da ders seçmeyi dene.{" "}
 							<Link href="/kurslar" className="text-primary font-semibold hover:underline">
-								Tüm kurslara dön
+								Tüm derslere dön
 							</Link>
 						</p>
 					</div>
