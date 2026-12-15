@@ -1,6 +1,6 @@
 /**
- * Video solutions of an exam: the teacher pastes a link on a question (admin panel or the
- * soru-yazari API). A link on the first question alone stands for the whole exam.
+ * Video solutions of an exam or a lesson quiz: the teacher pastes a link on a question (admin
+ * panel or the soru-yazari API). A link on the first question alone stands for the whole exam.
  */
 
 /** The link when it is a usable https address, else null. */

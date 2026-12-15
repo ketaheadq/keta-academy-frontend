@@ -1976,6 +1976,14 @@ export const COMPONENTS = {
 				component: "shared.answer-option",
 				column: "options",
 			},
+			{
+				// Link to a video solution. Private: the site sends it only with the quiz's result,
+				// since during the quiz it would give the answers away.
+				name: "videoCozum",
+				type: "string",
+				private: true,
+				column: "video_cozum",
+			},
 		],
 	},
 	"shared.social-link": {

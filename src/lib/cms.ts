@@ -399,12 +399,16 @@ export interface QuizResult {
 	earnedPoints: number;
 	percentage: number;
 	passed: boolean;
+	/** One video solution for the whole quiz; absent in attempts saved before videos existed. */
+	videoCozum?: string | null;
 	attempts: {
 		questionId: number;
 		selectedAnswer: string;
 		correctAnswer: string;
 		isCorrect: boolean;
 		explanation: CmsBlock[];
+		/** This question's video solution. */
+		videoCozum?: string | null;
 	}[];
 }
 

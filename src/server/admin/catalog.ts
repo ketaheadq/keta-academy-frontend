@@ -137,7 +137,8 @@ export const FIELD_LABELS: Record<string, string> = {
 	explanation: "Açıklama (sonuçta gösterilir)",
 	dogruSecenek: "Doğru şık",
 	cozum: "Çözüm",
-	videoCozum: "Video çözüm linki (tüm deneme tek videodaysa yalnızca 1. soruya yapıştırın)",
+	videoCozum:
+		"Video çözüm linki (tüm sorular tek videodaysa yalnızca 1. soruya yapıştırın; soruya özel başlangıç için YouTube linkine ?t=saniye ekleyin)",
 	metin: "Metin",
 	gorsel: "Görsel",
 	order: "Sıra",
