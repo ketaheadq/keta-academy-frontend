@@ -47,6 +47,8 @@ interface CoursePageProps {
 	searchParams?: { ders_ismi?: string };
 	/** Lesson documentId → a mock exam that covers the lesson's topic. */
 	miniDenemeler?: Record<string, { baslik: string; slug: string }>;
+	/** The YouTube channel of the lesson the server opened; another lesson's arrives with its URL. */
+	videoChannel?: { lessonId: string; name: string; url: string } | null;
 }
 
 type PdfState = "idle" | "loading" | "error";
@@ -72,6 +74,7 @@ export default function CoursePage({
 	ders_ismi,
 	searchParams,
 	miniDenemeler = {},
+	videoChannel,
 }: Readonly<CoursePageProps>) {
 	const router = useRouter();
 	const pathname = usePathname();
@@ -280,10 +283,26 @@ export default function CoursePage({
 												</h2>
 												<p className="text-muted-foreground">{currentLesson.description}</p>
 												{/* Most lesson videos belong to other teachers' channels. */}
-												<p className="text-muted-foreground mt-2 text-xs">
-													Video, yayınlandığı YouTube kanalından gösterilir; hakları kanal sahibine
-													aittir.
-												</p>
+												{currentLesson.youtubeVideoId && (
+													<p className="text-muted-foreground mt-2 text-sm">
+														{videoChannel?.lessonId === currentLesson.documentId ? (
+															<>
+																Video:{" "}
+																<a
+																	href={videoChannel.url}
+																	target="_blank"
+																	rel="noopener noreferrer"
+																	className="text-foreground font-semibold underline underline-offset-4"
+																>
+																	{videoChannel.name}
+																</a>{" "}
+																(YouTube). Hakları kanal sahibine aittir.
+															</>
+														) : (
+															"Video, yayınlandığı YouTube kanalından gösterilir; hakları kanal sahibine aittir."
+														)}
+													</p>
+												)}
 											</div>
 
 											{currentLesson.content?.length ? (
@@ -473,7 +492,7 @@ export default function CoursePage({
 									</Badge>
 								</CardTitle>
 								<CardDescription>
-									Kurstaki ilerlemenizi takip edin
+									Dersteki ilerlemenizi takip edin
 									{isLoadingProgress && <span className="text-primary ml-2">(Yükleniyor...)</span>}
 								</CardDescription>
 							</CardHeader>

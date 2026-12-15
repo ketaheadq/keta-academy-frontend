@@ -9,6 +9,7 @@ import { getLessonExams } from "@/lib/deneme-server";
 import { generateSEOMetadata } from "@/lib/seo";
 import { courseGraph } from "@/lib/structured-data";
 import { decodeSlug } from "@/lib/utils";
+import { getVideoChannel } from "@/lib/video-channel";
 import { dersPath, sinifLabel } from "@/lib/yazili";
 import { yaziliForCourse } from "@/lib/yazili-server";
 
@@ -81,9 +82,13 @@ export default async function DerslerPage({
 	// Extract lessons from course-lessons (they're already sorted by order)
 	const lessons = courseLessons.map((courseLesson) => courseLesson.lesson);
 
-	const [miniDenemeler, yazililar] = await Promise.all([
+	// The lesson the page opens on, chosen as CoursePage does. Picking another one changes the URL,
+	// so the page is asked again and brings that video's channel.
+	const openLesson = lessons.find((lesson) => lesson.slug === ders_ismi) ?? lessons[0];
+	const [miniDenemeler, yazililar, channel] = await Promise.all([
 		getLessonExams(lessons.map((lesson) => lesson.documentId)),
 		yaziliForCourse(course),
+		getVideoChannel(openLesson?.videoURL),
 	]);
 
 	return (
@@ -94,6 +99,7 @@ export default async function DerslerPage({
 				lessons={lessons}
 				ders_ismi={ders_ismi}
 				miniDenemeler={miniDenemeler}
+				videoChannel={channel && { ...channel, lessonId: openLesson.documentId }}
 			/>
 			{/* Server-rendered, so the course page links every yazılı of its grade and subject. */}
 			{yazililar.length > 0 && (
