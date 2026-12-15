@@ -136,6 +136,16 @@ Görsel, soruyu çözmek için gerekiyorsa ekle (geometri şekli, grafik, tablo,
 
 Grafik çizerken (fonksiyon, sütun grafiği) eksenleri, birimleri ve ızgara çizgilerini SVG'de hesaplayarak yaz ya da Python/matplotlib ile PNG üret; ikisinde de değerleri koddan hesapla.
 
+## Kapak (paylaşım görseli)
+
+Denemenin tek görseli SEO'daki **Paylaşım görseli**dir (`SEO.metaImage`). Bağlantı WhatsApp, X vb. yerlerde paylaşılınca bu görsel çıkar; sitedeki kartlarda görünmez. Ölçü 1200×630 PNG'dir.
+
+- **Üret.** `python <skill>/scripts/kapak.py denemeler/<slug>/deneme.json` komutunu çalıştır. Görsel `kapak-1200x630.png` adıyla JSON'un yanına yazılır. Pillow ve numpy gerekir.
+- **Stil sabittir (2026-12-15'te seçildi).** Solda denemenin kendi sorularından çizilmiş, eğik bir sınav kâğıdı durur. Sağda sınıf, ders, dönem ve sınav, üst üste haplar hâlinde sıralanır; yalnızca son hap amber renktedir. Yeniden tasarlama; yalnızca bu betikle üret.
+- **Satırlar** başlıktan çıkar: "9. Sınıf Matematik – 1. Dönem 2. Yazılı …" başlığı `9. SINIF / MATEMATİK / 1. DÖNEM / 2. YAZILI` olur. LGS tarzı denemelerde son iki satır `LGS TARZI / DENEME` olur. Elle vermek için `--satir` kullan; son verilen satır amber olur. Kâğıttaki sorular kendiliğinden seçilir: kısa iki soru ve görselli ilk soru. Elle seçmek için `--sorular 1,4,7` ekle.
+- **Görsele koyma:** puan ya da sonuç vaadi, kişi fotoğrafı, "kurs", "dershane", "etüt" ya da "hazırlık" sözcükleri (bkz. `docs/pazarlama/marketing-brief.md`).
+- **Yükleme.** API kapağı kaydetmez; yayındaki denemeye de yazamaz. Görseli aç, kullanıcıya göster ve yüklemeden önce sor. Onay gelirse yükleme yolunu söyle: `/admin` → Deneme → ilgili deneme → SEO → Paylaşım görseli → Kaydet.
+
 ## API
 
 `keta.mjs` bu uçları kullanır; doğrudan çağırmak gerekirse hepsi `x-soru-yazari-token` başlığı ister:
