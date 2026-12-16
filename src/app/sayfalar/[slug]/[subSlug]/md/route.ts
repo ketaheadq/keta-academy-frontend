@@ -31,7 +31,9 @@ export async function GET(
 		headers: {
 			...TEXT_HEADERS,
 			// The HTML page stays the one search engines index; this is a copy of it.
-			Link: `<${absoluteUrl(blogPath(blog, slug))}>; rel="canonical"`,
+			// Percent-encoded: a header may only hold Latin-1, and a page slug such as
+			// "ders-kitapları" made the response throw (Search Console: server error 5xx).
+			Link: `<${absoluteUrl(encodeURI(blogPath(blog, slug)))}>; rel="canonical"`,
 			// Readable by crawlers and AI assistants, but kept out of the search index: Search
 			// Console listed these copies as "crawled, not indexed" next to their HTML pages.
 			"X-Robots-Tag": "noindex",
