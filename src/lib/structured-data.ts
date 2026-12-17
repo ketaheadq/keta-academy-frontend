@@ -335,3 +335,62 @@ export function yaziliGraph(input: {
 		],
 	};
 }
+
+/**
+ * A calculator page: the page itself (with its questions, when it has some), the tool as a free
+ * web application, and the breadcrumb. No ratings: there are none to show.
+ */
+export function hesaplamaGraph(input: {
+	path: string;
+	name: string;
+	description: string;
+	crumbs: Crumb[];
+	faq: { question: string; answer: string }[];
+}) {
+	const url = absoluteUrl(input.path);
+	const hasFaq = input.faq.length > 0;
+
+	return {
+		"@context": "https://schema.org",
+		"@graph": [
+			organizationNode(),
+			{
+				"@type": hasFaq ? ["WebPage", "FAQPage"] : "WebPage",
+				"@id": `${url}#webpage`,
+				url,
+				name: input.name,
+				description: input.description,
+				isPartOf: { "@id": WEBSITE_ID },
+				breadcrumb: { "@id": `${url}#breadcrumb` },
+				inLanguage: LANGUAGE,
+				...(hasFaq
+					? {
+							mainEntity: input.faq.map((entry) => ({
+								"@type": "Question",
+								name: entry.question,
+								acceptedAnswer: { "@type": "Answer", text: entry.answer },
+							})),
+							hasPart: { "@id": `${url}#app` },
+						}
+					: { mainEntity: { "@id": `${url}#app` } }),
+			},
+			{
+				"@type": "WebApplication",
+				"@id": `${url}#app`,
+				name: input.name,
+				url,
+				description: input.description,
+				applicationCategory: "EducationalApplication",
+				operatingSystem: "Web",
+				inLanguage: LANGUAGE,
+				isAccessibleForFree: true,
+				offers: { "@type": "Offer", price: "0", priceCurrency: "TRY" },
+				publisher: { "@id": ORGANIZATION_ID },
+			},
+			breadcrumbNode(`${url}#breadcrumb`, [
+				{ name: "Ana Sayfa", url: SITE_ORIGIN },
+				...input.crumbs,
+			]),
+		],
+	};
+}

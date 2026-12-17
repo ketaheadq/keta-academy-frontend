@@ -9,6 +9,7 @@ import {
 	getTutoringProfiles,
 } from "@/lib/content";
 import { getDenemeler } from "@/lib/deneme-server";
+import { ARACLAR, aracPath, HESAPLAMA_BASE_PATH } from "@/lib/hesaplama/araclar";
 import { dersPath, sinifPath, YAZILI_BASE_PATH, yaziliPath } from "@/lib/yazili";
 import { getYaziliCatalog } from "@/lib/yazili-server";
 
@@ -28,6 +29,12 @@ const STATIC_PAGES: {
 	{ path: "/kurslar", changeFrequency: "daily", priority: 0.9 },
 	{ path: "/deneme-sinavlari", changeFrequency: "weekly", priority: 0.9 },
 	{ path: "/ozel-ders", changeFrequency: "weekly", priority: 0.8 },
+	{ path: HESAPLAMA_BASE_PATH, changeFrequency: "monthly", priority: 0.8 },
+	...ARACLAR.map((arac) => ({
+		path: aracPath(arac.slug),
+		changeFrequency: "monthly" as const,
+		priority: 0.8,
+	})),
 	{ path: "/sayfalar", changeFrequency: "weekly", priority: 0.7 },
 	{ path: "/sikca-sorulan-sorular", changeFrequency: "monthly", priority: 0.5 },
 	{ path: "/iletisim", changeFrequency: "monthly", priority: 0.5 },

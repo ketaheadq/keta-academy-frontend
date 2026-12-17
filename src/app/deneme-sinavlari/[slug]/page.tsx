@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import Link from "next/link";
 import { notFound } from "next/navigation";
 import { DenemeRunner } from "@/components/features/deneme/deneme-runner";
 import { SoruOnizleme } from "@/components/features/yazili/soru-onizleme";
@@ -6,6 +7,7 @@ import { BreadcrumbNav } from "@/components/layout/breadcrum-nav";
 import { Badge } from "@/components/ui/badge";
 import { SINAV_TURU_LABEL } from "@/lib/deneme";
 import { getDeneme } from "@/lib/deneme-server";
+import { aracPath } from "@/lib/hesaplama/araclar";
 import { decodeSlug } from "@/lib/utils";
 import { yaziliFullLabel, yaziliPath } from "@/lib/yazili";
 import { yaziliOfDeneme } from "@/lib/yazili-server";
@@ -75,6 +77,30 @@ export default async function DenemePage({ params }: PageProps) {
 				)}
 			</header>
 			<DenemeRunner deneme={deneme} raporOgretmeni={raporOgretmeni} />
+			{deneme.sinavTuru === "LGS" && (
+				<p className="text-muted-foreground mt-6 text-sm">
+					Netlerinle tahmini puanını görmek için{" "}
+					<Link
+						href={aracPath("lgs-puan-hesaplama")}
+						className="text-foreground font-semibold underline"
+					>
+						LGS puan hesaplama
+					</Link>{" "}
+					aracını kullanabilirsin.
+				</p>
+			)}
+			{(deneme.sinavTuru === "TYT" || deneme.sinavTuru === "AYT") && (
+				<p className="text-muted-foreground mt-6 text-sm">
+					Ders ders netini hesaplamak için{" "}
+					<Link
+						href={aracPath("yks-net-hesaplama")}
+						className="text-foreground font-semibold underline"
+					>
+						TYT ve AYT net hesaplama
+					</Link>{" "}
+					aracını kullanabilirsin.
+				</p>
+			)}
 			{/*
 			 * Every question as plain HTML, without answers: search engines and answer engines read
 			 * the exam's real content instead of an empty start screen. Closed by default so it does

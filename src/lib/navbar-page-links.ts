@@ -19,6 +19,11 @@ export const pages: Ipages[] = [
 		id: "denemeler",
 	},
 	{
+		displayName: "Hesaplama",
+		href: "/hesaplama",
+		id: "hesaplama",
+	},
+	{
 		displayName: "Özel Ders",
 		href: "/ozel-ders",
 		id: "ozel-ders",
