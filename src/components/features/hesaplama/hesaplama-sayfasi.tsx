@@ -98,7 +98,7 @@ export function HesaplamaSayfasi({
 			)}
 
 			{cta && (
-				<section className="console text-bone mt-12 flex flex-col gap-4 rounded-3xl p-6 sm:flex-row sm:items-center sm:justify-between sm:p-8">
+				<section className="console text-bone relative mt-12 flex flex-col gap-4 rounded-3xl p-6 sm:flex-row sm:items-center sm:justify-between sm:p-8">
 					<p className="max-w-xl text-lg leading-snug font-semibold">{cta.metin}</p>
 					<Button asChild size="lg" variant="glow">
 						<Link href={cta.href}>

@@ -605,6 +605,8 @@ html:not([data-motion-ready]) [style*="opacity:0"] {
 		background-size: 44px 44px;
 		mask-image: radial-gradient(ellipse 90% 80% at 70% 20%, black 20%, transparent 75%);
 		content: "";
+		/* Decoration only: if a host forgets to be positioned, this layer must never eat taps. */
+		pointer-events: none;
 	}
 
 	/* Rotating holographic edge: a 1px gradient ring drawn with a mask (host must be positioned). */
