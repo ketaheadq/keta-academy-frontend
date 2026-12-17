@@ -1,9 +1,10 @@
 import { ArrowRight } from "lucide-react";
 import Link from "next/link";
 import { CookiePreferencesButton } from "@/components/shared/feedback/cookie-preferences-button";
-import { InstagramIcon } from "@/components/ui/brand-icons";
+import { InstagramIcon, YoutubeIcon } from "@/components/ui/brand-icons";
 import { BrandMark } from "@/components/ui/brand-mark";
 import { getSettings } from "@/lib/content";
+import { SOCIAL_LINKS } from "@/lib/social-links";
 
 const linkGroups = [
 	{
@@ -100,13 +101,22 @@ export default async function Footer() {
 					</p>
 					<div className="flex gap-2">
 						<Link
-							href="https://www.instagram.com/keta.akademi/"
+							href={SOCIAL_LINKS.instagram}
 							aria-label="KetaLearn Instagram sayfası (yeni sekmede açılır)"
 							className={socialClass}
 							target="_blank"
 							rel="noopener noreferrer"
 						>
 							<InstagramIcon className="size-4" />
+						</Link>
+						<Link
+							href={SOCIAL_LINKS.youtube}
+							aria-label="KetaLearn YouTube kanalı (yeni sekmede açılır)"
+							className={socialClass}
+							target="_blank"
+							rel="noopener noreferrer"
+						>
+							<YoutubeIcon className="size-4" />
 						</Link>
 					</div>
 				</div>

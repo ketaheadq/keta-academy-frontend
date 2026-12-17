@@ -10,6 +10,7 @@ import {
 } from "./blog";
 import type { CmsBlog, CmsCourse, CmsImage, CmsPage } from "./cms";
 import { SITE_ORIGIN } from "./seo";
+import { SOCIAL_LINKS } from "./social-links";
 
 /**
  * schema.org descriptions of the site and its blog, as JSON-LD graphs.
@@ -24,7 +25,7 @@ const ORGANIZATION_ID = `${SITE_ORIGIN}/#organization`;
 const WEBSITE_ID = `${SITE_ORIGIN}/#website`;
 
 /** Official profiles, as linked in the footer. */
-const SOCIAL_PROFILES = ["https://www.instagram.com/keta.akademi/"];
+const SOCIAL_PROFILES = Object.values(SOCIAL_LINKS);
 
 type Crumb = { name: string; url: string };
 
