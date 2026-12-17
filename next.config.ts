@@ -44,6 +44,11 @@ const nextConfig: NextConfig = {
 		"/rapor/**": ["./assets/fonts/**"],
 	},
 	htmlLimitedBots: HTML_LIMITED_BOTS,
+	experimental: {
+		// At most 4 prerender workers × 2 database connections each (see src/server/db), so a
+		// build stays well under the pooler's client limit while the live site keeps serving.
+		cpus: 4,
+	},
 	headers() {
 		return [
 			{
