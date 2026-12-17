@@ -6,6 +6,7 @@ export type AracSlug =
 	| "lgs-puan-hesaplama"
 	| "lgs-net-hesaplama"
 	| "yks-net-hesaplama"
+	| "yks-puan-hesaplama"
 	| "obp-hesaplama"
 	| "takdir-tesekkur-hesaplama"
 	| "ders-ortalamasi-hesaplama";
@@ -52,6 +53,16 @@ export const ARACLAR: readonly Arac[] = [
 		metaTitle: "YKS Net Hesaplama – TYT ve AYT Net Hesaplama (4 Yanlış 1 Doğru) | KetaLearn",
 		metaDescription:
 			"TYT ve AYT net hesaplama: her dersteki doğru ve yanlışlarını gir, ÖSYM'nin 4 yanlış 1 doğru kuralıyla test ve ders netlerini hemen gör. Ücretsiz, kayıtsız.",
+		grup: "YKS",
+	},
+	{
+		slug: "yks-puan-hesaplama",
+		ad: "YKS puan hesaplama",
+		baslik: "YKS puan hesaplama: TYT, SAY, EA, SÖZ, DİL",
+		ozet: "TYT ve AYT netlerinden tahmini puanlarını ve 2026'ya göre yaklaşık sıralamanı gör.",
+		metaTitle: "YKS Puan Hesaplama 2027 – TYT, SAY, EA, SÖZ Puanı ve Sıralama Tahmini | KetaLearn",
+		metaDescription:
+			"YKS puan hesaplama: TYT, AYT ve YDT doğru-yanlışlarını gir; ÖSYM'nin yöntemi ve 2026 YKS verileriyle tahmini TYT, SAY, EA, SÖZ, DİL puanını ve yaklaşık sıralamanı gör.",
 		grup: "YKS",
 	},
 	{

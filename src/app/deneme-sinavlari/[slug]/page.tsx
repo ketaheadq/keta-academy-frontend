@@ -91,12 +91,12 @@ export default async function DenemePage({ params }: PageProps) {
 			)}
 			{(deneme.sinavTuru === "TYT" || deneme.sinavTuru === "AYT") && (
 				<p className="text-muted-foreground mt-6 text-sm">
-					Ders ders netini hesaplamak için{" "}
+					Netlerinle tahmini puanını ve sıralamanı görmek için{" "}
 					<Link
-						href={aracPath("yks-net-hesaplama")}
+						href={aracPath("yks-puan-hesaplama")}
 						className="text-foreground font-semibold underline"
 					>
-						TYT ve AYT net hesaplama
+						YKS puan hesaplama
 					</Link>{" "}
 					aracını kullanabilirsin.
 				</p>
