@@ -29,12 +29,27 @@ interface SayiAlaniProps {
 	srOnlyLabel?: boolean;
 }
 
-/** A labelled number box sized for thumbs: numeric keyboard on phones, no spinners. */
+/**
+ * Keeps only what a number box may hold: digits, and for decimals one "," or ".". Phones send
+ * whatever their keyboard has, and a Turkish keyboard's decimal key is ",".
+ */
+export function sayiTemizle(value: string, ondalik: boolean): string {
+	if (!ondalik) return value.replace(/\D/g, "");
+	const temiz = value.replace(/[^\d.,]/g, "");
+	const ayirac = temiz.search(/[.,]/);
+	if (ayirac === -1) return temiz;
+	return temiz.slice(0, ayirac + 1) + temiz.slice(ayirac + 1).replace(/[.,]/g, "");
+}
+
+/**
+ * A labelled number box sized for thumbs. It is a text box with a numeric keyboard rather than
+ * type="number": on Android, number inputs drop the Turkish decimal comma and some keyboards can't
+ * type into them at all once React controls the value.
+ */
 export function SayiAlani({
 	label,
 	value,
 	onChange,
-	min = 0,
 	max,
 	step = 1,
 	placeholder = "0",
@@ -43,6 +58,8 @@ export function SayiAlani({
 	srOnlyLabel,
 }: Readonly<SayiAlaniProps>) {
 	const id = useId();
+	const ondalik = step !== 1;
+	const uzunluk = max === undefined ? 6 : String(Math.trunc(max)).length + (ondalik ? 3 : 0);
 	return (
 		<div className={cn("flex min-w-0 flex-col gap-1.5", className)}>
 			<label
@@ -53,17 +70,19 @@ export function SayiAlani({
 			</label>
 			<Input
 				id={id}
-				type="number"
-				inputMode={step === 1 ? "numeric" : "decimal"}
-				min={min}
-				max={max}
-				step={step}
+				type="text"
+				inputMode={ondalik ? "decimal" : "numeric"}
+				pattern={ondalik ? "[0-9]*[.,]?[0-9]*" : "[0-9]*"}
+				autoComplete="off"
+				autoCorrect="off"
+				spellCheck={false}
+				enterKeyHint="next"
+				maxLength={uzunluk}
 				placeholder={placeholder}
 				value={value}
 				aria-invalid={invalid || undefined}
-				onChange={(event) => onChange(event.target.value)}
-				onFocus={(event) => event.currentTarget.select()}
-				className="h-11 [appearance:textfield] px-3 text-center text-base tabular-nums md:text-base [&::-webkit-inner-spin-button]:appearance-none [&::-webkit-outer-spin-button]:appearance-none"
+				onChange={(event) => onChange(sayiTemizle(event.target.value, ondalik))}
+				className="h-11 px-3 text-center text-base tabular-nums md:text-base"
 			/>
 		</div>
 	);
