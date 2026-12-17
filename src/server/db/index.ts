@@ -9,10 +9,14 @@ import postgres from "postgres";
 function connect() {
 	const url = process.env.DATABASE_URL;
 	if (!url) throw new Error("DATABASE_URL is not set");
+	// `next build` prerenders pages in several worker processes at once, each with its own pool.
+	// A session-mode pooler caps clients (15 on Supabase), so during the build each worker keeps
+	// to a small pool and lets go quickly; queries simply wait their turn inside the worker.
+	const building = process.env.NEXT_PHASE === "phase-production-build";
 	return postgres(url, {
 		prepare: false,
-		max: Number(process.env.DATABASE_POOL_SIZE ?? 5),
-		idle_timeout: 20,
+		max: building ? 2 : Number(process.env.DATABASE_POOL_SIZE ?? 5),
+		idle_timeout: building ? 5 : 20,
 		connect_timeout: 10,
 		// Supabase needs TLS; a local Docker Postgres does not.
 		ssl: /localhost|127\.0\.0\.1|@db[:/]/.test(url) ? false : "require",
