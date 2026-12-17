@@ -35,6 +35,10 @@ export default async function DenemeSinavlariPage() {
 				<Link href="/yazili-sorulari" className="text-foreground font-semibold underline">
 					Sınıfına ve dönemine göre yazılı soruları
 				</Link>
+				{" · "}
+				<Link href="/hesaplama" className="text-foreground font-semibold underline">
+					LGS puan ve net hesaplama araçları
+				</Link>
 			</p>
 			<h2 className="sr-only">Denemeler</h2>
 			<DenemeList denemeler={denemeler} />
