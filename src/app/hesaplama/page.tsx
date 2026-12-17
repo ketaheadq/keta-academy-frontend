@@ -9,9 +9,10 @@ import { ARACLAR, aracPath, HESAPLAMA_BASE_PATH } from "@/lib/hesaplama/araclar"
 import { canonicalUrl } from "@/lib/seo";
 import { yaziliGraph } from "@/lib/structured-data";
 
-const TITLE = "Hesaplama Araçları – LGS Puan, YKS Net, OBP ve Takdir Teşekkür | KetaLearn";
+const TITLE =
+	"Hesaplama Araçları – LGS ve YKS Puan Hesaplama, Net, OBP, Takdir Teşekkür | KetaLearn";
 const DESCRIPTION =
-	"Ücretsiz hesaplama araçları: LGS puan ve net hesaplama, TYT-AYT net hesaplama, OBP, takdir teşekkür ve ders ortalaması hesaplama. Kayıt olmadan kullan.";
+	"Ücretsiz hesaplama araçları: LGS puan ve net hesaplama, YKS puan ve sıralama tahmini, TYT-AYT net hesaplama, OBP, takdir teşekkür ve ders ortalaması. Kayıt olmadan kullan.";
 
 export const metadata: Metadata = {
 	title: TITLE,

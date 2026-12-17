@@ -30,7 +30,7 @@ const SSS: Soru[] = [
 	{
 		soru: "Bu araç YKS puanımı da hesaplıyor mu?",
 		cevap:
-			"Hayır. YKS puanı, her yıl sınava girenlerin sonuçlarına göre ÖSYM'nin yaptığı standartlaştırmayla hesaplanır ve resmî katsayılar önceden yayımlanmaz. Bu araç yalnızca netlerini gösterir.",
+			"Hayır, bu araç yalnızca netlerini gösterir. YKS puanı her yıl sınava girenlerin sonuçlarına göre ÖSYM'nin yaptığı standartlaştırmayla hesaplanır. Geçen yılın verileriyle tahmini puanını ve sıralamanı görmek için YKS puan hesaplama aracını kullanabilirsin.",
 	},
 ];
 
@@ -40,7 +40,7 @@ export default function YksNetHesaplamaPage() {
 			arac={getArac("yks-net-hesaplama")}
 			hesaplayici={<YksNetHesaplayici />}
 			sss={SSS}
-			uyari="Netler ÖSYM'nin kuralına göre hesaplanır: dört yanlış bir doğruyu götürür. Araç puan tahmini yapmaz."
+			uyari="Netler ÖSYM'nin kuralına göre hesaplanır: dört yanlış bir doğruyu götürür. Tahmini puan için YKS puan hesaplama aracına bakabilirsin."
 			cta={{
 				metin: "TYT ve AYT denemelerini online çöz, netlerini ve eksik konularını hemen gör.",
 				href: "/deneme-sinavlari",
@@ -53,6 +53,16 @@ export default function YksNetHesaplamaPage() {
 					ise türk dili ve edebiyatı–sosyal bilimler 1, sosyal bilimler 2, matematik ve fen
 					bilimleri testleri bulunur. Hangi AYT testlerinin puanına gireceği, hedeflediğin puan
 					türüne (sayısal, eşit ağırlık, sözel) bağlıdır.
+				</p>
+				<p>
+					Netlerinden tahmini puanını ve sıralamanı görmek için{" "}
+					<Link
+						href={aracPath("yks-puan-hesaplama")}
+						className="text-primary font-semibold underline underline-offset-4"
+					>
+						YKS puan hesaplama
+					</Link>{" "}
+					aracını kullanabilirsin.
 				</p>
 				<p>
 					Yerleştirme puanına eklenen diploma katkısını görmek için{" "}
