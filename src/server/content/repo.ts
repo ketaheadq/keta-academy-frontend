@@ -28,6 +28,13 @@ export interface FindOptions {
 	status?: "published" | "any";
 	/** Keep private fields (answer keys etc.): server-side logic and the admin panel only. */
 	includePrivate?: boolean;
+	/**
+	 * Fields not to read, by content type uid, at every level of the query (populated
+	 * relations included). For large columns a page never shows, such as an admission
+	 * score's table: every byte read from Supabase counts toward its egress quota.
+	 * An omitted field comes back as null (or [] when it is a list).
+	 */
+	omit?: Record<string, string[]>;
 }
 
 export function contentType(uid: string): ContentType {
@@ -38,6 +45,31 @@ export function contentType(uid: string): ContentType {
 
 function componentDef(uid: string): ComponentDef | undefined {
 	return (COMPONENTS as Record<string, ComponentDef>)[uid];
+}
+
+const UID_OF = new Map<ContentType, string>(
+	Object.entries(CONTENT_TYPES as Record<string, ContentType>).map(([uid, type]) => [type, uid]),
+);
+
+/**
+ * The columns to read: `*`, or the model's columns without the omitted fields. The list is
+ * built from the model, so it is only used when something is omitted.
+ */
+function selection(type: ContentType, options: FindOptions) {
+	const sql = db();
+	const omitted = options.omit?.[UID_OF.get(type) ?? ""];
+	if (!omitted?.length) return sql`*`;
+	const columns = ["id", "document_id", "created_at", "updated_at"];
+	if (type.draftAndPublish) columns.push("published_at");
+	for (const field of type.fields) {
+		if (omitted.includes(field.name)) continue;
+		if (field.type === "relation") {
+			if (field.storage === "column" && field.column) columns.push(field.column);
+			continue;
+		}
+		columns.push(field.column ?? field.name);
+	}
+	return sql([...new Set(columns)]);
 }
 
 const SYSTEM: Record<string, string> = {
@@ -147,7 +179,7 @@ async function selectRows(type: ContentType, options: FindOptions): Promise<Row[
 	const published = (options.status ?? "published") === "published";
 	const limit = options.limit ? sql`limit ${options.limit}` : sql``;
 	const offset = options.offset ? sql`offset ${options.offset}` : sql``;
-	return await sql`select * from ${sql(type.table)} ${whereClause(type, options.where, published)}
+	return await sql`select ${selection(type, options)} from ${sql(type.table)} ${whereClause(type, options.where, published)}
 		${orderClause(type, options.orderBy)} ${limit} ${offset}`;
 }
 
@@ -211,20 +243,24 @@ async function populateDocs(type: ContentType, docs: Doc[], rows: Row[], options
 			}
 
 			// Target rows together with the id of the document each belongs to (`_source`).
+			// Columns stay unqualified when some are omitted: the join tables have only
+			// source_id, target_id and position, so the names cannot clash.
+			const omitsTarget = Boolean(options.omit?.[field.target as string]?.length);
+			const targetColumns = omitsTarget ? selection(target, options) : sql`t.*`;
 			let targetRows: Row[];
 			if (field.storage === "join") {
 				targetRows =
-					await sql`select t.*, j.source_id as _source from ${sql(field.joinTable as string)} j
+					await sql`select ${targetColumns}, j.source_id as _source from ${sql(field.joinTable as string)} j
 					join ${sql(target.table)} t on t.id = j.target_id
 					where j.source_id in ${sql(ids)} ${onlyPublished} order by j.position, j.target_id`;
 			} else {
 				const owner = target.fields.find((f) => f.name === field.mappedBy) as FieldDef;
 				targetRows =
 					owner.storage === "join"
-						? await sql`select t.*, j.target_id as _source from ${sql(owner.joinTable as string)} j
+						? await sql`select ${targetColumns}, j.target_id as _source from ${sql(owner.joinTable as string)} j
 							join ${sql(target.table)} t on t.id = j.source_id
 							where j.target_id in ${sql(ids)} ${onlyPublished} order by j.source_id`
-						: await sql`select t.*, t.${sql(owner.column as string)} as _source from ${sql(target.table)} t
+						: await sql`select ${targetColumns}, t.${sql(owner.column as string)} as _source from ${sql(target.table)} t
 							where t.${sql(owner.column as string)} in ${sql(ids)} ${onlyPublished} order by t.id`;
 			}
 			// One document per target row id (a target can belong to several sources).
@@ -256,7 +292,7 @@ async function findByIds(
 	const published = (options.status ?? "published") === "published";
 	const onlyPublished =
 		published && type.draftAndPublish ? sql`and published_at is not null` : sql``;
-	const rows = await sql`select * from ${sql(type.table)} where id in ${sql(ids)}
+	const rows = await sql`select ${selection(type, options)} from ${sql(type.table)} where id in ${sql(ids)}
 		${onlyPublished}`;
 	const docs = rows.map((r) => toDoc(type, r, options.includePrivate ?? false));
 	await populateDocs(type, docs, rows, options);

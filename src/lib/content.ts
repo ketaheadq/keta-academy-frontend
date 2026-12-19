@@ -1,4 +1,5 @@
 import "server-only";
+import { cache } from "react";
 import type {
 	CmsAdmissionScore,
 	CmsBlock,
@@ -43,10 +44,17 @@ export async function getPageCategories(): Promise<CmsPageCategory[]> {
 	return as(await findMany("api::page-category.page-category", { populate: "*" }));
 }
 
-/** The page, or null when there is no such page. A failed query throws (see sayfalar/[slug]). */
-export async function getPageBySlug(slug: string): Promise<CmsPage | null> {
-	return as(await findOne("api::page.page", { where: { slug }, populate: "*" }));
-}
+/**
+ * The page, or null when there is no such page. A failed query throws (see sayfalar/[slug]).
+ * Only its category comes with it: what a page lists is read by the functions below, and
+ * `populate: "*"` used to load every admission score (with its whole table), video and post
+ * of the page each time one of its sub-pages was rendered. Cached per request, because a
+ * page's metadata and its body both ask for it.
+ */
+export const getPageBySlug = cache(
+	async (slug: string): Promise<CmsPage | null> =>
+		as(await findOne("api::page.page", { where: { slug }, populate: { page_category: true } })),
+);
 
 export async function getCourse(slug: string): Promise<CmsCourse | undefined> {
 	const course = await findOne("api::course.course", {
@@ -131,18 +139,27 @@ export async function getTermsAndCondition(): Promise<LegalText | null> {
 	return as(await findOne("api::term-and-condition.term-and-condition"));
 }
 
+/**
+ * An admission score's table can be large, and pages read it on its own
+ * (`getAdmissionScoreTableDataBySlug`), so other reads leave it in the database.
+ */
+const WITHOUT_TABLE = { "api::admission-score.admission-score": ["tableData"] };
+
 const withoutTable = (doc: Doc) => {
 	const { tableData: _tableData, ...rest } = doc;
 	return rest;
 };
 
-export async function getAdmissionScoreBySlug(slug: string): Promise<CmsAdmissionScore | null> {
-	const score = await findOne("api::admission-score.admission-score", {
-		where: { slug },
-		populate: { university: true, department: true, page: true, related_datas: true },
-	});
-	return as(score ? withoutTable(score) : null);
-}
+export const getAdmissionScoreBySlug = cache(
+	async (slug: string): Promise<CmsAdmissionScore | null> => {
+		const score = await findOne("api::admission-score.admission-score", {
+			where: { slug },
+			populate: { university: true, department: true, page: true, related_datas: true },
+			omit: WITHOUT_TABLE,
+		});
+		return as(score ? withoutTable(score) : null);
+	},
+);
 
 export async function getAdmissionScoresByPage(pageSlug: string): Promise<CmsAdmissionScore[]> {
 	const page = await findOne("api::page.page", { where: { slug: pageSlug } });
@@ -151,6 +168,7 @@ export async function getAdmissionScoresByPage(pageSlug: string): Promise<CmsAdm
 		where: { page: page.id },
 		populate: { university: true, department: true },
 		limit: 500,
+		omit: WITHOUT_TABLE,
 	});
 	return as(scores.map(withoutTable));
 }
@@ -162,9 +180,10 @@ export async function getAdmissionScoreTableDataBySlug(slug: string): Promise<st
 	return (row?.table_data as string) ?? null;
 }
 
-export async function getVideoBySlug(slug: string): Promise<CmsVideo | null> {
-	return as(await findOne("api::video.video", { where: { slug }, populate: "*" }));
-}
+export const getVideoBySlug = cache(
+	async (slug: string): Promise<CmsVideo | null> =>
+		as(await findOne("api::video.video", { where: { slug }, populate: "*" })),
+);
 
 export async function getVideosByPage(pageSlug: string): Promise<CmsVideo[]> {
 	const page = await findOne("api::page.page", { where: { slug: pageSlug } });
@@ -183,14 +202,15 @@ export async function getAllBlogs(): Promise<CmsBlog[]> {
 	return as(blogs.filter((blog) => blog.page?.slug && blog.page.pageType === "Bloglar"));
 }
 
-export async function getBlogBySlug(slug: string): Promise<CmsBlog | null> {
-	return as(
-		await findOne("api::blog.blog", {
-			where: { slug },
-			populate: { page: true, related_datas: true },
-		}),
-	);
-}
+export const getBlogBySlug = cache(
+	async (slug: string): Promise<CmsBlog | null> =>
+		as(
+			await findOne("api::blog.blog", {
+				where: { slug },
+				populate: { page: true, related_datas: true },
+			}),
+		),
+);
 
 export async function getBlogsByPage(pageSlug: string): Promise<CmsBlog[]> {
 	const page = await findOne("api::page.page", { where: { slug: pageSlug } });
