@@ -83,12 +83,27 @@ async function withTopics(
 // biome-ignore lint/suspicious/noExplicitAny: database row
 type Row = Record<string, any>;
 
-async function publishedDenemeRows(where: { slug?: string; documentId?: string } = {}) {
+/**
+ * Published exams with their class, subject, topics and solver count. Lists pass
+ * `withQuestions: false`: they show only how many questions an exam has, so the database
+ * counts them instead of sending every exam's questions (on the home page, the sitemap and
+ * each written-exam page). Every byte read from Supabase counts toward its egress quota.
+ */
+async function publishedDenemeRows(
+	where: { slug?: string; documentId?: string } = {},
+	{ withQuestions = true } = {},
+) {
 	const sql = db();
 	const slugFilter = where.slug ? sql`and d.slug = ${where.slug}` : sql``;
 	const documentFilter = where.documentId ? sql`and d.document_id = ${where.documentId}` : sql``;
+	const columns = withQuestions
+		? sql`d.*`
+		: sql`d.id, d.document_id, d.baslik, d.slug, d.aciklama, d.sinav_turu, d.sinif_id, d.ders_id,
+			d.sure_dakika, d.one_cikan, d.seo, d.created_at, d.updated_at, d.published_at,
+			case jsonb_typeof(d.sorular) when 'array' then jsonb_array_length(d.sorular) else 0 end
+				as soru_sayisi`;
 	return await sql`
-		select d.*, g.title as sinif_title, g.slug as sinif_slug, s.title as ders_title, s.slug as ders_slug,
+		select ${columns}, g.title as sinif_title, g.slug as sinif_slug, s.title as ders_title, s.slug as ders_slug,
 			coalesce((select json_agg(json_build_object('ad', k.ad, 'slug', k.slug) order by j.position)
 				from denemeler_konular j join konular k on k.id = j.target_id where j.source_id = d.id), '[]') as konular,
 			(select count(*)::int from sinav_sonuclari r where r.deneme_id = d.id) as cozen
@@ -112,7 +127,7 @@ function summary(d: Row) {
 		ders: d.ders_title ? { title: d.ders_title, slug: d.ders_slug } : null,
 		konular: d.konular ?? [],
 		sureDakika: d.sure_dakika,
-		soruSayisi: (d.sorular ?? []).length,
+		soruSayisi: d.soru_sayisi ?? (d.sorular ?? []).length,
 		oneCikan: Boolean(d.one_cikan),
 		// Shown only once real numbers are meaningful.
 		cozenSayisi: d.cozen >= SOLVED_COUNTER_THRESHOLD ? d.cozen : null,
@@ -129,7 +144,7 @@ function summary(d: Row) {
 }
 
 export async function listDenemeler() {
-	const rows = await publishedDenemeRows();
+	const rows = await publishedDenemeRows({}, { withQuestions: false });
 	return rows
 		.map(summary)
 		.sort(
