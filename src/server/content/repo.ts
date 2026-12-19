@@ -292,7 +292,8 @@ async function findByIds(
 	const published = (options.status ?? "published") === "published";
 	const onlyPublished =
 		published && type.draftAndPublish ? sql`and published_at is not null` : sql``;
-	const rows = await sql`select ${selection(type, options)} from ${sql(type.table)} where id in ${sql(ids)}
+	const rows =
+		await sql`select ${selection(type, options)} from ${sql(type.table)} where id in ${sql(ids)}
 		${onlyPublished}`;
 	const docs = rows.map((r) => toDoc(type, r, options.includePrivate ?? false));
 	await populateDocs(type, docs, rows, options);
