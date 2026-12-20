@@ -84,6 +84,14 @@ const nextConfig: NextConfig = {
 	},
 	redirects() {
 		return [
+			// One address for the whole site. The www host served every page as a second copy, so
+			// Search Console listed them as duplicates ("alternate page", "crawled, not indexed").
+			{
+				source: "/:path*",
+				has: [{ type: "host", value: "www.ketalearn.cloud" }],
+				destination: "https://ketalearn.cloud/:path*",
+				permanent: true,
+			},
 			// Group programs (tek ders, paket, kamp) were taken off the site; old links go to private tutoring.
 			{ source: "/programlar", destination: "/ozel-ders", permanent: true },
 			{ source: "/programlar/:slug*", destination: "/ozel-ders", permanent: true },
