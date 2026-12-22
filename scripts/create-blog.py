@@ -24,11 +24,12 @@ Kullanım (PowerShell):
       --meta-description "Sınav kaygısını azaltmanın 5 pratik yolu." `
       --keywords "sınav kaygısı, motivasyon, lise"
 
-  # 3. Kapak görselini açık lisanslı (ücretsiz kullanılabilir) stok görsellerden bul:
-  python scripts/create-blog.py icerik.md --stock-image "student writing exam"
-  #    Hiç görsel belirtilmezse bu arama başlıktan üretilen sorguyla OTOMATİK yapılır
-  #    (Openverse, API anahtarı gerektirmez; lisans ve atıf yazdırılır, atıf görselin
-  #    caption alanına da yazılır).
+  # 3. Kapak: hiçbir şey belirtilmezse ücretsiz fotoğraf aranır (Pexels, Pixabay, Openverse,
+  #    Wikimedia, NASA; bkz. blog_images.py), yeterince uygunu yoksa markalı kapak çizilir.
+  #    Seçimi kendin yapmak için (siteye dokunmaz):
+  python scripts/create-blog.py yazi.md --adaylar     # numaralı aday sayfası: content/images/adaylar/
+  python scripts/create-blog.py yazi.md --aday 3      # 3 numarayı kapak yap (0 = markalı kapak)
+  python scripts/create-blog.py yazi.md --stock-image "exam desk | notebook pen"   # yeniden ara
 
   # 4. Kapak görselini yapay zekâ ile üret (OPENAI_API_KEY gerekir):
   python scripts/create-blog.py icerik.md --ai-image "sakin bir çalışma masası, pastel tonlar"
@@ -54,9 +55,10 @@ Dosya düzeni:
                                 (script buraya kaydeder; bir sonraki çalıştırmada
                                  aynı görseli bulur ve yeniden arama yapmaz)
 
-  --image VERMEZSEN script açık lisanslı bir görseli kendisi bulur, ../content/images
-  altına kaydeder ve siteye yükler. --image ./kapak.png verirsen o dosyanın
-  gerçekten var olması gerekir (markdown dosyasının klasörüne göre aranır).
+  --image VERMEZSEN script kapağı kendisi bulur ya da çizer, ../content/images altına kaydeder ve
+  siteye yükler. --image ./kapak.png verirsen o dosyanın gerçekten var olması gerekir (markdown
+  dosyasının klasörüne göre aranır). Fotoğrafların kaynağı ve atfı content/images/kaynaklar.json'da
+  tutulur. Klasördeki bütün yazıları birden yüklemek için: publish-blogs.py.
 
 Markdown biçimi (ön bilgi bloğu isteğe bağlıdır):
   ---
@@ -64,9 +66,10 @@ Markdown biçimi (ön bilgi bloğu isteğe bağlıdır):
   slug: sinav-kaygisiyla-basa-cikma        # verilmezse title'dan üretilir
   category: Lise                            # Lise | Üniversite | Mezun | Doktora | Üniversite Hazırlık
   isPopular: false
-  page: demo-yazilar                        # ilişkili Page slug'ı (mevcut bir Page olmalı)
+  page: sinavlar                            # yazının bölümü: adresi /sayfalar/<page>/<slug> olur, sitede olmalı
   image: ./kapak.png                        # yerel yol veya http(s) URL (verilirse stok arama atlanır)
-  imageQuery: student studying exam         # açık lisanslı stok görsel arama sorgusu
+  imageQuery: exam desk | student notebook  # kısa İngilizce seçenekler, "|" ile ayrılır (2-3 kelime)
+  cover: marka                              # fotoğraf arama, markalı kapak çiz
   aiImage: pastel tonlarda çalışma masası    # AI ile kapak üretimi (OPENAI_API_KEY gerekir)
   imageAlt: Sınav kaygısı kapak görseli
   imageCaption: Fotoğraf: ...               # verilmezse stok atfı otomatik yazılır
@@ -90,6 +93,7 @@ Markdown biçimi (ön bilgi bloğu isteğe bağlıdır):
 
 import argparse
 import base64
+import hashlib
 import json
 import mimetypes
 import os
@@ -104,6 +108,8 @@ import uuid
 from pathlib import Path
 from typing import Any, Callable, Dict, List, Optional, Tuple
 
+import blog_images
+import blog_seo
 from safe_path import path_argument, safe_path
 
 SITE_NAME = "KetaLearn"
@@ -114,6 +120,7 @@ CATEGORIES = ["Lise", "Üniversite", "Mezun", "Doktora", "Üniversite Hazırlık
 # markdown content/blogs/, kapak görselleri content/images/.
 CONTENT_ROOT = Path(__file__).resolve().parent.parent.parent
 DEFAULT_IMAGE_DIR = CONTENT_ROOT / "content" / "images"
+PUBLISH_LOG = ".yayin.json"  # content/blogs içinde: hangi yazının hangi hâli yüklendi
 IMAGE_EXTENSIONS = (".jpg", ".jpeg", ".png", ".webp", ".gif", ".avif")
 OPENAI_IMAGES_URL = "https://api.openai.com/v1/images/generations"
 JSON_MIME = "application/json"
@@ -215,6 +222,7 @@ INLINE_PATTERN = re.compile(
     r"|\*\*(?P<bold>.+?)\*\*"
     r"|__(?P<bold_us>.+?)__"
     r"|\*(?P<italic>[^*\n]+?)\*"
+    r"|(?<!\w)_(?P<italic_us>[^_\n]+?)_(?!\w)"
     r"|~~(?P<strike>.+?)~~"
     r"|`(?P<code>[^`\n]+?)`"
     r"|\[(?P<link_text>[^\]]+)\]\((?P<link_url>[^)\s]+)\)"
@@ -224,6 +232,7 @@ MODIFIER_GROUPS = {
     "bold": {"bold": True},
     "bold_us": {"bold": True},
     "italic": {"italic": True},
+    "italic_us": {"italic": True},
     "strike": {"strikethrough": True},
     "code": {"code": True},
     "bold_italic": {"bold": True, "italic": True},
@@ -581,7 +590,7 @@ class SiteClient:
                 text = resp.read().decode("utf-8")
                 return json.loads(text) if text else {}
         except urllib.error.HTTPError as err:
-            raise RuntimeError(f"{method} /api/icerik/{path} → {err.code}: {err.read().decode('utf-8', 'replace')}")
+            raise RuntimeError(f"{method} /api/icerik/{path} → {err.code}: {err.read().decode('utf-8', 'replace')[:300]}")
         except urllib.error.URLError as err:
             raise RuntimeError(f"{method} /api/icerik/{path} → bağlantı hatası: {err.reason}")
 
@@ -621,7 +630,7 @@ class SiteClient:
             with urllib.request.urlopen(req, timeout=300) as resp:
                 result = json.loads(resp.read().decode("utf-8"))
         except urllib.error.HTTPError as err:
-            raise RuntimeError(f"POST /api/icerik/upload → {err.code}: {err.read().decode('utf-8', 'replace')}")
+            raise RuntimeError(f"POST /api/icerik/upload → {err.code}: {err.read().decode('utf-8', 'replace')[:300]}")
 
         file_object = result[0] if isinstance(result, list) else result
         if not isinstance(file_object, dict) or "url" not in file_object:
@@ -673,7 +682,7 @@ def download_bytes(url: str, retries: int = 3) -> bytes:
     aracı tanıtan bir User-Agent gönderilir.
     """
     last_error: Optional[Exception] = None
-    user_agent = os.environ.get("STOCK_IMAGE_UA") or STOCK_USER_AGENT_DEFAULT
+    user_agent = blog_images.USER_AGENT
     for attempt in range(retries):
         req = urllib.request.Request(
             url,
@@ -716,7 +725,7 @@ def generate_ai_image(prompt: str, size: str = "1536x1024") -> Tuple[bytes, str]
         with urllib.request.urlopen(req, timeout=300) as resp:
             result = json.loads(resp.read().decode("utf-8"))
     except urllib.error.HTTPError as err:
-        raise RuntimeError(f"AI görsel üretimi başarısız → {err.code}: {err.read().decode('utf-8', 'replace')}")
+        raise RuntimeError(f"AI görsel üretimi başarısız → {err.code}: {err.read().decode('utf-8', 'replace')[:300]}")
 
     items = result.get("data") or []
     if not items:
@@ -792,161 +801,32 @@ def load_image_source(source: str, base_dir: Path) -> Tuple[bytes, str, str]:
     return raw, guess_mime(str(path), raw[:16]), path.name
 
 
-# ─── Açık Lisanslı (Ücretsiz Kullanılabilir) Görsel Arama ────────────────────
-# Openverse (openverse.org) API anahtarı gerektirmez ve Flickr/Wikimedia gibi
-# kaynaklardaki Creative Commons görselleri lisans bilgisiyle birlikte döner.
+# ─── Kapak Araması ───────────────────────────────────────────────────────────
 
-OPENVERSE_SEARCH_URL = "https://api.openverse.org/v1/images/"
-USER_AGENT = f"{SITE_NAME}-blog-script/1.0"
-STOCK_USER_AGENT_DEFAULT = (
-    f"{SITE_NAME}BlogScript/1.0 (https://ketalearn.cloud) Python-urllib"
-)
-MIN_IMAGE_BYTES = 12_000
-MAX_IMAGE_BYTES = 12_000_000
-MIN_STOCK_CANDIDATES = 4
-
+# imageQuery yazılmamış yazılar için: başlıktaki kelime kökleri → arama sorgusu. Özelden genele.
 STOCK_QUERY_HINTS: List[Tuple[Tuple[str, ...], str]] = [
-    (("sınav", "sinav", "yks", "tyt", "ayt", "lgs", "oyss", "test", "deneme"), "student writing exam paper desk"),
-    (("kaygı", "kaygi", "stres", "motivasyon", "odak"), "calm student studying notebook"),
-    (("matematik", "math", "geometri", "fizik", "kimya"), "mathematics formulas notebook pencil"),
-    (("edebiyat", "türkçe", "turkce", "yazı", "yazi", "kitap", "okuma"), "open book pen writing desk"),
-    (("üniversite", "universite", "tercih", "kampüs", "kampus", "meslek"), "university campus students walking"),
-    (("yapay zeka", "teknoloji", "kod", "yazılım", "dijital"), "student using laptop technology class"),
-    (("ders", "çalış", "calis", "ödev", "odev", "plan", "program"), "student studying books desk lamp"),
+    (("kaygi", "stres", "motivasyon", "odak", "dikkat"), "student focus | desk notebook | quiet library"),
+    (("uyku", "ekran"), "alarm clock bedroom | phone nightstand"),
+    (("beslenme", "kahvalti", "kafein", "icecek"), "healthy breakfast | water bottle desk"),
+    (("matematik", "geometri", "fizik", "kimya"), "math formulas notebook | calculator pencil"),
+    (("yapay", "dijital", "siber", "deepfake", "yazilim"), "student laptop | laptop keyboard hands"),
+    (("uzay", "uydu"), "satellite orbit | rocket launch"),
+    (("burs", "erasmus", "yurt"), "passport map | university campus students"),
+    (("universite", "tercih", "bolum", "kampus", "meslek"), "university campus students | university library"),
+    (("turkce", "edebiyat", "kitap", "paragraf"), "open book | book desk"),
+    (("sinav", "yks", "tyt", "ayt", "lgs", "deneme", "yazili"), "exam pencil | student exam desk"),
+    (("ders", "calisma", "odev", "plan", "program"), "planner notebook | student desk"),
 ]
-DEFAULT_STOCK_QUERY = "high school students studying classroom"
+DEFAULT_STOCK_QUERY = "student notebook | study desk"
 
 
 def default_stock_query(title: str) -> str:
-    """Başlıktaki Türkçe anahtar kelimelerden ilgili bir İngilizce arama sorgusu üretir."""
-    lowered = title.translate(TR_MAP).lower()
-    for keywords, query in STOCK_QUERY_HINTS:
-        if any(keyword in lowered for keyword in keywords):
+    """Başlıktaki Türkçe kelimelerden İngilizce bir arama sorgusu üretir."""
+    words = slugify(title).split("-")
+    for roots, query in STOCK_QUERY_HINTS:
+        if any(word.startswith(root) for word in words for root in roots):
             return query
     return DEFAULT_STOCK_QUERY
-
-
-def format_license(item: Dict[str, Any]) -> str:
-    license_id = str(item.get("license") or "").lower()
-    version = str(item.get("license_version") or "").strip()
-    if license_id in ("cc0", "zero"):
-        return "CC0 (kamu malı)"
-    if license_id.startswith("by"):
-        return f"CC {license_id.upper()} {version}".strip()
-    return (license_id or "lisans bilgisi yok").upper()
-
-
-def stock_attribution(item: Dict[str, Any]) -> str:
-    """CC lisanslarının gerektirdiği atıf satırını üretir."""
-    creator = str(item.get("creator") or "").strip() or "bilinmeyen"
-    provider = str(item.get("provider") or item.get("source") or "").strip()
-    license_text = format_license(item)
-    license_url = str(item.get("license_url") or "").strip()
-    attribution = f"Fotoğraf: {creator}"
-    if provider:
-        attribution += f" / {provider}"
-    attribution += f" — {license_text}"
-    if license_url:
-        attribution += f" ({license_url})"
-    return attribution
-
-
-def fetch_openverse(url: str) -> Tuple[Optional[Dict[str, Any]], Optional[str]]:
-    """Arama adresini en çok üç kez dener; (yanıt, son hata) döner. Yanıt alınamadıysa ilki None'dır."""
-    payload: Optional[Dict[str, Any]] = None
-    last_error: Optional[str] = None
-    for attempt in range(3):
-        req = urllib.request.Request(url, headers={"User-Agent": USER_AGENT, "Accept": JSON_MIME})
-        try:
-            with urllib.request.urlopen(req, timeout=90) as resp:
-                payload = json.loads(resp.read().decode("utf-8"))
-            break
-        except urllib.error.HTTPError as err:
-            detail = err.read().decode("utf-8", "replace")[:160]
-            last_error = f"Openverse araması başarısız → {err.code}: {detail}"
-            if err.code not in (429, 500, 502, 503, 504) or attempt == 2:
-                break
-        except urllib.error.URLError as err:
-            last_error = f"Openverse aramasına ulaşılamadı: {err.reason}"
-            if attempt == 2:
-                break
-        time.sleep(2 * (attempt + 1))
-    return payload, last_error
-
-
-def add_new_results(payload: Dict[str, Any], seen: set, collected: List[Dict[str, Any]]) -> None:
-    """Yanıttaki, adresi olan ve daha önce görülmemiş görselleri collected'a ekler."""
-    for item in payload.get("results") or []:
-        if not item.get("url"):
-            continue
-        key = item.get("id") or item.get("url")
-        if key in seen:
-            continue
-        seen.add(key)
-        collected.append(item)
-
-
-def search_stock_images(query: str, license_type: str = "commercial", limit: int = 8) -> List[Dict[str, Any]]:
-    """
-    Openverse'te açık lisanslı görsel arar.
-
-    Openverse zaman zaman 10+ saniyede yanıt verir ya da 5xx döner; bu yüzden her
-    parametre varyantı için kısa aralıklarla üç deneme yapılır.
-    """
-    base_params = {
-        "q": query,
-        "license_type": license_type,
-        "page_size": str(limit),
-        "mature": "false",
-    }
-    last_error: Optional[str] = None
-    any_success = False
-    collected: List[Dict[str, Any]] = []
-    seen: set = set()
-    for extra in ({"size": "large"}, {}):
-        url = f"{OPENVERSE_SEARCH_URL}?{urllib.parse.urlencode({**base_params, **extra})}"
-        payload, error = fetch_openverse(url)
-        if error:
-            last_error = error
-        if payload is None:
-            continue
-        any_success = True
-        last_error = None
-        add_new_results(payload, seen, collected)
-        if len(collected) >= MIN_STOCK_CANDIDATES:
-            break
-
-    # Arama en az bir kez başarılı olduysa boş sonuç hata değildir.
-    if not collected and last_error and not any_success:
-        raise RuntimeError(last_error)
-    return collected[:limit]
-
-
-def download_stock_image(candidates: List[Dict[str, Any]]) -> Tuple[bytes, str, Dict[str, Any]]:
-    """Aday görselleri sırayla indirir; indirilebilen ilk uygun görseli döner.
-
-    Kaynağın kendi adresi hız sınırı verirse (örn. Wikimedia 429) Openverse'ün
-    thumbnail vekiline düşülür.
-    """
-    errors: List[str] = []
-    for item in candidates:
-        for url in (item.get("url"), item.get("thumbnail")):
-            if not url:
-                continue
-            try:
-                raw = download_bytes(url)
-            except Exception as err:  # noqa: BLE001 - tek adayın hatası aramayı durdurmasın
-                errors.append(f"{url} → {err}")
-                continue
-            if not (MIN_IMAGE_BYTES <= len(raw) <= MAX_IMAGE_BYTES):
-                errors.append(f"{url} → boyut uygun değil ({len(raw)} bayt)")
-                continue
-            mime = guess_mime(url, raw)
-            if not mime.startswith("image/"):
-                errors.append(f"{url} → görsel olmayan içerik ({mime})")
-                continue
-            return raw, mime, item
-    raise RuntimeError("Hiçbir açık lisanslı görsel indirilemedi:\n  " + "\n  ".join(errors[:5]))
 
 
 def ext_from_mime(mime: str) -> str:
@@ -1028,15 +908,16 @@ def read_markdown(args: argparse.Namespace) -> Tuple[Dict[str, Any], str, Path]:
     return meta_from_file, body, Path.cwd()
 
 
-def find_uploaded_cover(site: Optional[SiteClient], slug: str, notes: List[str]) -> Optional[Dict[str, Any]]:
-    """Kapak daha önce slug adıyla yüklendiyse medya kütüphanesindeki kaydını döner."""
+def find_uploaded_cover(site: Optional[SiteClient], slug: str, local: Path, notes: List[str]) -> Optional[Dict[str, Any]]:
+    """Yereldeki kapak slug adıyla zaten yüklüyse kaydını döner. Kapak sonradan değiştiyse (boyut tutmaz) None."""
     if site is None:
         return None
-    already_uploaded = site.find_file_by_name(slug)
-    if not already_uploaded:
+    uploaded = site.find_file_by_name(slug)
+    size = local.stat().st_size
+    if not uploaded or not any(abs((uploaded.get("size") or 0) - size / unit) < 0.02 for unit in (1000, 1024)):
         return None
-    notes.append(f"♻️ Medya kütüphanesinde de mevcut: {already_uploaded.get('url')}")
-    return normalize_media(already_uploaded)
+    notes.append(f"♻️ Medya kütüphanesinde de mevcut: {uploaded.get('url')}")
+    return normalize_media(uploaded)
 
 
 def cover_requests(
@@ -1064,21 +945,8 @@ def cover_requests(
     return stock_query, ai_prompt
 
 
-def find_stock_candidates(query: str, license_type: str, notes: List[str]) -> List[Dict[str, Any]]:
-    """Açık lisanslı görsel arar; arama hatası ya da boş sonuç nota yazılır, liste boş döner."""
-    notes.append(f"🔎 Açık lisanslı görsel aranıyor: \"{query}\"")
-    try:
-        candidates = search_stock_images(query, license_type=license_type)
-    except RuntimeError as err:
-        notes.append(f"⚠️  {err}")
-        candidates = []
-    if not candidates:
-        notes.append("⚠️  Uygun açık lisanslı görsel bulunamadı, kapaksız devam ediliyor.")
-    return candidates
-
-
 class CoverUploader:
-    """Kapak görselini üç kaynaktan birinden alıp siteye yükler; yaptıklarını notes'a yazar."""
+    """Kapağı bulur, çizer ya da okur ve siteye yükler; yaptıklarını notes'a yazar."""
 
     def __init__(
         self,
@@ -1098,35 +966,55 @@ class CoverUploader:
         self.dry_run = dry_run
         self.notes = notes
 
-    def from_stock(self, candidates: List[Dict[str, Any]], query: str) -> Optional[Dict[str, Any]]:
-        """Bulunan açık lisanslı görsellerden indirilebilen ilkini yükler; atfı caption'a yazar."""
-        notes = self.notes
-        chosen = candidates[0]
-        attribution = stock_attribution(chosen)
-        notes.extend([
-            f"   🖼  \"{truncate(str(chosen.get('title') or query), 70)}\" · {format_license(chosen)}",
-            f"   👤 {attribution}",
-            f"   🔗 {chosen.get('foreign_landing_url') or chosen.get('url')}",
-        ])
-        if self.dry_run or self.site is None:
-            notes.append("   ⚠️  --dry-run: görsel indirilmedi ve yüklenmedi.")
+    def save(self, raw: bytes, photo: Optional[blog_images.Photo], query: str = "") -> None:
+        """Kapağı ve kaynağını content/images altına yazar; eski uzantılı kopyayı bırakmaz."""
+        old = find_cached_cover(self.image_dir, self.slug)
+        if old and old.suffix != ".jpg":
+            old.unlink()
+        self.image_dir.mkdir(parents=True, exist_ok=True)  # NOSONAR safe_path() denetledi
+        path = self.image_dir / f"{self.slug}.jpg"
+        path.write_bytes(raw)  # NOSONAR safe_path() denetledi
+        blog_images.record(self.image_dir, self.slug, photo, query)
+        self.notes.append(f"   💾 Yerel kopya: {path}")
+
+    def upload(self, raw: bytes, caption: str) -> Optional[Dict[str, Any]]:
+        if self.site is None:
             return None
-        try:
-            raw, mime, chosen = download_stock_image(candidates)
-        except RuntimeError as err:
-            notes.append(f"⚠️  {err}")
-            return None
-        attribution = stock_attribution(chosen)
-        saved = save_local_image(self.image_dir, self.slug, raw, mime)
-        if saved:
-            notes.append(f"   💾 Yerel kopya kaydedildi: {saved}")
-        filename = f"{self.slug}{ext_from_mime(mime)}"
-        file_object = self.site.upload(
-            filename, raw, mime, alt=self.alt, caption=self.caption or attribution
-        )
-        notes.append(f"   ✅ Yüklendi: {file_object.get('url')}")
-        notes.append(f"   📎 Atıf caption olarak kaydedildi → {attribution}")
+        file_object = self.site.upload(f"{self.slug}.jpg", raw, "image/jpeg", alt=self.alt, caption=caption)
+        self.notes.append(f"   ✅ Yüklendi: {file_object.get('url')}")
         return file_object
+
+    def from_stock(self, query: str) -> Optional[Dict[str, Any]]:
+        """Yeterince uygun ilk fotoğrafı kapak yapar; yoksa None."""
+        used = blog_images.used_photos(self.image_dir, self.slug)
+        photos, notes = blog_images.find_photos(query, used)
+        self.notes.extend(notes)
+        for photo in photos:
+            if photo.score < blog_images.MIN_SCORE:
+                break
+            self.notes.append(f"   🖼  \"{truncate(photo.title, 70)}\" · {photo.score:g} puan · {photo.page}")
+            if self.dry_run or self.site is None:
+                self.notes.append("   ⚠️  --dry-run: görsel indirilmedi ve yüklenmedi.")
+                return {}
+            try:
+                raw = blog_images.download(photo)
+            except blog_images.SourceError as err:
+                self.notes.append(f"   ⚠️  {err}")
+                continue
+            self.save(raw, photo, query)
+            return self.upload(raw, self.caption or photo.attribution())
+        self.notes.append("   Yeterince uygun fotoğraf yok.")
+        return None
+
+    def from_brand(self, draw: Callable[[], bytes]) -> Optional[Dict[str, Any]]:
+        """Markalı kapağı çizip yükler."""
+        self.notes.append("🎨 Markalı kapak çiziliyor (blog_cover.py)")
+        if self.dry_run or self.site is None:
+            self.notes.append("   ⚠️  --dry-run: kapak yüklenmedi.")
+            return None
+        raw = draw()
+        self.save(raw, None)
+        return self.upload(raw, self.caption)
 
     def from_ai(self, ai_prompt: str, size: str) -> Optional[Dict[str, Any]]:
         """Görseli AI ile üretip yükler."""
@@ -1181,14 +1069,17 @@ def resolve_cover(
     site: Optional[SiteClient],
     title: str,
     slug: str,
+    draw_brand: Callable[[], bytes],
     dry_run: bool = False,
 ) -> Tuple[Optional[Dict[str, Any]], List[str]]:
     """
     Kapak görselini hazırlar. Öncelik sırası:
       1. --image / image: (yerel dosya, URL veya medya kütüphanesindeki mevcut dosya)
-      2. --stock-image / imageQuery: (Openverse'te açık lisanslı arama)
-      3. --ai-image / aiImage: (AI ile üretim, OPENAI_API_KEY gerekir)
-      Hiçbiri verilmezse 2. adım başlıktan üretilen sorguyla otomatik çalışır.
+      2. content/images/<slug>.*: daha önce bulunmuş ya da --aday ile seçilmiş kapak
+      3. --marka-kapak / cover: marka
+      4. --stock-image / imageQuery: ücretsiz fotoğraf araması (sorgu yoksa başlıktan üretilir)
+      5. --ai-image / aiImage: (AI ile üretim, OPENAI_API_KEY gerekir)
+      6. Hiçbiri olmadıysa markalı kapak: yazı kapaksız kalmaz.
     """
     notes: List[str] = []
     if args.no_image:
@@ -1200,43 +1091,94 @@ def resolve_cover(
     # Daha önce indirilen/üretilen görsel duruyorsa yeniden arama yapma.
     # --stock-image veya --ai-image komut satırından verildiyse yeni görsel isteniyordur.
     cached = find_cached_cover(image_dir, slug)
-    if cached and not source and args.stock_image is None and args.ai_image is None:
+    saved_caption = ""
+    if cached and not source and args.stock_image is None and args.ai_image is None and not args.marka_kapak:
         notes.append(f"♻️ Hazır görsel kullanılıyor, yeni arama yapılmadı: {cached}")
-        already_uploaded = find_uploaded_cover(site, slug, notes)
+        already_uploaded = find_uploaded_cover(site, slug, cached, notes)
         if already_uploaded:
             return already_uploaded, notes
         source = str(cached.resolve())
+        saved_caption = blog_images.read_manifest(image_dir).get(slug, {}).get("caption", "")
 
     stock_query, ai_prompt = cover_requests(meta, args, title, source)
     alt = args.image_alt or str(meta.get("imageAlt") or "").strip() or title
-    caption = str(meta.get("imageCaption") or "").strip()
+    caption = str(meta.get("imageCaption") or "").strip() or saved_caption
     uploader = CoverUploader(site, slug, image_dir, alt, caption, dry_run, notes)
-    return choose_cover(uploader, stock_query, ai_prompt, source, args, base_dir, title), notes
+    if source:
+        return uploader.from_source(source, base_dir), notes
+    # Yazıdaki atıf eski bir fotoğrafındır; yeni bulunan kapağın altına yazılmaz.
+    uploader.caption = ""
+    cover = None
+    if not (args.marka_kapak or str(meta.get("cover") or "").lower() == "marka"):
+        if stock_query is not None:
+            cover = uploader.from_stock(stock_query or default_stock_query(title))
+        if cover is None and ai_prompt:
+            cover = uploader.from_ai(ai_prompt, args.ai_image_size)
+            if cover is None and dry_run:
+                return None, notes
+    if cover is None:
+        cover = uploader.from_brand(draw_brand)
+    return cover or None, notes
 
 
-def choose_cover(
-    uploader: CoverUploader,
-    stock_query: Optional[str],
-    ai_prompt: Optional[str],
-    source: str,
-    args: argparse.Namespace,
-    base_dir: Path,
-    title: str,
-) -> Optional[Dict[str, Any]]:
-    """Kaynağı verilmemiş kapak için önce stok aramayı, sonra AI üretimini dener; yoksa kaynağı yükler."""
-    # ── 2) Açık lisanslı görsel ara ──
-    if stock_query is not None and not source:
-        query = stock_query or default_stock_query(title)
-        candidates = find_stock_candidates(query, args.stock_license, uploader.notes)
-        if candidates:
-            return uploader.from_stock(candidates, query)
+def brand_cover(meta: Dict[str, Any], title: str, body: str) -> bytes:
+    """Yazının başlığı, açıklaması ve bölümleriyle markalı kapak çizer."""
+    import blog_cover
 
-    # ── 3) AI ile üret ──
-    if ai_prompt and not source:
-        return uploader.from_ai(ai_prompt, args.ai_image_size)
+    blocks, _ = markdown_to_blocks(body)
+    text = blocks_plain_text(blocks)
+    levels = [b["level"] for b in blocks if b["type"] == "heading"]
+    sections = [blocks_plain_text([b]) for b in blocks if b["type"] == "heading" and b["level"] == min(levels)]
+    return blog_cover.render(
+        title,
+        str(meta.get("coverLabel") or meta.get("category") or "Blog"),
+        str(meta.get("metaDescription") or "").strip() or truncate(text, 140),
+        sections,
+        max(1, round(len(text.split()) / 200)),
+    )
 
-    # ── 1) Yerel dosya / URL / medya kütüphanesi ──
-    return uploader.from_source(source, base_dir)
+
+def candidate_files(image_dir: Path, slug: str) -> Tuple[Path, Path, Path]:
+    """Aday sayfası, aday listesi ve denenmiş markalı kapak."""
+    folder = image_dir / "adaylar"
+    return folder / f"{slug}.jpg", folder / f"{slug}.json", folder / f"{slug}-marka.jpg"
+
+
+def list_candidates(meta: Dict[str, Any], args: argparse.Namespace, title: str, slug: str, body: str, image_dir: Path) -> None:
+    """--adaylar: fotoğrafları arar, markalı kapakla birlikte numaralı tek görselde gösterir."""
+    query = args.stock_image or str(meta.get("imageQuery") or "").strip() or default_stock_query(title)
+    photos, notes = blog_images.find_photos(query, blog_images.used_photos(image_dir, slug))
+    sheet, listing, brand = candidate_files(image_dir, slug)
+    sheet.parent.mkdir(parents=True, exist_ok=True)
+    brand.write_bytes(brand_cover(meta, title, body))
+    blog_images.contact_sheet(photos, sheet, first=brand)
+    listing.write_text(
+        json.dumps({"query": query, "photos": [vars(p) for p in photos]}, ensure_ascii=False, indent=2), encoding="utf-8")
+    print("\n".join(notes))
+    print("  0. markalı kapak")
+    for number, photo in enumerate(photos, 1):
+        mark = "" if photo.score >= blog_images.MIN_SCORE else "  (zayıf eşleşme)"
+        print(f"  {number}. [{photo.score:g}] {photo.source} · {truncate(photo.title, 80)}{mark}\n     {photo.page}")
+    print(f"\n🖼️  Aday sayfası: {sheet}\n   Seçmek için: --aday <numara>")
+
+
+def pick_candidate(meta: Dict[str, Any], number: int, title: str, slug: str, body: str, image_dir: Path) -> None:
+    """--aday N: seçilen adayı yazının kapağı olarak kaydeder. Siteye bir sonraki yüklemede gider."""
+    notes: List[str] = []
+    uploader = CoverUploader(None, slug, image_dir, "", "", False, notes)
+    if number == 0:
+        uploader.save(brand_cover(meta, title, body), None)
+    else:
+        listing = candidate_files(image_dir, slug)[1]
+        if not listing.is_file():
+            raise RuntimeError("Önce --adaylar ile adayları listeleyin.")
+        saved = json.loads(listing.read_text(encoding="utf-8"))
+        if not 1 <= number <= len(saved["photos"]):
+            raise RuntimeError(f"Aday {number} yok; 0-{len(saved['photos'])} arası bir numara verin.")
+        photo = blog_images.Photo(**saved["photos"][number - 1])
+        uploader.save(blog_images.download(photo), photo, saved["query"])
+        notes.append(f"   📎 {photo.attribution()}")
+    print("\n".join(notes))
 
 
 def resolve_inline_image(
@@ -1305,6 +1247,9 @@ def resolve_page(site: Optional[SiteClient], page_slug: str) -> Optional[str]:
     for status in ("published", "draft"):
         page = site.find_one("pages", "slug", page_slug, status=status)
         if page and page.get("documentId"):
+            full = site.request(f"pages/{page['documentId']}?status={status}")["data"]
+            if full.get("pageType") != "Bloglar":
+                print(f"⚠️  '{page_slug}' sayfasının türü 'Bloglar' değil ({full.get('pageType')}): yazı orada görünmez.")
             return page["documentId"]
     raise RuntimeError(
         f'"{page_slug}" slug\'ına sahip Page bulunamadı. Mevcut sayfalar: {list_page_slugs(site)}'
@@ -1373,14 +1318,11 @@ def build_parser() -> argparse.ArgumentParser:
         const="",
         default=None,
         metavar="SORGU",
-        help="Openverse'te açık lisanslı (ücretsiz kullanılabilir) görsel ara. Sorgu verilmezse başlıktan üretilir.",
+        help="Kapak için yeniden ücretsiz fotoğraf ara. Sorgu verilmezse imageQuery, o da yoksa başlık kullanılır.",
     )
-    parser.add_argument(
-        "--stock-license",
-        default="commercial",
-        choices=["commercial", "modification", "all-cc", "all"],
-        help="Açık lisans filtresi (varsayılan: commercial — ticari kullanıma uygun)",
-    )
+    parser.add_argument("--marka-kapak", action="store_true", help="Fotoğraf arama, markalı kapak çiz")
+    parser.add_argument("--adaylar", action="store_true", help="Kapak adaylarını numaralı tek görselde göster ve çık")
+    parser.add_argument("--aday", type=int, metavar="N", help="--adaylar listesinden N numarayı kapak yap ve çık (0: markalı kapak)")
     parser.add_argument(
         "--no-image",
         action="store_true",
@@ -1468,7 +1410,8 @@ def connect_site(args: argparse.Namespace) -> Tuple[str, Optional[SiteClient]]:
     """Hedef siteyi ve anahtarı belirler; (adres, istemci) döner. Anahtarsız --dry-run'da istemci None'dır."""
     api_url = target_url(args)
     is_local = (urllib.parse.urlparse(api_url).hostname or "") in ("localhost", "127.0.0.1")
-    token = args.token or (None if is_local else os.environ.get("ICERIK_API_TOKEN_PROD")) or os.environ.get("ICERIK_API_TOKEN")
+    # Yerelin anahtarı canlı siteye gönderilmez
+    token = args.token or os.environ.get("ICERIK_API_TOKEN" if is_local else "ICERIK_API_TOKEN_PROD")
     print(f"🎯 Hedef  : {api_url}{'  (yerel)' if is_local else '  ← CANLI ORTAM'}")
     if not token:
         if not args.dry_run:
@@ -1491,10 +1434,15 @@ def prepare_cover(
     site: Optional[SiteClient],
     title: str,
     slug: str,
+    body: str,
 ) -> Optional[Dict[str, Any]]:
     """Kapak görselini hazırlar, notlarını yazdırır ve medya nesnesini döner (kapak yoksa None)."""
     try:
-        cover, cover_notes = resolve_cover(meta, args, base_dir, site, title, slug, dry_run=args.dry_run)
+        cover, cover_notes = resolve_cover(
+            meta, args, base_dir, site, title, slug, lambda: brand_cover(meta, title, body), dry_run=args.dry_run)
+    except ModuleNotFoundError as err:
+        print(f"HATA: {err.name} kurulu değil. Kapak için: py -m pip install pillow", file=sys.stderr)
+        sys.exit(1)
     except RuntimeError as err:
         print(f"HATA: {err}", file=sys.stderr)
         sys.exit(1)
@@ -1553,16 +1501,22 @@ def build_post_data(
     return data
 
 
-def add_page_relation(data: Dict[str, Any], site: Optional[SiteClient], page_slug: str) -> None:
-    """Yazıyı slug'ı verilen Page'e bağlar; Page bulunamazsa uyarıp ilişkisiz bırakır."""
+def add_page_relation(
+    data: Dict[str, Any], site: SiteClient, page_slug: str, existing: Optional[Dict[str, Any]], publishing: bool
+) -> None:
+    """Yazıyı bölümüne (Page) bağlar. Bölümsüz yazının adresi olmaz; böyle yeni bir yazı yayınlanmaz."""
     try:
-        page_document_id = resolve_page(site, page_slug)
+        if not page_slug:
+            raise RuntimeError(f"page belirtilmemiş. Mevcut sayfalar: {list_page_slugs(site)}")
+        data["page"] = resolve_page(site, page_slug)
     except RuntimeError as err:
-        print(f"⚠️  {err}")
-        print("   Page ilişkisi olmadan kaydedilecek; bu yazı hiçbir sayfa listesinde görünmez.")
-        page_document_id = None
-    if page_document_id:
-        data["page"] = page_document_id
+        if existing:
+            print(f"ℹ️  {err}\n   Yazının sitedeki bölümü değiştirilmedi.")
+        elif publishing:
+            print(f"HATA: {err}\n   Ön bilgi bloğundaki page alanını düzeltin ya da --draft kullanın.", file=sys.stderr)
+            sys.exit(1)
+        else:
+            print(f"⚠️  {err}\n   Bölüm seçilene kadar yazının adresi olmaz.")
 
 
 def print_seo(seo: Dict[str, Any]) -> None:
@@ -1591,19 +1545,10 @@ def report_dry_run(site: Optional[SiteClient], slug: str, existing: Optional[Dic
 def save_post(
     site: SiteClient,
     args: argparse.Namespace,
-    slug: str,
     payload: Dict[str, Any],
     existing: Optional[Dict[str, Any]],
 ) -> str:
     """Yazıyı oluşturur ya da (--update ile) günceller; documentId'sini döner."""
-    if existing and not args.update:
-        print(
-            f"\nHATA: '{slug}' slug'ında bir yazı zaten var (documentId={existing['documentId']}). "
-            "Güncellemek için --update kullanın.",
-            file=sys.stderr,
-        )
-        sys.exit(1)
-
     # Sitede her yazının tek bir kopyası var: "published" yayınlar, "draft" yayından kaldırır.
     if existing and args.draft and fetch_published_at(site, existing["documentId"]):
         print("⚠️  Bu yazı yayındaydı; taslak olarak kaydedildiği için siteden kalkacak.")
@@ -1620,6 +1565,17 @@ def save_post(
             sys.exit(1)
         print(f"\n✅ Yazı oluşturuldu: {document_id}")
     return document_id
+
+
+def record_upload(markdown_file: Optional[str], api_url: str, slug: str) -> None:
+    """Dosyanın yüklenen hâlini not eder; publish-blogs.py sonradan değişen yazıları buradan anlar."""
+    if not markdown_file or Path(markdown_file).resolve().parent != (CONTENT_ROOT / "content" / "blogs").resolve():
+        return
+    path = Path(markdown_file).resolve()
+    log_path = path.parent / PUBLISH_LOG
+    log = json.loads(log_path.read_text(encoding="utf-8")) if log_path.is_file() else {}
+    log.setdefault(api_url, {})[slug] = hashlib.sha256(path.read_bytes()).hexdigest()
+    log_path.write_text(json.dumps(log, indent=2, sort_keys=True) + "\n", encoding="utf-8")
 
 
 def report_status(site: SiteClient, args: argparse.Namespace, api_url: str, slug: str, document_id: str) -> None:
@@ -1659,6 +1615,19 @@ def main() -> None:
     title, category = read_title_and_category(meta)
     slug = slugify(str(meta.get("slug") or title))
 
+    if args.adaylar or args.aday is not None:
+        image_dir = Path(args.image_dir) if args.image_dir else default_image_dir(base_dir)
+        try:
+            if args.adaylar:
+                list_candidates(meta, args, title, slug, body, image_dir)
+            else:
+                pick_candidate(meta, args.aday, title, slug, body, image_dir)
+        except ModuleNotFoundError as err:
+            sys.exit(f"HATA: {err.name} kurulu değil. Kapak için: py -m pip install pillow")
+        except RuntimeError as err:
+            sys.exit(f"HATA: {err}")
+        return
+
     dry_run = args.dry_run
     api_url, site = connect_site(args)
 
@@ -1668,8 +1637,21 @@ def main() -> None:
         print(f"🏷️  Kategori: {category}")
     print()
 
+    # Siteye bir şey yüklemeden önce: aynı yazı var mı, bölümü belli mi
+    existing = site.find_one("blogs", "slug", slug, status="draft") if site else None
+    if existing and not args.update and not dry_run:
+        print(
+            f"HATA: '{slug}' slug'ında bir yazı zaten var (documentId={existing['documentId']}). "
+            "Güncellemek için --update kullanın.",
+            file=sys.stderr,
+        )
+        sys.exit(1)
+    relation: Dict[str, Any] = {}
+    if site:
+        add_page_relation(relation, site, str(meta.get("page") or ""), existing, not args.draft and not dry_run)
+
     # 1. Kapak görseli
-    cover = prepare_cover(meta, args, base_dir, site, title, slug)
+    cover = prepare_cover(meta, args, base_dir, site, title, slug, body)
 
     # 2. Gövde → blocks
     blocks = build_blocks(body, cover, base_dir, site, dry_run)
@@ -1680,12 +1662,13 @@ def main() -> None:
         seo["metaImage"] = cover
 
     data = build_post_data(meta, title, slug, blocks, seo, category, cover)
-    if meta.get("page"):
-        add_page_relation(data, site, str(meta["page"]))
+    data.update(relation)
 
     print(f"\n🧱 {len(blocks)} blok oluşturuldu:")
     print_outline(blocks)
     print_seo(seo)
+    blog_seo.report(blog_seo.check(
+        slug, title, seo, body, alt=str(meta.get("imageAlt") or ""), folder=CONTENT_ROOT / "content" / "blogs"))
 
     payload = {"data": data}
 
@@ -1693,17 +1676,19 @@ def main() -> None:
         save_payload(args.save_json, payload)
 
     # 3. Oluştur veya güncelle
-    existing = site.find_one("blogs", "slug", slug, status="draft") if site else None
-
     if dry_run:
         report_dry_run(site, slug, existing)
         return
 
-    document_id = save_post(site, args, slug, payload, existing)
+    document_id = save_post(site, args, payload, existing)
+    record_upload(args.markdown_file, api_url, slug)
 
     # 4. Yayın durumunu doğrula
     report_status(site, args, api_url, slug, document_id)
 
 
 if __name__ == "__main__":
-    main()
+    try:
+        main()
+    except RuntimeError as err:
+        sys.exit(f"HATA: {err}")

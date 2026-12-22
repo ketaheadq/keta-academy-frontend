@@ -113,7 +113,7 @@ The app's endpoints also send CORS headers (`next.config.ts`), for its web build
 
 | Endpoint             | Secret                                     | Used by                                            |
 | -------------------- | ------------------------------------------ | -------------------------------------------------- |
-| `/api/icerik/…`      | `Authorization: Bearer <ICERIK_API_TOKEN>` | The scripts below, `playlist-aktar`, `quiz-yazari` |
+| `/api/icerik/…`      | `Authorization: Bearer <ICERIK_API_TOKEN>` | The scripts below, `playlist-aktar`, `quiz-yazari`, `blog-yazari` |
 | `/api/soru-yazari/…` | `x-soru-yazari-token: <SORU_YAZARI_TOKEN>` | `deneme-yazari`                                    |
 
 `/api/icerik/<collection>` takes the REST query syntax the scripts use (filters, populate,
@@ -135,10 +135,14 @@ parent folder; `import-lessons.ts` needs its settings in the shell.
 | --------------------------------------------- | -------------------------------------------------------------------------------- |
 | `KETA_API_URL` + `ICERIK_API_TOKEN`           | Local site (`http://localhost:3000`)                                             |
 | `KETA_API_URL_PROD` + `ICERIK_API_TOKEN_PROD` | Live site. The address may be left out; the token is Vercel's `ICERIK_API_TOKEN` |
+| `PEXELS_API_KEY`, `PIXABAY_API_KEY`           | Blog covers (free keys). Without them most posts get the drawn, branded cover    |
+| `OPENVERSE_CLIENT_ID` + `…_SECRET`            | Optional: more than Openverse's 10 anonymous searches a day                      |
 
 | Script                                                  | What it does                                                                                                     | Target                                                       |
 | ------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------ |
 | `py scripts/create-blog.py post.md`                     | Markdown → blog post, with cover image and SEO (`scripts/blog-template.md` is an example)                        | **Live** unless `KETA_API_URL` or `--api-url` says otherwise |
+| `py scripts/publish-blogs.py`                           | Compares `../content/blogs` with the site; `--yeni` (drafts; `--yayinla` publishes), `--degisen`, `--kapaklar`   | **Live**, as above; without a flag it writes nothing         |
+| `py scripts/blog_seo.py`                                | SEO check of the posts in `../content/blogs`, or of the files given                                              | None                                                         |
 | `py scripts/import-playlist.py --course … --playlist …` | YouTube playlist (or `--csv`) → lessons; also `--list-courses`, `--check-course`, `--konular`                    | Local; live with `--canli --yes`                             |
 | `py scripts/aktar-canli.py`                             | Every `<course-slug>.csv` in `../content/ders-listeleri` → live lessons ([notes](scripts/README-aktar-canli.md)) | **Live**                                                     |
 | `node scripts/import-lessons.ts --course … --csv …`     | A simple CSV → lessons                                                                                           | `KETA_API_URL`                                               |
@@ -148,6 +152,7 @@ The Python scripts need Python 3.10+; the playlist ones also `pip install yt-dlp
 
 ```powershell
 py scripts/create-blog.py ..\content\blogs\yazim.md --dry-run
+py scripts/create-blog.py ..\content\blogs\yazim.md --adaylar    # numbered cover candidates; --aday 3 picks one
 py scripts/create-blog.py ..\content\blogs\yazim.md --draft
 py scripts/create-blog.py ..\content\blogs\yazim.md --update     # publishes it
 ```

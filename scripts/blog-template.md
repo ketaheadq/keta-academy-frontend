@@ -4,8 +4,8 @@ title: Sınav Kaygısıyla Başa Çıkmanın 5 Yolu
 slug: sinav-kaygisiyla-basa-cikma
 category: Lise
 isPopular: false
-page: demo-yazilar # ilişkili Page slug'ı — panelde gerçekten var olmalı, yoksa yazı hiçbir listede görünmez
-image: ./kapak.png
+page: sinavlar # yazının bölümü — sitede gerçekten var olmalı, yoksa yayınlanmaz
+imageQuery: study desk | open notebook pen | desk planner # kısa İngilizce seçenekler; hazır kapağın varsa yerine image: ./kapak.png
 imageAlt: Sakin bir çalışma masası
 metaTitle: Sınav Kaygısıyla Başa Çıkma | KetaLearn
 metaDescription: Sınav kaygısını azaltmak için uygulayabileceğin 5 pratik yöntem.
@@ -41,7 +41,9 @@ Yanlışlarını konu bazında grupla:
 
 ## 4. Kaynakları Sadeleştir
 
-Çok kaynak değil, [tek bir kaynak](https://ketalearn.cloud) ve bol tekrar işe yarar.
+Çok kaynak değil, az kaynak ve bol tekrar işe yarar. Eksiğini görmek için
+[bir deneme çöz](https://ketalearn.cloud/deneme-sinavlari), netini
+[hesaplama aracıyla](https://ketalearn.cloud/hesaplama) takip et.
 
 ---
 
