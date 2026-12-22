@@ -265,8 +265,8 @@ export async function getTutoringProfile(slugOrId: string): Promise<CmsTutoringP
  * Rating summary of every tutor, keyed by tutor documentId. Empty for now: reviews are off the
  * site and the app until each can be tied to a paid lesson. They are kept in tutor_reviews.
  */
-export async function getTutorRatingSummaries(): Promise<Record<string, TutorRatingSummary>> {
-	return {};
+export function getTutorRatingSummaries(): Promise<Record<string, TutorRatingSummary>> {
+	return Promise.resolve({});
 }
 
 /** A satisfaction percentage from one or two reviews ("%100") would mislead parents. */

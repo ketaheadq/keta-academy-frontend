@@ -22,6 +22,7 @@ export function ObpHesaplayici() {
 	const not = sayiOku(diploma);
 	const gecerli = Number.isFinite(not) && not >= 0 && not <= 100;
 	const sonuc = gecerli ? obpHesapla(not, yerlesti) : null;
+	const varsayilanKatsayi = yerlesti ? "0,06" : "0,12";
 
 	return (
 		<div className="grid gap-5 lg:grid-cols-[1.25fr_1fr] lg:items-start">
@@ -109,7 +110,7 @@ export function ObpHesaplayici() {
 						<div className="rounded-2xl bg-white/5 p-3">
 							<dt className="text-bone/70">Katsayı</dt>
 							<dd className="font-display text-xl font-bold tabular-nums">
-								{sonuc ? sayi(sonuc.katsayi, 2) : yerlesti ? "0,06" : "0,12"}
+								{sonuc ? sayi(sonuc.katsayi, 2) : varsayilanKatsayi}
 							</dd>
 						</div>
 					</dl>

@@ -59,7 +59,8 @@ export function SayiAlani({
 }: Readonly<SayiAlaniProps>) {
 	const id = useId();
 	const ondalik = step !== 1;
-	const uzunluk = max === undefined ? 6 : String(Math.trunc(max)).length + (ondalik ? 3 : 0);
+	const kesirPayi = ondalik ? 3 : 0;
+	const uzunluk = max === undefined ? 6 : String(Math.trunc(max)).length + kesirPayi;
 	return (
 		<div className={cn("flex min-w-0 flex-col gap-1.5", className)}>
 			<label

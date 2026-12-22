@@ -26,19 +26,21 @@ function Grup({
 		<fieldset>
 			<legend className="font-display mb-2 text-sm font-bold">{baslik}</legend>
 			<div className="grid grid-cols-3 gap-2 sm:gap-3">
-				{degerler.map((value, index) => (
-					<SayiAlani
-						// biome-ignore lint/suspicious/noArrayIndexKey: fixed-length list of boxes
-						key={index}
-						label={`${index + 1}. ${etiket}`}
-						value={value}
-						onChange={(next) => setDegerler(degerler.map((v, i) => (i === index ? next : v)))}
-						min={0}
-						max={100}
-						step="any"
-						placeholder="–"
-					/>
-				))}
+				{degerler.map((value, index) => {
+					const ad = `${index + 1}. ${etiket}`;
+					return (
+						<SayiAlani
+							key={ad}
+							label={ad}
+							value={value}
+							onChange={(next) => setDegerler(degerler.map((v, i) => (i === index ? next : v)))}
+							min={0}
+							max={100}
+							step="any"
+							placeholder="–"
+						/>
+					);
+				})}
 			</div>
 		</fieldset>
 	);

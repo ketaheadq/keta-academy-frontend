@@ -199,7 +199,7 @@ export interface SiraTahmini {
 /** Roughly how many 2026 candidates scored at or above this score, by linear interpolation. */
 export function siraTahmini(tur: PuanTuru, puan: number): SiraTahmini {
 	const sayilar = DAGILIM[tur];
-	const toplam = sayilar[sayilar.length - 1];
+	const toplam = sayilar.at(-1) ?? 0;
 	if (puan >= DAGILIM_PUANLARI[0]) return { ustunde: Math.max(1, sayilar[0]), toplam };
 	for (let i = 1; i < DAGILIM_PUANLARI.length; i++) {
 		const alt = DAGILIM_PUANLARI[i];

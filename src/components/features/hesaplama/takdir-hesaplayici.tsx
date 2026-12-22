@@ -29,6 +29,14 @@ const BASLANGIC = [
 
 const BELGE_ADI = { takdir: "Takdir belgesi", tesekkur: "Teşekkür belgesi" } as const;
 
+const dersAdi = (satir: Satir, index: number) => satir.ad || `${index + 1}. ders`;
+
+function sonucAciklamasi(ortalama: number | null, sonucBelge: ReturnType<typeof belge>): string {
+	if (ortalama === null) return "En az bir dersin saatini ve puanını gir.";
+	if (sonucBelge) return `${BELGE_ADI[sonucBelge]} puanına ulaşıyorsun.`;
+	return "Teşekkür belgesi için ortalamanın en az 70 olması gerekir.";
+}
+
 export function TakdirHesaplayici() {
 	const [satirlar, setSatirlar] = useState<Satir[]>(() => BASLANGIC.map((ad) => yeniSatir(ad)));
 
@@ -51,12 +59,9 @@ export function TakdirHesaplayici() {
 		);
 
 	const sonucBelge = sonuc.ortalama === null ? null : belge(sonuc.ortalama);
+	const sonrakiSinir = sonucBelge === "tesekkur" ? 85 : 70;
 	const eksik =
-		sonuc.ortalama === null
-			? null
-			: sonucBelge === "takdir"
-				? null
-				: (sonucBelge === "tesekkur" ? 85 : 70) - sonuc.ortalama;
+		sonuc.ortalama === null || sonucBelge === "takdir" ? null : sonrakiSinir - sonuc.ortalama;
 
 	return (
 		<div className="grid gap-5 lg:grid-cols-[1.25fr_1fr] lg:items-start">
@@ -85,7 +90,7 @@ export function TakdirHesaplayici() {
 									className="h-11 px-3 text-sm md:text-sm"
 								/>
 								<SayiAlani
-									label={`${satir.ad || `${index + 1}. ders`} haftalık ders saati`}
+									label={`${dersAdi(satir, index)} haftalık ders saati`}
 									srOnlyLabel
 									value={satir.saat}
 									onChange={(v) => guncelle(satir.key, "saat", v)}
@@ -94,7 +99,7 @@ export function TakdirHesaplayici() {
 									placeholder="saat"
 								/>
 								<SayiAlani
-									label={`${satir.ad || `${index + 1}. ders`} puanı`}
+									label={`${dersAdi(satir, index)} puanı`}
 									srOnlyLabel
 									value={satir.puan}
 									onChange={(v) => guncelle(satir.key, "puan", v)}
@@ -107,7 +112,7 @@ export function TakdirHesaplayici() {
 									type="button"
 									variant="ghost"
 									size="icon"
-									aria-label={`${satir.ad || `${index + 1}. ders`} satırını sil`}
+									aria-label={`${dersAdi(satir, index)} satırını sil`}
 									onClick={() => setSatirlar((prev) => prev.filter((s) => s.key !== satir.key))}
 								>
 									<X className="size-4" aria-hidden="true" />
@@ -136,13 +141,7 @@ export function TakdirHesaplayici() {
 				<SonucPaneli
 					etiket="Ağırlıklı ortalama"
 					deger={sonuc.ortalama === null ? "–" : sayi(sonuc.ortalama)}
-					altBilgi={
-						sonuc.ortalama === null
-							? "En az bir dersin saatini ve puanını gir."
-							: sonucBelge
-								? `${BELGE_ADI[sonucBelge]} puanına ulaşıyorsun.`
-								: "Teşekkür belgesi için ortalamanın en az 70 olması gerekir."
-					}
+					altBilgi={sonucAciklamasi(sonuc.ortalama, sonucBelge)}
 				>
 					{eksik !== null && eksik > 0 && (
 						<p className="text-bone/90 text-sm">
