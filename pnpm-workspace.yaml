@@ -14,3 +14,4 @@ minimumReleaseAgeExclude:
   - postcss@8.5.34
   - lint-staged@17.6.3
   - tailwind-merge@3.7.2
+  - nodemailer@10.6.10
