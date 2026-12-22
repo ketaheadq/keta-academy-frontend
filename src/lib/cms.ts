@@ -174,6 +174,17 @@ export interface CmsSubject {
 	SEO?: CmsSEO | null;
 }
 
+/** A file attached to a lesson, as the media library stores it. */
+export interface CmsAttachment {
+	id?: number;
+	url: string;
+	name: string;
+	/** With the dot: ".pdf". */
+	ext?: string | null;
+	/** In kilobytes. */
+	size?: number | null;
+}
+
 export interface CmsLesson {
 	id: number;
 	documentId: string;
@@ -181,7 +192,7 @@ export interface CmsLesson {
 	description: string;
 	videoURL?: string | null;
 	content?: CmsBlock[];
-	attachments?: { id: number; url: string; name: string }[];
+	attachments?: CmsAttachment[] | null;
 	quiz?: CmsQuiz | null;
 	createdAt: string;
 	updatedAt: string;

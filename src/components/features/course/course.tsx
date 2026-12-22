@@ -32,6 +32,7 @@ import { DURATION, EASE_IN, EASE_OUT } from "@/lib/motion";
 import { subjectColor } from "@/lib/subject-style";
 import { extractYouTubeVideoId } from "@/lib/utils";
 import { useAuthStore } from "@/stores/auth-store";
+import LessonAttachments from "./lesson-attachments";
 import LessonVideo from "./lesson-video";
 
 // Extended lesson interface for mock data with additional properties
@@ -318,6 +319,7 @@ export default function CoursePage({
 											{currentLesson.content?.length ? (
 												<RichTextRenderer content={currentLesson.content} />
 											) : null}
+											<LessonAttachments attachments={currentLesson.attachments} />
 											{miniDenemeler[currentLesson.documentId] && (
 												<Link
 													href={`/deneme-sinavlari/${miniDenemeler[currentLesson.documentId].slug}`}
@@ -328,17 +330,6 @@ export default function CoursePage({
 													{miniDenemeler[currentLesson.documentId].baslik}
 												</Link>
 											)}
-											{currentLesson.attachments?.map((attachment) => (
-												<a
-													key={attachment.id}
-													href={attachment.url}
-													target="_blank"
-													rel="noreferrer"
-													className="block py-2 break-all underline"
-												>
-													{attachment.name}
-												</a>
-											))}
 											<div className="mt-4 flex flex-col gap-3 sm:flex-row sm:flex-wrap sm:items-center sm:justify-between">
 												<div className="flex items-center gap-2">
 													<Button
