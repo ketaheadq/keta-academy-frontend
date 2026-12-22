@@ -7,6 +7,7 @@
  * a better result, so a student whose yüzdelik is at or below a school's figure was inside last
  * year's line.
  */
+import { ISTANBUL } from "./lise-verisi/istanbul";
 import { KOCAELI } from "./lise-verisi/kocaeli";
 
 export type LiseTuru = "fen" | "sosyal" | "anadolu" | "mesleki" | "imam-hatip";
@@ -22,7 +23,7 @@ export const LISE_TURU_ADI: Record<LiseTuru, string> = {
 export const LISE_TURLERI = Object.keys(LISE_TURU_ADI) as LiseTuru[];
 
 export interface LiseProgrami {
-	/** Tercih kodu. */
+	/** Unique within its province: the tercih kodu where the source gives one. */
 	kod: number;
 	ilce: string;
 	ad: string;
@@ -32,7 +33,8 @@ export interface LiseProgrami {
 	hazirlik: boolean;
 	pansiyon: boolean;
 	dil: string;
-	kontenjan: number;
+	/** null when the source gives no quota. */
+	kontenjan: number | null;
 	/** Last year's lowest placed yüzdelik (Türkiye geneli); null when the programme has no figure. */
 	yuzdelik: number | null;
 }
@@ -48,6 +50,14 @@ export interface IlVerisi {
 }
 
 export const ILLER: readonly IlVerisi[] = [
+	{
+		slug: "istanbul",
+		ad: "İstanbul",
+		yil: 2025,
+		kaynak: "İstanbul İl Millî Eğitim Müdürlüğü, Bilinçli Tercih: İstanbul LGS Taban Puanları",
+		kaynakUrl: "https://istanbul.meb.gov.tr/meslek/lgs-istanbul.php",
+		programlar: ISTANBUL,
+	},
 	{
 		slug: "kocaeli",
 		ad: "Kocaeli",

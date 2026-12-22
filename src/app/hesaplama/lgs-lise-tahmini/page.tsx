@@ -37,7 +37,7 @@ const SSS: Soru[] = [
 	},
 	{
 		soru: "Hangi iller var?",
-		cevap: `Şu an ${IL_ADLARI} var. Veriler il millî eğitim müdürlüklerinin resmî tercih rehberlerinden alınıyor; yeni iller eklendikçe listede görünecek.`,
+		cevap: `Şu an ${IL_ADLARI} var. Veriler il millî eğitim müdürlüklerinin resmî yayınlarından alınıyor; yeni iller eklendikçe listede görünecek.`,
 	},
 ];
 
@@ -74,10 +74,10 @@ export default function LgsLiseTahminiPage() {
 			</Bolum>
 			<Bolum baslik="Veriler nereden geliyor?">
 				<p>
-					Okulların en düşük yüzdelikleri, il millî eğitim müdürlüklerinin yayımladığı LGS tercih
-					rehberlerindeki “Türkiye geneli en düşük yüzdelik dilim” sütunundan alınır. Her ilin
-					kaynağı ve verinin yılı aracın altında yazar. Okulları biz değerlendirmiyoruz; yalnızca
-					resmî veriyi gösteriyoruz.
+					Okulların en düşük yüzdelikleri il millî eğitim müdürlüklerinin resmî yayınlarından
+					alınır: İstanbul için İl MEM'in LGS taban puanları sayfasından, Kocaeli için İl MEM'in LGS
+					tercih rehberinden. Her ilin kaynağı ve verinin yılı aracın altında yazar. Okulları biz
+					değerlendirmiyoruz; yalnızca resmî veriyi gösteriyoruz.
 				</p>
 			</Bolum>
 		</HesaplamaSayfasi>

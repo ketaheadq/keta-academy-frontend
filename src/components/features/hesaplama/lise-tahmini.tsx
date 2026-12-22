@@ -20,6 +20,11 @@ const ILK_GOSTERIM = 20;
 const SECIM_KUTUSU =
 	"border-input bg-background h-11 w-full rounded-xl border px-3 text-base focus-visible:ring-ring/50 focus-visible:ring-[3px] focus-visible:outline-none";
 
+function altSatir(program: LiseProgrami, yil: number): string | null {
+	if (program.yuzdelik === null) return `${yil} verisi yok`;
+	return program.kontenjan === null ? null : `${program.kontenjan} kontenjan`;
+}
+
 function ProgramSatiri({ program, yil }: Readonly<{ program: LiseProgrami; yil: number }>) {
 	const ayrinti = [
 		program.ilce,
@@ -39,9 +44,7 @@ function ProgramSatiri({ program, yil }: Readonly<{ program: LiseProgrami; yil: 
 				<p className="font-display text-lg font-bold tabular-nums">
 					{program.yuzdelik === null ? "–" : `%${sayi(program.yuzdelik)}`}
 				</p>
-				<p className="text-muted-foreground text-xs">
-					{program.yuzdelik === null ? `${yil} verisi yok` : `${program.kontenjan} kontenjan`}
-				</p>
+				<p className="text-muted-foreground text-xs">{altSatir(program, yil)}</p>
 			</div>
 		</li>
 	);
@@ -239,7 +242,7 @@ export function LiseTahmini() {
 				>
 					{il.kaynak}
 				</a>{" "}
-				(“{il.yil} Yılı Türkiye Geneli En Düşük Yüzdelik Dilim”).
+				({il.yil} en düşük yüzdelik dilimleri).
 			</p>
 		</div>
 	);

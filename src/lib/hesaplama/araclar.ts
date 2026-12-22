@@ -53,7 +53,7 @@ export const ARACLAR: readonly Arac[] = [
 		ozet: "Yüzdelik dilimini gir; ilindeki liselerin geçen yılki en düşük yüzdelikleriyle karşılaştır.",
 		metaTitle: "Hangi Liseye Girebilirim? LGS Yüzdelik Dilimine Göre Lise Tahmini | KetaLearn",
 		metaDescription:
-			"LGS lise tahmini: yüzdelik dilimini gir, ilindeki fen, Anadolu, sosyal bilimler, imam hatip ve meslek liselerinin 2025 en düşük yüzdelikleriyle karşılaştır. İl MEM verisiyle.",
+			"LGS lise tahmini: yüzdelik dilimini gir, ilindeki fen, Anadolu, sosyal bilimler, imam hatip ve meslek liselerinin 2025 en düşük yüzdelikleriyle karşılaştır. İstanbul ve Kocaeli, İl MEM verisiyle.",
 		grup: "LGS",
 	},
 	{
