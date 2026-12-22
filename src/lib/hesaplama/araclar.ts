@@ -5,6 +5,7 @@ export const HESAPLAMA_BASE_PATH = "/hesaplama";
 export type AracSlug =
 	| "lgs-puan-hesaplama"
 	| "lgs-net-hesaplama"
+	| "lgs-lise-tahmini"
 	| "yks-net-hesaplama"
 	| "yks-puan-hesaplama"
 	| "obp-hesaplama"
@@ -43,6 +44,16 @@ export const ARACLAR: readonly Arac[] = [
 		metaTitle: "LGS Net Hesaplama – 3 Yanlış 1 Doğruyu Götürür | KetaLearn",
 		metaDescription:
 			"LGS net hesaplama aracı: Türkçe, matematik, fen, inkılap, din ve İngilizce doğru-yanlışlarını gir, 3 yanlış 1 doğru kuralıyla netini ve ağırlıklı netini gör.",
+		grup: "LGS",
+	},
+	{
+		slug: "lgs-lise-tahmini",
+		ad: "LGS lise tahmini",
+		baslik: "LGS lise tahmini: yüzdelik dilimine göre liseler",
+		ozet: "Yüzdelik dilimini gir; ilindeki liselerin geçen yılki en düşük yüzdelikleriyle karşılaştır.",
+		metaTitle: "Hangi Liseye Girebilirim? LGS Yüzdelik Dilimine Göre Lise Tahmini | KetaLearn",
+		metaDescription:
+			"LGS lise tahmini: yüzdelik dilimini gir, ilindeki fen, Anadolu, sosyal bilimler, imam hatip ve meslek liselerinin 2025 en düşük yüzdelikleriyle karşılaştır. İl MEM verisiyle.",
 		grup: "LGS",
 	},
 	{

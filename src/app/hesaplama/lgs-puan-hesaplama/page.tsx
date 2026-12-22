@@ -101,7 +101,14 @@ export default function LgsPuanHesaplamaPage() {
 					>
 						LGS net hesaplama
 					</Link>{" "}
-					aracını kullanabilirsin.
+					aracını kullanabilirsin. Sonuç belgendeki yüzdelik dilimle ilindeki liselere bakmak için{" "}
+					<Link
+						href={aracPath("lgs-lise-tahmini")}
+						className="text-primary font-semibold underline underline-offset-4"
+					>
+						LGS lise tahmini
+					</Link>{" "}
+					aracı var.
 				</p>
 			</Bolum>
 		</HesaplamaSayfasi>
