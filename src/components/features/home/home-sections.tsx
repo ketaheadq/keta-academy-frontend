@@ -15,6 +15,7 @@ import { SectionHeader } from "@/components/shared/page-header";
 import { Button } from "@/components/ui/button";
 import type { BlogSummary } from "@/lib/blog";
 import type { DenemeSummary } from "@/lib/deneme";
+import { sinifLabel, YAZILI_BASE_PATH, type Yazili, yaziliLabel, yaziliPath } from "@/lib/yazili";
 
 /** What happens after a student opens a deneme; every step is something the runner really does. */
 const DENEME_ADIMLARI: { icon: LucideIcon; baslik: string; metin: string }[] = [
@@ -103,6 +104,41 @@ export function HomeDenemeler({ denemeler }: Readonly<{ denemeler: DenemeSummary
 					</RevealItem>
 				</RevealGroup>
 			</div>
+		</section>
+	);
+}
+
+/** Links to the maths page of the yazılı students are preparing for now, one per grade. */
+export function HomeYazililar({ yazililar }: Readonly<{ yazililar: Yazili[] }>) {
+	if (!yazililar.length) return null;
+	return (
+		<section aria-labelledby="home-yazililar" className="mt-20 sm:mt-28">
+			<SectionHeader
+				id="home-yazililar"
+				eyebrow="Yazılı hazırlık"
+				title={`${yaziliLabel(yazililar[0])} soruları`}
+				description="Sınıfını seç, matematik yazılısına kayıt olmadan ücretsiz hazırlan."
+			/>
+			<ul className="flex flex-wrap gap-2">
+				{yazililar.map((yazili) => (
+					<li key={yaziliPath(yazili)}>
+						<Link
+							href={yaziliPath(yazili)}
+							className="border-border hover:bg-secondary inline-flex rounded-full border px-4 py-2 text-sm font-medium transition-colors"
+						>
+							{sinifLabel(yazili.sinif)} {yazili.ders}
+						</Link>
+					</li>
+				))}
+				<li>
+					<Link
+						href={YAZILI_BASE_PATH}
+						className="text-primary group inline-flex items-center gap-1.5 px-4 py-2 text-sm font-semibold"
+					>
+						Tüm dersler {seeAllArrow}
+					</Link>
+				</li>
+			</ul>
 		</section>
 	);
 }

@@ -77,6 +77,15 @@ export default async function DenemePage({ params }: PageProps) {
 				)}
 			</header>
 			<DenemeRunner deneme={deneme} raporOgretmeni={raporOgretmeni} />
+			{yazili && (
+				<p className="text-muted-foreground mt-6 text-sm">
+					Hangi konudan kaç soru geldiğini ve konuların derslerini görmek için{" "}
+					<Link href={yaziliPath(yazili)} className="text-foreground font-semibold underline">
+						{yaziliFullLabel(yazili)} soruları
+					</Link>{" "}
+					sayfasına bak.
+				</p>
+			)}
 			{deneme.sinavTuru === "LGS" && (
 				<p className="text-muted-foreground mt-6 text-sm">
 					Netlerinle tahmini puanını görmek için{" "}

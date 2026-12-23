@@ -5,6 +5,7 @@ import {
 	HomeDenemeler,
 	HomeRehberler,
 	HomeVeliler,
+	HomeYazililar,
 } from "@/components/features/home/home-sections";
 import { HomeSlider } from "@/components/features/home/home-slider";
 import { ForYourGrade } from "@/components/onboarding/grade-shortcuts";
@@ -13,6 +14,8 @@ import { getFeaturedBlogs } from "@/lib/content";
 import { getDenemeler } from "@/lib/deneme-server";
 import { getHomeSlides } from "@/lib/home";
 import { canonicalUrl } from "@/lib/seo";
+import { siradakiYazili } from "@/lib/yazili";
+import { getYaziliCatalog } from "@/lib/yazili-server";
 
 export const metadata: Metadata = {
 	title: "KetaLearn | Ücretsiz 5–12. Sınıf Dersleri ve Deneme Sınavları",
@@ -21,17 +24,23 @@ export const metadata: Metadata = {
 };
 
 export default async function Home() {
-	const [slides, denemeler, guides] = await Promise.all([
+	const [slides, denemeler, guides, yazililar] = await Promise.all([
 		getHomeSlides(),
 		getDenemeler(),
 		getFeaturedBlogs().catch(() => []),
+		getYaziliCatalog(),
 	]);
+	const siradaki = siradakiYazili();
+	const matematikYazililari = yazililar.filter(
+		(y) => y.dersSlug === "matematik" && y.donem === siradaki.donem && y.yazili === siradaki.yazili,
+	);
 	return (
 		<>
 			<HomeSlider slides={slides} />
 			<ForYourGrade />
 			<SavedReportsSection />
 			<HomeDenemeler denemeler={denemeler} />
+			<HomeYazililar yazililar={matematikYazililari} />
 			{/* No Suspense here: the page is prerendered, and a boundary would leave the course list
 			    out of the HTML text, in a hidden block that only a script reveals. */}
 			<Courses preview />

@@ -173,6 +173,41 @@ export async function denemeDetail(slug: string) {
 	};
 }
 
+/** How many questions the given exams ask on each topic, most first. Sends no question text. */
+export async function topicCounts(denemeSlugs: string[]) {
+	if (!denemeSlugs.length) return [];
+	const sql = db();
+	const rows = await sql`
+		select k.ad, k.slug, count(*)::int as soru
+		from denemeler d
+		cross join lateral jsonb_array_elements(
+			case jsonb_typeof(d.sorular) when 'array' then d.sorular else '[]'::jsonb end) s
+		join konular k on k.document_id = s->>'konu'
+		where d.slug in ${sql(denemeSlugs)} and d.published_at is not null
+		group by k.ad, k.slug
+		order by soru desc, k.ad`;
+	return rows.map((r) => ({ ad: r.ad as string, slug: r.slug as string, soru: r.soru as number }));
+}
+
+/** A course's published lessons in order, each with the slugs of the topics it is tagged with. */
+export async function courseLessonTopics(courseId: number) {
+	const sql = db();
+	const rows = await sql`
+		select l.title, l.slug, coalesce(array_agg(k.slug) filter (where k.slug is not null), '{}') as konular
+		from course_lessons cl
+		join lessons l on l.id = cl.lesson_id and l.published_at is not null
+		left join konular_ders_videolari j on j.target_id = l.id
+		left join konular k on k.id = j.source_id
+		where cl.course_id = ${courseId}
+		group by l.id, l.title, l.slug
+		order by min(cl."order")`;
+	return rows.map((r) => ({
+		title: r.title as string,
+		slug: r.slug as string,
+		konular: r.konular as string[],
+	}));
+}
+
 export async function publishedDeneme(where: { slug?: string; documentId?: string }) {
 	const [row] = await publishedDenemeRows(where);
 	if (!row) return null;

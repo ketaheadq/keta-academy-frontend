@@ -3,7 +3,7 @@ import Link from "next/link";
 import type { ReactNode } from "react";
 import { Badge } from "@/components/ui/badge";
 import { yaziliDonemi, yaziliLabel, yaziliPath } from "@/lib/yazili";
-import type { YaziliGroup } from "@/lib/yazili-server";
+import type { YaziliGroup, YaziliKonu } from "@/lib/yazili-server";
 
 /** A link card to one yazılı page: term and exam, topics, number of exams. */
 export function YaziliCard({ group, title }: Readonly<{ group: YaziliGroup; title?: ReactNode }>) {
@@ -62,6 +62,35 @@ export function Section({
 			</h2>
 			{children}
 		</section>
+	);
+}
+
+/** Each topic with its number of questions and the lessons to watch for it. */
+export function KonuDagilimi({ konular }: Readonly<{ konular: YaziliKonu[] }>) {
+	return (
+		<ul className="divide-border border-border divide-y rounded-2xl border">
+			{konular.map((konu) => (
+				<li key={konu.slug} className="p-5">
+					<div className="flex items-baseline justify-between gap-4">
+						<h3 className="font-semibold">{konu.ad}</h3>
+						<span className="text-muted-foreground shrink-0 text-sm font-medium">
+							{konu.soru} soru
+						</span>
+					</div>
+					{konu.dersler.length > 0 && (
+						<ul className="mt-2 flex flex-wrap gap-x-5 gap-y-1 text-sm">
+							{konu.dersler.map((ders) => (
+								<li key={ders.href}>
+									<Link href={ders.href} className="text-foreground underline">
+										{ders.title}
+									</Link>
+								</li>
+							))}
+						</ul>
+					)}
+				</li>
+			))}
+		</ul>
 	);
 }
 

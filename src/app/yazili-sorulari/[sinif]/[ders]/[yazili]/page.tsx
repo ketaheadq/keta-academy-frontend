@@ -4,7 +4,13 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { DenemeCard } from "@/components/features/deneme/deneme-card";
 import { SoruOnizleme } from "@/components/features/yazili/soru-onizleme";
-import { CardGrid, FaqList, Section, YaziliCard } from "@/components/features/yazili/yazili-parts";
+import {
+	CardGrid,
+	FaqList,
+	KonuDagilimi,
+	Section,
+	YaziliCard,
+} from "@/components/features/yazili/yazili-parts";
 import { BreadcrumbNav } from "@/components/layout/breadcrum-nav";
 import { JsonLd } from "@/components/shared/json-ld";
 import { PageHeader } from "@/components/shared/page-header";
@@ -27,7 +33,13 @@ import {
 	yaziliLabel,
 	yaziliPath,
 } from "@/lib/yazili";
-import { findCourse, findYazili, getYaziliCatalog, type YaziliGroup } from "@/lib/yazili-server";
+import {
+	findCourse,
+	findYazili,
+	getYaziliCatalog,
+	type YaziliGroup,
+	yaziliKonulari,
+} from "@/lib/yazili-server";
 
 export const revalidate = 300;
 
@@ -116,6 +128,7 @@ export default async function YaziliPage({ params }: PageProps) {
 		findCourse(group.sinif, group.dersSlug),
 		getDeneme(group.denemeler[0].slug).catch(() => null),
 	]);
+	const konular = await yaziliKonulari(group, course);
 	const faq = buildFaq(group);
 	const sameSubject = catalog.filter(
 		(other) => other.sinif === group.sinif && other.dersSlug === group.dersSlug && other !== group,
@@ -176,17 +189,29 @@ export default async function YaziliPage({ params }: PageProps) {
 				))}
 			</CardGrid>
 
-			{group.konular.length > 0 && (
-				<Section title="Bu yazılıda çıkan konular" id="konular">
-					<ul className="text-muted-foreground grid list-disc gap-x-8 gap-y-1 pl-5 sm:grid-cols-2">
-						{group.konular.map((konu) => (
-							<li key={konu.slug}>{konu.ad}</li>
-						))}
-					</ul>
-					<p className="text-muted-foreground mt-3 text-sm">
-						Kesin kapsam için okulunun konu soru dağılım tablosuna da bak.
+			{konular.length > 0 ? (
+				<Section title="Konulara göre soru dağılımı" id="konular">
+					<p className="text-muted-foreground mb-5 max-w-3xl">
+						Seviye tespit {group.denemeler.length > 1 ? "sınavlarındaki" : "sınavındaki"}{" "}
+						{konular.reduce((total, konu) => total + konu.soru, 0)} sorunun konulara dağılımı ve
+						çalışırken izleyebileceğin ücretsiz dersler. Bu, KetaLearn sınavının dağılımıdır; kesin
+						kapsam için okulunun konu soru dağılım tablosuna da bak.
 					</p>
+					<KonuDagilimi konular={konular} />
 				</Section>
+			) : (
+				group.konular.length > 0 && (
+					<Section title="Bu yazılıda çıkan konular" id="konular">
+						<ul className="text-muted-foreground grid list-disc gap-x-8 gap-y-1 pl-5 sm:grid-cols-2">
+							{group.konular.map((konu) => (
+								<li key={konu.slug}>{konu.ad}</li>
+							))}
+						</ul>
+						<p className="text-muted-foreground mt-3 text-sm">
+							Kesin kapsam için okulunun konu soru dağılım tablosuna da bak.
+						</p>
+					</Section>
+				)
 			)}
 
 			{detail && detail.sorular.length > 0 && (

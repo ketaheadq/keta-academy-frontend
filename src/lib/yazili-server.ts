@@ -1,10 +1,11 @@
 import "server-only";
 import { cache } from "react";
+import { courseLessonTopics, topicCounts } from "@/server/deneme/service";
 import type { CmsCourse } from "./cms";
 import { getPublishedCourses } from "./content";
 import type { DenemeSummary } from "./deneme";
 import { getDenemeler } from "./deneme-server";
-import { compareYazili, parseYazili, trSlug, type Yazili } from "./yazili";
+import { compareYazili, lessonsForTopic, parseYazili, trSlug, type Yazili } from "./yazili";
 
 /** One yazılı page: the exams that prepare for it and the topics they cover. */
 export type YaziliGroup = Yazili & {
@@ -72,6 +73,37 @@ export async function findCourse(sinif: number, dersSlug: string): Promise<CmsCo
 		);
 	} catch {
 		return null;
+	}
+}
+
+/** A topic of a yazılı: how many questions its exams ask on it, and the lessons that teach it. */
+export type YaziliKonu = {
+	ad: string;
+	slug: string;
+	soru: number;
+	dersler: { title: string; href: string }[];
+};
+
+/** The topics of a yazılı by question count. Empty when they can't be read: the page still works. */
+export async function yaziliKonulari(
+	group: YaziliGroup,
+	course: Pick<CmsCourse, "id" | "slug"> | null,
+): Promise<YaziliKonu[]> {
+	try {
+		const [topics, lessons] = await Promise.all([
+			topicCounts(group.denemeler.map((deneme) => deneme.slug)),
+			course ? courseLessonTopics(course.id) : [],
+		]);
+		return topics.map((topic) => ({
+			...topic,
+			dersler: lessonsForTopic(topic, lessons).map((lesson) => ({
+				title: lesson.title,
+				href: `/kurslar/${course?.slug}?ders_ismi=${encodeURIComponent(lesson.slug)}`,
+			})),
+		}));
+	} catch (error) {
+		console.error("Error fetching yazılı topics:", error);
+		return [];
 	}
 }
 

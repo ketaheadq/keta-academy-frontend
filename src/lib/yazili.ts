@@ -131,6 +131,59 @@ export const YAZILI_DONEMI: Record<string, string> = {
 export const yaziliDonemi = (y: Pick<Yazili, "donem" | "yazili">) =>
 	YAZILI_DONEMI[`${y.donem}-${y.yazili}`];
 
+/** The yazılı students are preparing for on a date: the next one the schools will hold. */
+export function siradakiYazili(date = new Date()): Pick<Yazili, "donem" | "yazili"> {
+	const day = (date.getMonth() + 1) * 100 + date.getDate();
+	if (day >= 901 && day <= 1115) return { donem: 1, yazili: 1 };
+	if (day > 1115 || day <= 115) return { donem: 1, yazili: 2 };
+	if (day <= 415) return { donem: 2, yazili: 1 };
+	return { donem: 2, yazili: 2 };
+}
+
+const STOP_WORDS = new Set(["ve", "ile", "için", "veya"]);
+
+/** Word stems of a topic name: "Üçgenler" → "üçgen", so it also finds "Üçgende Alan". */
+const stems = (text: string) =>
+	text
+		.toLocaleLowerCase("tr")
+		.split(/[^a-zçğıöşü]+/)
+		.filter((word) => word.length >= 4 && !STOP_WORDS.has(word))
+		.map((word) => word.replace(/l[ae]r[ıi]?$/, "").slice(0, 7));
+
+type TopicLesson = { title: string; slug: string; konular: string[] };
+
+/**
+ * The lessons of a course that teach a topic: those tagged with it, else those whose titles share
+ * the most words with its name. Pass one grade's lessons only: a topic such as "Üçgenler" is
+ * taught in several grades and may be tagged on another grade's lessons.
+ */
+export function lessonsForTopic<T extends TopicLesson>(
+	topic: { ad: string; slug: string },
+	lessons: T[],
+	limit = 3,
+): T[] {
+	const tagged = lessons.filter((lesson) => lesson.konular.includes(topic.slug));
+	if (tagged.length) return tagged.slice(0, limit);
+	const wanted = stems(topic.ad);
+	const scored = lessons.map((lesson) => {
+		const words = lesson.title.toLocaleLowerCase("tr").split(/[^a-zçğıöşü]+/);
+		return {
+			lesson,
+			// A title that opens with the topic ("Üçgende Alan") beats one that only mentions it.
+			score:
+				wanted.filter((stem) => words.some((word) => word.startsWith(stem))).length +
+				(wanted.some((stem) => words[0].startsWith(stem)) ? 0.5 : 0),
+		};
+	});
+	const best = Math.max(0, ...scored.map((entry) => entry.score));
+	return best === 0
+		? []
+		: scored
+				.filter((entry) => entry.score === best)
+				.slice(0, limit)
+				.map((entry) => entry.lesson);
+}
+
 /** Sort key: grade, subject, term, exam. */
 export function compareYazili(a: Yazili, b: Yazili) {
 	return (
