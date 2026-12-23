@@ -1,7 +1,6 @@
 # Veliler için 15 sn reklam (Aralık 2026)
 
-15 seconds, 30 fps, silent audio track. For parents ("siz"), never aimed at students (see
-`docs/pazarlama/marketing-brief.md`).
+15 seconds, 30 fps, silent audio track. For parents ("siz"), never aimed at students.
 
 | Cut | Use | Output |
 | --- | --- | --- |

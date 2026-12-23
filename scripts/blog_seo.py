@@ -15,7 +15,7 @@ from typing import Any, Dict, List, Set
 DEFAULT_FOLDER = Path(__file__).resolve().parent.parent.parent / "content" / "blogs"
 SITE = "ketalearn.cloud"
 LINK = re.compile(r"(?<!!)\[[^\]]+\]\(([^)\s]+)\)")
-# docs/pazarlama/marketing-brief.md: KetaLearn için kullanılmayacak ya da söz verilmeyecek ifadeler
+# KetaLearn için kullanılmayacak ya da söz verilmeyecek ifadeler
 # ("garantisi değildir" gibi olumsuz cümleler sorun değil)
 SENSITIVE = re.compile(r"\b(garanti\w*(?![^.!?]{0,60}\b(?:değil|etmez|vermez|yok|sunmaz|olmaz|sayılmaz))|dershane\w*|etüt\w*|kursumuz\w*|kurslarımız\w*|en iyi site\w*)", re.I)
 COMMON = {"nasil", "neden", "nedir", "icin", "rehberi", "rehber", "dogru", "ogrenci", "2026", "2027", "2028"}
@@ -90,7 +90,7 @@ def check(slug: str, title: str, seo: Dict[str, Any], body: str, alt: str = "", 
         issues.append("imageAlt boş")
     sensitive = sorted({m.group(0).lower() for m in SENSITIVE.finditer(text)})
     if sensitive:
-        issues.append(f"bu ifadeleri kontrol et (marketing-brief.md): {', '.join(sensitive)}")
+        issues.append(f"bu ifadeleri kontrol et: {', '.join(sensitive)}")
     similar = similar_posts(slug, title, folder)
     if similar:
         issues.append(f"aynı konuda yazı var, birbirinin sırasını düşürebilir: {', '.join(similar)}")

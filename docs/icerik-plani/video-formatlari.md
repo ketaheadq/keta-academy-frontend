@@ -1,6 +1,6 @@
 # Video içerik planı: formatlar ve kurallar
 
-KetaLearn'ün kısa video (Reels, Shorts, TikTok) planı. Her format için LGS ve üniversite sınavı (YKS) sürümü ayrı yazıldı. Marka kuralları için önce [pazarlama özetine](../pazarlama/marketing-brief.md) bak; bu dosya onun üstüne kurulur.
+KetaLearn'ün kısa video (Reels, Shorts, TikTok) planı. Her format için LGS ve üniversite sınavı (YKS) sürümü ayrı yazıldı. Marka kuralları için önce `../../marketing-mastermind/projects/ketalearn/profile.md` dosyasındaki "Positioning and claims rules" bölümüne bak; bu dosya onun üstüne kurulur.
 
 ## Amaç ve yaklaşım
 
