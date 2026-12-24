@@ -419,6 +419,8 @@ function Intro({
 	onStart,
 	startable,
 }: Readonly<{ deneme: DenemeDetail; onStart: () => void; startable: boolean }>) {
+	const jwt = useJWT();
+	const startLabel = jwt ? "Hemen başla" : "Kayıt gerekmez, hemen başla";
 	return (
 		<>
 			<SavedReportNotice denemeSlug={deneme.slug} />
@@ -467,7 +469,7 @@ function Intro({
 							disabled={!startable}
 							className="w-full transition-transform hover:scale-[1.01] active:scale-[0.98] sm:w-auto"
 						>
-							{startable ? "Kayıt gerekmez, hemen başla" : "Sorular hazırlanıyor"}
+							{startable ? startLabel : "Sorular hazırlanıyor"}
 						</Button>
 						<PdfDownloadButton deneme={deneme} />
 					</div>
