@@ -63,7 +63,7 @@
 	},
 	"devDependencies": {
 		"@biomejs/biome": "^2.6.11",
-		"@tailwindcss/postcss": "^4",
+		"@tailwindcss/postcss": "^4.3.3",
 		"@types/node": "^26",
 		"@types/nodemailer": "^8.0.2",
 		"@types/pdfkit": "^0.17.7",
@@ -73,7 +73,7 @@
 		"husky": "^9.1.7",
 		"lint-staged": "^17.7.1",
 		"postcss": "^8.5.35",
-		"tailwindcss": "^4",
+		"tailwindcss": "^4.3.3",
 		"typescript": "^7.1.2"
 	},
 	"packageManager": "pnpm@12.30.1"
