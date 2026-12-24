@@ -371,30 +371,38 @@ function titleMatches(topicName: string, title: string) {
 		.some((word) => lowerTitle.includes(word.slice(0, 6)));
 }
 
-/** Course page URL of each published lesson: /kurslar/<course>?ders_ismi=<lesson>. */
-async function lessonUrls(lessonIds: number[]) {
-	const urls = new Map<number, Video>();
+/**
+ * Course page URL of each published lesson: /kurslar/<course>?ders_ismi=<lesson>. Lessons in a course
+ * of the exam's grade come first: grades share topics such as "Çarpanlar ve Katlar".
+ */
+async function lessonUrls(lessonIds: number[], gradeId: number | null) {
+	const urls = new Map<number, Video & { sameGrade: boolean }>();
 	if (!lessonIds.length) return urls;
 	const sql = db();
-	const rows = await sql`select l.id, l.title, l.slug, c.slug as course_slug
+	const rows = await sql`select l.id, l.title, l.slug, c.slug as course_slug,
+			exists (select 1 from courses_grades cg where cg.source_id = c.id and cg.target_id = ${gradeId}::int) as same_grade
 		from course_lessons cl join lessons l on l.id = cl.lesson_id join courses c on c.id = cl.course_id
 		where l.id in ${sql(lessonIds)} and l.published_at is not null and c.published_at is not null
-		order by cl.id`;
+		order by same_grade desc, cl.id`;
 	for (const r of rows) {
 		if (urls.has(r.id)) continue;
 		urls.set(r.id, {
 			baslik: r.title,
 			url: `${siteUrl()}/kurslar/${r.course_slug}?ders_ismi=${encodeURIComponent(r.slug)}`,
+			sameGrade: r.same_grade,
 		});
 	}
 	return urls;
 }
 
 /** Videos for each weak topic: lessons tagged with the topic, else lessons whose title names it. */
-async function videosForTopics(topics: TopicStat[]) {
+async function videosForTopics(topics: TopicStat[], denemeDocumentId: string | null) {
 	const result = new Map<string, Video[]>();
 	if (!topics.length) return result;
 	const sql = db();
+	const [exam] = denemeDocumentId
+		? await sql`select sinif_id from denemeler where document_id = ${denemeDocumentId}`
+		: [];
 	const tagged = await sql`select k.slug, j.target_id as lesson_id
 		from konular k join konular_ders_videolari j on j.source_id = k.id join lessons l on l.id = j.target_id
 		where k.slug in ${sql(topics.map((t) => t.slug))} and l.published_at is not null order by j.position`;
@@ -415,11 +423,18 @@ async function videosForTopics(topics: TopicStat[]) {
 			: allLessons.filter((l) => titleMatches(topic.ad, l.title)).map((l) => l.id);
 		candidates.set(topic.slug, ids);
 	}
-	const urls = await lessonUrls([...new Set([...candidates.values()].flat())]);
+	const urls = await lessonUrls(
+		[...new Set([...candidates.values()].flat())],
+		exam?.sinif_id ?? null,
+	);
 	for (const [slug, ids] of candidates) {
+		const videos = ids
+			.flatMap((id) => urls.get(id) ?? [])
+			.sort((a, b) => Number(b.sameGrade) - Number(a.sameGrade))
+			.slice(0, VIDEOS_PER_TOPIC);
 		result.set(
 			slug,
-			ids.flatMap((id) => (urls.has(id) ? [urls.get(id) as Video] : [])).slice(0, VIDEOS_PER_TOPIC),
+			videos.map(({ baslik, url }) => ({ baslik, url })),
 		);
 	}
 	return result;
@@ -456,7 +471,10 @@ async function buildReportData(sonuc: Row): Promise<ReportData> {
 			});
 		}
 	}
-	const videos = await videosForTopics([...topicsNeedingVideos.values()]);
+	const videos = await videosForTopics(
+		[...topicsNeedingVideos.values()],
+		sonuc.deneme_document_id ?? null,
+	);
 	const solutions = videoSolutions(deneme?.sorular ?? []);
 
 	return {
@@ -688,7 +706,10 @@ export async function handleNewRequest(sonuc: Row, body: Record<string, unknown>
 	});
 }
 
-/** For lesson pages: lesson documentId → a published exam covering one of its topics. */
+/**
+ * For lesson pages: lesson documentId → a published exam covering one of its topics, one of the
+ * lesson's own grade when there is one.
+ */
 export async function lessonExams(lessonDocumentIds: string[]) {
 	const ids = lessonDocumentIds.slice(0, 200);
 	if (!ids.length) return {};
@@ -700,7 +721,10 @@ export async function lessonExams(lessonDocumentIds: string[]) {
 		join denemeler_konular dk on dk.target_id = kv.source_id
 		join denemeler d on d.id = dk.source_id and d.published_at is not null
 		where l.document_id in ${sql(ids)}
-		order by d.id`;
+		order by exists (
+			select 1 from course_lessons cl join courses_grades cg on cg.source_id = cl.course_id
+			where cl.lesson_id = l.id and cg.target_id = d.sinif_id
+		) desc, d.id`;
 	const map: Record<string, { baslik: string; slug: string }> = {};
 	for (const r of rows) map[r.lesson] ??= { baslik: r.baslik, slug: r.slug };
 	return map;
