@@ -10,8 +10,8 @@ import { SITE_ORIGIN } from "./seo";
 
 export const TEXT_HEADERS = {
 	"Content-Type": "text/markdown; charset=utf-8",
-	// Fresh for five minutes, like the pages; a shared cache may serve a stale copy meanwhile.
-	"Cache-Control": "public, max-age=300, s-maxage=300, stale-while-revalidate=86400",
+	// Fresh for an hour, like the pages; a shared cache may serve a stale copy meanwhile.
+	"Cache-Control": "public, max-age=3600, s-maxage=3600, stale-while-revalidate=86400",
 };
 
 const SUMMARY =

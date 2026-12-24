@@ -20,7 +20,7 @@ import {
 } from "@/lib/yazili";
 import { findCourse, getYaziliCatalog } from "@/lib/yazili-server";
 
-export const revalidate = 300;
+export const revalidate = 3600;
 
 export function generateStaticParams() {
 	return [];

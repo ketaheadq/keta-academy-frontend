@@ -19,8 +19,8 @@ interface PageProps {
 	params: Promise<{ slug: string }>;
 }
 
-// Rendered on the first visit, then served from cache and refreshed at most every five minutes.
-export const revalidate = 300;
+// Rendered on the first visit, then served from cache and refreshed at most every hour.
+export const revalidate = 3600;
 
 export function generateStaticParams() {
 	return [];

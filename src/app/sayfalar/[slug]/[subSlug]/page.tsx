@@ -30,12 +30,12 @@ interface PageProps {
 
 /**
  * Rendered once per address on its first visit, then served from cache and refreshed in the
- * background at most every five minutes. Every visitor, and every crawler that does not run
+ * background at most every hour. Every visitor, and every crawler that does not run
  * scripts, gets the finished HTML with its metadata in <head> instead of a streamed skeleton.
  * Nothing here may read the request (cookies, headers, the query string), or the route falls
  * back to rendering per request.
  */
-export const revalidate = 300;
+export const revalidate = 3600;
 
 const decodeParams = (params: { slug: string; subSlug: string }) => ({
 	slug: decodeSlug(params.slug),

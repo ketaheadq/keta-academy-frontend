@@ -41,7 +41,7 @@ import {
 	yaziliKonulari,
 } from "@/lib/yazili-server";
 
-export const revalidate = 300;
+export const revalidate = 3600;
 
 /** Questions shown on the page before the exam is started. */
 const PREVIEW_COUNT = 3;

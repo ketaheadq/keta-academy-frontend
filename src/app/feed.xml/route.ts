@@ -3,7 +3,7 @@ import { getAllBlogs } from "@/lib/content";
 import { SITE_ORIGIN } from "@/lib/seo";
 
 /** /feed.xml: RSS 2.0 feed of the newest blog posts, for feed readers and aggregators. */
-export const revalidate = 300;
+export const revalidate = 3600;
 
 const XML_ENTITIES: Record<string, string> = {
 	"&": "&amp;",
@@ -60,7 +60,7 @@ export async function GET() {
 			"Content-Type": "application/rss+xml; charset=utf-8",
 			// Feed readers use it; it is not a page to show in search results.
 			"X-Robots-Tag": "noindex",
-			"Cache-Control": "public, max-age=300, s-maxage=300, stale-while-revalidate=86400",
+			"Cache-Control": "public, max-age=3600, s-maxage=3600, stale-while-revalidate=86400",
 		},
 	});
 }

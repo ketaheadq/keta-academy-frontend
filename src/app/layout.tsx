@@ -102,10 +102,11 @@ export async function generateMetadata(): Promise<Metadata> {
 
 /**
  * Pages read the database directly, so without this they would be built once and never
- * refreshed. Every page is served from cache and rebuilt in the background at most every five
- * minutes; saving in /admin refreshes the whole site right away (revalidatePath).
+ * refreshed. Every page is served from cache and rebuilt in the background at most every hour
+ * (each rebuild reads Supabase, which has an egress quota); saving in /admin refreshes the
+ * whole site right away (revalidatePath).
  */
-export const revalidate = 300;
+export const revalidate = 3600;
 
 export default async function RootLayout({
 	children,

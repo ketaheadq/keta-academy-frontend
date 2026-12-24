@@ -78,7 +78,7 @@ pnpm build        # production build
 
 ### 📍 Phase 1: Caching & Rendering (highest leverage next)
 
-Static pages are prerendered and refreshed every 5 minutes since the root layout stopped calling `connection()` (commit `8f0d659`). Routes that still render per request are the ones with a `revalidate: 0` read, plus `/giris`. A per-request render costs ~0.4–1.5 s of server time, versus ~20 ms for a prerendered route.
+Static pages are prerendered and refreshed every hour since the root layout stopped calling `connection()` (commit `8f0d659`). Routes that still render per request are the ones with a `revalidate: 0` read, plus `/giris`. A per-request render costs ~0.4–1.5 s of server time, versus ~20 ms for a prerendered route.
 
 - [x] **`await connection()` removed from the root layout** (commit `8f0d659`). The empty-prerender problem came from `useSearchParams()` in a Suspense boundary around the whole app; that reader now sits in its own boundary that renders nothing, so prerendered pages keep their content and links. `connection()` is now called only in `src/app/giris/layout.tsx`, because the sign-in form reads `?redirect=` while rendering.
 - [ ] **Cache Components (`use cache`):** Next.js 16's caching primitive. `/ozel-ders` and `/ozel-ders/[slug]` are dynamic only because `getTutorRatingSummaries()` uses `revalidate: 0` ("a new review shows up right away"). Wrapping just that lookup in `use cache` makes both pages static with a single fresh hole.
