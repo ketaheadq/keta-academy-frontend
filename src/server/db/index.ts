@@ -2,6 +2,17 @@ import "server-only";
 import postgres from "postgres";
 
 /**
+ * Supabase's pooler listens on two ports of one host. On 5432 ("session" mode) every open
+ * connection holds one of only 15 places, idle ones included, so three busy server instances
+ * lock everyone else out (EMAXCONNSESSION, error 500). On 6543 ("transaction" mode) a place is
+ * taken only while a query runs. The site needs nothing that lives longer than a transaction,
+ * so it always uses 6543, whichever port DATABASE_URL names.
+ */
+function transactionPooler(url: string) {
+	return url.replace(/(\.pooler\.supabase\.com)(?::5432)?(?=[/?]|$)/, "$1:6543");
+}
+
+/**
  * The site's Postgres (local Docker in development, Supabase in production).
  * DATABASE_URL is a normal connection string; on Supabase use the pooler address
  * (port 6543, "transaction" mode). Prepared statements are off so the pooler works.
@@ -10,10 +21,10 @@ function connect() {
 	const url = process.env.DATABASE_URL;
 	if (!url) throw new Error("DATABASE_URL is not set");
 	// `next build` prerenders pages in several worker processes at once, each with its own pool.
-	// A session-mode pooler caps clients (15 on Supabase), so during the build each worker keeps
-	// to a small pool and lets go quickly; queries simply wait their turn inside the worker.
+	// The live site shares the pooler, so during the build each worker keeps to a small pool and
+	// lets go quickly; queries simply wait their turn inside the worker.
 	const building = process.env.NEXT_PHASE === "phase-production-build";
-	return postgres(url, {
+	return postgres(transactionPooler(url), {
 		prepare: false,
 		max: building ? 2 : Number(process.env.DATABASE_POOL_SIZE ?? 5),
 		idle_timeout: building ? 5 : 20,
