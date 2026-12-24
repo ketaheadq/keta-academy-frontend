@@ -1,5 +1,6 @@
 import { ArrowRight } from "lucide-react";
 import Link from "next/link";
+import { HideOnDenemeler } from "@/components/layout/hide-on-denemeler";
 import { CookiePreferencesButton } from "@/components/shared/feedback/cookie-preferences-button";
 import { InstagramIcon, YoutubeIcon } from "@/components/ui/brand-icons";
 import { BrandMark } from "@/components/ui/brand-mark";
@@ -43,41 +44,43 @@ export default async function Footer() {
 
 	return (
 		<footer className="mx-auto w-full max-w-[1440px] px-4 pb-8 sm:px-6 lg:px-10">
-			<section
-				aria-labelledby="footer-cta"
-				className="bg-primary text-primary-foreground relative isolate flex flex-col gap-6 overflow-hidden rounded-3xl p-8 sm:p-10 md:flex-row md:items-center md:justify-between lg:px-12"
-			>
-				{/* Two soft rings for depth; decorative only. */}
-				<span
-					aria-hidden="true"
-					className="border-primary-foreground/15 absolute -top-24 -right-16 -z-10 size-72 rounded-full border-[40px]"
-				/>
-				<span
-					aria-hidden="true"
-					className="bg-accent/25 absolute -bottom-20 left-1/3 -z-10 size-48 rounded-full blur-3xl"
-				/>
-				<div className="flex flex-col gap-2">
-					<h2
-						id="footer-cta"
-						className="font-display text-2xl font-extrabold tracking-[-0.02em] text-balance sm:text-3xl"
-					>
-						Bugün bir deneme çöz, eksiğini gör.
-					</h2>
-					<p className="text-primary-foreground/90 text-base sm:text-lg">
-						Ücretsiz, kayıt gerekmez. Bitirince netin ve konu raporun hazır.
-					</p>
-				</div>
-				<Link
-					href="/deneme-sinavlari"
-					className="bg-accent text-accent-foreground group inline-flex h-14 shrink-0 items-center gap-2.5 self-start rounded-full px-7 text-base font-semibold shadow-[0_14px_30px_-14px_rgb(15_23_42/0.6)] transition-transform hover:-translate-y-0.5 md:self-auto"
+			<HideOnDenemeler>
+				<section
+					aria-labelledby="footer-cta"
+					className="bg-primary text-primary-foreground relative isolate flex flex-col gap-6 overflow-hidden rounded-3xl p-8 sm:p-10 md:flex-row md:items-center md:justify-between lg:px-12"
 				>
-					Denemeye başla
-					<ArrowRight
-						className="size-5 transition-transform group-hover:translate-x-1"
+					{/* Two soft rings for depth; decorative only. */}
+					<span
 						aria-hidden="true"
+						className="border-primary-foreground/15 absolute -top-24 -right-16 -z-10 size-72 rounded-full border-[40px]"
 					/>
-				</Link>
-			</section>
+					<span
+						aria-hidden="true"
+						className="bg-accent/25 absolute -bottom-20 left-1/3 -z-10 size-48 rounded-full blur-3xl"
+					/>
+					<div className="flex flex-col gap-2">
+						<h2
+							id="footer-cta"
+							className="font-display text-2xl font-extrabold tracking-[-0.02em] text-balance sm:text-3xl"
+						>
+							Bugün bir deneme çöz, eksiğini gör.
+						</h2>
+						<p className="text-primary-foreground/90 text-base sm:text-lg">
+							Ücretsiz, kayıt gerekmez. Bitirince netin ve konu raporun hazır.
+						</p>
+					</div>
+					<Link
+						href="/deneme-sinavlari"
+						className="bg-accent text-accent-foreground group inline-flex h-14 shrink-0 items-center gap-2.5 self-start rounded-full px-7 text-base font-semibold shadow-[0_14px_30px_-14px_rgb(15_23_42/0.6)] transition-transform hover:-translate-y-0.5 md:self-auto"
+					>
+						Denemeye başla
+						<ArrowRight
+							className="size-5 transition-transform group-hover:translate-x-1"
+							aria-hidden="true"
+						/>
+					</Link>
+				</section>
+			</HideOnDenemeler>
 
 			<div className="mt-14 grid grid-cols-2 gap-x-6 gap-y-10 border-b pb-10 sm:grid-cols-3 lg:grid-cols-[1.6fr_1fr_1fr_1fr] lg:gap-8">
 				<div className="col-span-2 flex flex-col gap-5 sm:col-span-3 lg:col-span-1">
