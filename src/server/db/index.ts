@@ -26,7 +26,13 @@ function connect() {
 	const building = process.env.NEXT_PHASE === "phase-production-build";
 	return postgres(transactionPooler(url), {
 		prepare: false,
-		max: building ? 2 : Number(process.env.DATABASE_POOL_SIZE ?? 5),
+		max: building ? 4 : Number(process.env.DATABASE_POOL_SIZE ?? 10),
+		// One query at a time per connection: Supabase's transaction pooler (Supavisor before
+		// 2.10) never answers queries sent behind one another, and the page or build hangs.
+		max_pipeline: 1,
+		// Seconds, waiting for a connection included. A pooler that stops answering then costs
+		// one failed query instead of a request that hangs for minutes.
+		query_timeout: 20,
 		idle_timeout: building ? 5 : 20,
 		connect_timeout: 10,
 		// Supabase needs TLS; a local Docker Postgres does not.
