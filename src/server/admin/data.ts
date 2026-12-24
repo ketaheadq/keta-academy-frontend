@@ -4,6 +4,7 @@ import { contentType, type Doc, findOne } from "@/server/content/repo";
 import type { FieldDef } from "@/server/content/types";
 import { containsPattern, db } from "@/server/db";
 import { type AdminType, adminTypeByUid, COMPONENT_DEFS } from "./catalog";
+import type { Fragment } from "./filters";
 import { requireAdmin } from "./session";
 
 export type Option = { value: string; label: string };
@@ -71,8 +72,8 @@ function requestDetail(row: Record<string, unknown>) {
 type ListOptions = {
 	q?: string;
 	page?: number;
-	/** Only documents with this `durum` (types that have one). */
-	status?: string;
+	/** The list's filters as an SQL condition (listFilters). */
+	condition?: Fragment;
 	/** Documents with this `durum` come first (what still waits for the teacher). */
 	pendingFirst?: string;
 };
@@ -80,7 +81,7 @@ type ListOptions = {
 /** One page of documents for the list view, newest first, optionally filtered by a search text. */
 export async function listDocuments(
 	type: AdminType,
-	{ q, page = 1, status, pendingFirst }: ListOptions,
+	{ q, page = 1, condition, pendingFirst }: ListOptions,
 ) {
 	await requireAdmin();
 	const sql = db();
@@ -107,8 +108,7 @@ export async function listDocuments(
 				: sql``;
 		matches = sql`(${inColumns} or document_id = ${text} ${byPhone})`;
 	}
-	const search =
-		hasStatus && status ? sql`where ${matches} and durum = ${status}` : sql`where ${matches}`;
+	const search = sql`where ${matches} and ${condition ?? sql`true`}`;
 	const order = hasStatus && pendingFirst ? sql`(durum = ${pendingFirst}) desc nulls last,` : sql``;
 	const rows =
 		await sql`select * from ${sql(t.table)} ${search} order by ${order} updated_at desc, id desc

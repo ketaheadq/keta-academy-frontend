@@ -1,12 +1,14 @@
 import { Plus } from "lucide-react";
 import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
+import { ListFilters } from "@/components/admin/list-filters";
 import { ReportRequestCheck } from "@/components/admin/report-request-check";
 import { PENDING_STATUS, StatusPill } from "@/components/admin/status-pill";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 import { adminType } from "@/server/admin/catalog";
 import { listDocuments } from "@/server/admin/data";
+import { listFilters } from "@/server/admin/filters";
 import { requireAdmin } from "@/server/admin/session";
 import { contentType } from "@/server/content/repo";
 import { db } from "@/server/db";
@@ -16,7 +18,7 @@ export default async function AdminList({
 	searchParams,
 }: Readonly<{
 	params: Promise<{ type: string }>;
-	searchParams: Promise<{ q?: string; sayfa?: string; durum?: string }>;
+	searchParams: Promise<Record<string, string | string[] | undefined>>;
 }>) {
 	await requireAdmin();
 	const type = adminType((await params).type);
@@ -26,25 +28,23 @@ export default async function AdminList({
 		const [row] = await sql`select id from ${sql(contentType(type.uid).table)} order by id limit 1`;
 		redirect(`/admin/${type.key}/${row?.id ?? "yeni"}`);
 	}
-	const { q, sayfa, durum } = await searchParams;
-	const page = Math.max(1, Number(sayfa) || 1);
+	const search = await searchParams;
+	const q = typeof search.q === "string" ? search.q : "";
+	const page = Math.max(1, Math.trunc(Number(search.sayfa)) || 1);
 	const pendingStatus = PENDING_STATUS[type.key];
-	const onlyPending = Boolean(pendingStatus) && durum === "bekleyen";
-	const list = await listDocuments(type, {
-		q,
-		page,
-		status: onlyPending ? pendingStatus : undefined,
-		pendingFirst: pendingStatus,
-	});
+	const { filters, values, condition } = await listFilters(type, search);
+	const onlyPending = Boolean(pendingStatus) && values.durum === pendingStatus;
+	const list = await listDocuments(type, { q, page, condition, pendingFirst: pendingStatus });
+	const filtered = Object.keys(values).length > 0;
+	const { durum: _durum, ...withoutStatus } = values;
 	const query = (extra: Record<string, string>) =>
 		`/admin/${type.key}?${new URLSearchParams({ ...(q ? { q } : {}), ...extra })}`;
-	const link = (p: number) =>
-		query({ ...(onlyPending ? { durum: "bekleyen" } : {}), sayfa: String(p) });
+	const link = (p: number) => query({ ...values, sayfa: String(p) });
 	const hasStatus = type.fields.some((f) => f.name === "durum");
 	const withCheck = type.key === "rapor-talebi";
 	let emptyText = "Henüz kayıt yok.";
-	if (q) emptyText = "Aramayla eşleşen kayıt yok.";
-	else if (onlyPending) emptyText = "Bekleyen kayıt yok.";
+	if (filtered) emptyText = "Bu filtrelere uyan kayıt yok.";
+	else if (q) emptyText = "Aramayla eşleşen kayıt yok.";
 	const filter = (active: boolean) =>
 		cn(
 			"rounded-full border px-4 py-1.5 text-sm font-semibold transition-colors",
@@ -67,25 +67,22 @@ export default async function AdminList({
 					</Link>
 				</Button>
 			</div>
-			<form className="flex gap-2">
-				{onlyPending && <input type="hidden" name="durum" value="bekleyen" />}
-				<input
-					name="q"
-					defaultValue={q}
-					placeholder="Ara…"
-					aria-label="Kayıtlarda ara"
-					className="bg-card focus-visible:border-primary h-10 w-full max-w-sm rounded-full border px-4 text-sm outline-none"
-				/>
-				<Button type="submit" variant="outline">
-					Ara
-				</Button>
-			</form>
+			<ListFilters
+				key={type.key}
+				path={`/admin/${type.key}`}
+				q={q}
+				filters={filters}
+				values={values}
+			/>
 			{pendingStatus && (
 				<div className="flex flex-wrap items-center gap-2">
-					<Link href={query({})} className={filter(!onlyPending)}>
+					<Link href={query(withoutStatus)} className={filter(!values.durum)}>
 						Tümü
 					</Link>
-					<Link href={query({ durum: "bekleyen" })} className={filter(onlyPending)}>
+					<Link
+						href={query({ ...withoutStatus, durum: pendingStatus })}
+						className={filter(onlyPending)}
+					>
 						Yalnızca bekleyenler
 					</Link>
 					{withCheck && (

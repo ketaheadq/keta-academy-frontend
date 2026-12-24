@@ -28,6 +28,8 @@ export const PENDING_STATUS: Record<string, string> = {
 	"iletisim-mesaji": "Yeni",
 };
 
+export const statusLabel = (status: string) => STATUS[status]?.[0] ?? status;
+
 export function StatusPill({ status }: Readonly<{ status: string | null }>) {
 	const [label, tone] = STATUS[status ?? ""] ?? [status ?? "—", "neutral"];
 	return (
