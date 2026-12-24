@@ -533,14 +533,14 @@ export default function CoursePage({
 															<p className="text-muted-foreground mt-1 line-clamp-2 text-xs">
 																{lesson.description}
 															</p>
+															{lesson.quiz && (
+																<Badge variant="outline" className="mt-2 text-xs">
+																	Quiz
+																</Badge>
+															)}
 														</div>
 													</div>
 												</button>
-												{lesson.quiz && (
-													<Badge variant="outline" className="ml-2 text-xs">
-														Quiz
-													</Badge>
-												)}
 												{index < extendedLessons.length - 1 && <Separator className="my-2" />}
 											</div>
 										))}
