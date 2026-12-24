@@ -1,5 +1,4 @@
 import "server-only";
-import type { CmsBlog } from "@/lib/cms";
 import {
 	getAdmissionScoreBySlug,
 	getAdmissionScoresByPage,
@@ -36,13 +35,6 @@ import { findOne } from "@/server/content/repo";
  */
 type Handler = (params: string[], query: URLSearchParams) => Promise<unknown>;
 
-/** A list card shows a post's first paragraph; whole articles would make the list megabytes. */
-const PREVIEW_BLOCKS = 4;
-const preview = (blog: CmsBlog) => ({
-	...blog,
-	content: (blog.content ?? []).filter((b) => b.type !== "image").slice(0, PREVIEW_BLOCKS),
-});
-
 const ROUTES: Record<string, Handler> = {
 	courses: (_, query) => {
 		const ids = query.get("ids");
@@ -66,11 +58,11 @@ const ROUTES: Record<string, Handler> = {
 	"pages/:slug/admission-scores": ([slug]) => getAdmissionScoresByPage(slug),
 	"pages/:slug/videos": ([slug]) => getVideosByPage(slug),
 	"pages/:slug/blogs": async ([slug]) =>
-		(await getAllBlogs()).filter((blog) => blog.page?.slug === slug).map(preview),
+		(await getAllBlogs()).filter((blog) => blog.page?.slug === slug),
 	"admission-scores/:slug": ([slug]) => getAdmissionScoreBySlug(slug),
 	"admission-scores/:slug/table": ([slug]) => getAdmissionScoreTableDataBySlug(slug),
 	"videos/:slug": ([slug]) => getVideoBySlug(slug),
-	blogs: async () => (await getAllBlogs()).map(preview),
+	blogs: () => getAllBlogs(),
 	"blogs/:slug": ([slug]) => getBlogBySlug(slug),
 	tutors: () => getTutoringProfiles(),
 	"tutors/:slug": ([slugOrId]) => getTutoringProfile(slugOrId),

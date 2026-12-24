@@ -1,6 +1,6 @@
 import { absoluteUrl, blogExcerpt, blogPath, blogToMarkdown, formatBlogDate } from "./blog";
 import type { CmsBlog } from "./cms";
-import { getAllBlogs, getPageCategories } from "./content";
+import { getAllBlogs, getAllBlogsInFull, getPageCategories } from "./content";
 import { SITE_ORIGIN } from "./seo";
 
 /**
@@ -109,7 +109,7 @@ export async function buildLlmsIndex(): Promise<string> {
 
 /** Every post in full, newest first. Capped so the file stays a size a model can take in. */
 export async function buildLlmsFull(maxPosts = 200): Promise<string> {
-	const blogs = (await settled(getAllBlogs())).slice(0, maxPosts);
+	const blogs = (await settled(getAllBlogsInFull())).slice(0, maxPosts);
 	return [
 		"# KetaLearn — blog yazıları (tam metin)",
 		`> ${SUMMARY}`,

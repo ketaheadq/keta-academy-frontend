@@ -56,7 +56,9 @@ export interface CmsBlog {
 	documentId: string;
 	title: string;
 	slug: string;
+	/** Only the first blocks on posts read for a list, which carry `wordCount` instead. */
 	content: CmsBlock[];
+	wordCount?: number;
 	image?: CmsImage;
 	category?: string;
 	related_datas?: CmsBlog[];

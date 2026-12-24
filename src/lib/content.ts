@@ -193,31 +193,77 @@ export async function getVideosByPage(pageSlug: string): Promise<CmsVideo[]> {
 	);
 }
 
+/** How much of a post a list reads: enough for a card's excerpt and the app's preview. */
+const PREVIEW_BLOCKS = 4;
+
+/**
+ * Posts for cards and lists: each with its page, its first blocks as `content` (images left
+ * out) and `wordCount` for the reading time, counted by the database. Reading whole articles
+ * to list them was a large share of Supabase's egress quota.
+ */
+async function blogCards(options: Parameters<typeof findMany>[1]) {
+	const blogs = await findMany("api::blog.blog", {
+		...options,
+		populate: { page: true },
+		omit: { "api::blog.blog": ["content"] },
+	});
+	if (!blogs.length) return blogs;
+	const sql = db();
+	const previews = await sql`
+		select b.id,
+			(select coalesce(jsonb_agg(first.block order by first.position), '[]')
+				from (select e.block, e.position
+					from jsonb_array_elements(case jsonb_typeof(b.content) when 'array' then b.content else '[]' end)
+						with ordinality as e(block, position)
+					where e.block->>'type' is distinct from 'image'
+					order by e.position limit ${PREVIEW_BLOCKS}) as first) as content,
+			(select count(*)::int
+				from jsonb_path_query(b.content, 'strict $.**.text') as t(node),
+					regexp_matches(t.node #>> '{}', '[^[:space:]]+', 'g')) as word_count
+		from blogs b where b.id in ${sql(blogs.map((blog) => blog.id as number))}`;
+	const byId = new Map(previews.map((row) => [row.id, row]));
+	for (const blog of blogs) {
+		blog.content = byId.get(blog.id)?.content ?? [];
+		blog.wordCount = byId.get(blog.id)?.word_count ?? 0;
+	}
+	return blogs;
+}
+
+const inBlogPage = (blog: { page?: { slug?: string; pageType?: string } | null }) =>
+	Boolean(blog.page?.slug) && blog.page?.pageType === "Bloglar";
+
 /** Every published post that belongs to a blog page, newest first (sitemap, feed, llms.txt). */
 export async function getAllBlogs(): Promise<CmsBlog[]> {
+	const blogs = await blogCards({ orderBy: "publishedAt:desc" });
+	return as(blogs.filter(inBlogPage));
+}
+
+/** The same posts with their whole text, for /llms-full.txt only. */
+export async function getAllBlogsInFull(): Promise<CmsBlog[]> {
 	const blogs = await findMany("api::blog.blog", {
 		populate: { page: true },
 		orderBy: "publishedAt:desc",
 	});
-	return as(blogs.filter((blog) => blog.page?.slug && blog.page.pageType === "Bloglar"));
+	return as(blogs.filter(inBlogPage));
 }
 
-export const getBlogBySlug = cache(
-	async (slug: string): Promise<CmsBlog | null> =>
-		as(
-			await findOne("api::blog.blog", {
-				where: { slug },
-				populate: { page: true, related_datas: true },
-			}),
-		),
-);
+/** One post in full; its related posts come as cards. */
+export const getBlogBySlug = cache(async (slug: string): Promise<CmsBlog | null> => {
+	const blog = await findOne("api::blog.blog", { where: { slug }, populate: { page: true } });
+	if (!blog) return null;
+	const sql = db();
+	const links = await sql`select target_id from blogs_related_datas
+		where source_id = ${blog.id} order by position, target_id`;
+	const ids = links.map((link) => link.target_id as number);
+	const related = ids.length ? await blogCards({ where: { id: ids } }) : [];
+	blog.related_datas = related.sort((a, b) => ids.indexOf(a.id) - ids.indexOf(b.id));
+	return as(blog);
+});
 
 export async function getBlogsByPage(pageSlug: string): Promise<CmsBlog[]> {
 	const page = await findOne("api::page.page", { where: { slug: pageSlug } });
 	if (!page) return [];
-	return as(
-		await findMany("api::blog.blog", { where: { page: page.id }, populate: "*", limit: 500 }),
-	);
+	return as(await blogCards({ where: { page: page.id }, limit: 500 }));
 }
 
 /**
@@ -225,13 +271,7 @@ export async function getBlogsByPage(pageSlug: string): Promise<CmsBlog[]> {
  * section is full even before anything is marked. Posts without a page have no URL and are left out.
  */
 export async function getFeaturedBlogs(count = 8): Promise<CmsBlog[]> {
-	const blogs: CmsBlog[] = as(
-		await findMany("api::blog.blog", {
-			populate: { page: true, image: true },
-			orderBy: "publishedAt:desc",
-			limit: 500,
-		}),
-	);
+	const blogs: CmsBlog[] = as(await blogCards({ orderBy: "publishedAt:desc", limit: 500 }));
 	const linkable = blogs.filter((blog) => blog.page?.slug);
 	return [
 		...linkable.filter((blog) => blog.isPopular),

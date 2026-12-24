@@ -58,8 +58,8 @@ function countWords(text: string): number {
 }
 
 /** Minutes to read at 200 words a minute, never less than one. */
-function readingMinutes(content: CmsBlock[] = []): number {
-	return Math.max(1, Math.round(countWords(blogPlainText(content)) / 200));
+function readingMinutes(content: CmsBlock[] = [], words?: number): number {
+	return Math.max(1, Math.round((words ?? countWords(blogPlainText(content))) / 200));
 }
 
 /** Drops the given characters from the end; a loop instead of a backtracking `[…]+$` regex. */
@@ -257,7 +257,7 @@ export function toBlogSummary(blog: CmsBlog, pageSlug?: string): BlogSummary {
 		category: blog.category ?? null,
 		publishedAt: blog.publishedAt,
 		dateLabel: formatBlogDate(blog.publishedAt),
-		minutes: readingMinutes(blog.content),
+		minutes: readingMinutes(blog.content, blog.wordCount),
 		isPopular: Boolean(blog.isPopular),
 		image: blog.image?.url
 			? { url: blog.image.url, alt: blog.image.alternativeText || blog.title }
