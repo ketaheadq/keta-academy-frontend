@@ -614,6 +614,7 @@ function Result({
 }: Readonly<{ deneme: DenemeDetail; result: SonucOzeti; raporOgretmeni: RaporOgretmeni | null }>) {
 	const [choice, setChoice] = useState<"ask" | "yes" | "no">("ask");
 	const formRef = useRef<HTMLDivElement>(null);
+	const hasMistakes = result.yanlis + result.bos > 0;
 
 	useEffect(() => {
 		if (choice !== "yes") return;
@@ -662,10 +663,14 @@ function Result({
 						className="border-electric/30 bg-electric/5 rounded-2xl border p-5 sm:p-6"
 					>
 						<h2 id="analiz-baslik" className="text-foreground text-xl font-bold">
-							Geniş analiz raporunu ister misin?
+							{hasMistakes
+								? "Çözümlerin ve analizin raporunda"
+								: "Geniş analiz raporunu ister misin?"}
 						</h2>
 						<p className="text-muted-foreground mt-1 text-sm">
-							Ücretsiz. Sonuçlarını konu konu inceleyip raporunu PDF olarak hemen burada
+							{hasMistakes &&
+								"Yanlış ve boş bıraktığın soruların doğru cevaplarını ve çözümlerini bu raporda bulursun. "}
+							Ücretsizdir; ad ve telefon numarası yazınca raporunu PDF olarak hemen burada
 							hazırlıyoruz.
 						</p>
 						<m.ul

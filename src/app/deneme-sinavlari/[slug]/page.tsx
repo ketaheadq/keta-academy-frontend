@@ -126,8 +126,10 @@ export default async function DenemePage({ params }: PageProps) {
 					</summary>
 					<div className="border-border border-t p-4 sm:p-6">
 						<p className="text-muted-foreground mb-5 text-sm">
-							Cevaplar, konu konu sonucun ve çözümler sınavı bitirince açılır. Sorular KetaLearn'de
-							yayımlanmıştır; paylaşırken ketalearn.cloud'u kaynak göster.
+							Netin sınavı bitirince hemen görünür. Yanlış ve boş sorularının doğru cevapları,
+							çözümleri ve konu konu sonucun ücretsiz raporunda yer alır; raporu açmak için ad ve
+							telefon numarası istenir. Sorular KetaLearn'de yayımlanmıştır; paylaşırken
+							ketalearn.cloud'u kaynak göster.
 						</p>
 						<SoruOnizleme sorular={deneme.sorular} />
 					</div>

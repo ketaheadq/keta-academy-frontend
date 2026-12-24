@@ -116,7 +116,7 @@ async function load(kind: Kind, documentId: string): Promise<PrintableInput | nu
 		pageUrl: `${siteUrl()}/deneme-sinavlari/${deneme.slug}`,
 		ctaTitle: "Netini ve konu analizini öğren",
 		ctaText:
-			"Cevaplarını KetaLearn'de işaretle; netini, konu konu analizini ve çözümleri hemen gör →",
+			"Cevaplarını işaretle, netini hemen gör; çözümler ve konu analizi ücretsiz raporunda →",
 	};
 }
 
