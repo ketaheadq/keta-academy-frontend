@@ -56,7 +56,7 @@ export default function DerslerimPage() {
 					description="Derslerini ve deneme sonuçlarını görmek için KetaLearn hesabına giriş yap."
 					actions={
 						<Button asChild size="lg">
-							<Link href="/giris">Giriş yap</Link>
+							<Link href="/giris?redirect=/derslerim">Giriş yap</Link>
 						</Button>
 					}
 				/>

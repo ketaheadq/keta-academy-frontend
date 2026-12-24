@@ -17,6 +17,7 @@ import {
 	savePendingProfile,
 	suggestedHedef,
 } from "@/lib/onboarding";
+import { authHref, safeRedirect } from "@/lib/redirect";
 import { useAuthError, useAuthLoading, useAuthStore } from "@/stores/auth-store";
 
 const benefits = [
@@ -71,6 +72,13 @@ export default function SignUpPage() {
 	};
 
 	const coursesUrl = sinif ? `/kurslar?sinif=${sinif}` : "/kurslar";
+	// Back to the page they came from, if any; else to their grade's courses. Read on click, so
+	// the page needs no Suspense boundary for `useSearchParams`.
+	const returnTo = () => new URLSearchParams(globalThis.location.search).get("redirect");
+	const afterSignUp = () => {
+		const from = returnTo();
+		return from ? safeRedirect(from) : coursesUrl;
+	};
 
 	const handleGoogle = () => {
 		if (!sinif || !hedef || !consent.require()) return;
@@ -78,7 +86,7 @@ export default function SignUpPage() {
 		clearError();
 		savePendingProfile({ sinif, hedef });
 		try {
-			signInWithGoogle(coursesUrl, false, HESAP_METNI_SURUMU);
+			signInWithGoogle(afterSignUp(), false, HESAP_METNI_SURUMU);
 		} finally {
 			setBusy(false);
 		}
@@ -125,7 +133,7 @@ export default function SignUpPage() {
 				user: userFromApi(body.user),
 				isAuthenticated: true,
 			});
-			router.push(coursesUrl);
+			router.push(afterSignUp());
 		} catch {
 			setFormError("Sunucuya ulaşılamadı. İnternet bağlantınızı kontrol edip tekrar deneyin.");
 		} finally {
@@ -268,7 +276,14 @@ export default function SignUpPage() {
 								{confirmEmail} adresine bir doğrulama bağlantısı gönderdik. Bağlantıya tıkladıktan
 								sonra giriş yapabilirsin.
 							</span>
-							<Link href="/giris" className="text-primary mt-2 font-semibold hover:underline">
+							<Link
+								href="/giris"
+								onNavigate={(event) => {
+									event.preventDefault();
+									router.push(authHref("/giris", returnTo()));
+								}}
+								className="text-primary mt-2 font-semibold hover:underline"
+							>
 								Giriş sayfasına git
 							</Link>
 						</output>
@@ -304,7 +319,14 @@ export default function SignUpPage() {
 
 				<p className="text-muted-foreground mt-6 border-t pt-5 text-center text-sm">
 					Zaten hesabın var mı?{" "}
-					<Link href="/giris" className="text-primary font-semibold hover:underline">
+					<Link
+						href="/giris"
+						onNavigate={(event) => {
+							event.preventDefault();
+							router.push(authHref("/giris", returnTo()));
+						}}
+						className="text-primary font-semibold hover:underline"
+					>
 						Giriş yap
 					</Link>
 				</p>

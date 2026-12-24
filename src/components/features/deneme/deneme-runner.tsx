@@ -34,6 +34,7 @@ import {
 } from "@/lib/deneme";
 import { getSessionId, getTrafficSource, trackDeneme } from "@/lib/deneme-tracking";
 import { DURATION, EASE_OUT, slideQuestion } from "@/lib/motion";
+import { authHref } from "@/lib/redirect";
 import { saveReport } from "@/lib/saved-reports";
 import { cn } from "@/lib/utils";
 import { useJWT } from "@/stores/auth-store";
@@ -494,7 +495,7 @@ function PdfDownloadButton({ deneme }: Readonly<{ deneme: DenemeDetail }>) {
 
 	const download = async () => {
 		if (!jwt) {
-			router.push(`/giris?redirect=${encodeURIComponent(pathname)}`);
+			router.push(authHref("/giris", pathname));
 			return;
 		}
 		setState("loading");

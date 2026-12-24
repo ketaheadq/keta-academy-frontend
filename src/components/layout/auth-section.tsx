@@ -4,9 +4,11 @@ import { ChevronDown, LogOut, User } from "lucide-react";
 import { AnimatePresence, m } from "motion/react";
 import Image from "next/image";
 import Link from "next/link";
+import { usePathname } from "next/navigation";
 import { type KeyboardEvent, useEffect, useRef, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { dropdownDown } from "@/lib/motion";
+import { authHref } from "@/lib/redirect";
 import { useAuthStore } from "@/stores/auth-store";
 
 interface AuthSectionProps {
@@ -20,6 +22,7 @@ const CLOSE_DELAY_MS = 140;
 export default function AuthSection({ mobile = false, onNavigate }: Readonly<AuthSectionProps>) {
 	const { user, isAuthenticated, signOut } = useAuthStore();
 	const [menuOpen, setMenuOpen] = useState(false);
+	const pathname = usePathname();
 	const closeTimer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
 
 	const keepOpen = () => {
@@ -177,12 +180,12 @@ export default function AuthSection({ mobile = false, onNavigate }: Readonly<Aut
 						size={mobile ? "lg" : "sm"}
 						className="text-foreground font-semibold"
 					>
-						<Link href="/giris" onClick={handleLinkClick}>
+						<Link href={authHref("/giris", pathname)} onClick={handleLinkClick}>
 							Giriş Yap
 						</Link>
 					</Button>
 					<Button asChild size={mobile ? "lg" : "sm"} variant="glow">
-						<Link href="/kayit-ol" onClick={handleLinkClick}>
+						<Link href={authHref("/kayit-ol", pathname)} onClick={handleLinkClick}>
 							Üye Ol
 						</Link>
 					</Button>

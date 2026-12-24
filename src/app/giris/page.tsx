@@ -13,6 +13,7 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { userFromApi } from "@/lib/auth";
 import { HESAP_METNI_SURUMU } from "@/lib/consent";
+import { authHref, safeRedirect } from "@/lib/redirect";
 import { useAuthError, useAuthLoading, useAuthStore } from "@/stores/auth-store";
 import { demoSignIn } from "./actions";
 import { EmailSignIn } from "./email-sign-in";
@@ -83,7 +84,7 @@ function LoginContent() {
 			if (!session) throw new Error("Demo login failed");
 			const { jwt, user } = session;
 			useAuthStore.setState({ jwt, user: userFromApi(user), isAuthenticated: true });
-			router.push("/kurslar/demo-kesirler");
+			router.push(redirect ? safeRedirect(redirect) : "/kurslar/demo-kesirler");
 		} catch {
 			setDemoError(true);
 		} finally {
@@ -321,7 +322,7 @@ function LoginContent() {
 								<p className="text-muted-foreground text-sm">
 									Hesabınız yok mu?{" "}
 									<Link
-										href="/kayit-ol"
+										href={authHref("/kayit-ol", redirect)}
 										className="accent-link text-primary inline-block font-semibold"
 									>
 										Buradan kayıt olun

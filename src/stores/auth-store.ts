@@ -8,6 +8,7 @@ import {
 	handleTokenCallback,
 	userFromApi,
 } from "@/lib/auth";
+import { safeRedirect } from "@/lib/redirect";
 
 interface User {
 	id: string;
@@ -54,6 +55,9 @@ export const useAuthStore = create<AuthStore>()(
 				try {
 					set({ isLoading: true, error: null });
 
+					// Google leaves the site: remember the page to return to (an app has its own).
+					if (!mobile) sessionStorage.setItem("auth_redirect", safeRedirect(redirect));
+
 					// Redirect to the Google sign-in start
 					const googleAuthUrl = getGoogleAuthUrl(redirect, mobile, onay);
 
@@ -88,7 +92,7 @@ export const useAuthStore = create<AuthStore>()(
 					});
 
 					// Redirect to dashboard or previous page
-					const redirectUrl = sessionStorage.getItem("auth_redirect") || "/";
+					const redirectUrl = safeRedirect(sessionStorage.getItem("auth_redirect"));
 					sessionStorage.removeItem("auth_redirect");
 					globalThis.window.location.href = redirectUrl;
 				} catch (error) {
@@ -123,7 +127,7 @@ export const useAuthStore = create<AuthStore>()(
 					});
 
 					// Redirect to dashboard or previous page
-					const redirectUrl = sessionStorage.getItem("auth_redirect") || "/";
+					const redirectUrl = safeRedirect(sessionStorage.getItem("auth_redirect"));
 					sessionStorage.removeItem("auth_redirect");
 					globalThis.window.location.href = redirectUrl;
 				} catch (error) {

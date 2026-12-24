@@ -29,6 +29,7 @@ import { useLessonProgress } from "@/hooks/useLessonProgress";
 import type { CmsCourse, CmsGrade, CmsLesson, CmsQuiz } from "@/lib/cms";
 import { downloadQuizPdf, startCourse, submitQuiz } from "@/lib/cms";
 import { DURATION, EASE_IN, EASE_OUT } from "@/lib/motion";
+import { authHref } from "@/lib/redirect";
 import { subjectColor } from "@/lib/subject-style";
 import { extractYouTubeVideoId } from "@/lib/utils";
 import { useAuthStore } from "@/stores/auth-store";
@@ -132,6 +133,10 @@ export default function CoursePage({
 		return "";
 	};
 
+	// Signing in brings them back to this lesson.
+	const lessonPath = currentLesson ? `${pathname}?ders_ismi=${currentLesson.slug}` : pathname;
+	const loginHref = authHref("/giris", lessonPath);
+
 	const handleLessonSelect = (lesson: ExtendedLesson) => {
 		setSelectedSlug(lesson.slug);
 		// Update URL with current lesson
@@ -164,7 +169,7 @@ export default function CoursePage({
 
 	const handleStartQuiz = (quiz: CmsQuiz) => {
 		if (!jwt) {
-			router.push("/giris");
+			router.push(loginHref);
 			return;
 		}
 		setCurrentQuiz(quiz);
@@ -196,7 +201,7 @@ export default function CoursePage({
 	const [pdfState, setPdfState] = useState<PdfState>("idle");
 	const handleDownloadQuizPdf = async (quiz: CmsQuiz) => {
 		if (!jwt) {
-			router.push("/giris");
+			router.push(loginHref);
 			return;
 		}
 		setPdfState("loading");
@@ -244,7 +249,7 @@ export default function CoursePage({
 					<div className="border-primary/20 bg-accent/15 mb-6 rounded-xl border p-4">
 						<p className="text-primary text-sm">
 							<strong>Not:</strong> İlerlemenizi kaydetmek için{" "}
-							<Link href="/giris" className="underline">
+							<Link href={loginHref} className="underline">
 								giriş yapın
 							</Link>
 							.
@@ -386,7 +391,7 @@ export default function CoursePage({
 													) : (
 														<Button
 															variant="outline"
-															onClick={() => router.push("/giris")}
+															onClick={() => router.push(loginHref)}
 															className="flex items-center space-x-2"
 														>
 															Giriş Yap

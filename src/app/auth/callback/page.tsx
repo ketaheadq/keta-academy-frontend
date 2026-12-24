@@ -7,6 +7,7 @@ import { type ReactNode, Suspense, useEffect } from "react";
 import { BrandMark } from "@/components/ui/brand-mark";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
+import { authHref } from "@/lib/redirect";
 import { useAuthStore } from "@/stores/auth-store";
 
 interface CallbackStateCardProps {
@@ -110,7 +111,10 @@ function AuthCallbackContent() {
 							type="button"
 							size="lg"
 							onClick={() => {
-								globalThis.location.href = "/giris";
+								globalThis.location.href = authHref(
+									"/giris",
+									sessionStorage.getItem("auth_redirect"),
+								);
 							}}
 							className="w-full"
 						>

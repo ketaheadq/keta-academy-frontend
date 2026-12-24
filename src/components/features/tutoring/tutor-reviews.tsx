@@ -2,7 +2,7 @@
 
 import { Star } from "lucide-react";
 import Link from "next/link";
-import { useRouter } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
 import { useCallback, useEffect, useState } from "react";
 import { ReviewListSkeleton } from "@/components/shared/loading-skeletons";
 import { Button } from "@/components/ui/button";
@@ -17,6 +17,7 @@ import {
 	type TutorRatingSummary,
 	type TutorReview,
 } from "@/lib/cms";
+import { authHref } from "@/lib/redirect";
 import { cn } from "@/lib/utils";
 import { useIsAuthenticated, useJWT } from "@/stores/auth-store";
 import { RatingStars } from "./rating-stars";
@@ -64,6 +65,7 @@ export function TutorReviews({
 	const jwt = useJWT();
 	const isAuthenticated = useIsAuthenticated();
 	const router = useRouter();
+	const pathname = usePathname();
 	const [reviews, setReviews] = useState<TutorReview[]>([]);
 	const [summary, setSummary] = useState<TutorRatingSummary>(EMPTY_RATING);
 	const [rating, setRating] = useState(0);
@@ -230,11 +232,14 @@ export function TutorReviews({
 			) : (
 				<div className="bg-accent/10 mb-8 rounded-xl border p-4 text-sm">
 					Değerlendirme yapmak için{" "}
-					<Link href="/giris" className="text-primary font-medium underline">
+					<Link href={authHref("/giris", pathname)} className="text-primary font-medium underline">
 						giriş yapın
 					</Link>{" "}
 					veya{" "}
-					<Link href="/kayit-ol" className="text-primary font-medium underline">
+					<Link
+						href={authHref("/kayit-ol", pathname)}
+						className="text-primary font-medium underline"
+					>
 						üye olun
 					</Link>
 					.

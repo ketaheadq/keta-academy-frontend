@@ -7,6 +7,7 @@ import { type FormEvent, useState } from "react";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import { type AuthResponse, userFromApi } from "@/lib/auth";
+import { safeRedirect } from "@/lib/redirect";
 import { useAuthStore } from "@/stores/auth-store";
 
 const input =
@@ -28,14 +29,6 @@ function signInProblem(status: number, message: string | undefined): Problem {
 		return { message: "Bu hesap kullanıma kapatılmış. Bize iletişim sayfasından ulaş." };
 	}
 	return { message: "E-posta, kullanıcı adı ya da şifre hatalı." };
-}
-
-/** Only paths on this site, so a crafted `?redirect=` cannot send someone elsewhere. */
-function safeRedirect(redirect: string | null): string {
-	if (redirect?.startsWith("/") && !redirect.startsWith("//") && !redirect.startsWith("/\\")) {
-		return redirect;
-	}
-	return "/";
 }
 
 /** Sign-in for accounts made with e-mail and password on /kayit-ol (`/api/auth/local`). */
