@@ -26,6 +26,13 @@ const FILE_COLUMNS = Object.entries(CONTENT_TYPES as Record<string, ContentType>
 	}))
 	.filter((t) => t.columns.length);
 
+/** The file columns of one content type joined into a single text. */
+function fileText(columns: string[]) {
+	const sql = db();
+	const [first, ...others] = columns.map((c) => sql`coalesce(${sql(c)}::text, '')`);
+	return others.reduce((a, b) => sql`${a} || ${b}`, first);
+}
+
 /** The documents of one content type whose file columns contain one of the URLs. */
 async function usagesIn(
 	entry: (typeof FILE_COLUMNS)[number],
@@ -35,8 +42,7 @@ async function usagesIn(
 	const type = adminTypeByUid(entry.uid);
 	if (!type) return [];
 	const sql = db();
-	const [first, ...others] = entry.columns.map((c) => sql`coalesce(${sql(c)}::text, '')`);
-	const text = others.reduce((a, b) => sql`${a} || ${b}`, first);
+	const text = fileText(entry.columns);
 	const rows =
 		await sql`select *, ${text} as _files from ${sql(entry.table)} where ${text} like any(${patterns})`;
 	const found: [string, Usage][] = [];
@@ -67,14 +73,87 @@ export async function usagesOf(urls: string[]): Promise<Map<string, Usage[]>> {
 	return result;
 }
 
-export async function listFiles({ q, page = 1 }: { q?: string; page?: number }) {
+/** The ids of the files some document uses, found as usagesOf finds them. */
+async function usedFileIds() {
+	const sql = db();
+	const perType = await Promise.all(
+		FILE_COLUMNS.map(
+			({ table, columns }) => sql`select f.id from files f where exists (
+				select 1 from (select ${fileText(columns)} as body from ${sql(table)}) t
+				where strpos(t.body, f.url) > 0)`,
+		),
+	);
+	return [...new Set(perType.flat().map((row) => row.id as number))];
+}
+
+/** The menus above the library; a value that is not listed here is ignored. */
+export const FILE_FILTERS = [
+	{
+		name: "tur",
+		label: "Dosya türü",
+		options: [
+			{ value: "gorsel", label: "Görsel" },
+			{ value: "pdf", label: "PDF" },
+			{ value: "diger", label: "Diğer" },
+		],
+	},
+	{
+		name: "kullanim",
+		label: "Kullanım",
+		options: [
+			{ value: "var", label: "Kullanılan" },
+			{ value: "yok", label: "Kullanılmayan" },
+		],
+	},
+	{
+		name: "tarih",
+		label: "Yüklenme",
+		options: [
+			{ value: "7", label: "Son 7 gün" },
+			{ value: "30", label: "Son 30 gün" },
+			{ value: "90", label: "Son 90 gün" },
+		],
+	},
+];
+
+/** Wrapped in an object: a bare SQL fragment is a promise, so awaiting it would run it. */
+async function fileCondition(filters: Record<string, string>) {
+	const sql = db();
+	// Older files may have no mime type; their address still ends in the extension.
+	const image = sql`(coalesce(mime, '') like 'image/%'
+		or url ~* ${String.raw`\.(png|jpe?g|gif|webp|svg|avif)(\?|$)`})`;
+	const pdf = sql`(coalesce(mime, '') = 'application/pdf' or url ~* ${String.raw`\.pdf(\?|$)`})`;
+	const kinds = { gorsel: image, pdf, diger: sql`not ${image} and not ${pdf}` };
+	let condition = sql`true`;
+	if (filters.tur) condition = sql`${condition} and ${kinds[filters.tur as keyof typeof kinds]}`;
+	if (filters.tarih)
+		condition = sql`${condition} and created_at >= now() - make_interval(days => ${Number(filters.tarih)}::int)`;
+	if (filters.kullanim) {
+		const used = sql`id = any(${await usedFileIds()}::int[])`;
+		condition = sql`${condition} and ${filters.kullanim === "yok" ? sql`not (${used})` : used}`;
+	}
+	return { condition };
+}
+
+export async function listFiles({
+	q,
+	page = 1,
+	filters = {},
+}: {
+	q?: string;
+	page?: number;
+	/** Chosen values of FILE_FILTERS. */
+	filters?: Record<string, string>;
+}) {
 	await requireAdmin();
 	const sql = db();
 	const text = q?.trim();
 	const like = containsPattern(text ?? "");
-	const search = text
-		? sql`where name ilike ${like} or alternative_text ilike ${like} or url ilike ${like}`
-		: sql``;
+	const matches = text
+		? sql`(name ilike ${like} or alternative_text ilike ${like} or url ilike ${like})`
+		: sql`true`;
+	const { condition } = await fileCondition(filters);
+	const search = sql`where ${matches} and ${condition}`;
 	const rows = await sql`select * from files ${search} order by created_at desc, id desc
 		limit ${PAGE_SIZE} offset ${(page - 1) * PAGE_SIZE}`;
 	const [{ n }] = await sql`select count(*)::int as n from files ${search}`;

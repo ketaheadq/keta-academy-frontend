@@ -15,7 +15,14 @@ export function ListFilters({
 	q,
 	filters,
 	values,
-}: Readonly<{ path: string; q: string; filters: Filter[]; values: Values }>) {
+	placeholder = "Ara…",
+}: Readonly<{
+	path: string;
+	q: string;
+	filters: Filter[];
+	values: Values;
+	placeholder?: string;
+}>) {
 	const router = useRouter();
 	const [pending, startTransition] = useTransition();
 	const [current, setCurrent] = useOptimistic(values);
@@ -44,7 +51,7 @@ export function ListFilters({
 					ref={searchBox}
 					name="q"
 					defaultValue={q}
-					placeholder="Ara…"
+					placeholder={placeholder}
 					aria-label="Kayıtlarda ara"
 					className="bg-card focus-visible:border-primary h-10 w-full max-w-sm rounded-full border px-4 text-sm outline-none"
 				/>

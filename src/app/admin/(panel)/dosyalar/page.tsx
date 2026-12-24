@@ -1,21 +1,27 @@
 import Link from "next/link";
 import { FileLibrary } from "@/components/admin/file-library";
-import { Button } from "@/components/ui/button";
-import { listFiles } from "@/server/admin/files";
+import { ListFilters } from "@/components/admin/list-filters";
+import { FILE_FILTERS, listFiles } from "@/server/admin/files";
 import { requireAdmin } from "@/server/admin/session";
 
 /** Every uploaded file (admin panel and question-writer API), newest first, with where it is used. */
 export default async function FilesPage({
 	searchParams,
 }: Readonly<{
-	searchParams: Promise<{ q?: string; sayfa?: string }>;
+	searchParams: Promise<Record<string, string | string[] | undefined>>;
 }>) {
 	await requireAdmin();
-	const { q, sayfa } = await searchParams;
-	const page = Math.max(1, Number(sayfa) || 1);
-	const list = await listFiles({ q, page });
+	const search = await searchParams;
+	const q = typeof search.q === "string" ? search.q : "";
+	const page = Math.max(1, Math.trunc(Number(search.sayfa)) || 1);
+	const filters: Record<string, string> = {};
+	for (const { name, options } of FILE_FILTERS) {
+		const chosen = options.find((option) => option.value === search[name]);
+		if (chosen) filters[name] = chosen.value;
+	}
+	const list = await listFiles({ q, page, filters });
 	const link = (p: number) =>
-		`/admin/dosyalar?${new URLSearchParams({ ...(q ? { q } : {}), sayfa: String(p) })}`;
+		`/admin/dosyalar?${new URLSearchParams({ ...(q ? { q } : {}), ...filters, sayfa: String(p) })}`;
 	return (
 		<div className="space-y-4">
 			<div>
@@ -25,17 +31,13 @@ export default async function FilesPage({
 					kopyalayıp o alandaki "Adresle ekle"ye yapıştırın.
 				</p>
 			</div>
-			<form className="flex gap-2">
-				<input
-					name="q"
-					defaultValue={q}
-					placeholder="Ada ya da açıklamaya göre ara…"
-					className="bg-background w-full max-w-sm rounded-lg border px-3 py-2 text-sm"
-				/>
-				<Button type="submit" variant="outline">
-					Ara
-				</Button>
-			</form>
+			<ListFilters
+				path="/admin/dosyalar"
+				q={q}
+				placeholder="Ada ya da açıklamaya göre ara…"
+				filters={FILE_FILTERS}
+				values={filters}
+			/>
 			<FileLibrary files={list.files} total={list.total} />
 			{list.pages > 1 && (
 				<div className="flex items-center gap-3 text-sm">
