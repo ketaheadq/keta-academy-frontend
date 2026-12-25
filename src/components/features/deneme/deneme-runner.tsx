@@ -222,14 +222,7 @@ export function DenemeRunner({
 	if (stage === "intro") return <Intro deneme={deneme} onStart={start} startable={startable} />;
 	if (stage === "result" && result)
 		return (
-			<>
-				<Result deneme={deneme} result={result} raporOgretmeni={raporOgretmeni} />
-				<div className="mt-6 text-center">
-					<Button variant="ghost" size="sm" onClick={restart}>
-						Denemeyi yeniden çöz
-					</Button>
-				</div>
-			</>
+			<Result deneme={deneme} result={result} raporOgretmeni={raporOgretmeni} onRestart={restart} />
 		);
 	if (!saved || !startable) return null;
 
@@ -614,7 +607,13 @@ function Result({
 	deneme,
 	result,
 	raporOgretmeni,
-}: Readonly<{ deneme: DenemeDetail; result: SonucOzeti; raporOgretmeni: RaporOgretmeni | null }>) {
+	onRestart,
+}: Readonly<{
+	deneme: DenemeDetail;
+	result: SonucOzeti;
+	raporOgretmeni: RaporOgretmeni | null;
+	onRestart: () => void;
+}>) {
 	const [choice, setChoice] = useState<"ask" | "yes" | "no">("ask");
 	const formRef = useRef<HTMLDivElement>(null);
 	const hasMistakes = result.yanlis + result.bos > 0;
@@ -752,6 +751,11 @@ function Result({
 							<ReportRequestForm deneme={deneme} result={result} raporOgretmeni={raporOgretmeni} />
 						</m.div>
 					)}
+					<div className="text-center">
+						<Button size="lg" onClick={onRestart}>
+							Denemeyi yeniden çöz
+						</Button>
+					</div>
 				</div>
 				<SampleReport onOpen={() => trackDeneme("ornek_rapor_tiklama", deneme.baslik)} />
 			</div>
