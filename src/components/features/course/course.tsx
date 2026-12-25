@@ -135,6 +135,24 @@ function CourseInfoCard({
 	);
 }
 
+function CompleteButton({
+	done,
+	disabled,
+	onComplete,
+}: Readonly<{ done: boolean; disabled: boolean; onComplete: () => void }>) {
+	return (
+		<Button
+			variant={done ? "secondary" : "default"}
+			onClick={done ? undefined : onComplete}
+			className="flex items-center space-x-2"
+			disabled={disabled}
+		>
+			{done ? <CheckCircle className="h-4 w-4" /> : <Circle className="h-4 w-4" />}
+			<span>{done ? "Tamamlandı" : "Tamamlandı İşaretle"}</span>
+		</Button>
+	);
+}
+
 export default function CoursePage({
 	course,
 	lessons,
@@ -429,29 +447,11 @@ export default function CoursePage({
 														description={course.title}
 													/>
 													{user ? (
-														<Button
-															variant={
-																lessonProgress[currentLesson.documentId] ? "secondary" : "default"
-															}
-															onClick={
-																lessonProgress[currentLesson.documentId]
-																	? () => {}
-																	: () => markLessonComplete(currentLesson.documentId)
-															}
-															className="flex items-center space-x-2"
+														<CompleteButton
+															done={lessonProgress[currentLesson.documentId]}
 															disabled={!isAuthenticated}
-														>
-															{lessonProgress[currentLesson.documentId] ? (
-																<CheckCircle className="h-4 w-4" />
-															) : (
-																<Circle className="h-4 w-4" />
-															)}
-															<span>
-																{lessonProgress[currentLesson.documentId]
-																	? "Tamamlandı"
-																	: "Tamamlandı İşaretle"}
-															</span>
-														</Button>
+															onComplete={() => markLessonComplete(currentLesson.documentId)}
+														/>
 													) : (
 														<Button
 															variant="outline"
