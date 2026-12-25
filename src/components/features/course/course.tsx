@@ -71,6 +71,70 @@ function formatDuration(minutes: number) {
 	return `${mins} dk`;
 }
 
+function CourseInfoCard({
+	course,
+	totalLessons,
+}: Readonly<{ course: CmsCourse; totalLessons: number }>) {
+	return (
+		<Card>
+			<CardHeader>
+				<CardTitle className="flex items-center space-x-2">
+					<BookOpen className="h-5 w-5" />
+					<span>Bu Ders Hakkında</span>
+				</CardTitle>
+			</CardHeader>
+			<CardContent>
+				<div className="grid gap-6 md:grid-cols-2">
+					<div>
+						<h2 className="text-foreground mb-2 font-semibold">Açıklama</h2>
+						<p className="text-muted-foreground mb-4">{course.description}</p>
+
+						<div className="space-y-2">
+							{course.subject && (
+								<div className="flex items-center space-x-2">
+									<Target className="text-muted-foreground h-4 w-4" />
+									<span className="text-muted-foreground text-sm">
+										Konu: {course.subject.title}
+									</span>
+								</div>
+							)}
+							<div className="flex items-center space-x-2">
+								<GraduationCap className="text-muted-foreground h-4 w-4" />
+								<span className="text-muted-foreground text-sm">
+									Sınıf: {course.grades.map((g: CmsGrade) => g.title).join(", ")}
+								</span>
+							</div>
+							{/* Most courses have no running time yet; "0 dk" would read as an empty course. */}
+							{course.duration > 0 && (
+								<div className="flex items-center space-x-2">
+									<Clock className="text-muted-foreground h-4 w-4" />
+									<span className="text-muted-foreground text-sm">
+										Toplam Süre: {formatDuration(course.duration)}
+									</span>
+								</div>
+							)}
+							<div className="flex items-center space-x-2">
+								<BookOpen className="text-muted-foreground h-4 w-4" />
+								<span className="text-muted-foreground text-sm">{totalLessons} Ders</span>
+							</div>
+						</div>
+					</div>
+
+					<div>
+						<Image
+							src={course.thumbnail?.url || course.image?.url || "/placeholder.svg"}
+							alt={course.thumbnail?.alternativeText || course.title}
+							width={course.thumbnail?.width || 640}
+							height={course.thumbnail?.height || 360}
+							className="h-48 w-full rounded-lg object-cover"
+						/>
+					</div>
+				</div>
+			</CardContent>
+		</Card>
+	);
+}
+
 export default function CoursePage({
 	course,
 	lessons,
@@ -428,63 +492,7 @@ export default function CoursePage({
 							</m.div>
 						</AnimatePresence>
 
-						{/* Course Information */}
-						<Card>
-							<CardHeader>
-								<CardTitle className="flex items-center space-x-2">
-									<BookOpen className="h-5 w-5" />
-									<span>Bu Ders Hakkında</span>
-								</CardTitle>
-							</CardHeader>
-							<CardContent>
-								<div className="grid gap-6 md:grid-cols-2">
-									<div>
-										<h2 className="text-foreground mb-2 font-semibold">Açıklama</h2>
-										<p className="text-muted-foreground mb-4">{course.description}</p>
-
-										<div className="space-y-2">
-											{course.subject && (
-												<div className="flex items-center space-x-2">
-													<Target className="text-muted-foreground h-4 w-4" />
-													<span className="text-muted-foreground text-sm">
-														Konu: {course.subject.title}
-													</span>
-												</div>
-											)}
-											<div className="flex items-center space-x-2">
-												<GraduationCap className="text-muted-foreground h-4 w-4" />
-												<span className="text-muted-foreground text-sm">
-													Sınıf: {course.grades.map((g: CmsGrade) => g.title).join(", ")}
-												</span>
-											</div>
-											{/* Most courses have no running time yet; "0 dk" would read as an empty course. */}
-											{course.duration > 0 && (
-												<div className="flex items-center space-x-2">
-													<Clock className="text-muted-foreground h-4 w-4" />
-													<span className="text-muted-foreground text-sm">
-														Toplam Süre: {formatDuration(course.duration)}
-													</span>
-												</div>
-											)}
-											<div className="flex items-center space-x-2">
-												<BookOpen className="text-muted-foreground h-4 w-4" />
-												<span className="text-muted-foreground text-sm">{totalLessons} Ders</span>
-											</div>
-										</div>
-									</div>
-
-									<div>
-										<Image
-											src={course.thumbnail?.url || course.image?.url || "/placeholder.svg"}
-											alt={course.thumbnail?.alternativeText || course.title}
-											width={course.thumbnail?.width || 640}
-											height={course.thumbnail?.height || 360}
-											className="h-48 w-full rounded-lg object-cover"
-										/>
-									</div>
-								</div>
-							</CardContent>
-						</Card>
+						<CourseInfoCard course={course} totalLessons={totalLessons} />
 					</div>
 
 					{/* Sidebar - Lessons List */}

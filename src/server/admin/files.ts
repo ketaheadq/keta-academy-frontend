@@ -120,9 +120,11 @@ export const FILE_FILTERS = [
 async function fileCondition(filters: Record<string, string>) {
 	const sql = db();
 	// Older files may have no mime type; their address still ends in the extension.
+	const imageUrl = String.raw`\.(png|jpe?g|gif|webp|svg|avif)(\?|$)`;
+	const pdfUrl = String.raw`\.pdf(\?|$)`;
 	const image = sql`(coalesce(mime, '') like 'image/%'
-		or url ~* ${String.raw`\.(png|jpe?g|gif|webp|svg|avif)(\?|$)`})`;
-	const pdf = sql`(coalesce(mime, '') = 'application/pdf' or url ~* ${String.raw`\.pdf(\?|$)`})`;
+		or url ~* ${imageUrl})`;
+	const pdf = sql`(coalesce(mime, '') = 'application/pdf' or url ~* ${pdfUrl})`;
 	const kinds = { gorsel: image, pdf, diger: sql`not ${image} and not ${pdf}` };
 	let condition = sql`true`;
 	if (filters.tur) condition = sql`${condition} and ${kinds[filters.tur as keyof typeof kinds]}`;
@@ -130,7 +132,8 @@ async function fileCondition(filters: Record<string, string>) {
 		condition = sql`${condition} and created_at >= now() - make_interval(days => ${Number(filters.tarih)}::int)`;
 	if (filters.kullanim) {
 		const used = sql`id = any(${await usedFileIds()}::int[])`;
-		condition = sql`${condition} and ${filters.kullanim === "yok" ? sql`not (${used})` : used}`;
+		const usage = filters.kullanim === "yok" ? sql`not (${used})` : used;
+		condition = sql`${condition} and ${usage}`;
 	}
 	return { condition };
 }

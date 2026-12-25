@@ -58,6 +58,7 @@ export default function LessonAttachments({
 		<section className="mt-6 space-y-3" aria-label="Ders dosyaları">
 			{files.map((file) => {
 				const extension = extensionOf(file);
+				const suffix = extension ? `.${extension}` : "";
 				const isPdf = extension === "pdf";
 				const title = readableName(file.name || "") || "Ders notu";
 				const details = [
@@ -102,7 +103,7 @@ export default function LessonAttachments({
 							>
 								<a
 									href={downloadUrl(file)}
-									download={`${downloadName(file.name || "")}${extension ? `.${extension}` : ""}`}
+									download={`${downloadName(file.name || "")}${suffix}`}
 									aria-label={`${title}: indir`}
 								>
 									<FileDown className="size-4" aria-hidden="true" /> İndir

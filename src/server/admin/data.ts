@@ -108,7 +108,8 @@ export async function listDocuments(
 				: sql``;
 		matches = sql`(${inColumns} or document_id = ${text} ${byPhone})`;
 	}
-	const search = sql`where ${matches} and ${condition ?? sql`true`}`;
+	const extra = condition ?? sql`true`;
+	const search = sql`where ${matches} and ${extra}`;
 	const order = hasStatus && pendingFirst ? sql`(durum = ${pendingFirst}) desc nulls last,` : sql``;
 	const rows =
 		await sql`select * from ${sql(t.table)} ${search} order by ${order} updated_at desc, id desc

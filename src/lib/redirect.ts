@@ -3,12 +3,15 @@
 /** Signing in from these has no page to go back to. */
 const NO_RETURN = ["/giris", "/kayit-ol", "/auth"];
 
+/** Stands in for this site while parsing; `.invalid` never resolves to a real host. */
+const BASE = "https://site.invalid";
+
 /** Only paths on this site, so a crafted `?redirect=` cannot send someone elsewhere. */
 export function safeRedirect(redirect: string | null | undefined): string {
 	if (!redirect?.startsWith("/")) return "/";
 	// Parsed as the browser would: `//host`, `/\host` and tabs or newlines can all leave the site.
-	const url = new URL(redirect, "http://site.invalid");
-	if (url.origin !== "http://site.invalid" || url.pathname.startsWith("//")) return "/";
+	const url = new URL(redirect, BASE);
+	if (url.origin !== BASE || url.pathname.startsWith("//")) return "/";
 	return url.pathname + url.search + url.hash;
 }
 

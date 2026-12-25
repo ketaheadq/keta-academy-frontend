@@ -256,7 +256,7 @@ export const getBlogBySlug = cache(async (slug: string): Promise<CmsBlog | null>
 		where source_id = ${blog.id} order by position, target_id`;
 	const ids = links.map((link) => link.target_id as number);
 	const related = ids.length ? await blogCards({ where: { id: ids } }) : [];
-	blog.related_datas = related.sort((a, b) => ids.indexOf(a.id) - ids.indexOf(b.id));
+	blog.related_datas = related.toSorted((a, b) => ids.indexOf(a.id) - ids.indexOf(b.id));
 	return as(blog);
 });
 
