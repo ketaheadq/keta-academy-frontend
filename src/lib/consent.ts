@@ -7,8 +7,8 @@ import { META_PIXEL_ID } from "./meta-pixel";
  * Visitor choices the KVKK cookie guide and decision 2026/347 require us to ask for, kept in
  * this browser only:
  *
- * - Cookie preference: analytics (Google Analytics 4 through Tag Manager) and, when the Meta
- *   Pixel is configured, marketing are off until the visitor turns them on. Asked again when
+ * - Cookie preference: analytics (Google Analytics 4 through Tag Manager, and Vercel Web
+ *   Analytics) and, when the Meta Pixel is configured, marketing are off until the visitor turns them on. Asked again when
  *   the texts change (new version) or after a year.
  * - Account texts: accepting the Hizmet Şartları and having read the aydınlatma metni, before
  *   an account is created (email sign-up, or Google sign-in, which creates the account on
@@ -19,7 +19,7 @@ import { META_PIXEL_ID } from "./meta-pixel";
  */
 // Turning the Meta Pixel on adds the marketing category to the notice: a new text, so everyone
 // is asked again.
-const CEREZ_METNI_SURUMU = META_PIXEL_ID ? "2026-12-pazarlama" : "2026-12";
+const CEREZ_METNI_SURUMU = META_PIXEL_ID ? "2026-12-28-pazarlama" : "2026-12-28";
 /** Whether the notice offers the marketing (Meta Pixel) category at all. */
 export const PAZARLAMA_CEREZLERI_VAR = Boolean(META_PIXEL_ID);
 export const HESAP_METNI_SURUMU = "2026-12-15";

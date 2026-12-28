@@ -227,7 +227,7 @@ export function CookieConsent() {
 
 					<m.p variants={parca} className="text-muted-foreground mt-4 text-sm leading-relaxed">
 						Siteyi çalıştırmak için gereken çerezleri her zaman kullanırız. Ziyaretleri ölçen Google
-						Analytics çerezlerini
+						Analytics ve Vercel Analytics araçlarını
 						{PAZARLAMA_CEREZLERI_VAR && " ve reklamlarımızın sonucunu ölçen Meta çerezlerini"} ise
 						yalnızca sen izin verirsen açarız. Seçimini sayfanın altındaki “Çerez tercihleri”
 						bağlantısından istediğin zaman değiştirebilirsin.{" "}
@@ -260,7 +260,7 @@ export function CookieConsent() {
 								<Kategori
 									icon={ChartColumn}
 									baslik="Analitik"
-									aciklama="Hangi sayfaların ve denemelerin kullanıldığını sayar. Google Analytics 4 ve Google Tag Manager ile çalışır; veriler Google'ın yurt dışındaki sunucularına gider. Reklam için kullanılmaz."
+									aciklama="Hangi sayfaların ve denemelerin kullanıldığını sayar. Google Analytics 4, Google Tag Manager ve çerez kullanmayan Vercel Web Analytics ile çalışır; veriler Google'ın ve Vercel'in yurt dışındaki sunucularına gider. Reklam için kullanılmaz."
 									kayitlar={ANALITIK}
 									kontrol={
 										<Anahtar checked={analitik} onChange={setAnalitik} label="Analitik çerezler" />

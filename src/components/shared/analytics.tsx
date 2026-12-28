@@ -1,12 +1,28 @@
 "use client";
 
 import { GoogleAnalytics, GoogleTagManager } from "@next/third-parties/google";
+import { type BeforeSendEvent, Analytics as VercelAnalytics } from "@vercel/analytics/next";
 import { useEffect, useState } from "react";
 import { gtag, useCerezTercihi } from "@/lib/consent";
 
+/** Report links are private keys, sign-in callbacks carry tokens, and staff visits are not traffic. */
+const PRIVATE_PATHS = /^\/(rapor|auth|admin)(\/|$)/;
+
+/** What Vercel may see of an address: public pages only, with no query except the utm_ tags. */
+function withoutPrivateData(event: BeforeSendEvent): BeforeSendEvent | null {
+	const url = new URL(event.url, window.location.origin);
+	if (PRIVATE_PATHS.test(url.pathname)) return null;
+	for (const name of [...url.searchParams.keys()]) {
+		if (!name.startsWith("utm_")) url.searchParams.delete(name);
+	}
+	url.hash = "";
+	return { ...event, url: url.toString() };
+}
+
 /**
- * Google Tag Manager and Analytics, loaded only after the visitor allows analytics cookies
- * (KVKK cookie guide: off by default). Nothing from Google is requested before that.
+ * Google Tag Manager, Google Analytics and Vercel Web Analytics, loaded only after the visitor
+ * allows analytics (KVKK cookie guide: off by default). Nothing is requested from either before
+ * that. Vercel sets no cookies, but it is still measurement hosted abroad, so it waits too.
  */
 export function Analytics({ gtmId, gaId }: Readonly<{ gtmId: string; gaId?: string }>) {
 	const analitik = useCerezTercihi()?.analitik === true;
@@ -29,6 +45,7 @@ export function Analytics({ gtmId, gaId }: Readonly<{ gtmId: string; gaId?: stri
 		<>
 			<GoogleTagManager gtmId={gtmId} />
 			{gaId && <GoogleAnalytics gaId={gaId} />}
+			<VercelAnalytics beforeSend={withoutPrivateData} />
 		</>
 	);
 }
