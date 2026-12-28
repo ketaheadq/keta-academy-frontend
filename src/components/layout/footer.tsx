@@ -66,7 +66,7 @@ export default async function Footer() {
 							Bugün bir deneme çöz, eksiğini gör.
 						</h2>
 						<p className="text-primary-foreground/90 text-base sm:text-lg">
-							Ücretsiz, kayıt gerekmez. Bitirince netin ve konu raporun hazır.
+							Ücretsiz, kayıt gerekmez. Bitirince netin hemen hazır.
 						</p>
 					</div>
 					<Link
