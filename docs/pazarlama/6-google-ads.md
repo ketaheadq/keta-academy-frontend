@@ -17,6 +17,8 @@ Aralık 2026. Arama hacimleri burada tahmin edilmedi: hacim ve tıklama başına
 | Yazılı – 2. Dönem 1. Yazılı | ~15 Şubat → ~10 Nisan                     | 9 (aşağıdaki eksikler hariç)                                                                               | [anahtar-kelimeler-2-donem-1-yazili.csv](google-ads/anahtar-kelimeler-2-donem-1-yazili.csv) |
 | Yazılı – 2. Dönem 2. Yazılı | ~1 Mayıs → okul sonu                      | Sonra hazırlanacak                                                                                         | —                                                                                           |
 
+**Önce sayfalar:** 29 Aralık 2026'da 2. dönem 1. yazılı kampanyasının 9 açılış sayfasının hepsi 404 veriyor, çünkü 2. dönem denemeleri yayında değil. Denemeler yayımlanıp sayfalar açılmadan bu kampanyayı başlatma.
+
 **Mart için eksik denemeler:** 2. dönem 1. yazılıda 6. sınıf, 10. sınıf ve 11. sınıf matematik denemesi yok; reklam grubu da yok. Şubat ortasından önce yazılırsa (deneme-yazarı aracıyla) kampanyaya eklenir. 2. dönem 2. yazılıda eksik daha çok.
 
 ## Anahtar kelime kalıbı
