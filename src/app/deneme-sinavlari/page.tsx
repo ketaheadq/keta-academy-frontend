@@ -3,7 +3,9 @@ import Link from "next/link";
 import { DenemeList } from "@/components/features/deneme/deneme-list";
 import { BreadcrumbNav } from "@/components/layout/breadcrum-nav";
 import { PageHeader } from "@/components/shared/page-header";
+import { Button } from "@/components/ui/button";
 import { getDenemeler } from "@/lib/deneme-server";
+import { LGS_MESAJI, lgsBaglantisi, lgsOnce } from "@/lib/lgs";
 
 const PAGE_URL = `${process.env.NEXT_PUBLIC_FRONTEND_URL || "https://ketalearn.cloud"}/deneme-sinavlari`;
 
@@ -17,20 +19,26 @@ export const metadata: Metadata = {
 };
 
 export default async function DenemeSinavlariPage() {
-	const denemeler = await getDenemeler();
+	const denemeler = lgsOnce(await getDenemeler());
+	const lgs = denemeler[0]?.sinavTuru === "LGS" ? lgsBaglantisi(denemeler) : null;
 	return (
 		<>
 			<BreadcrumbNav breadcrumbs={[{ label: "Deneme Sınavları", href: "/deneme-sinavlari" }]} />
 			<PageHeader
 				eyebrow="Deneme laboratuvarı"
-				title={
-					<>
-						Sınavdan önce, <span className="text-electric">kendini tanı.</span>
-					</>
+				title={LGS_MESAJI.soru}
+				description={LGS_MESAJI.cevap}
+				actions={
+					lgs && (
+						<Button asChild size="lg">
+							<Link href={lgs.href}>{lgs.etiket}</Link>
+						</Button>
+					)
 				}
-				description="Kayıt olmadan çöz, netini hemen gör. Hangi konularda eksik olduğunu gösteren ayrıntılı rapor da ücretsiz."
 			/>
-			<p className="text-muted-foreground -mt-4 mb-8">
+			<h2 className="sr-only">Denemeler</h2>
+			<DenemeList denemeler={denemeler} />
+			<p className="text-muted-foreground mt-10">
 				Okul yazılısına mı hazırlanıyorsun?{" "}
 				<Link href="/yazili-sorulari" className="text-foreground font-semibold underline">
 					Sınıfına ve dönemine göre yazılı soruları
@@ -40,8 +48,6 @@ export default async function DenemeSinavlariPage() {
 					LGS puan ve net hesaplama araçları
 				</Link>
 			</p>
-			<h2 className="sr-only">Denemeler</h2>
-			<DenemeList denemeler={denemeler} />
 		</>
 	);
 }

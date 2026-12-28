@@ -13,6 +13,7 @@ import { toBlogSummary } from "@/lib/blog";
 import { getFeaturedBlogs } from "@/lib/content";
 import { getDenemeler } from "@/lib/deneme-server";
 import { getHomeSlides } from "@/lib/home";
+import { lgsBaglantisi, lgsOnce } from "@/lib/lgs";
 import { canonicalUrl } from "@/lib/seo";
 import { siradakiYazili } from "@/lib/yazili";
 import { getYaziliCatalog } from "@/lib/yazili-server";
@@ -36,10 +37,10 @@ export default async function Home() {
 	);
 	return (
 		<>
-			<HomeSlider slides={slides} />
+			<HomeSlider slides={slides} lgs={lgsBaglantisi(denemeler)} />
 			<ForYourGrade />
 			<SavedReportsSection />
-			<HomeDenemeler denemeler={denemeler} />
+			<HomeDenemeler denemeler={lgsOnce(denemeler)} />
 			<HomeYazililar yazililar={matematikYazililari} />
 			{/* No Suspense here: the page is prerendered, and a boundary would leave the course list
 			    out of the HTML text, in a hidden block that only a script reveals. */}

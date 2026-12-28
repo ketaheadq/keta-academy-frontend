@@ -42,4 +42,4 @@
 
 ## Sıradaki adım
 
-LGS cümlesini yazıp KetaLearn'ü tanımayan beş veliye ya da öğrenciye söylemek; sonra 1. ve 2. satırı o cümleyle değiştirmek.
+1. ve 2. satır 29 Aralık 2026'da değişti: ilk ekranda artık LGS cümlesi (`src/lib/lgs.ts`) ve LGS denemesi var. Kalan: cümleyi KetaLearn'ü tanımayan beş veliye ya da öğrenciye söyleyip gerekirse düzeltmek, sonra 3–5. satırlar.
