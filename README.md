@@ -115,40 +115,56 @@ Product features are in the [feature roadmap](#-feature-roadmap) below.
 
 ## 🧭 Feature roadmap
 
-What to build next for visitors and for the admin panel, in order. It follows the marketing overview kept in the panel (Pazarlama → Profil ve haritalar): the first goal is that students take the free exam and parents ask for the report, so features that serve that come first. Effort is a rough guess.
+What to build next for visitors and for the admin panel, in order. It follows the marketing overview kept in the panel (Pazarlama → Profil ve haritalar): the first goal is that students take the free exam and parents ask for the report, so features that serve that come first. Effort is a rough guess. Last matched against the marketing roadmap of 2026-12-27 on 2026-12-28. The app's own list is in [`../expo/README.md`](../expo/README.md#roadmap).
 
 ### 🟢 Now
 
-- [ ] **Open the topic report right after the exam.** Today the report is behind the phone form. Show it at once and ask for a number only when someone wants to keep it, send it or be called. _Waits on the owner's decision; watch five people take the exam first._ (days)
+- [ ] **Say only what the exam shows.** The home page (`home-sections.tsx`) and the written-exam pages (`yazili-sorulari/[sinif]/[ders]/[yazili]/page.tsx`, the FAQ answer and the feature line) say topic-by-topic success is ready the moment the exam ends; it is behind the phone form. Until the report opens without a form, say only "netin hemen". (hours)
+- [ ] **Open the topic report right after the exam.** Today the report is behind the phone form. Show it at once and ask for a number only when someone wants to keep it or be called: one field, what it is for beside it, "Sonra" as the way out; the promotion consent stays a separate, unticked box. Sharing on WhatsApp asks for nothing. _Decided; watch five people take the exam first and count who stops at the form._ (days)
 - [ ] **"Bu soruda hata var" button and a dated correction note.** A report button during the exam and on the result screen (question number and a short note only, no name or phone), and a short dated note on the result page when a question is corrected. (days)
-- [ ] **The site's name and short address on every report.** A plain line at the foot of each PDF page and in the shared link's preview card, saying where to take the exam. It must not make the report look like a school or official record. (days)
-- [ ] **One group, one sentence on the first screen.** Rewrite the first screen of the home page and of the exam page for the group chosen first (TYT and AYT candidates and their parents), under a single site name. _The name is still to be decided._ (days)
-- [ ] **Who is behind the site, on İletişim;** the privacy text matches what the forms collect. (days)
-- [ ] **Tutor ratings only where a purchase stands behind them.** Hide ratings and reviews on tutor profiles until each can be tied to a bought lesson; the profile texts stay. (days)
+- [ ] **The site's name (KetaLearn) and short address on every report.** A plain line at the foot of each PDF page and in the shared link's preview card, saying where to take the exam. It must not make the report look like a school or official record. (days)
+- [ ] **One group, one sentence on the first screen.** The group is LGS: 8th-grade students and their parents (chosen 2026-12-13); the name is KetaLearn everywhere. Put the LGS exam first on the home page and the exam page, with the links for other groups further down. Leave the written-exam pages as they are: they are a separate search job. The sentence stands on two facts: the net shows at once with no account, and the student can send the report to a parent. (days)
+- [ ] **A plain line on the exam page's first screen:** "Öğrenci raporunu veliye WhatsApp'tan gönderebilir." A fact about the product, no promise. (hours)
+- [ ] **Who is behind the site, on İletişim,** by name; phone and e-mail are already there. (hours)
+- [ ] **Links from blog posts to the site's own pages.** The posts have almost none. A block under each post that links the matching calculator, exam and written-exam page, starting with the three posts that are not indexed. (days)
+- [ ] **Find out why the sitemap shrank.** It lists 81 written-exam addresses (113 before) and 51 exams (82 by the earlier count). Check `robots.txt` and the hosting settings for the AI search crawlers in the same sitting, and that the exam page's text is in the HTML. (hours)
+- [x] **Tutor ratings only where a purchase stands behind them.** Ratings and reviews are off the site and the report card since 2026-12-15 (commit `e816bfc`). Do not turn them back on until each can be tied to a bought lesson.
+- [x] **The privacy text matches what the forms collect,** and the report form has two separate boxes (2026-12-15).
+- [x] **"Kurs" is gone from the labels visitors read;** only the `/kurslar` address keeps it, on purpose (2026-12-15).
 
 ### 🟡 Next
 
-- [ ] **More full exams for the chosen group.** A second and third full exam, each always open, then a new one every month, so a student has a reason to come back. Own questions only; never tied to one fixed date for everyone. (weeks per exam)
-- [ ] **A 12-question short test in front of the long exam,** for visitors who will not start with a full one.
-- [ ] **A practice exam for the bursluluk sınavı,** live by the end of February 2027 (the exam is on 25 April 2027; check the date again before planning).
-- [ ] **One page with the dates of the nationwide mock exams.**
-- [ ] **Something a parent can forward to the class group:** a short page or card that explains the free exam and report.
+- [ ] **More LGS-style exams.** One of the 51 exams in the sitemap is LGS-style (8th-grade mathematics), and LGS is the chosen group. Bring mathematics to four first, then a new exam every month, each always open, so a student has a reason to come back. Own questions only; never tied to one fixed date for everyone. (weeks per exam; the `deneme-yazari` skill drafts them)
+- [ ] **A 12-question short test in front of the long exam,** about 10 minutes, no form, no name or grade asked. It shows a net range, the weak topics and a three-line plan, then offers the full exam. Beside the number: that it is an estimate from 12 questions, and the month it was prepared. The estimate stays on the result screen and never goes into a headline or an advert. (weeks)
+- [ ] **A practice exam for the bursluluk sınavı,** live by the end of February 2027 (the exam is on 25 April 2027; check the date again before planning), with a page of the questions parents ask: how to apply, when and where, whether wrong answers cost points. No word about the chance of winning.
+- [ ] **One page with the dates of the nationwide mock exams:** organiser, exam, dates, how to take part, a link to the organiser, and the day each row was last checked. Never their questions or answer keys, and nothing that suggests a student can take part through KetaLearn.
+- [ ] **Something a parent can forward to the class group:** the LGS year's dates as one image that fits a phone screen, every date checked against the official page, with the site's name and short address at the foot.
+- [ ] **A printable booklet for every exam** (`/yazdir`): title, grade and subject, number of questions, time, numbered questions, the answer key on its own page at the back; the button opens the browser's print dialog and the menu is not printed. Today's PDF download has no answer key. Add the pages to the sitemap. (days)
+- [ ] **Open solution pages, question by question,** with `VideoObject` where a video solution exists. Written or checked by the teacher; an AI text is labelled as one.
+- [ ] **Solve your wrong answers again:** the questions a student missed, offered once more at the end of the report. Kept on the device unless signed in.
 - [ ] **Course progress on `/derslerim`:** completion percentages and the last-watched lesson.
 
 ### 🔵 Later
 
-- [ ] **A narrow calculation ("hesaplama") page** for one search people already make.
-- [ ] **A printed answer sheet that is photographed and marked.**
-- [ ] **A progress chart across a student's exams.**
+- [x] **A narrow calculation ("hesaplama") page** for one search people already make. Eight are live under `/hesaplama` (2026-12-17 to 22).
+- [ ] **A printed answer sheet that is photographed and marked.** The page behind its QR code takes the photo, the sheet's code, the grade and one contact for the parent, and says what happens to the photo and when it is deleted. Never called a "deneme sınavı".
+- [ ] **A progress chart across a student's exams.** Means nothing before there are three or four exams to compare.
+- [ ] **How the exam was solved, in the report:** time per question and the questions left empty. A "careless mistake" is a guess and the text says so.
+- [ ] **Tests by topic, with the answer after each question.** Needs a larger bank of own questions first.
 - [ ] **Quiz improvements:** timed quizzes and per-topic results.
+- [ ] **Pages written for the parent,** grade by grade: what the exam is and how to read a net. No advice on a child's health or anxiety.
+- [ ] **A grade option for graduates** who sit the exam again. Outside the LGS group, so it waits.
 - [ ] **PWA / offline** ([Serwist](https://serwist.pages.dev)) for blog posts and lecture notes.
 
 ### ⏸️ Deferred on purpose
 
 Not doing these is cheaper than removing them later.
 
-- **New report screens: target-school gap, coach view, class view.** The time goes to more exams instead. Revisit if users ask for a target school, or a school visit asks for a class summary.
+- **New report screens: target-school gap, coach view, class view.** The time goes to more exams instead. The school matcher stays a separate tool at `/hesaplama/lgs-lise-tahmini`; no new provinces while the exams wait. Revisit if users ask for a target school, or a school visit asks for a class summary.
 - **One exam date for everyone, student rankings, certificates and other gamification.** A ranking needs everyone on the same date, and the users are minors whose results are never shown. Publish always-open exams instead.
+- **Payment, a price page, a paid package.** Nothing is sold while the permit question is open and no company is set up; every page says no payment is taken, and that line changes only on the day something is sold. Drafts may be prepared (a comparison report across four exams, the text for that day); nothing of it is published.
+- **A pop-up when a visitor is leaving, a phone or e-mail box outside the report form, regular messages to parents.** A number is taken only on the report form and used only for the report.
+- **Duels, chat, forums, a public list of who solved what.** Open writing and public activity by minors.
 
 ### 🛠️ Admin panel: Pazarlama
 
@@ -163,6 +179,9 @@ Done: the marketing report, the conversion funnel (by source, campaign and exam)
 ### ⚖️ Open legal review (not technical)
 
 - [ ] **KVKK / İYS:** the parent ("veli") form collects a separate marketing-call consent. Outbound commercial calls and SMS require İYS registration under 6563 sayılı Kanun, and this applies to a natural person as data controller too. Confirm before that checkbox is used for anything beyond sending the report.
+- [ ] **"Öğretmenlerimizin hazırladığı"** on the written-exam pages: the legal notes want the wording looked at again. Do not reuse it in new pages or adverts until then.
+- [ ] **The YouTube player's cookies:** whether they need consent before a lesson video loads.
+- [ ] **A private-lesson clause in the terms,** and a written listing agreement with the listed teachers.
 
 ## 📄 License
 
