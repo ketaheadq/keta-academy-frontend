@@ -17,6 +17,7 @@ import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useCallback, useEffect, useRef, useState } from "react";
 import RichTextRenderer from "@/components/shared/content/rich-text-renderer";
+import { WhatsAppIcon } from "@/components/ui/brand-icons";
 import { Button } from "@/components/ui/button";
 import { downloadPrintablePdf } from "@/lib/cms";
 import {
@@ -471,6 +472,12 @@ function Intro({
 							? "Süre başla dediğinde başlar. Bitirince netin hemen görünür."
 							: "Bu denemenin soruları henüz eklenmedi. Kısa süre sonra yeniden bak."}
 					</p>
+					{startable && (
+						<p className="text-foreground mt-3 flex items-start gap-2 text-sm font-medium">
+							<WhatsAppIcon className="text-primary mt-0.5 size-4 shrink-0" />
+							Öğrenci raporunu veliye WhatsApp'tan gönderebilir.
+						</p>
+					)}
 				</section>
 				<SampleReport />
 			</m.div>
