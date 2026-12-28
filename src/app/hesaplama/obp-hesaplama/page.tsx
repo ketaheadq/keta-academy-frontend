@@ -42,9 +42,9 @@ export default function ObpHesaplamaPage() {
 			sss={SSS}
 			uyari="Hesap ÖSYM'nin yayımladığı kurala göre yapılır. Kesin OBP'n ÖSYM'nin sistemindeki diploma notuna göre belirlenir."
 			cta={{
-				metin: "Diploma katkını bildin, sıra netlerinde: TYT ve AYT denemelerini online çöz.",
-				href: "/deneme-sinavlari",
-				etiket: "Denemelere git",
+				metin: "Diploma katkını bildin; şimdi netlerinle tahmini YKS puanını gör.",
+				href: aracPath("yks-puan-hesaplama"),
+				etiket: "Puanını hesapla",
 			}}
 		>
 			<Bolum baslik="OBP hesaplama nasıl yapılır?">

@@ -74,9 +74,9 @@ export default function YksPuanHesaplamaPage() {
 			sss={SSS}
 			uyari={`Sonuçlar ${YKS_VERI_YILI} YKS verilerine göre yapılmış tahminlerdir, ÖSYM'nin resmî puanı değildir. Gerçek puanın ve sıralaman sınava girenlerin o yılki sonuçlarına göre belirlenir.`}
 			cta={{
-				metin: "Netlerini bilmiyorsan önce bir TYT ya da AYT denemesi çöz, netin hemen çıksın.",
-				href: "/deneme-sinavlari",
-				etiket: "Denemelere git",
+				metin: "Netlerini bilmiyorsan önce doğru ve yanlışlarından TYT ve AYT netlerini hesapla.",
+				href: aracPath("yks-net-hesaplama"),
+				etiket: "Netini hesapla",
 			}}
 		>
 			<Bolum baslik="Bu araç puanı nasıl hesaplıyor?">

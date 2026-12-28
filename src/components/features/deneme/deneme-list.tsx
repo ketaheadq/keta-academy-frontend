@@ -12,7 +12,7 @@ type Filters = { sinav: string; sinif: string; ders: string };
 
 const NO_FILTER: Filters = { sinav: "", sinif: "", ders: "" };
 
-/** Always offered, also while a type has no exam yet. YKS stands for its two sessions together. */
+/** Offered once a type has an exam. YKS stands for its two sessions together. */
 const EXAMS: (Option & { types: DenemeSummary["sinavTuru"][] })[] = [
 	{ value: "okul", label: SINAV_TURU_LABEL.Okul, types: ["Okul"] },
 	{ value: "lgs", label: SINAV_TURU_LABEL.LGS, types: ["LGS"] },
@@ -74,6 +74,7 @@ function FilterRow({
 /** Exam list with one-tap filters by exam type, grade and subject, which work together. */
 export function DenemeList({ denemeler }: Readonly<{ denemeler: DenemeSummary[] }>) {
 	const [filters, setFilters] = useState(NO_FILTER);
+	const exams = EXAMS.filter((exam) => denemeler.some((d) => exam.types.includes(d.sinavTuru)));
 	const choose = (change: Partial<Filters>) => setFilters((now) => ({ ...now, ...change }));
 
 	const types = EXAMS.find((exam) => exam.value === filters.sinav)?.types;
@@ -89,7 +90,7 @@ export function DenemeList({ denemeler }: Readonly<{ denemeler: DenemeSummary[] 
 			<div className="bg-card mb-8 space-y-4 rounded-2xl border p-3 sm:p-4">
 				<FilterRow
 					label="Sınav"
-					options={EXAMS}
+					options={exams}
 					value={filters.sinav}
 					onChange={(sinav) => choose({ sinav })}
 				/>

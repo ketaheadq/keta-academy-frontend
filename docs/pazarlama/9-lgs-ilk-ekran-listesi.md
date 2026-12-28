@@ -25,7 +25,7 @@
 | `/yazili-sorulari` ve alt sayfaları | 5–12. sınıf, okul yazılısı | **Dokunma.** Ayrı arama işi |
 | `/kurslar`, `/konular/…` | 5–12. sınıf | Kalsın; 8. sınıf dersleri öne alınabilir |
 | `/hesaplama` | LGS, YKS ve okul notu | Kalsın; LGS araçları zaten ilk sırada |
-| `/hesaplama/yks-…`, `/hesaplama/obp-hesaplama` | YKS adayı | Kalsın (arama trafiği). Aşağıdaki hataya bak |
+| `/hesaplama/yks-…`, `/hesaplama/obp-hesaplama` | YKS adayı | Kalsın (arama trafiği) |
 | `/ozel-ders` ve öğretmen profilleri | Özel ders arayan veli | İzin sorusu açıkken öne çıkarma |
 | `/sayfalar` ve blog | Karışık: YKS, üniversite, burs, meslek | Kalsın. Başlığında LGS geçen 2 yazı var; ana sayfadan bu ikisine bağlantı ver |
 
@@ -36,8 +36,8 @@
 ## Bu sırada bulunanlar
 
 - [x] Sayfa altındaki bant "Bitirince netin ve konu raporun hazır" diyordu; rapor telefon formunun arkasında. "Bitirince netin hemen hazır" oldu.
-- [ ] `/hesaplama/yks-net-hesaplama` ve `/hesaplama/yks-puan-hesaplama` "TYT ve AYT denemelerini online çöz" diyor, ama yayında hiç TYT ya da AYT denemesi yok. Çağrıyı kaldır ya da var olan bir sayfaya çevir.
-- [ ] `/deneme-sinavlari` süzgecinde YKS, TYT ve AYT boş sonuç veriyor. Deneme gelene kadar gizle.
+- [x] YKS net, YKS puan ve OBP araçları TYT/AYT denemesi çözmeye çağırıyordu, ama yayında hiç yok. Çağrılar artık birbirinin aracına gidiyor.
+- [x] `/deneme-sinavlari` süzgecinde YKS, TYT ve AYT boş sonuç veriyordu. Bir tür, denemesi yayımlanınca kendiliğinden görünür.
 - [ ] `/ozel-ders` "Öğretmeninizi seçin, ücretsiz deneme dersinizi planlayın" diye başlıyor. İzin sorusu netleşene kadar menüde kalıp kalmayacağına site sahibi karar verir.
 
 ## Sıradaki adım
