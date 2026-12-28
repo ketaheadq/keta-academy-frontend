@@ -387,7 +387,11 @@ def to_cover(raw: bytes, min_width: float = MIN_WIDTH * 0.9) -> bytes:
     """Fotoğrafı 1600x1000 JPEG'e kırpar; konum bilgisi gibi gömülü veriler silinir."""
     from PIL import Image, ImageOps
 
-    image = ImageOps.exif_transpose(Image.open(io.BytesIO(raw))).convert("RGB")
+    image = ImageOps.exif_transpose(Image.open(io.BytesIO(raw)))
+    # Zemini silinmiş görseller: saydam yerlerin altında bozuk renkler kalır, kapak olmaz
+    if image.has_transparency_data and image.convert("RGBA").getchannel("A").getextrema()[0] < 250:
+        raise SourceError("görselin zemini saydam")
+    image = image.convert("RGB")
     if image.width < min_width:
         raise SourceError(f"indirilen görsel küçük ({image.width}x{image.height})")
     image = ImageOps.fit(image, COVER_SIZE, Image.Resampling.LANCZOS, centering=(0.5, 0.4))
