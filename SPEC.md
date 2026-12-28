@@ -180,9 +180,9 @@ form data after the retention period.
 - Google Tag Manager (`GTM-MZMPBMCF`) and GA4 (ID from the site settings), loaded only after the
   visitor allows analytics cookies. Consent Mode default: analytics granted, all ad signals
   denied.
-- Vercel Web Analytics (cookieless), behind the same analytics choice. It never sees `/rapor`,
-  `/auth` or `/admin` addresses, nor query parameters other than `utm_*`. Dashboard: Vercel >
-  Analytics.
+- Vercel Web Analytics and Speed Insights (both cookieless), behind the same analytics choice.
+  They never see `/rapor`, `/auth` or `/admin` addresses, nor query parameters other than `utm_*`.
+  Dashboard: Vercel > Analytics and Speed Insights.
 - Cookie banner (`CookieConsent`): Reddet / Tercihler / Kabul et with equal weight; the
   preferences list every key the site stores. The choice is kept in localStorage
   (`keta-cerez-tercihi`, text version `CEREZ_METNI_SURUMU`) and asked again after 12 months or a

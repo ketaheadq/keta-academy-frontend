@@ -1,7 +1,8 @@
 "use client";
 
 import { GoogleAnalytics, GoogleTagManager } from "@next/third-parties/google";
-import { type BeforeSendEvent, Analytics as VercelAnalytics } from "@vercel/analytics/next";
+import { Analytics as VercelAnalytics } from "@vercel/analytics/next";
+import { SpeedInsights } from "@vercel/speed-insights/next";
 import { useEffect, useState } from "react";
 import { gtag, useCerezTercihi } from "@/lib/consent";
 
@@ -9,7 +10,7 @@ import { gtag, useCerezTercihi } from "@/lib/consent";
 const PRIVATE_PATHS = /^\/(rapor|auth|admin)(\/|$)/;
 
 /** What Vercel may see of an address: public pages only, with no query except the utm_ tags. */
-function withoutPrivateData(event: BeforeSendEvent): BeforeSendEvent | null {
+function withoutPrivateData<Event extends { url: string }>(event: Event): Event | null {
 	const url = new URL(event.url, window.location.origin);
 	if (PRIVATE_PATHS.test(url.pathname)) return null;
 	for (const name of [...url.searchParams.keys()]) {
@@ -20,9 +21,10 @@ function withoutPrivateData(event: BeforeSendEvent): BeforeSendEvent | null {
 }
 
 /**
- * Google Tag Manager, Google Analytics and Vercel Web Analytics, loaded only after the visitor
- * allows analytics (KVKK cookie guide: off by default). Nothing is requested from either before
- * that. Vercel sets no cookies, but it is still measurement hosted abroad, so it waits too.
+ * Google Tag Manager, Google Analytics, Vercel Web Analytics and Vercel Speed Insights (page
+ * speed), loaded only after the visitor allows analytics (KVKK cookie guide: off by default).
+ * Nothing is requested from them before that. Vercel sets no cookies, but it is still
+ * measurement hosted abroad, so it waits too.
  */
 export function Analytics({ gtmId, gaId }: Readonly<{ gtmId: string; gaId?: string }>) {
 	const analitik = useCerezTercihi()?.analitik === true;
@@ -46,6 +48,7 @@ export function Analytics({ gtmId, gaId }: Readonly<{ gtmId: string; gaId?: stri
 			<GoogleTagManager gtmId={gtmId} />
 			{gaId && <GoogleAnalytics gaId={gaId} />}
 			<VercelAnalytics beforeSend={withoutPrivateData} />
+			<SpeedInsights beforeSend={withoutPrivateData} />
 		</>
 	);
 }

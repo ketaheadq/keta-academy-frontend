@@ -260,7 +260,7 @@ export function CookieConsent() {
 								<Kategori
 									icon={ChartColumn}
 									baslik="Analitik"
-									aciklama="Hangi sayfaların ve denemelerin kullanıldığını sayar. Google Analytics 4, Google Tag Manager ve çerez kullanmayan Vercel Web Analytics ile çalışır; veriler Google'ın ve Vercel'in yurt dışındaki sunucularına gider. Reklam için kullanılmaz."
+									aciklama="Hangi sayfaların ve denemelerin kullanıldığını sayar, sayfaların ne kadar hızlı açıldığını ölçer. Google Analytics 4, Google Tag Manager ve çerez kullanmayan Vercel Web Analytics ile Vercel Speed Insights kullanılır; veriler Google'ın ve Vercel'in yurt dışındaki sunucularına gider. Reklam için kullanılmaz."
 									kayitlar={ANALITIK}
 									kontrol={
 										<Anahtar checked={analitik} onChange={setAnalitik} label="Analitik çerezler" />
