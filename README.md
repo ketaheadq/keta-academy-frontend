@@ -119,7 +119,7 @@ What to build next for visitors and for the admin panel, in order. It follows th
 
 ### 🟢 Now
 
-- [ ] **Say only what the exam shows.** The home page (`home-sections.tsx`) and the written-exam pages (`yazili-sorulari/[sinif]/[ders]/[yazili]/page.tsx`, the FAQ answer and the feature line) say topic-by-topic success is ready the moment the exam ends; it is behind the phone form. Until the report opens without a form, say only "netin hemen". (hours)
+- [x] **Say only what the exam shows.** The home, exam, written-exam and calculator pages promise only the net at once; topic results are named as part of the free report (2026-12-29). Until the report opens without a form, keep it that way.
 - [ ] **Open the topic report right after the exam.** Today the report is behind the phone form. Show it at once and ask for a number only when someone wants to keep it or be called: one field, what it is for beside it, "Sonra" as the way out; the promotion consent stays a separate, unticked box. Sharing on WhatsApp asks for nothing. _Decided; watch five people take the exam first and count who stops at the form._ (days)
 - [ ] **"Bu soruda hata var" button and a dated correction note.** A report button during the exam and on the result screen (question number and a short note only, no name or phone), and a short dated note on the result page when a question is corrected. (days)
 - [ ] **The site's name (KetaLearn) and short address on every report.** A plain line at the foot of each PDF page and in the shared link's preview card, saying where to take the exam. It must not make the report look like a school or official record. (days)

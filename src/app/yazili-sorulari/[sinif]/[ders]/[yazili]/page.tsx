@@ -68,7 +68,7 @@ function metaDescription(group: YaziliGroup) {
 	const konular = group.konular.slice(0, 3).map((konu) => konu.ad);
 	const topics = konular.length ? `${konular.join(", ")} ve daha fazlası. ` : "";
 	return truncate(
-		`${yaziliFullLabel(group)} soruları: ${topics}Kayıt olmadan online çöz, netini ve eksik konularını hemen gör.`,
+		`${yaziliFullLabel(group)} soruları: ${topics}Kayıt olmadan online çöz, netini hemen gör; eksik konuların ücretsiz raporunda.`,
 		160,
 	);
 }
@@ -98,7 +98,7 @@ function buildFaq(group: YaziliGroup) {
 		},
 		{
 			question: "Sınav bitince ne görürüm?",
-			answer: `Doğru, yanlış ve boş sayını, netini ve konu konu başarını hemen görürsün. İstersen hangi konulara çalışman gerektiğini anlatan ayrıntılı raporu da ücretsiz alabilirsin.${examLength}`,
+			answer: `Doğru, yanlış, boş sayını ve netini hemen görürsün. Konu konu başarını ve hangi konulara çalışman gerektiğini gösteren ayrıntılı rapor da ücretsiz; raporu açmak için ad ve telefon numarası istenir.${examLength}`,
 		},
 	];
 	return faq;
@@ -173,7 +173,7 @@ export default async function YaziliPage({ params }: PageProps) {
 			/>
 			<PageHeader
 				title={`${label} soruları`}
-				description={`${schoolYear()} eğitim yılı ${label.toLocaleLowerCase("tr")} sınavına hazırlan. Öğretmenlerimizin hazırladığı ${first.soruSayisi} soruluk seviye tespit sınavını kayıt olmadan online çöz; bitince netini ve hangi konularda eksik olduğunu hemen gör.`}
+				description={`${schoolYear()} eğitim yılı ${label.toLocaleLowerCase("tr")} sınavına hazırlan. Öğretmenlerimizin hazırladığı ${first.soruSayisi} soruluk seviye tespit sınavını kayıt olmadan online çöz; bitince netini hemen gör. Hangi konularda eksik olduğunu ücretsiz raporun gösterir.`}
 				actions={
 					<Button asChild size="lg">
 						<Link href={`/deneme-sinavlari/${first.slug}`}>
@@ -239,10 +239,7 @@ export default async function YaziliPage({ params }: PageProps) {
 							"Kayıt olmadan çöz",
 							`${first.sureDakika} dakikalık sınavı telefondan ya da bilgisayardan çöz.`,
 						],
-						[
-							"Netini hemen gör",
-							"Doğru, yanlış, boş ve konu konu başarın sınav biter bitmez ekranda.",
-						],
+						["Netini hemen gör", "Doğru, yanlış, boş sayın ve netin sınav biter bitmez ekranda."],
 						[
 							"Eksiklerini kapat",
 							"İstersen eksik konularını ve çalışma önerilerini anlatan ücretsiz raporu al.",

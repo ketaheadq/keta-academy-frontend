@@ -12,9 +12,9 @@ import { getYaziliCatalog } from "@/lib/yazili-server";
 /** Refreshed in the background at most every hour, like the exam pages. */
 export const revalidate = 3600;
 
-const TITLE = "Yazılı Soruları – 5–12. Sınıf, Online Çöz ve Anında Rapor Al | KetaLearn";
+const TITLE = "Yazılı Soruları – 5–12. Sınıf, Online Çöz, Netini Hemen Gör | KetaLearn";
 const DESCRIPTION =
-	"5–12. sınıf matematik, fen bilimleri, fizik, kimya ve biyoloji yazılı soruları. 1. ve 2. dönem yazılılarına online hazırlan: kayıt olmadan çöz, netini ve eksik konularını hemen gör.";
+	"5–12. sınıf matematik, fen bilimleri, fizik, kimya ve biyoloji yazılı soruları. 1. ve 2. dönem yazılılarına online hazırlan: kayıt olmadan çöz, netini hemen gör; eksik konuların ücretsiz raporunda.";
 
 export const metadata: Metadata = {
 	title: TITLE,
@@ -43,7 +43,7 @@ export default async function YaziliSorulariPage() {
 			<BreadcrumbNav breadcrumbs={[{ label: "Yazılı Soruları", href: YAZILI_BASE_PATH }]} />
 			<PageHeader
 				title="Yazılı soruları"
-				description={`${schoolYear()} eğitim yılı için sınıfını ve dersini seç, yazılıya özel seviye tespit sınavını kayıt olmadan online çöz. Bitince netini ve hangi konulara çalışman gerektiğini hemen gör.`}
+				description={`${schoolYear()} eğitim yılı için sınıfını ve dersini seç, yazılıya özel seviye tespit sınavını kayıt olmadan online çöz. Bitince netini hemen gör. Hangi konulara çalışman gerektiğini ücretsiz raporun gösterir.`}
 			/>
 
 			{grades.length === 0 && (

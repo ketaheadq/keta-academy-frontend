@@ -12,7 +12,7 @@ const PAGE_URL = `${process.env.NEXT_PUBLIC_FRONTEND_URL || "https://ketalearn.c
 export const metadata: Metadata = {
 	title: "Ücretsiz Deneme Sınavları – 5–12. Sınıf Yazılı ve LGS, Kayıtsız Çöz | KetaLearn",
 	description:
-		"Matematik, fen bilimleri, fizik, kimya ve biyoloji deneme sınavları. Kayıt olmadan ücretsiz çöz, netini hemen gör, hangi konularda eksik olduğunu öğren.",
+		"Matematik, fen bilimleri, fizik, kimya ve biyoloji deneme sınavları. Kayıt olmadan ücretsiz çöz, netini hemen gör, hangi konularda eksik olduğunu ücretsiz raporla öğren.",
 	alternates: { canonical: PAGE_URL },
 };
 

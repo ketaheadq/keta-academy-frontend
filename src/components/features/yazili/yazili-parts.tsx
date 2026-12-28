@@ -29,7 +29,7 @@ export function YaziliCard({ group, title }: Readonly<{ group: YaziliGroup; titl
 			)}
 			<p className="text-muted-foreground mt-auto pt-4 text-xs font-medium">
 				{group.denemeler.length > 1 ? `${group.denemeler.length} deneme · ` : ""}
-				{soru} soru · online çöz, anında rapor
+				{soru} soru · online çöz, netin hemen
 			</p>
 		</article>
 	);

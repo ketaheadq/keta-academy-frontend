@@ -49,7 +49,7 @@ export default function LgsPuanHesaplamaPage() {
 			uyari="Sonuç bir tahmindir. Gerçek LGS puanı, sınava giren tüm öğrencilerin sonuçlarıyla hesaplanır; aynı netler her yıl biraz farklı puana karşılık gelir."
 			cta={{
 				metin:
-					"Puanını tahmin etmek için önce gerçek bir netin olsun: LGS denemesini online çöz, eksik konularını gör.",
+					"Puanını tahmin etmek için önce gerçek bir netin olsun: LGS denemesini online çöz, netini hemen gör.",
 				href: "/deneme-sinavlari",
 				etiket: "LGS denemelerine git",
 			}}

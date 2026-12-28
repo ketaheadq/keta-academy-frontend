@@ -42,7 +42,7 @@ export default function YksNetHesaplamaPage() {
 			sss={SSS}
 			uyari="Netler ÖSYM'nin kuralına göre hesaplanır: dört yanlış bir doğruyu götürür. Tahmini puan için YKS puan hesaplama aracına bakabilirsin."
 			cta={{
-				metin: "TYT ve AYT denemelerini online çöz, netlerini ve eksik konularını hemen gör.",
+				metin: "TYT ve AYT denemelerini online çöz, netlerini hemen gör.",
 				href: "/deneme-sinavlari",
 				etiket: "Denemelere git",
 			}}

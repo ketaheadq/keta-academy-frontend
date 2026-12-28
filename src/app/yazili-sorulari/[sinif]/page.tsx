@@ -43,7 +43,7 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
 	return {
 		title: `${label} Yazılı Soruları (${schoolYear()}) – ${dersler.join(", ")} | KetaLearn`,
 		description: truncate(
-			`${label} ${dersler.join(", ")} 1. ve 2. dönem yazılı soruları. Kayıt olmadan online çöz, netini ve eksik konularını hemen gör.`,
+			`${label} ${dersler.join(", ")} 1. ve 2. dönem yazılı soruları. Kayıt olmadan online çöz, netini hemen gör; eksik konuların ücretsiz raporunda.`,
 			160,
 		),
 		alternates: { canonical: canonicalUrl(sinifPath(data.sinif)) },

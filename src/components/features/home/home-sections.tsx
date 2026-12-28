@@ -27,7 +27,7 @@ const DENEME_ADIMLARI: { icon: LucideIcon; baslik: string; metin: string }[] = [
 	{
 		icon: ClipboardList,
 		baslik: "Netini hemen gör",
-		metin: "Bitirdiğin an netin ve konu konu başarı oranın hazır.",
+		metin: "Bitirdiğin an doğru, yanlış, boş sayın ve netin hazır.",
 	},
 	{
 		icon: Target,
