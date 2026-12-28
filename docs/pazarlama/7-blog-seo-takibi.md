@@ -7,6 +7,7 @@ Kontrolü `blog-yazari` becerisi yapar (`.claude/skills/blog-yazari/SKILL.md`): 
 | Kontrol    | Dönem               | Tıklama | Gösterim | Blogdan tıklama | Dizin                                    | Not                                                             |
 | ---------- | ------------------- | ------- | -------- | --------------- | ---------------------------------------- | --------------------------------------------------------------- |
 | 22.12.2026 | 22 Eylül – 20 Aralık | 21      | 524      | 1               | Bakılan 9 yazının 6'sı dizinde, 3'ü değil | Günlük gösterim ay başında 0–7, 13–20 Aralık'ta 33–61; site haritası 210 adres, 0 hata |
+| 28.12.2026 | 29 Kasım – 26 Aralık | 34      | 753      | 3               | Bakılmadı                                | Site toplamı tarih bazlıdır. Blog sayfaları 341 gösterim; en çok `deneme-sinavindan-sonra-ne-yapmali` (115, sıra 8,2). Günlük yayın ve konu planı (belge 8) bu gün kuruldu |
 
 Tıklama ve gösterim, sayfa bazlı raporda dönen satırların toplamıdır.
 

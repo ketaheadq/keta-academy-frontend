@@ -10,3 +10,4 @@ Bu klasör KetaLearn'ün veliye ulaşma, organik trafik (SEO) ve dönüşüm pla
 | [5-ai-gorunurluk-takibi.md](5-ai-gorunurluk-takibi.md)       | Ayın ilk haftası: ChatGPT, Perplexity, Gemini, Copilot kontrolü                      |
 | [6-google-ads.md](6-google-ads.md)                           | Google Ads kampanyasını kurarken; anahtar kelime CSV dosyaları `google-ads/` altında |
 | [7-blog-seo-takibi.md](7-blog-seo-takibi.md)                 | İki haftada bir: Search Console bulguları, blogun durumu ve açık SEO işleri          |
+| [8-blog-konu-plani.md](8-blog-konu-plani.md)                 | Günlük blog görevinin konu sırası; yeni konu eklerken ya da sırayı değiştirirken     |

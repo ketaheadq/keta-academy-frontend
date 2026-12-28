@@ -8,6 +8,8 @@ Kaynaklar, sırasıyla:
   Openverse   Anahtarsız günde yalnızca 10 arama; OPENVERSE_CLIENT_ID + OPENVERSE_CLIENT_SECRET ile çok daha fazlası.
   Wikimedia   Anahtarsız.
   NASA        Anahtarsız; yalnızca uzay konularında.
+Hiçbiri uygun fotoğraf vermezse ve yazıda aiImage varsa kapak yapay zekâyla üretilir (create-blog.py:
+Cloudflare Workers AI ücretsiz kotası ya da OpenAI); o da yoksa markalı kapak çizilir.
 Unsplash bilerek yok: API kuralları görselin kendi adresinden gösterilmesini şart koşuyor, biz ise
 siteye kopyasını yüklüyoruz.
 
@@ -381,12 +383,12 @@ def find_photos(query: str, used: Optional[Set[str]] = None, limit: int = 12) ->
 
 # ─── İndirme ve işleme ──────────────────────────────────────────────────────
 
-def to_cover(raw: bytes) -> bytes:
+def to_cover(raw: bytes, min_width: float = MIN_WIDTH * 0.9) -> bytes:
     """Fotoğrafı 1600x1000 JPEG'e kırpar; konum bilgisi gibi gömülü veriler silinir."""
     from PIL import Image, ImageOps
 
     image = ImageOps.exif_transpose(Image.open(io.BytesIO(raw))).convert("RGB")
-    if image.width < MIN_WIDTH * 0.9:
+    if image.width < min_width:
         raise SourceError(f"indirilen görsel küçük ({image.width}x{image.height})")
     image = ImageOps.fit(image, COVER_SIZE, Image.Resampling.LANCZOS, centering=(0.5, 0.4))
     out = io.BytesIO()
@@ -455,7 +457,7 @@ def read_manifest(image_dir: Path) -> Dict[str, Dict[str, Any]]:
         return {}
 
 
-def record(image_dir: Path, slug: str, photo: Optional[Photo], query: str = "") -> None:
+def record(image_dir: Path, slug: str, photo: Optional[Photo], query: str = "", source: str = "KetaLearn") -> None:
     """Kapağın kaynağını yazar. photo None ise kapak bizimdir (markalı ya da yapay zekâ) ve atıf gerekmez."""
     manifest = read_manifest(image_dir)
     if photo:
@@ -463,7 +465,7 @@ def record(image_dir: Path, slug: str, photo: Optional[Photo], query: str = "") 
                  ("source", "id", "title", "page", "creator", "license", "license_url")}
         manifest[slug] = {**entry, "query": query, "caption": photo.attribution()}
     else:
-        manifest[slug] = {"source": "KetaLearn", "caption": ""}
+        manifest[slug] = {"source": source, "caption": "", **({"query": query} if query else {})}
     image_dir.mkdir(parents=True, exist_ok=True)
     (image_dir / MANIFEST_NAME).write_text(
         json.dumps(dict(sorted(manifest.items())), ensure_ascii=False, indent=2) + "\n", encoding="utf-8")

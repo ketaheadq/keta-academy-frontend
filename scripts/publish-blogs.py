@@ -8,6 +8,13 @@ content/blogs klasörünü siteyle karşılaştırır ve eksikleri tamamlar. Her
   py scripts/publish-blogs.py --degisen              # dosyası son yüklemeden sonra değişenleri günceller
   py scripts/publish-blogs.py --kapaklar             # sitede kapağı olmayan yazılara kapak ekler
   py scripts/publish-blogs.py --yeni --sadece a-slug --sadece b-slug
+  py scripts/publish-blogs.py --gunluk               # günde en çok BİR yazı yayınlar (zamanlanmış görev bunu çalıştırır)
+
+--gunluk kimse bakmadan çalışsın diye yazıldı: bugün bir yazı yayınlandıysa durur; yoksa sitede olmayan
+yazıları en eski dosyadan başlayarak yayın kapısından (blog_seo.py) geçirir, geçen ilkini yayınlar ve
+sayfasının açıldığını doğrular. Kapıdan geçmeyen yazı siteye hiç yüklenmez. Son satır hep "SONUÇ: …"
+ile başlar; yapılanlar content/blogs/.gunluk.log dosyasına da yazılır. Çıkış kodu: 0 yayınlandı ya da
+yapacak iş yok, 2 bekleyen yazı var ama hiçbiri kapıdan geçmedi, 1 hata.
 
 Hedef ve anahtarlar create-blog.py ile aynıdır: varsayılan canlı sitedir, --api-url ile değişir.
 Güncellenen yazı yayındaysa yayında, taslaksa taslak kalır. --kapaklar yazının metnine dokunmaz;
@@ -19,7 +26,10 @@ import importlib.util
 import json
 import subprocess
 import sys
+import urllib.error
+import urllib.parse
 import urllib.request
+from datetime import datetime, timedelta, timezone
 from pathlib import Path
 from typing import Any, Dict, List, Optional
 
@@ -29,6 +39,8 @@ create_blog = importlib.util.module_from_spec(_spec)
 _spec.loader.exec_module(create_blog)
 
 BLOG_DIR = create_blog.CONTENT_ROOT / "content" / "blogs"
+DAILY_LOG = ".gunluk.log"
+TURKEY = timezone(timedelta(hours=3))  # "bugün" Türkiye saatine göre
 
 
 def local_posts() -> Dict[str, Dict[str, Any]]:
@@ -87,6 +99,74 @@ def add_cover(site: Any, slug: str, post: Dict[str, Any], local: Optional[Dict[s
     return True
 
 
+def published_today(remote: Dict[str, Dict[str, Any]]) -> List[str]:
+    today = datetime.now(TURKEY).date()
+    found = []
+    for slug, post in remote.items():
+        stamp = str(post.get("publishedAt") or "")
+        try:
+            day = datetime.fromisoformat(stamp.replace("Z", "+00:00")).astimezone(TURKEY).date()
+        except ValueError:
+            continue
+        if day == today:
+            found.append(slug)
+    return found
+
+
+def page_opens(url: str) -> bool:
+    """Yayınlanan yazının sayfası 200 dönüyor mu? Birkaç kez dener."""
+    quoted = urllib.parse.quote(url, safe="/:")
+    for _ in range(3):
+        request = urllib.request.Request(quoted, headers={"User-Agent": create_blog.blog_seo.USER_AGENT})
+        try:
+            with urllib.request.urlopen(request, timeout=60) as response:
+                if response.status == 200:
+                    return True
+        except (urllib.error.URLError, TimeoutError, OSError):
+            pass
+    return False
+
+
+def finish_daily(api_url: str, code: int, message: str) -> None:
+    """Günlük kipin tek satırlık sonucu: ekrana ve content/blogs/.gunluk.log dosyasına."""
+    print(f"\nSONUÇ: {message}")
+    stamp = datetime.now(TURKEY).strftime("%Y-%m-%d %H:%M")
+    with (BLOG_DIR / DAILY_LOG).open("a", encoding="utf-8") as log:
+        log.write(f"{stamp}  {api_url}  {message}\n")
+    sys.exit(code)
+
+
+def daily(site: Any, api_url: str, local: Dict[str, Dict[str, Any]], remote: Dict[str, Dict[str, Any]], new: List[str]) -> None:
+    """Günde en çok bir yazı: kapıdan geçen en eski yeni yazıyı yayınlar."""
+    already = published_today(remote)
+    if already:
+        finish_daily(api_url, 0, f"bugün zaten yayınlandı ({', '.join(already)}); yeni yazı yayınlanmadı")
+    if not new:
+        finish_daily(api_url, 0, "yayınlanacak yeni yazı yok")
+    blocked = []
+    for slug in sorted(new, key=lambda item: local[item]["path"].stat().st_mtime):
+        post = local[slug]
+        title = str(post["meta"].get("title") or "")
+        print(f"\n━━ Aday: {slug}", flush=True)
+        found = create_blog.blog_seo.blockers(slug, title, post["body"], BLOG_DIR, api_url)
+        page = str(post["meta"].get("page") or "")
+        if not page or not site.find_one("pages", "slug", page):
+            found.append(f'bölüm (page) sitede yok: "{page}"')
+        create_blog.blog_seo.report_blockers(found)
+        sys.stdout.flush()
+        if found:
+            blocked.append(slug)
+            continue
+        if not run_create_blog(post["path"], api_url):
+            finish_daily(api_url, 1, f"HATA: {slug} yüklenemedi (ayrıntı yukarıda)")
+        url = f"{api_url}/sayfalar/{page}/{slug}"
+        if not page_opens(url):
+            finish_daily(api_url, 1, f"HATA: {slug} yayınlandı ama sayfası açılmıyor: {url}")
+        skipped = f"; kapıdan geçmeyenler: {', '.join(blocked)}" if blocked else ""
+        finish_daily(api_url, 0, f"yayınlandı {slug} → {url}{skipped}")
+    finish_daily(api_url, 2, f"bekleyen yazıların hiçbiri yayın kapısından geçmedi: {', '.join(blocked)}")
+
+
 def main() -> None:
     create_blog.load_dotenv()
     parser = argparse.ArgumentParser(description="content/blogs klasörünü siteyle eşitler.")
@@ -94,13 +174,16 @@ def main() -> None:
     parser.add_argument("--yayinla", action="store_true", help="--yeni ile: taslak yerine yayınla")
     parser.add_argument("--degisen", action="store_true", help="Dosyası değişen yazıları güncelle")
     parser.add_argument("--kapaklar", action="store_true", help="Kapağı olmayan yazılara kapak ekle")
+    parser.add_argument("--gunluk", action="store_true", help="Günde en çok bir yazı: kapıdan geçen en eski yeni yazıyı yayınla")
     parser.add_argument("--sadece", action="append", default=[], metavar="SLUG", help="Yalnızca bu yazılar (tekrarlanabilir)")
     parser.add_argument("--api-url", default=None)
     parser.add_argument("--canli", action="store_true", default=False)
     args = parser.parse_args()
-    writing = args.yeni or args.degisen or args.kapaklar
+    writing = args.yeni or args.degisen or args.kapaklar or args.gunluk
     if args.yayinla and not args.yeni:
         parser.error("--yayinla yalnızca --yeni ile kullanılır.")
+    if args.gunluk and (args.yeni or args.degisen or args.kapaklar):
+        parser.error("--gunluk tek başına kullanılır (istersen --sadece ile).")
     args.token, args.dry_run = None, not writing  # connect_site bunlara bakar
     api_url, site = create_blog.connect_site(args)
 
@@ -127,8 +210,10 @@ def main() -> None:
         print(f"\n{len(untracked)} yazının değişip değişmediği bilinmiyor: bu sürümle henüz yüklenmediler. "
               "Güncellemek için: create-blog.py <dosya> --update")
     if not writing:
-        print("\nHiçbir şey yazılmadı. --yeni, --degisen ya da --kapaklar ile çalıştırın.")
+        print("\nHiçbir şey yazılmadı. --yeni, --degisen, --kapaklar ya da --gunluk ile çalıştırın.")
         return
+    if args.gunluk:
+        daily(site, api_url, local, remote, new)
 
     failed: List[str] = []
     if args.kapaklar:

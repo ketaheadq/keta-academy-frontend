@@ -31,8 +31,10 @@ Kullanım (PowerShell):
   python scripts/create-blog.py yazi.md --aday 3      # 3 numarayı kapak yap (0 = markalı kapak)
   python scripts/create-blog.py yazi.md --stock-image "exam desk | notebook pen"   # yeniden ara
 
-  # 4. Kapak görselini yapay zekâ ile üret (OPENAI_API_KEY gerekir):
-  python scripts/create-blog.py icerik.md --ai-image "sakin bir çalışma masası, pastel tonlar"
+  # 4. Kapak görselini yapay zekâ ile üret. Ücretsiz: CLOUDFLARE_ACCOUNT_ID + CLOUDFLARE_API_TOKEN
+  #    (Workers AI); onlar yoksa OPENAI_API_KEY (ücretli). İstem İngilizce olmalı:
+  python scripts/create-blog.py icerik.md --ai-image "tidy study desk with open notebook and calendar, morning light"
+  #    Yazıya aiImage: yazarsan yalnızca uygun fotoğraf bulunamadığında kullanılır.
 
   # 5. Siteye yazmadan dönüştürmeyi önizle (sunucuya yalnızca okuma isteği gider):
   python scripts/create-blog.py icerik.md --dry-run --save-json payload.json
@@ -40,6 +42,10 @@ Kullanım (PowerShell):
   # 6. Taslak olarak kaydet / mevcut slug'ı güncelle:
   python scripts/create-blog.py icerik.md --draft
   python scripts/create-blog.py icerik.md --update
+
+  # 7. Yayın kapısı: yazıyı kimse okumadan yayınlıyorsan. Engelleyen sorun (kısa yazı, kırık
+  #    bağlantı, kaynaksız tarih, benzer yazı…) varsa siteye hiçbir şey yazmaz, çıkış kodu 2:
+  python scripts/create-blog.py icerik.md --kalite
 
   # Yereldeki siteye (pnpm dev) karşı çalıştırmak için; anahtar ICERIK_API_TOKEN'dan okunur:
   python scripts/create-blog.py icerik.md --api-url http://localhost:3000
@@ -70,7 +76,7 @@ Markdown biçimi (ön bilgi bloğu isteğe bağlıdır):
   image: ./kapak.png                        # yerel yol veya http(s) URL (verilirse stok arama atlanır)
   imageQuery: exam desk | student notebook  # kısa İngilizce seçenekler, "|" ile ayrılır (2-3 kelime)
   cover: marka                              # fotoğraf arama, markalı kapak çiz
-  aiImage: pastel tonlarda çalışma masası    # AI ile kapak üretimi (OPENAI_API_KEY gerekir)
+  aiImage: tidy study desk, open notebook    # İngilizce; uygun fotoğraf yoksa AI ile üretilir (anahtar yoksa markalı kapak)
   imageAlt: Sınav kaygısı kapak görseli
   imageCaption: Fotoğraf: ...               # verilmezse stok atfı otomatik yazılır
   metaTitle: ...
@@ -123,6 +129,11 @@ DEFAULT_IMAGE_DIR = CONTENT_ROOT / "content" / "images"
 PUBLISH_LOG = ".yayin.json"  # content/blogs içinde: hangi yazının hangi hâli yüklendi
 IMAGE_EXTENSIONS = (".jpg", ".jpeg", ".png", ".webp", ".gif", ".avif")
 OPENAI_IMAGES_URL = "https://api.openai.com/v1/images/generations"
+CLOUDFLARE_AI_URL = "https://api.cloudflare.com/client/v4/accounts/{account}/ai/run/{model}"
+CLOUDFLARE_IMAGE_MODEL = "@cf/black-forest-labs/flux-1-schnell"
+# Üretilen kapakta yazı, logo ve tanınabilir yüz istemiyoruz
+AI_STYLE = " Realistic editorial photograph, natural light, landscape orientation. No text, no letters, no logos, no watermark, no recognizable faces."
+AI_CAPTION = "Görsel yapay zekâ ile üretilmiştir."
 JSON_MIME = "application/json"
 HTTP_PREFIXES = ("http://", "https://")
 
@@ -705,13 +716,38 @@ def download_bytes(url: str, retries: int = 3) -> bytes:
 
 # ─── Görsel Kaynakları ───────────────────────────────────────────────────────
 
+def generate_cloudflare_image(prompt: str, account: str, token: str) -> Tuple[bytes, str]:
+    """Cloudflare Workers AI ile görsel üretir (günlük ücretsiz kota; FLUX.1 schnell, 1024x1024 JPEG)."""
+    model = os.environ.get("CLOUDFLARE_IMAGE_MODEL", CLOUDFLARE_IMAGE_MODEL)
+    req = urllib.request.Request(
+        CLOUDFLARE_AI_URL.format(account=urllib.parse.quote(account), model=model),
+        data=json.dumps({"prompt": prompt[:2048], "steps": 8}).encode("utf-8"),
+        headers={"Authorization": f"Bearer {token}", "Content-Type": JSON_MIME},
+        method="POST",
+    )
+    try:
+        with urllib.request.urlopen(req, timeout=300) as resp:
+            result = json.loads(resp.read().decode("utf-8"))
+    except urllib.error.HTTPError as err:
+        raise RuntimeError(f"Cloudflare görsel üretimi başarısız → {err.code}: {err.read().decode('utf-8', 'replace')[:300]}")
+    except (urllib.error.URLError, TimeoutError) as err:
+        raise RuntimeError(f"Cloudflare görsel üretimi başarısız → {err}")
+    image = (result.get("result") or {}).get("image")
+    if not image:
+        raise RuntimeError(f"Cloudflare görsel üretimi boş yanıt döndü: {json.dumps(result)[:300]}")
+    return base64.b64decode(image), "image/jpeg"
+
+
 def generate_ai_image(prompt: str, size: str = "1536x1024") -> Tuple[bytes, str]:
-    """OpenAI görsel üretim API'siyle kapak görseli üretir (OPENAI_API_KEY gerekir)."""
+    """Kapak görseli üretir: Cloudflare anahtarları varsa Workers AI (ücretsiz kota), yoksa OpenAI."""
+    account, token = os.environ.get("CLOUDFLARE_ACCOUNT_ID"), os.environ.get("CLOUDFLARE_API_TOKEN")
+    if account and token:
+        return generate_cloudflare_image(prompt, account, token)
     api_key = os.environ.get("OPENAI_API_KEY") or os.environ.get("IMAGEGEN_API_KEY")
     if not api_key:
         raise RuntimeError(
-            "AI görsel üretimi için OPENAI_API_KEY tanımlı değil. "
-            "Ya anahtarı .env'e ekleyin ya da --image <dosya|url> kullanın."
+            "AI görsel üretimi için anahtar yok: CLOUDFLARE_ACCOUNT_ID + CLOUDFLARE_API_TOKEN (ücretsiz kota) "
+            "ya da OPENAI_API_KEY. Anahtarı .env.local dosyasına ekleyin ya da --image <dosya|url> kullanın."
         )
     model = os.environ.get("OPENAI_IMAGE_MODEL", "gpt-image-1")
     payload = {"model": model, "prompt": prompt, "size": size, "n": 1}
@@ -934,13 +970,12 @@ def cover_requests(
     if ai_prompt is None:
         ai_prompt = str(meta.get("aiImage") or "").strip() or None
     if ai_prompt == "":
-        ai_prompt = (
-            f'{SITE_NAME} eğitim blogu kapak görseli: "{title}". '
-            "Modern, sade, motive edici illüstrasyon; pastel renkler; üzerinde metin yok."
-        )
+        # Dış servise sitenin adı gönderilmez
+        ai_prompt = f'Cover image for an education blog article for students, titled "{title}". Calm study scene.'
 
     # Görsel kaynağı belirtilmediyse açık lisanslı arama varsayılan davranıştır
-    if not source and stock_query is None and not ai_prompt:
+    # Yazıdaki aiImage yalnızca yedektir: önce fotoğraf aranır. --ai-image ise aramayı atlar.
+    if not source and stock_query is None and (not ai_prompt or args.ai_image is None):
         stock_query = ""
     return stock_query, ai_prompt
 
@@ -1023,13 +1058,17 @@ class CoverUploader:
             notes.append("⚠️  --dry-run: AI görseli üretilmedi.")
             return None
         notes.append(f"🎨 AI görseli üretiliyor: {truncate(ai_prompt, 90)}")
-        raw, mime = generate_ai_image(ai_prompt, size=size)
-        saved = save_local_image(self.image_dir, self.slug, raw, mime)
-        if saved:
-            notes.append(f"💾 Yerel kopya kaydedildi: {saved}")
-        file_object = self.site.upload(f"{self.slug}{ext_from_mime(mime)}", raw, mime, alt=self.alt, caption=self.caption)
-        notes.append(f"✅ Kapak görseli yüklendi: {file_object.get('url')}")
-        return file_object
+        raw, _ = generate_ai_image(ai_prompt + AI_STYLE, size=size)
+        raw = blog_images.to_cover(raw, min_width=0)  # her üretici aynı boyutu vermez; kapak hep 1600x1000
+        old = find_cached_cover(self.image_dir, self.slug)
+        if old and old.suffix != ".jpg":
+            old.unlink()
+        self.image_dir.mkdir(parents=True, exist_ok=True)  # NOSONAR safe_path() denetledi
+        path = self.image_dir / f"{self.slug}.jpg"
+        path.write_bytes(raw)  # NOSONAR safe_path() denetledi
+        blog_images.record(self.image_dir, self.slug, None, ai_prompt, source="Yapay zekâ")
+        notes.append(f"   💾 Yerel kopya: {path}")
+        return self.upload(raw, self.caption or AI_CAPTION)
 
     def from_source(self, source: str, base_dir: Path) -> Optional[Dict[str, Any]]:
         """Yerel dosyayı ya da URL'yi yükler; medya kütüphanesinde zaten varsa onu kullanır."""
@@ -1078,7 +1117,8 @@ def resolve_cover(
       2. content/images/<slug>.*: daha önce bulunmuş ya da --aday ile seçilmiş kapak
       3. --marka-kapak / cover: marka
       4. --stock-image / imageQuery: ücretsiz fotoğraf araması (sorgu yoksa başlıktan üretilir)
-      5. --ai-image / aiImage: (AI ile üretim, OPENAI_API_KEY gerekir)
+      5. --ai-image / aiImage: AI ile üretim (Cloudflare Workers AI ya da OpenAI). aiImage yazıdan
+         geliyorsa ve anahtar yoksa ya da üretim olmazsa hata verilmez, 6'ya geçilir.
       6. Hiçbiri olmadıysa markalı kapak: yazı kapaksız kalmaz.
     """
     notes: List[str] = []
@@ -1113,7 +1153,12 @@ def resolve_cover(
         if stock_query is not None:
             cover = uploader.from_stock(stock_query or default_stock_query(title))
         if cover is None and ai_prompt:
-            cover = uploader.from_ai(ai_prompt, args.ai_image_size)
+            try:
+                cover = uploader.from_ai(ai_prompt, args.ai_image_size)
+            except (RuntimeError, blog_images.SourceError) as err:
+                if args.ai_image is not None:  # komut satırından açıkça istendi
+                    raise RuntimeError(str(err))
+                notes.append(f"   ⚠️  AI kapak üretilemedi, markalı kapağa geçiliyor: {err}")
             if cover is None and dry_run:
                 return None, notes
     if cover is None:
@@ -1309,7 +1354,7 @@ def build_parser() -> argparse.ArgumentParser:
         const="",
         default=None,
         metavar="PROMPT",
-        help="Kapak görselini AI ile üret (OPENAI_API_KEY gerekir). Prompt verilmezse başlıktan üretilir.",
+        help="Kapak görselini AI ile üret (CLOUDFLARE_ACCOUNT_ID + CLOUDFLARE_API_TOKEN ya da OPENAI_API_KEY). Prompt verilmezse başlıktan üretilir.",
     )
     parser.add_argument("--ai-image-size", default="1536x1024", help="AI görsel boyutu (varsayılan: 1536x1024)")
     parser.add_argument(
@@ -1344,6 +1389,12 @@ def build_parser() -> argparse.ArgumentParser:
     parser.add_argument("--update", action="store_true", default=False, help="Aynı slug varsa güncelle")
     parser.add_argument("--draft", action="store_true", default=False, help="Yayınlama, taslak bırak")
     parser.add_argument("--dry-run", action="store_true", default=False, help="Siteye yazmadan dönüştürmeyi göster")
+    parser.add_argument(
+        "--kalite",
+        action="store_true",
+        default=False,
+        help="Yayın kapısı: engelleyen sorun varsa siteye hiçbir şey yazma (çıkış kodu 2). Bağlantıları da açar.",
+    )
     parser.add_argument("--save-json", type=path_argument(".json"), help="Üretilen payload'ı JSON olarak kaydet")
     parser.add_argument(
         "--api-url",
@@ -1649,6 +1700,14 @@ def main() -> None:
     relation: Dict[str, Any] = {}
     if site:
         add_page_relation(relation, site, str(meta.get("page") or ""), existing, not args.draft and not dry_run)
+
+    # Yayın kapısı: kapak yüklenmeden önce, yazı okunmadan yayınlanacaksa
+    if args.kalite:
+        found = blog_seo.blockers(slug, title, body, folder=CONTENT_ROOT / "content" / "blogs", site_url=api_url)
+        blog_seo.report_blockers(found)
+        if found and not dry_run:
+            print("HATA: yazı yayın kapısından geçmedi; siteye bir şey yazılmadı.", file=sys.stderr)
+            sys.exit(2)
 
     # 1. Kapak görseli
     cover = prepare_cover(meta, args, base_dir, site, title, slug, body)

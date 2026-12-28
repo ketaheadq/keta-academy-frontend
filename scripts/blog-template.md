@@ -6,6 +6,7 @@ category: Lise
 isPopular: false
 page: sinavlar # yazının bölümü — sitede gerçekten var olmalı, yoksa yayınlanmaz
 imageQuery: study desk | open notebook pen | desk planner # kısa İngilizce seçenekler; hazır kapağın varsa yerine image: ./kapak.png
+aiImage: tidy study desk with an open notebook and a cup of tea, soft morning light # İngilizce; yalnızca uygun fotoğraf yoksa kullanılır
 imageAlt: Sakin bir çalışma masası
 metaTitle: Sınav Kaygısıyla Başa Çıkma | KetaLearn
 metaDescription: Sınav kaygısını azaltmak için uygulayabileceğin 5 pratik yöntem.

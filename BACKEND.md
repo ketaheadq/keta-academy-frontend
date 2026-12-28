@@ -137,15 +137,20 @@ parent folder; `import-lessons.ts` needs its settings in the shell.
 | `KETA_API_URL_PROD` + `ICERIK_API_TOKEN_PROD` | Live site. The address may be left out; the token is Vercel's `ICERIK_API_TOKEN` |
 | `PEXELS_API_KEY`, `PIXABAY_API_KEY`           | Blog covers (free keys). Without them most posts get the drawn, branded cover    |
 | `OPENVERSE_CLIENT_ID` + `…_SECRET`            | Optional: more than Openverse's 10 anonymous searches a day                      |
+| `CLOUDFLARE_ACCOUNT_ID` + `…_API_TOKEN`       | Optional: AI cover (Workers AI free quota) when no photo fits and the post has `aiImage` |
 
 | Script                                                  | What it does                                                                                                     | Target                                                       |
 | ------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------ |
 | `py scripts/create-blog.py post.md`                     | Markdown → blog post, with cover image and SEO (`scripts/blog-template.md` is an example)                        | **Live** unless `KETA_API_URL` or `--api-url` says otherwise |
 | `py scripts/publish-blogs.py`                           | Compares `../content/blogs` with the site; `--yeni` (drafts; `--yayinla` publishes), `--degisen`, `--kapaklar`   | **Live**, as above; without a flag it writes nothing         |
-| `py scripts/blog_seo.py`                                | SEO check of the posts in `../content/blogs`, or of the files given                                              | None                                                         |
+| `py scripts/publish-blogs.py --gunluk`                  | Unattended: publishes at most one new post a day, only if it passes the publish gate                             | **Live**, as above                                           |
+| `py scripts/blog_seo.py`                                | SEO check of the posts in `../content/blogs`, or of the files given; `--kapi` runs the publish gate too          | None                                                         |
 | `py scripts/import-playlist.py --course … --playlist …` | YouTube playlist (or `--csv`) → lessons; also `--list-courses`, `--check-course`, `--konular`                    | Local; live with `--canli --yes`                             |
 | `py scripts/aktar-canli.py`                             | Every `<course-slug>.csv` in `../content/ders-listeleri` → live lessons ([notes](scripts/README-aktar-canli.md)) | **Live**                                                     |
 | `node scripts/import-lessons.ts --course … --csv …`     | A simple CSV → lessons                                                                                           | `KETA_API_URL`                                               |
+
+The blog scripts, their functions, where the keys come from and the daily automation are described in
+[scripts/README-blog.md](scripts/README-blog.md).
 
 Every one of them has a trial run: `--dry-run` (for `aktar-canli.py`, `--sadece-kontrol`). Use it first.
 The Python scripts need Python 3.10+; the playlist ones also `pip install yt-dlp`.
