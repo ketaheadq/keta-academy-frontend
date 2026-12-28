@@ -13,9 +13,8 @@ const PRIVATE_PATHS = /^\/(rapor|auth|admin)(\/|$)/;
 function withoutPrivateData<Event extends { url: string }>(event: Event): Event | null {
 	const url = new URL(event.url, window.location.origin);
 	if (PRIVATE_PATHS.test(url.pathname)) return null;
-	for (const name of [...url.searchParams.keys()]) {
-		if (!name.startsWith("utm_")) url.searchParams.delete(name);
-	}
+	const utmTags = [...url.searchParams].filter(([name]) => name.startsWith("utm_"));
+	url.search = new URLSearchParams(utmTags).toString();
 	url.hash = "";
 	return { ...event, url: url.toString() };
 }
