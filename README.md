@@ -127,8 +127,8 @@ What to build next for visitors and for the admin panel, in order. It follows th
 - [x] **A plain line on the exam page's first screen:** "Öğrenci raporunu veliye WhatsApp'tan gönderebilir." A fact about the product, no promise (2026-12-29).
 - [x] **Who is behind the site, on İletişim,** by name: Çağlar Hoca (2026-12-29).
 - [ ] **Links from blog posts to the site's own pages.** The posts have almost none. A block under each post that links the matching calculator, exam and written-exam page, starting with the three posts that are not indexed. (days)
-- [x] **Find out why the sitemap shrank.** The sitemap is right: the 2nd-term exams are no longer published, so their 32 written-exam pages return 404 (checked 2026-12-29). `robots.txt` and the hosting let the AI search crawlers in, and the exam questions are in the HTML.
-- [ ] **Publish the 2nd-term written exams again.** The 1st written exam of the 2nd term by the end of January, so its pages are indexed before March; the 2nd by early May. Nine ad landing pages depend on them. (hours, plus the teacher's check)
+- [x] **Find out why the sitemap shrank.** The sitemap is right: the owner hid the 2nd-term exams on purpose, so their 32 written-exam pages return 404 (checked 2026-12-29). `robots.txt` and the hosting let the AI search crawlers in, and the exam questions are in the HTML.
+- [ ] **Publish the 2nd-term written exams again, when the owner decides.** They are hidden on purpose. To be indexed in time, the 1st written exam of the 2nd term should be back by the end of January (the exams are in March), the 2nd by early May. Nine ad landing pages depend on them. (hours, plus the teacher's check)
 - [x] **Tutor ratings only where a purchase stands behind them.** Ratings and reviews are off the site and the report card since 2026-12-15 (commit `e816bfc`). Do not turn them back on until each can be tied to a bought lesson.
 - [x] **The privacy text matches what the forms collect,** and the report form has two separate boxes (2026-12-15).
 - [x] **"Kurs" is gone from the labels visitors read;** only the `/kurslar` address keeps it, on purpose (2026-12-15).
