@@ -1,4 +1,13 @@
-import { ArrowUpRight, BookOpen, Clock, Mail, MessageCircle, Phone, Users } from "lucide-react";
+import {
+	ArrowUpRight,
+	BookOpen,
+	Clock,
+	Mail,
+	MessageCircle,
+	Phone,
+	UserRound,
+	Users,
+} from "lucide-react";
 import type { Metadata } from "next";
 import ContactForm from "@/components/forms/contact-form";
 import { PageHeader } from "@/components/shared/page-header";
@@ -76,6 +85,17 @@ export default async function ContactPage() {
 					<p className="text-sidebar-foreground/65 mt-3 text-sm leading-relaxed">
 						Bize ulaşmak için aşağıdaki bilgileri kullanabilirsiniz
 					</p>
+
+					<div className="border-sidebar-border bg-sidebar-accent mt-6 rounded-xl border p-5">
+						<h3 className="text-sidebar-foreground/60 flex items-center gap-2 font-mono text-[0.62rem] tracking-[0.14em] uppercase">
+							<UserRound className="text-primary size-4" aria-hidden="true" />
+							Sitenin arkasında kim var?
+						</h3>
+						<p className="mt-4 text-lg font-semibold">Çağlar Hoca</p>
+						<p className="text-sidebar-foreground/60 mt-1 text-xs leading-relaxed">
+							KetaLearn'ü Çağlar Hoca yürütür; isteyen velilerle deneme raporunu da o değerlendirir.
+						</p>
+					</div>
 
 					<ul className="border-sidebar-border mt-6 space-y-3 border-y py-5">
 						<li className="flex items-center gap-3 text-sm">
