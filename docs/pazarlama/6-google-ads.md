@@ -4,7 +4,7 @@ Aralık 2026. Arama hacimleri burada tahmin edilmedi: hacim ve tıklama başına
 
 ## İlkeler
 
-1. **Yalnızca ders verebildiğimiz konular.** Sitede Matematik (Çağlar Hoca) ve Fizik (Çağlar Hoca, Behzat Hoca) öğretmeni var; kimya, biyoloji ve fen bilimleri için yok. Reklam parası özel derse dönüşebilecek veliye harcanmalı: **Matematik 5–12 ve Fizik 9–12.** Diğer dersler organik trafikten gelmeye devam eder.
+1. **Reklam yalnızca ücretsiz denemeyi ve raporu tanıtır.** Özel ders reklamı, bağlantısı ya da metni yok: izin sorusu açıkken ücretli ders tanıtılmaz ([hukuki notlar](../programlar/2-hukuki-yapilacaklar.md), bölüm 2). Kapsam dar tutulur: **Matematik 5–12 ve Fizik 9–12.** Diğer dersler organik trafikten gelmeye devam eder.
 2. **Yazılı haftasına göre.** Sorgular yazılıdan 1–2 hafta önce zirve yapar. Her dönem ayrı kampanya; dönem bitince durdurulur.
 3. **Dar eşleme.** Başta yalnızca tam ve sıralı eşleme (Exact, Phrase). Geniş eşleme bütçeyi alakasız aramalara harcar.
 4. **Her reklam grubunun kendi sayfası.** "9. sınıf matematik 1. dönem 2. yazılı" arayan doğrudan `/yazili-sorulari/9-sinif/matematik/1-donem-2-yazili` sayfasına gider.
@@ -16,7 +16,6 @@ Aralık 2026. Arama hacimleri burada tahmin edilmedi: hacim ve tıklama başına
 | Yazılı – 1. Dönem 2. Yazılı | Şimdi → yarıyıl tatiline kadar (~16 Ocak) | 12 (Matematik 5–12, Fizik 9–12)                                                                            | [anahtar-kelimeler-1-donem-2-yazili.csv](google-ads/anahtar-kelimeler-1-donem-2-yazili.csv) |
 | Yazılı – 2. Dönem 1. Yazılı | ~15 Şubat → ~10 Nisan                     | 9 (aşağıdaki eksikler hariç)                                                                               | [anahtar-kelimeler-2-donem-1-yazili.csv](google-ads/anahtar-kelimeler-2-donem-1-yazili.csv) |
 | Yazılı – 2. Dönem 2. Yazılı | ~1 Mayıs → okul sonu                      | Sonra hazırlanacak                                                                                         | —                                                                                           |
-| Özel ders (test)            | Yazılı kampanyası sonuç verdikten sonra   | "online matematik özel ders", "lgs matematik özel ders", "fizik özel ders online"; hedef: öğretmen profili | —                                                                                           |
 
 **Mart için eksik denemeler:** 2. dönem 1. yazılıda 6. sınıf, 10. sınıf ve 11. sınıf matematik denemesi yok; reklam grubu da yok. Şubat ortasından önce yazılırsa (deneme-yazarı aracıyla) kampanyaya eklenir. 2. dönem 2. yazılıda eksik daha çok.
 
@@ -50,20 +49,21 @@ Google noktalama ve Türkçe karakter farklarını ("9 sinif matematik 2 yazili"
 6. Eksik Konularını Öğren
 7. Konu Konu Ücretsiz Rapor
 8. Telefondan Rahatça Çöz
-9. Öğretmenlerin Hazırladığı
-10. Yazılıdan Önce Kendini Dene
-11. 15 Dk Ücretsiz Değerlendirme
+9. Yazılıdan Önce Kendini Dene
+10. 15 Dk Ücretsiz Değerlendirme
 
 **Açıklamalar**
 
-1. Yazılıdan önce kendini dene: kayıt olmadan çöz, netini ve eksik konularını hemen gör.
+1. Yazılıdan önce kendini dene: kayıt olmadan çöz, netini hemen gör.
 2. {g}. sınıf {d2} {d}. dönem {y}. yazılı konularında seviye tespit sınavı. Ücretsiz.
 3. Sınav bitince konu konu ücretsiz rapor. İstersen 15 dakikalık ücretsiz değerlendirme.
 4. Telefondan ya da bilgisayardan çöz, sonucu hemen gör. Üyelik ve ödeme yok.
 
+**Kullanılmayacak ifadeler:** "Öğretmenlerin Hazırladığı" (hukuki notlar bu sözün yeniden incelenmesini istiyor) ve konu sonucunun hemen göründüğünü söyleyen cümleler: hemen görünen yalnızca nettir, konu raporu için ad ve telefon istenir.
+
 **Görünen URL yolu:** `yazili-sorulari` / `9-sinif-matematik`
 
-**Ek bilgiler:** Site bağlantıları ("Tüm yazılı soruları" → `/yazili-sorulari`, "Konu anlatımı videoları" → kurs sayfası, "Özel ders" → `/ozel-ders`), açıklama metni "Kayıt gerekmez", "Ücretsiz rapor", "Telefondan çöz".
+**Ek bilgiler:** Site bağlantıları ("Tüm yazılı soruları" → `/yazili-sorulari`, "Konu anlatımı videoları" → kurs sayfası), açıklama metni "Kayıt gerekmez", "Ücretsiz rapor", "Telefondan çöz".
 
 ## Ayarlar
 
@@ -81,7 +81,7 @@ Google noktalama ve Türkçe karakter farklarını ("9 sinif matematik 2 yazili"
 3. **Son URL soneki** (hesap düzeyinde):
    `utm_source=google&utm_medium=cpc&utm_campaign={campaignid}&utm_content={adgroupid}&utm_term={keyword}`
    Site rapor talebinde kaynağı ve UTM'yi kaydediyor. Sonek olmazsa reklamdan gelen veli "google.com" olarak, yani organik ile aynı görünür.
-4. **Bakılacak sayılar:** rapor talebi başına maliyet, 15 dk görüşme başına maliyet ve en önemlisi **ders almaya başlayan öğrenci başına maliyet**. Bir öğrencinin aylık değerinin altında kalıyorsa bütçe artırılır.
+4. **Bakılacak sayılar:** en önemlisi **rapor talebi başına maliyet**, sonra 15 dk görüşme başına maliyet. Şu an bir şey satılmadığı için bütçe gelire göre değil, önceden belirlenen bir üst sınıra göre ayarlanır.
 
 ## Sonra yapılacak: Google reklam izni (Consent Mode)
 
