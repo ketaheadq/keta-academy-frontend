@@ -77,6 +77,33 @@ export default async function DenemePage({ params }: PageProps) {
 				)}
 			</header>
 			<DenemeRunner deneme={deneme} raporOgretmeni={raporOgretmeni} />
+			{deneme.duzeltmeler.length > 0 && (
+				<section
+					aria-labelledby="duzeltmeler"
+					className="border-border mt-8 rounded-2xl border p-5"
+				>
+					<h2 id="duzeltmeler" className="font-semibold">
+						Düzeltmeler
+					</h2>
+					<ul className="mt-2 space-y-1.5 text-sm">
+						{deneme.duzeltmeler.map((d) => (
+							<li key={`${d.tarih}-${d.soruNo}-${d.aciklama}`}>
+								<time dateTime={d.tarih} className="text-muted-foreground">
+									{new Date(d.tarih).toLocaleDateString("tr-TR", {
+										timeZone: "UTC",
+										day: "numeric",
+										month: "long",
+										year: "numeric",
+									})}
+								</time>
+								{": "}
+								{d.soruNo && <strong className="font-semibold">{d.soruNo}. soru. </strong>}
+								{d.aciklama}
+							</li>
+						))}
+					</ul>
+				</section>
+			)}
 			{yazili && (
 				<p className="text-muted-foreground mt-6 text-sm">
 					Hangi konudan kaç soru geldiğini ve konuların derslerini görmek için{" "}

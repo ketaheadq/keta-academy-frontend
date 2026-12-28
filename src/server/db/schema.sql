@@ -121,10 +121,24 @@ create table denemeler (
   sure_dakika integer default 40,
   one_cikan boolean default false,
   sorular jsonb,
+  duzeltmeler jsonb,
   seo jsonb,
   created_at timestamptz not null default now(),
   updated_at timestamptz not null default now(),
   published_at timestamptz
+);
+
+create table soru_bildirimleri (
+  id serial primary key,
+  document_id text not null unique default replace(gen_random_uuid()::text, '-', ''),
+  baslik text,
+  deneme_id integer,
+  soru_no integer,
+  neden text,
+  aciklama text,
+  durum text default 'Yeni',
+  created_at timestamptz not null default now(),
+  updated_at timestamptz not null default now()
 );
 
 create table departments (
@@ -515,6 +529,8 @@ alter table denemeler add foreign key (sinif_id) references grades(id) on delete
 create index on denemeler (sinif_id);
 alter table denemeler add foreign key (ders_id) references subjects(id) on delete set null deferrable initially deferred;
 create index on denemeler (ders_id);
+alter table soru_bildirimleri add foreign key (deneme_id) references denemeler(id) on delete set null deferrable initially deferred;
+create index on soru_bildirimleri (deneme_id);
 alter table iletisim_mesajlari add foreign key (kullanici_id) references users(id) on delete set null deferrable initially deferred;
 create index on iletisim_mesajlari (kullanici_id);
 alter table konular add foreign key (ders_id) references subjects(id) on delete set null deferrable initially deferred;

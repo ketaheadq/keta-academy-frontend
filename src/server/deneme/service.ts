@@ -160,6 +160,9 @@ export async function denemeDetail(slug: string) {
 	if (!row) return null;
 	return {
 		...summary(row),
+		duzeltmeler: ((row.duzeltmeler ?? []) as Row[])
+			.map((d) => ({ tarih: d.tarih, soruNo: d.soruNo ?? null, aciklama: d.aciklama ?? "" }))
+			.sort((a, b) => String(b.tarih).localeCompare(String(a.tarih))),
 		sorular: ((row.sorular ?? []) as Soru[]).map((soru, index) => ({
 			no: index + 1,
 			metin: soru.metin,

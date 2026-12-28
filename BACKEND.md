@@ -84,6 +84,7 @@ Send the token as `Authorization: Bearer <jwt>`. It lasts 30 days and is signed 
 | `GET /api/mobile/…`                                | Content for the mobile app, below           |
 | `GET /api/denemeler`, `GET /api/denemeler/:slug`   | Mock exams, without the answer key          |
 | `POST /api/denemeler/:slug/sonuc`                  | Scores an exam                              |
+| `POST /api/denemeler/:slug/hata-bildirimi`         | Anonymous report of a faulty question       |
 | `POST /api/denemeler/rapor-talebi`                 | Name, phone and consent open the report     |
 | `GET /api/raporlar/:key[/pdf]`, `POST …/:key/veli` | The report, its PDF; adds a parent's number |
 | `GET /api/tutor-reviews/summary`                   | Every tutor's rating (empty while reviews are closed) |

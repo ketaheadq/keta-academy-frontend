@@ -23,6 +23,7 @@ let transporter: Transporter | null = null;
 const NOTICES = {
 	"rapor-talebi": "Yeni rapor talebi",
 	"iletisim-mesaji": "Yeni iletişim mesajı",
+	"soru-bildirimi": "Yeni soru hatası bildirimi",
 	user: "Yeni üye",
 } as const;
 

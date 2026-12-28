@@ -68,6 +68,7 @@ type DenemeEvent =
 	| "rapor_paylas"
 	| "pdf_indir"
 	| "video_cozum"
+	| "soru_hata_bildirimi"
 	/** WhatsApp click on the free 15-minute report review call. */
 	| "rapor_gorusme_tiklama";
 

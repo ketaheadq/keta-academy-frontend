@@ -11,6 +11,7 @@ export default async function PanelLayout({ children }: Readonly<{ children: Rea
 	const badges: Record<string, number> = {
 		"rapor-talebi": pending.aranacak,
 		"iletisim-mesaji": pending.yeniMesaj,
+		"soru-bildirimi": pending.yeniBildirim,
 	};
 	const groups: AdminNavGroup[] = GROUP_ORDER.map((group) => ({
 		group,

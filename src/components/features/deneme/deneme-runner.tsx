@@ -39,6 +39,7 @@ import { authHref } from "@/lib/redirect";
 import { saveReport } from "@/lib/saved-reports";
 import { cn } from "@/lib/utils";
 import { useJWT } from "@/stores/auth-store";
+import { HataBildir } from "./hata-bildir";
 import { RaporHazir } from "./rapor-hazir";
 import { SavedReportNotice } from "./saved-reports";
 
@@ -360,6 +361,7 @@ export function DenemeRunner({
 							</Button>
 						)}
 					</div>
+					<HataBildir deneme={deneme} soruNo={question.no} className="mt-4 border-t pt-3" />
 				</m.section>
 			</AnimatePresence>
 
@@ -762,6 +764,7 @@ function Result({
 						<Button size="lg" onClick={onRestart}>
 							Denemeyi yeniden çöz
 						</Button>
+						<HataBildir deneme={deneme} className="mt-4" />
 					</div>
 				</div>
 				<SampleReport onOpen={() => trackDeneme("ornek_rapor_tiklama", deneme.baslik)} />

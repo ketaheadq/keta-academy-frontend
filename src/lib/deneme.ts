@@ -36,7 +36,10 @@ type Soru = {
 	secenekler: { harf: string; metin: string; gorsel: Media }[];
 };
 
-export type DenemeDetail = DenemeSummary & { sorular: Soru[] };
+/** A dated note about a question corrected after the exam was published. */
+export type Duzeltme = { tarih: string; soruNo: number | null; aciklama: string };
+
+export type DenemeDetail = DenemeSummary & { sorular: Soru[]; duzeltmeler: Duzeltme[] };
 
 export type SonucOzeti = {
 	sonucAnahtari: string;
@@ -115,6 +118,23 @@ export function submitDeneme(
 	jwt?: string | null,
 ) {
 	return post<SonucOzeti>(`denemeler/${encodeURIComponent(slug)}/sonuc`, body, jwt);
+}
+
+/** What can be wrong with a question ("Bu soruda hata var"). */
+export const HATA_NEDENLERI = [
+	{ value: "yanlis_cevap", label: "Doğru cevap yanlış ya da yok" },
+	{ value: "soru_metni", label: "Soruda yazım ya da bilgi hatası var" },
+	{ value: "gorsel", label: "Şekil eksik ya da yanlış" },
+	{ value: "diger", label: "Başka bir sorun" },
+] as const;
+export type HataNedeni = (typeof HATA_NEDENLERI)[number]["value"];
+export const HATA_ACIKLAMA_SINIRI = 500;
+
+export function reportQuestion(
+	slug: string,
+	input: { soruNo: number; neden: HataNedeni; aciklama: string },
+) {
+	return post<{ gonderildi: true }>(`denemeler/${encodeURIComponent(slug)}/hata-bildirimi`, input);
 }
 
 /**

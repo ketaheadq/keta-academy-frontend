@@ -2,7 +2,7 @@ import { cn } from "@/lib/utils";
 
 type Tone = "attention" | "positive" | "neutral";
 
-/** The `durum` values of report requests and contact messages, as shown in the panel. */
+/** The `durum` values of report requests, contact messages and question reports, as shown in the panel. */
 const STATUS: Record<string, [label: string, tone: Tone]> = {
 	Aranacak: ["Aranacak", "attention"],
 	Arandi: ["Arandı", "neutral"],
@@ -14,6 +14,8 @@ const STATUS: Record<string, [label: string, tone: Tone]> = {
 	Yeni: ["Yeni", "attention"],
 	Yanitlandi: ["Yanıtlandı", "positive"],
 	Kapatildi: ["Kapatıldı", "neutral"],
+	Duzeltildi: ["Düzeltildi", "positive"],
+	Hata_yok: ["Hata yok", "neutral"],
 };
 
 const TONE: Record<Tone, string> = {
@@ -26,6 +28,7 @@ const TONE: Record<Tone, string> = {
 export const PENDING_STATUS: Record<string, string> = {
 	"rapor-talebi": "Aranacak",
 	"iletisim-mesaji": "Yeni",
+	"soru-bildirimi": "Yeni",
 };
 
 export const statusLabel = (status: string) => STATUS[status]?.[0] ?? status;

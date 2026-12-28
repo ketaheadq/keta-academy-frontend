@@ -11,13 +11,18 @@ export type Option = { value: string; label: string };
 
 const PAGE_SIZE = 50;
 
-/** What waits for the teacher: report requests to call and unread contact messages. */
+/** What waits for the teacher: report requests to call, unread messages and question reports. */
 export const pendingCounts = cache(async () => {
 	const sql = db();
 	const [row] = await sql`select
 		(select count(*)::int from rapor_talepleri where durum = 'Aranacak') as aranacak,
-		(select count(*)::int from iletisim_mesajlari where durum = 'Yeni') as yeni_mesaj`;
-	return { aranacak: row.aranacak as number, yeniMesaj: row.yeni_mesaj as number };
+		(select count(*)::int from iletisim_mesajlari where durum = 'Yeni') as yeni_mesaj,
+		(select count(*)::int from soru_bildirimleri where durum = 'Yeni') as yeni_bildirim`;
+	return {
+		aranacak: row.aranacak as number,
+		yeniMesaj: row.yeni_mesaj as number,
+		yeniBildirim: row.yeni_bildirim as number,
+	};
 });
 
 /** A document's display title. */
