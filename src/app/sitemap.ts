@@ -13,6 +13,10 @@ import { ARACLAR, aracPath, HESAPLAMA_BASE_PATH } from "@/lib/hesaplama/araclar"
 import { dersPath, sinifPath, YAZILI_BASE_PATH, yaziliPath } from "@/lib/yazili";
 import { getYaziliCatalog } from "@/lib/yazili-server";
 
+// The database is read directly, so without this the sitemap would only change on a deploy and
+// posts published through the content API would stay out of it.
+export const revalidate = 3600;
+
 const baseUrl = (process.env.NEXT_PUBLIC_FRONTEND_URL || "https://ketalearn.cloud").replace(
 	/\/$/,
 	"",
