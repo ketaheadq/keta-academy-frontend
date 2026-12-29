@@ -303,7 +303,7 @@ export function CookieConsent() {
 										<Kategori
 											icon={Megaphone}
 											baslik="Pazarlama"
-											aciklama="Instagram ve Facebook reklamlarımızdan gelenlerin deneme çözüp çözmediğini, rapor isteyip istemediğini ya da öğretmene yazıp yazmadığını Meta Pixel ile ölçer; reklamlarımızı buna göre gösteririz. Ad, telefon ya da e-posta gönderilmez. Veriler Meta'nın yurt dışındaki sunucularına gider."
+											aciklama="Instagram ve Facebook reklamlarımızdan gelenlerin deneme çözüp çözmediğini, rapor için numara bırakıp bırakmadığını ya da öğretmene yazıp yazmadığını Meta Pixel ile ölçer; reklamlarımızı buna göre gösteririz. Ad, telefon ya da e-posta gönderilmez. Veriler Meta'nın yurt dışındaki sunucularına gider."
 											kayitlar={PAZARLAMA}
 											kontrol={
 												<Anahtar

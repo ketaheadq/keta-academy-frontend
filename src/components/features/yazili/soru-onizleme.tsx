@@ -27,17 +27,25 @@ export const CEVAP_DURUMU = {
 /**
  * Exam questions as plain readable HTML. Without `cevaplar` they show no answers: what the yazılı page
  * shows so a parent sees the level and a search engine sees real questions, not only a button.
- * With `cevaplar` (a finished exam) each question also shows the given and the right answer.
+ * With `cevaplar` (a finished exam) each question also shows the given and the right answer, and with
+ * `cozumler` its solution.
  */
 export function SoruOnizleme({
 	sorular,
 	cevaplar,
-}: Readonly<{ sorular: DenemeDetail["sorular"]; cevaplar?: GosterilenCevap[] }>) {
+	cozumler,
+}: Readonly<{
+	sorular: DenemeDetail["sorular"];
+	cevaplar?: GosterilenCevap[];
+	cozumler?: SonucOzeti["cozumler"];
+}>) {
 	const cevapOf = new Map(cevaplar?.map((cevap) => [cevap.no, cevap]));
+	const cozumOf = new Map(cozumler?.map(({ no, cozum }) => [no, cozum]));
 	return (
 		<ol className="space-y-4">
 			{sorular.map((soru) => {
 				const cevap = cevapOf.get(soru.no);
+				const cozum = cozumOf.get(soru.no);
 				const durum =
 					cevap?.verilen === undefined
 						? null
@@ -98,6 +106,12 @@ export function SoruOnizleme({
 								);
 							})}
 						</ul>
+						{cozum && (
+							<div className="bg-secondary/60 text-foreground mt-4 rounded-xl p-4">
+								<h4 className="mb-1 text-sm font-semibold">Çözüm</h4>
+								<RichTextRenderer content={cozum} />
+							</div>
+						)}
 					</li>
 				);
 			})}

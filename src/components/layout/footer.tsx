@@ -87,7 +87,7 @@ export default async function Footer() {
 						</h2>
 						<div className="flex flex-col items-start gap-5 lg:max-w-xs">
 							<p className="text-base leading-relaxed text-white/90 sm:text-lg">
-								Ücretsiz, kayıt gerekmez. Bitirince netin hemen hazır.
+								Ücretsiz, kayıt gerekmez. Bitirince netin ve konu raporun hemen hazır.
 							</p>
 							<Link
 								href="/deneme-sinavlari"

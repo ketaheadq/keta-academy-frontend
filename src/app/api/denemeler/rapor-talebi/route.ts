@@ -2,7 +2,10 @@ import { db } from "@/server/db";
 import { handleNewRequest, RequestError } from "@/server/deneme/service";
 import { body, currentMember, error, json } from "@/server/http";
 
-/** Unlocks the detailed report: phone + name + relation, separate report and call consents. */
+/**
+ * A report request with name, phone, relation and consents. Released apps still send it to open
+ * the report; the site opens the report without it and leaves a number at /api/raporlar/:key/veli.
+ */
 export async function POST(request: Request) {
 	const input = await body<Record<string, unknown>>(request);
 	const sql = db();

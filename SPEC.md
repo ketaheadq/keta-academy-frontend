@@ -82,7 +82,7 @@ sign out). Detail pages show a breadcrumb. The footer links the CMS pages and le
 | `/deneme-sinavlari`                        | static, 1 min             | Exam list, filters by exam type (LGS, TYT, …) and grade; saved reports and the member's results                                                                                                         |
 | `/deneme-sinavlari/[slug]`                 | dynamic                   | The exam runner (see §5.2)                                                                                                                                                                              |
 | `/rapor/[key]`                             | dynamic route handler     | Streams the PDF report; small HTML page while it is being prepared or for an unknown key. `noindex`; `?onizleme=1` is not counted as an open                                                            |
-| `/rapor/[key]/veli`                        | dynamic                   | Add a parent's number so the report also goes to them                                                                                                                                                   |
+| `/rapor/[key]/veli`                        | dynamic                   | Leave a parent's number for a call about the report                                                                                                                                                     |
 | `/programlar`, `/programlar/*`             | redirect (308)            | Group programs were removed; old links go to `/ozel-ders` (`next.config.ts`)                                                                                                                            |
 | `/ozel-ders`                               | dynamic                   | Tutor list                                                                                                                                                                        |
 | `/ozel-ders/[slug]`                        | dynamic                   | Tutor profile, contact buttons; reviews are off until tied to paid lessons                                                                                                                           |
@@ -125,14 +125,18 @@ roadmap before changing caching.
 
 1. No account needed. The exam page shows a timer and question navigator; answers survive a
    refresh; the exam submits itself when time is up.
-2. The **net** is shown right away. A signed-in member's result is also saved to their account
-   (an expired token must never lose the exam: the submit is retried without it).
-3. "Geniş analiz raporunu ister misin?" — the topic report is behind a form: name, phone,
-   relation (Veli / Öğrenci / Diğer), KVKK consent, and a separate, optional call consent.
-4. After the form the report link `/rapor/<key>` is shown, shareable on WhatsApp, and saved in
-   the browser (`saved-reports.ts`, localStorage only, entries dropped after a year).
-5. From the PDF, `/rapor/<key>/veli` lets the student add a parent's number.
-6. A sample report (`public/ornek-deneme-raporu.pdf`) is shown on the result screen; regenerate
+2. When the exam ends, everything opens at once, with nothing to fill in: the **net**, success
+   per topic, each question with its answer and solution, and the PDF report. A signed-in
+   member's result is also saved to their account (an expired token must never lose the exam:
+   the submit is retried without it).
+3. The report link `/rapor/<key>` is shareable on WhatsApp and saved in the browser
+   (`saved-reports.ts`, localStorage only, entries dropped after a year). An AI service writes
+   the report's comments from the answers and results, never a name or number; how many it
+   writes a day is limited (BACKEND.md, "Reports").
+4. A number is asked only from a family that wants a call about the report: one field, the
+   parent's number, with its purpose beside it, the privacy-notice box, a separate unticked
+   marketing box, and "Sonra" to skip. The same form is at `/rapor/<key>/veli`, linked from the PDF.
+5. A sample report (`public/ornek-deneme-raporu.pdf`) is shown on the start screen; regenerate
    it when the PDF template changes.
 
 ### 5.3 Programs and ön kayıt (removed)
@@ -198,7 +202,7 @@ form data after the retention period.
   `screen_view` and `platform: app`), only after the student allows it in an in-app prompt; see
   the app's README. Off until the Firebase config files are added.
 - Exam funnel events, each with exam name and traffic source: `deneme_sayfasi_goruntuleme`,
-  `deneme_baslat`, `deneme_bitir`, `analiz_sorusu`, `ornek_rapor_tiklama`, `rapor_talebi`,
+  `deneme_baslat`, `deneme_bitir`, `rapor_talebi`,
   `rapor_ac_tiklama`, `rapor_paylas`. Source = first landing's `utm_source`, else referrer,
   else `dogrudan`. PDF links carry `utm_source=rapor&utm_medium=pdf`.
 - Lead events (`generate_lead`) for tutor contact, program WhatsApp, ön kayıt and the contact form.
@@ -222,11 +226,11 @@ form data after the retention period.
 | Privacy (KVKK) | Explicit consent on every phone form, separate marketing-call consent, consent version stored; reports, unconfirmed ön kayıts and contact messages deleted after a year (nightly job) |
 | Resilience     | Backend down → empty lists and friendly errors, not crashes; `error.tsx`, `global-error.tsx`, `not-found.tsx`; errors are e-mailed to the team without personal data                  |
 | Performance    | Server-rendered content, optimised images, no WebGL; motion uses transform/opacity                                                                                                    |
-| Quality gate   | `pnpm lint:check`, `pnpm typecheck`, `pnpm build` must pass before deploy                                                                                                             |
+| Quality gate   | `pnpm lint:check`, `pnpm typecheck`, `pnpm test`, `pnpm build` must pass before deploy                                                                                                             |
 
 ## 9. Known gaps
 
-- No automated tests.
+- Automated tests cover only scoring, the report without a phone number, and error masking.
 - The single types `setting`, `contact-page`, `privacy-policy`, `term-and-condition` must be
   published or their pages fall back to defaults/empty.
 

@@ -4,7 +4,7 @@ import type { DenemeSummary } from "@/lib/deneme";
 export const LGS_MESAJI = {
 	soru: "Çocuğunuz LGS'ye mi hazırlanıyor?",
 	cevap:
-		"KetaLearn'de ücretsiz deneme çözsün, neti hemen çıksın, konu raporunu size WhatsApp'tan göndersin.",
+		"KetaLearn'de ücretsiz deneme çözsün, neti ve konu raporu hemen çıksın, raporu size WhatsApp'tan göndersin.",
 };
 
 /** LGS exams first; the order within each group stays as it was. */

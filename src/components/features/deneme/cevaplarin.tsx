@@ -14,12 +14,17 @@ const ICON = { dogru: Check, yanlis: X, bos: Minus };
 
 /**
  * The finished exam, question by question: which were right, wrong or blank at a glance, and
- * every question with the student's answer and the right one. A number opens its question.
+ * every question with the student's answer, the right one and its solution. A number opens its question.
  */
 export function Cevaplarin({
 	deneme,
 	cevaplar,
-}: Readonly<{ deneme: DenemeDetail; cevaplar: NonNullable<SonucOzeti["cevaplar"]> }>) {
+	cozumler,
+}: Readonly<{
+	deneme: DenemeDetail;
+	cevaplar: NonNullable<SonucOzeti["cevaplar"]>;
+	cozumler?: SonucOzeti["cozumler"];
+}>) {
 	const [open, setOpen] = useState(false);
 	const list = useRef<HTMLDivElement>(null);
 
@@ -43,7 +48,9 @@ export function Cevaplarin({
 				Bu sınavdaki {cevaplar.length} soru ve cevapların
 			</h2>
 			<p className="text-muted-foreground mt-1 text-sm">
-				Soruyu ve doğru cevabını görmek için numarasına dokun.
+				{cozumler?.length
+					? "Soruyu, doğru cevabını ve çözümünü görmek için numarasına dokun."
+					: "Soruyu ve doğru cevabını görmek için numarasına dokun."}
 			</p>
 			<ul className="mt-4 flex flex-wrap gap-2">
 				{cevaplar.map((cevap) => {
@@ -81,7 +88,7 @@ export function Cevaplarin({
 				/>
 			</button>
 			<div id="cevaplarin-liste" ref={list} hidden={!open} className="mt-3">
-				{open && <SoruOnizleme sorular={deneme.sorular} cevaplar={cevaplar} />}
+				{open && <SoruOnizleme sorular={deneme.sorular} cevaplar={cevaplar} cozumler={cozumler} />}
 			</div>
 		</section>
 	);

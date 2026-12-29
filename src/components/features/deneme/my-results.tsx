@@ -1,6 +1,6 @@
 "use client";
 
-import { FileText, Loader2, Target } from "lucide-react";
+import { FileText, Target } from "lucide-react";
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { ReportListSkeleton } from "@/components/shared/loading-skeletons";
@@ -14,7 +14,7 @@ const formatDate = (iso: string) =>
 	new Date(iso).toLocaleDateString("tr-TR", { day: "numeric", month: "long", year: "numeric" });
 const formatNet = (net: number) => net.toLocaleString("tr-TR", { maximumFractionDigits: 2 });
 
-/** "Deneme sonuçlarım": every exam the signed-in member solved, with its report when there is one. */
+/** "Deneme sonuçlarım": every exam the signed-in member solved, with its report. */
 export function MyDenemeResults({ jwt }: Readonly<{ jwt: string }>) {
 	const [results, setResults] = useState<MyDenemeResult[] | null>(null);
 	const [error, setError] = useState(false);
@@ -76,7 +76,7 @@ export function MyDenemeResults({ jwt }: Readonly<{ jwt: string }>) {
 									doğru, {r.yanlis} yanlış, {r.bos} boş · {formatDate(r.tarih)}
 								</p>
 							</div>
-							{r.rapor?.hazir && (
+							{r.rapor && (
 								<a
 									href={`/rapor/${encodeURIComponent(r.rapor.raporAnahtari)}`}
 									target="_blank"
@@ -88,14 +88,6 @@ export function MyDenemeResults({ jwt }: Readonly<{ jwt: string }>) {
 								>
 									<FileText aria-hidden="true" /> Raporu aç
 								</a>
-							)}
-							{r.rapor && !r.rapor.hazir && (
-								<span className="text-muted-foreground flex shrink-0 items-center gap-2 text-sm">
-									<Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" /> Rapor hazırlanıyor
-								</span>
-							)}
-							{!r.rapor && (
-								<span className="text-muted-foreground shrink-0 text-sm">Rapor istenmedi</span>
 							)}
 						</li>
 					))}

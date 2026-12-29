@@ -11,6 +11,16 @@ export const VIDEOS_PER_TOPIC = 2;
 /** Max report requests per phone number in 24 hours (limits abuse). */
 export const MAX_REQUESTS_PER_PHONE_PER_DAY = 3;
 
+/** An exam handed in with fewer answers gets a report without the AI comment. */
+export const MIN_ANSWERS_FOR_COMMENT = 5;
+/** AI comments for one browser visit in 24 hours; further reports open without one. */
+export const MAX_COMMENTS_PER_VISIT_PER_DAY = 5;
+/** AI comments for the whole site in 24 hours: the ceiling of what a flood of exams can cost. */
+export const maxCommentsPerDay = () => {
+	const limit = Number.parseInt(process.env.YORUM_GUNLUK_SINIRI || "", 10);
+	return Number.isFinite(limit) && limit >= 0 ? limit : 300;
+};
+
 export const siteUrl = () =>
 	(
 		process.env.PUBLIC_SITE_URL ||

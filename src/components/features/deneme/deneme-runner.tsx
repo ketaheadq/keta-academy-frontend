@@ -1,7 +1,6 @@
 "use client";
 
 import {
-	CheckCircle2,
 	ChevronLeft,
 	ChevronRight,
 	Clock,
@@ -20,16 +19,11 @@ import RichTextRenderer from "@/components/shared/content/rich-text-renderer";
 import { WhatsAppIcon } from "@/components/ui/brand-icons";
 import { Button } from "@/components/ui/button";
 import {
-	ARAMA_IZNI_METNI,
 	DenemeApiError,
 	type DenemeDetail,
-	ILETISIM_ONAY_SURUMU,
-	PAZARLAMA_IZNI_METNI,
 	type RaporOgretmeni,
-	requestReport,
 	type SonucOzeti,
 	submitDeneme,
-	type Yakinlik,
 } from "@/lib/deneme";
 import { getSessionId, getTrafficSource, trackDeneme } from "@/lib/deneme-tracking";
 import { DURATION, EASE_OUT, QUESTION_DURATION, slideQuestion } from "@/lib/motion";
@@ -46,6 +40,8 @@ import {
 	KaralamaKatmani,
 	useKaralama,
 } from "./karalama";
+import { KonuAnalizi } from "./konu-analizi";
+import { NumaraFormu } from "./numara-formu";
 import { RaporHazir } from "./rapor-hazir";
 import { SavedReportNotice } from "./saved-reports";
 import { SoruGorseli } from "./soru-gorseli";
@@ -54,7 +50,7 @@ type Stage = "intro" | "running" | "result";
 type Saved = { startedAt: number; answers: Record<number, string | null>; current: number };
 
 const storageKey = (slug: string) => `keta-deneme:${slug}`;
-/** The finished sitting's result, so a refresh does not lose it (and the report request with it). */
+/** The finished sitting's result, so a refresh does not lose it. */
 const resultKey = (slug: string) => `keta-deneme-sonuc:${slug}`;
 
 /** What sessionStorage holds, checked: a stale or damaged value must not break the page. */
@@ -228,6 +224,14 @@ export function DenemeRunner({
 			sessionStorage.removeItem(storageKey(deneme.slug));
 			karalamayiSil();
 			sessionStorage.setItem(resultKey(deneme.slug), JSON.stringify(response));
+			// Keep the report's link on this device so the home page can show it again later.
+			saveReport({
+				raporKey: response.sonucAnahtari,
+				denemeSlug: deneme.slug,
+				denemeBaslik: deneme.baslik,
+				net: response.net,
+				soruSayisi: response.soruSayisi,
+			});
 			setResult(response);
 			setStage("result");
 			// JS `behavior` overrides the CSS reduced-motion guard, so it is decided here.
@@ -591,13 +595,22 @@ function Intro({
 					</div>
 					<p className="text-muted-foreground mt-2 text-sm">
 						{startable
-							? "Süre başla dediğinde başlar. Bitirince netin hemen görünür. Kâğıtta çözmek için PDF'i yazdır: cevap anahtarı son sayfada, üyelik gerekmez."
+							? "Süre başla dediğinde başlar. Bitirince netin, çözümler ve konu raporun hemen açılır. Kâğıtta çözmek için PDF'i yazdır: cevap anahtarı son sayfada, üyelik gerekmez."
 							: "Bu denemenin soruları henüz eklenmedi. Kısa süre sonra yeniden bak."}
 					</p>
 					{startable && (
 						<p className="text-foreground mt-3 flex items-start gap-2 text-sm font-medium">
 							<WhatsAppIcon className="text-primary mt-0.5 size-4 shrink-0" />
 							Öğrenci raporunu veliye WhatsApp'tan gönderebilir.
+						</p>
+					)}
+					{startable && (
+						<p className="text-muted-foreground mt-3 text-xs">
+							Rapordaki yorumları yapay zekâ yazar: ona cevapların ve sonuçların gider, adın ya da
+							numaran gitmez.{" "}
+							<Link href="/gizlilik-politikasi" className="underline">
+								Gizlilik politikası
+							</Link>
 						</p>
 					)}
 				</section>
@@ -646,15 +659,8 @@ function Stat({
 	);
 }
 
-const ANALIZ_MADDELERI = [
-	"Yanlış ve boş bıraktığın her soru: çözüm ve ipucu",
-	"Konu konu başarı oranın",
-	"Eksik konuların için izlemen gereken dersler",
-	"Yapay zekâ ile hazırlanan konu yorumları ve bir haftalık çalışma planı",
-];
-
 /** First two pages of the sample PDF report; links to the whole sample. */
-function SampleReport({ onOpen }: Readonly<{ onOpen?: () => void }>) {
+function SampleReport() {
 	return (
 		<aside
 			aria-labelledby="ornek-rapor-baslik"
@@ -668,7 +674,6 @@ function SampleReport({ onOpen }: Readonly<{ onOpen?: () => void }>) {
 					href="/ornek-deneme-raporu.pdf"
 					target="_blank"
 					rel="noopener"
-					onClick={onOpen}
 					className="text-primary flex items-center gap-1 text-sm underline"
 				>
 					<FileText className="h-4 w-4" aria-hidden="true" />
@@ -679,7 +684,6 @@ function SampleReport({ onOpen }: Readonly<{ onOpen?: () => void }>) {
 				href="/ornek-deneme-raporu.pdf"
 				target="_blank"
 				rel="noopener"
-				onClick={onOpen}
 				aria-label="Örnek raporu PDF olarak aç"
 				className="grid grid-cols-2 gap-3"
 			>
@@ -713,20 +717,7 @@ function Result({
 	raporOgretmeni: RaporOgretmeni | null;
 	onRestart: () => void;
 }>) {
-	const [choice, setChoice] = useState<"ask" | "yes" | "no">("ask");
-	const formRef = useRef<HTMLDivElement>(null);
-	const hasMistakes = result.yanlis + result.bos > 0;
-
-	useEffect(() => {
-		if (choice !== "yes") return;
-		const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-		formRef.current?.scrollIntoView({ behavior: reduce ? "auto" : "smooth", block: "start" });
-	}, [choice]);
-
-	const answer = (value: "yes" | "no") => {
-		setChoice(value);
-		trackDeneme("analiz_sorusu", deneme.baslik, { cevap: value === "yes" ? "evet" : "hayir" });
-	};
+	const [askNumber, setAskNumber] = useState(true);
 
 	return (
 		<m.div
@@ -758,92 +749,39 @@ function Result({
 				</m.div>
 			</section>
 
-			{result.cevaplar && <Cevaplarin deneme={deneme} cevaplar={result.cevaplar} />}
+			{result.konuSonuclari && <KonuAnalizi konular={result.konuSonuclari} />}
+
+			{result.cevaplar && (
+				<Cevaplarin deneme={deneme} cevaplar={result.cevaplar} cozumler={result.cozumler} />
+			)}
 
 			<VideoSolutions deneme={deneme} result={result} />
 
-			<div className="grid gap-6 lg:grid-cols-2">
+			<div className="grid items-start gap-6 lg:grid-cols-2">
+				<section
+					aria-labelledby="rapor-baslik"
+					className="border-electric/30 bg-electric/5 rounded-2xl border p-5 sm:p-6"
+				>
+					<h2 id="rapor-baslik" className="text-foreground text-xl font-bold">
+						Analiz raporun
+					</h2>
+					<p className="text-muted-foreground mt-1 text-sm">
+						Çözümler, çalışman gereken konular ve izleyebileceğin dersler tek bir PDF'te.
+						Ücretsizdir, form doldurman gerekmez.
+					</p>
+					<RaporHazir
+						raporKey={result.sonucAnahtari}
+						denemeBaslik={deneme.baslik}
+						ogretmen={raporOgretmeni}
+					/>
+				</section>
 				<div className="space-y-6">
-					<section
-						aria-labelledby="analiz-baslik"
-						className="border-electric/30 bg-electric/5 rounded-2xl border p-5 sm:p-6"
-					>
-						<h2 id="analiz-baslik" className="text-foreground text-xl font-bold">
-							{hasMistakes
-								? "Çözümlerin ve analizin raporunda"
-								: "Geniş analiz raporunu ister misin?"}
-						</h2>
-						<p className="text-muted-foreground mt-1 text-sm">
-							{hasMistakes &&
-								"Yanlış ve boş bıraktığın soruların çözümlerini bu raporda bulursun. "}
-							Ücretsizdir; ad ve telefon numarası yazınca raporunu PDF olarak hemen burada
-							hazırlıyoruz.
-						</p>
-						<m.ul
-							className="text-foreground mt-3 space-y-1.5 text-sm"
-							initial="hidden"
-							animate="shown"
-							variants={{ shown: { transition: { staggerChildren: 0.06, delayChildren: 0.3 } } }}
-						>
-							{ANALIZ_MADDELERI.map((item) => (
-								<m.li
-									key={item}
-									variants={{
-										hidden: { opacity: 0, x: -8 },
-										shown: { opacity: 1, x: 0, transition: { duration: 0.3, ease: EASE_OUT } },
-									}}
-									className="flex gap-2"
-								>
-									<CheckCircle2
-										className="text-primary mt-0.5 h-4 w-4 shrink-0"
-										aria-hidden="true"
-									/>
-									{item}
-								</m.li>
-							))}
-						</m.ul>
-						<AnimatePresence mode="wait" initial={false}>
-							{choice === "ask" && (
-								<m.div
-									key="ask"
-									className="mt-5 flex flex-wrap justify-center gap-3"
-									initial={{ opacity: 0, y: 8 }}
-									animate={{ opacity: 1, y: 0 }}
-									exit={{ opacity: 0, transition: { duration: 0.12 } }}
-								>
-									<Button size="lg" onClick={() => answer("yes")}>
-										Evet, raporu istiyorum
-									</Button>
-									<Button size="lg" variant="outline" onClick={() => answer("no")}>
-										Hayır, teşekkürler
-									</Button>
-								</m.div>
-							)}
-							{choice === "no" && (
-								<m.div
-									key="no"
-									className="mt-5 flex justify-center"
-									initial={{ opacity: 0, y: 8 }}
-									animate={{ opacity: 1, y: 0 }}
-									exit={{ opacity: 0, transition: { duration: 0.12 } }}
-								>
-									<Button asChild>
-										<Link href="/kurslar">Derslere göz at</Link>
-									</Button>
-								</m.div>
-							)}
-						</AnimatePresence>
-					</section>
-					{choice === "yes" && (
-						<m.div
-							ref={formRef}
-							initial={{ opacity: 0, y: 14 }}
-							animate={{ opacity: 1, y: 0 }}
-							transition={{ duration: DURATION.slow, ease: EASE_OUT }}
-							className="scroll-mt-24"
-						>
-							<ReportRequestForm deneme={deneme} result={result} raporOgretmeni={raporOgretmeni} />
-						</m.div>
+					{askNumber && (
+						<NumaraFormu
+							raporKey={result.sonucAnahtari}
+							denemeBaslik={deneme.baslik}
+							onLater={() => setAskNumber(false)}
+						/>
 					)}
 					<div className="text-center">
 						<Button
@@ -856,7 +794,6 @@ function Result({
 						<HataBildir deneme={deneme} className="mt-4" />
 					</div>
 				</div>
-				<SampleReport onOpen={() => trackDeneme("ornek_rapor_tiklama", deneme.baslik)} />
 			</div>
 		</m.div>
 	);
@@ -1031,227 +968,5 @@ function SayiKarti({
 			</div>
 			<div className="relative text-sm font-medium">{kart.label}</div>
 		</m.div>
-	);
-}
-
-const YAKINLIK: { value: Yakinlik; label: string }[] = [
-	{ value: "Veli", label: "Veli" },
-	{ value: "Ogrenci", label: "Öğrenci" },
-	{ value: "Diger", label: "Diğer" },
-];
-
-function ReportRequestForm({
-	deneme,
-	result,
-	raporOgretmeni,
-}: Readonly<{ deneme: DenemeDetail; result: SonucOzeti; raporOgretmeni: RaporOgretmeni | null }>) {
-	const [adSoyad, setAdSoyad] = useState("");
-	const [telefon, setTelefon] = useState("");
-	const [yakinlik, setYakinlik] = useState<Yakinlik | "">("");
-	const [raporIzni, setRaporIzni] = useState(false);
-	const [aramaIzni, setAramaIzni] = useState(false);
-	const [pazarlamaIzni, setPazarlamaIzni] = useState(false);
-	const [status, setStatus] = useState<"idle" | "sending" | "error">("idle");
-	const [error, setError] = useState<string | null>(null);
-	const [raporKey, setRaporKey] = useState<string | null>(null);
-	const jwt = useJWT();
-
-	const submit = async (event: React.SubmitEvent<HTMLFormElement>) => {
-		event.preventDefault();
-		if (!yakinlik) {
-			setError("Numaranın kime ait olduğunu seçin.");
-			setStatus("error");
-			return;
-		}
-		setStatus("sending");
-		setError(null);
-		try {
-			const response = await requestReport(
-				result.sonucAnahtari,
-				{
-					adSoyad,
-					telefon,
-					yakinlik,
-					raporIzni,
-					aramaIzni,
-					pazarlamaIzni,
-					onaySurumu: ILETISIM_ONAY_SURUMU,
-					kaynak: getTrafficSource().kaynak,
-				},
-				jwt,
-			);
-			trackDeneme("rapor_talebi", deneme.baslik, {
-				yakinlik,
-				arama_izni: aramaIzni,
-				pazarlama_izni: pazarlamaIzni,
-			});
-			setRaporKey(response.raporAnahtari);
-			// Keep the link on this device so the home page can show it again later.
-			saveReport({
-				raporKey: response.raporAnahtari,
-				denemeSlug: deneme.slug,
-				denemeBaslik: deneme.baslik,
-				net: result.net,
-				soruSayisi: result.soruSayisi,
-			});
-		} catch (e) {
-			setError(e instanceof DenemeApiError ? e.message : "Bağlantı sorunu, lütfen tekrar deneyin.");
-			setStatus("error");
-		}
-	};
-
-	if (raporKey) {
-		return (
-			<m.output
-				initial={{ opacity: 0, y: 12, scale: 0.98 }}
-				animate={{ opacity: 1, y: 0, scale: 1 }}
-				transition={{ duration: DURATION.slow, ease: EASE_OUT }}
-				className="bg-accent/15 border-primary/20 block rounded-2xl border p-5 sm:p-6"
-			>
-				<m.div
-					initial={{ scale: 0.4, opacity: 0 }}
-					animate={{ scale: 1, opacity: 1 }}
-					transition={{ type: "spring", stiffness: 380, damping: 18, delay: 0.1 }}
-					className="w-fit origin-left"
-				>
-					<CheckCircle2 className="text-primary mb-2 h-8 w-8" aria-hidden="true" />
-				</m.div>
-				<h2 className="text-foreground text-xl font-bold">Analiz raporun</h2>
-				<RaporHazir raporKey={raporKey} denemeBaslik={deneme.baslik} ogretmen={raporOgretmeni} />
-				<p className="mt-4 text-sm">
-					<Link href="/kurslar" className="text-muted-foreground underline">
-						Derslere göz at
-					</Link>
-				</p>
-			</m.output>
-		);
-	}
-
-	return (
-		<m.section
-			aria-labelledby="rapor-form-baslik"
-			initial={{ opacity: 0, y: 10 }}
-			animate={{ opacity: 1, y: 0 }}
-			transition={{ duration: DURATION.slow, ease: EASE_OUT }}
-			className="bg-card rounded-2xl border p-5 shadow-sm sm:p-6"
-		>
-			<h2 id="rapor-form-baslik" className="text-foreground text-xl font-bold">
-				Raporunu hazırlayalım
-			</h2>
-			<p className="text-muted-foreground mt-1 text-sm">
-				Rapor birkaç saniye içinde burada açılır. Numarayı, Çağlar Hoca sonucu sizinle
-				değerlendirebilsin diye istiyoruz. E-posta istemiyoruz.
-			</p>
-			<form onSubmit={submit} className="mt-4 space-y-4">
-				<div>
-					<label htmlFor="rapor-ad" className="mb-1 block text-sm font-medium">
-						Numara sahibinin adı soyadı
-					</label>
-					<input
-						id="rapor-ad"
-						required
-						autoComplete="name"
-						value={adSoyad}
-						onChange={(e) => setAdSoyad(e.target.value)}
-						className="border-input bg-card focus:ring-ring/50 h-11 w-full rounded-lg border px-3.5 focus:ring-[3px] focus:outline-none"
-					/>
-				</div>
-				<div>
-					<label htmlFor="rapor-telefon" className="mb-1 block text-sm font-medium">
-						Cep telefonu
-					</label>
-					<input
-						id="rapor-telefon"
-						required
-						type="tel"
-						inputMode="tel"
-						autoComplete="tel"
-						placeholder="05xx xxx xx xx"
-						value={telefon}
-						onChange={(e) => setTelefon(e.target.value)}
-						className="border-input bg-card focus:ring-ring/50 h-11 w-full rounded-lg border px-3.5 focus:ring-[3px] focus:outline-none"
-					/>
-				</div>
-				<fieldset>
-					<legend className="mb-1 text-sm font-medium">Numara kime ait?</legend>
-					<div className="flex flex-wrap gap-2">
-						{YAKINLIK.map((option) => (
-							<label
-								key={option.value}
-								className={cn(
-									"cursor-pointer rounded-full border px-4 py-1.5 text-sm",
-									yakinlik === option.value
-										? "border-primary bg-primary text-primary-foreground"
-										: "bg-card",
-								)}
-							>
-								<input
-									type="radio"
-									name="yakinlik"
-									value={option.value}
-									checked={yakinlik === option.value}
-									onChange={() => setYakinlik(option.value)}
-									className="sr-only"
-								/>
-								{option.label}
-							</label>
-						))}
-					</div>
-				</fieldset>
-				<label className="flex items-start gap-2 text-sm">
-					<input
-						type="checkbox"
-						required
-						checked={raporIzni}
-						onChange={(e) => setRaporIzni(e.target.checked)}
-						className="accent-primary mt-1 size-4 shrink-0"
-					/>
-					<span>
-						Bilgilerimin rapor ve değerlendirme için işlenmesine ilişkin{" "}
-						<Link href="/gizlilik-politikasi" target="_blank" className="text-primary underline">
-							KVKK aydınlatma metnini
-						</Link>{" "}
-						okudum ve anladım.
-					</span>
-				</label>
-				<label className="flex items-start gap-2 text-sm">
-					<input
-						type="checkbox"
-						checked={aramaIzni}
-						onChange={(e) => setAramaIzni(e.target.checked)}
-						className="accent-primary mt-1 size-4 shrink-0"
-					/>
-					<span>{ARAMA_IZNI_METNI}</span>
-				</label>
-				<label className="flex items-start gap-2 text-sm">
-					<input
-						type="checkbox"
-						checked={pazarlamaIzni}
-						onChange={(e) => setPazarlamaIzni(e.target.checked)}
-						className="accent-primary mt-1 size-4 shrink-0"
-					/>
-					<span className="text-muted-foreground">{PAZARLAMA_IZNI_METNI}</span>
-				</label>
-				{status === "error" && error && (
-					<m.p
-						role="alert"
-						// A short lateral nudge reads as "this was rejected" faster than a fade alone.
-						initial={{ opacity: 0, x: 0 }}
-						animate={{ opacity: 1, x: [0, -6, 6, -4, 4, 0] }}
-						transition={{ duration: 0.34, ease: "easeOut" }}
-						className="text-destructive text-sm"
-					>
-						{error}
-					</m.p>
-				)}
-				<Button
-					type="submit"
-					className="w-full transition-transform active:scale-[0.99]"
-					disabled={status === "sending"}
-				>
-					{status === "sending" ? "Hazırlanıyor..." : "Raporumu hazırla"}
-				</Button>
-			</form>
-		</m.section>
 	);
 }

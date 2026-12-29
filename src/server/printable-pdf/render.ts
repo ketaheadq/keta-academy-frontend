@@ -191,7 +191,7 @@ export async function renderPrintablePdf(input: PrintableInput): Promise<Buffer>
 		(doc as unknown as { openImage(src: Buffer): { width: number; height: number } }).openImage(
 			buffer,
 		);
-	const fit = (buffer: Buffer, maxW: number, maxH: number) => {
+	const fitImage = (buffer: Buffer, maxW: number, maxH: number) => {
 		const img = open(buffer);
 		const scale = Math.min(maxW / img.width, maxH / img.height, 1);
 		return { img, w: img.width * scale, h: img.height * scale };
@@ -232,7 +232,7 @@ export async function renderPrintablePdf(input: PrintableInput): Promise<Buffer>
 			.font("regular")
 			.fontSize(11)
 			.heightOfString(question.text || " ", { width: width - 28, lineGap: 3 });
-		const figH = figures.reduce((sum, img) => sum + fit(img, width * 0.75, 220).h + 10, 0);
+		const figH = figures.reduce((sum, img) => sum + fitImage(img, width * 0.75, 220).h + 10, 0);
 		const optH = question.options.reduce(
 			(sum, o) => sum + 22 + (o.imageUrl && images.has(o.imageUrl) ? 90 : 0),
 			0,
@@ -251,7 +251,7 @@ export async function renderPrintablePdf(input: PrintableInput): Promise<Buffer>
 			.fillColor(C.ink)
 			.text(question.text, left + 28, top, { width: width - 28, lineGap: 3 });
 		for (const buffer of figures) {
-			const { img, w, h } = fit(buffer, width * 0.75, 220);
+			const { img, w, h } = fitImage(buffer, width * 0.75, 220);
 			ensureSpace(h + 10);
 			doc.image(img as unknown as Buffer, left + 28, doc.y + 6, { width: w, height: h });
 			doc.y += h + 10;
@@ -270,7 +270,7 @@ export async function renderPrintablePdf(input: PrintableInput): Promise<Buffer>
 				});
 			const optionImage = option.imageUrl ? images.get(option.imageUrl) : null;
 			if (optionImage) {
-				const { img, w, h } = fit(optionImage, 180, 80);
+				const { img, w, h } = fitImage(optionImage, 180, 80);
 				ensureSpace(h + 8);
 				doc.image(img as unknown as Buffer, left + 56, doc.y + 4, { width: w, height: h });
 				doc.y += h + 8;

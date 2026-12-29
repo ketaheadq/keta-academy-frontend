@@ -610,6 +610,19 @@ create table if not exists ai_gorunurluk (
   primary key (ay, arac, soru)
 );
 
+-- The topic report of each exam result, prepared when the exam ends and opened without a form.
+create table if not exists sinav_raporlari (
+  sonuc_id integer primary key references sinav_sonuclari(id) on delete cascade,
+  veri jsonb,
+  yorum jsonb,
+  yapay_zeka text,
+  hata text,
+  acilma_sayisi integer not null default 0,
+  ilk_acilma timestamptz,
+  created_at timestamptz not null default now()
+);
+create index if not exists sinav_raporlari_created_at_idx on sinav_raporlari (created_at);
+
 -- Keep this last, so that it covers every table above.
 -- Closes Supabase's automatic web API (the anon and authenticated roles) to every table. Nothing
 -- of ours uses it: the site logs in as postgres, which owns the tables, so row level security

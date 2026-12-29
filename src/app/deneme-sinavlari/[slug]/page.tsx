@@ -32,7 +32,7 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
 	const title = deneme.SEO?.metaTitle || `${deneme.baslik} – Ücretsiz Çöz | KetaLearn`;
 	const description =
 		deneme.SEO?.metaDescription ||
-		`${deneme.baslik}: ${deneme.soruSayisi} soru, ${deneme.sureDakika} dakika. Kayıt olmadan ücretsiz çöz, netini hemen gör.`;
+		`${deneme.baslik}: ${deneme.soruSayisi} soru, ${deneme.sureDakika} dakika. Kayıt olmadan ücretsiz çöz; netin, çözümler ve konu raporun hemen açılsın.`;
 	const url = `${FRONTEND_URL}/deneme-sinavlari/${deneme.slug}`;
 	return {
 		title,

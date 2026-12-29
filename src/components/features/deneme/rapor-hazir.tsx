@@ -50,7 +50,7 @@ export function RaporHazir({
 		return (
 			<p className="text-foreground mt-3 flex items-center gap-2">
 				<Loader2 className="text-primary h-5 w-5 animate-spin" aria-hidden="true" />
-				Raporun hazırlanıyor, genellikle bir dakikadan kısa sürer…
+				PDF raporun hazırlanıyor, genellikle bir dakikadan kısa sürer…
 			</p>
 		);
 	}

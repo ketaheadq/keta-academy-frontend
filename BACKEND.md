@@ -84,10 +84,10 @@ Send the token as `Authorization: Bearer <jwt>`. It lasts 30 days and is signed 
 | `GET /api/mobile/…`                                | Content for the mobile app, below           |
 | `GET /api/denemeler`, `GET /api/denemeler/:slug`   | Mock exams, without the answer key          |
 | `GET /api/denemeler/:slug/pdf`                     | Printable exam, its answer key on the last page |
-| `POST /api/denemeler/:slug/sonuc`                  | Scores an exam                              |
+| `POST /api/denemeler/:slug/sonuc`                  | Scores an exam and prepares its report      |
 | `POST /api/denemeler/:slug/hata-bildirimi`         | Anonymous report of a faulty question       |
-| `POST /api/denemeler/rapor-talebi`                 | Name, phone and consent open the report     |
-| `GET /api/raporlar/:key[/pdf]`, `POST …/:key/veli` | The report, its PDF; adds a parent's number |
+| `POST /api/denemeler/rapor-talebi`                 | The app's form: name, phone and consent     |
+| `GET /api/raporlar/:key[/pdf]`, `POST …/:key/veli` | The report by its own or its result's key; a parent's number for a call |
 | `GET /api/tutor-reviews/summary`                   | Every tutor's rating (empty while reviews are closed) |
 | `POST /api/iletisim-mesajlari`                     | The contact form                            |
 | `POST /api/hata`                                   | A page crashed in the browser: e-mails the team, stores nothing |
@@ -96,6 +96,12 @@ Send the token as `Authorization: Bearer <jwt>`. It lasts 30 days and is signed 
 (`src/server/error-report.ts`): the route, the error's name and a masked message, never what a
 visitor typed. The same error comes at most once an hour, and at most 10 server and 5 browser
 errors an hour per server instance.
+
+**Reports.** Each finished exam gets its report right after the answer is sent, in `sinav_raporlari`
+(`prepareReport` in `src/server/deneme/service.ts`); it opens at `/rapor/<sonuc_anahtari>` without a
+form. The AI comment is written only for 5 answers or more, at most 5 times a day for one browser
+visit and `YORUM_GUNLUK_SINIRI` times a day for the whole site (default 300). Past a limit, or when
+the AI fails, the report opens without comments; a report not ready after two minutes does too.
 
 **Trial runs.** An exam solved in a browser signed in to `/admin`, or opened with
 `?utm_source=test`, is stored with the source `test`. The conversion funnel and the comparison
@@ -172,6 +178,15 @@ py scripts/create-blog.py ..\content\blogs\yazim.md --dry-run
 py scripts/create-blog.py ..\content\blogs\yazim.md --adaylar    # numbered cover candidates; --aday 3 picks one
 py scripts/create-blog.py ..\content\blogs\yazim.md --draft
 py scripts/create-blog.py ..\content\blogs\yazim.md --update     # publishes it
+```
+
+## Tests
+
+`pnpm test` runs them. The ones that need a database are skipped unless `TEST_DATABASE_URL` names one
+on this computer, with the current `schema.sql`; they remove their own rows.
+
+```powershell
+$env:TEST_DATABASE_URL = "postgres://keta:keta@localhost:55432/keta"; pnpm test
 ```
 
 ## Changing the content model

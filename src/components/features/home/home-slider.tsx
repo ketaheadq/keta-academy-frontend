@@ -210,8 +210,8 @@ export function HomeSlider({ slides }: Readonly<{ slides: Slide[] }>) {
 					<FlyingText text="Sadece net değil, eksik konular da" trigger="load" underline="eksik" />
 				</h1>
 				<p className="text-muted-foreground mt-4 max-w-2xl text-lg leading-relaxed text-balance sm:text-xl">
-					Kayıt olmadan ücretsiz deneme çöz, netin hemen çıksın. Konu raporunu bir öğretmen ailenle
-					ücretsiz değerlendirsin.
+					Kayıt olmadan ücretsiz deneme çöz, netin ve konu raporun hemen çıksın. Raporu bir öğretmen
+					ailenle ücretsiz değerlendirsin.
 				</p>
 				<Button asChild size="lg" variant="glow" className="mt-6">
 					<Link href="/deneme-sinavlari">

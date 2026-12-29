@@ -6,7 +6,10 @@ import { db } from "@/server/db";
 import { reportError } from "@/server/error-report";
 import { type CommentInput, type ReportComment, writeComment } from "./ai";
 import {
+	MAX_COMMENTS_PER_VISIT_PER_DAY,
 	MAX_REQUESTS_PER_PHONE_PER_DAY,
+	MIN_ANSWERS_FOR_COMMENT,
+	maxCommentsPerDay,
 	RANK_THRESHOLD,
 	SOLVED_COUNTER_THRESHOLD,
 	siteUrl,
@@ -20,8 +23,8 @@ import { blocksToText } from "./text";
 import { videoSolutions } from "./video";
 
 /**
- * Free mock exams (deneme sınavları): the solutions never leave the server, and the answer key
- * only with the result of a finished exam.
+ * Free mock exams (deneme sınavları): the answer key and the solutions leave the server only with
+ * the result of a finished exam.
  * Questions live in `denemeler.sorular` (JSON); each question's topic is a konu documentId.
  */
 
@@ -243,18 +246,6 @@ export async function repeatedResult(
 	return row?.sonuc_anahtari ?? null;
 }
 
-/**
- * A report whose preparation never finished (the job died with a deploy or a database error) is
- * prepared again when someone opens its link, at most once every two minutes.
- */
-export async function retryStuckReport(talepId: number) {
-	const sql = db();
-	const [claimed] = await sql`update rapor_talepleri set updated_at = now()
-		where id = ${talepId} and rapor_verisi is null and updated_at < now() - interval '2 minutes'
-		returning id`;
-	if (claimed) await prepareReport(talepId);
-}
-
 export async function saveResult(
 	deneme: Row,
 	score: { dogru: number; yanlis: number; bos: number; net: number; konular: TopicStat[] },
@@ -269,7 +260,7 @@ export async function saveResult(
 ) {
 	const sql = db();
 	const sonucAnahtari = newKey();
-	await sql`insert into sinav_sonuclari ${sql({
+	const [row] = await sql`insert into sinav_sonuclari ${sql({
 		deneme_id: deneme.id,
 		deneme_baslik: deneme.baslik,
 		cevaplar: sql.json(extra.cevaplar as never),
@@ -284,15 +275,22 @@ export async function saveResult(
 		sure_saniye: extra.sureSaniye,
 		sonuc_anahtari: sonucAnahtari,
 		kullanici_id: extra.kullanici,
-	})}`;
-	return sonucAnahtari;
+	})} returning id`;
+	return { id: row.id as number, sonucAnahtari };
 }
 
 export type QuestionForScoringResolved = QuestionForScoring;
 
-// ─── Report requests ─────────────────────────────────────────────────────────
+// ─── The report of an exam result ─────────────────────────────────────────────────────────
 
 type Video = { baslik: string; url: string };
+
+/** The written solutions, for the result screen: questions without one are left out. */
+export function examSolutions(sorular: Soru[]) {
+	return sorular.flatMap((soru, index) =>
+		blocksToText(soru.cozum).trim() ? [{ no: index + 1, cozum: soru.cozum }] : [],
+	);
+}
 
 /** One wrong or blank question, with everything the PDF shows about it. */
 export type QuestionReview = {
@@ -543,67 +541,167 @@ function commentInput(data: ReportData): CommentInput {
 	};
 }
 
-/** Builds the report data, writes the AI comment and e-mails the teacher. */
-async function prepareReport(talepId: number) {
+/** An exam result with what the report needs from its exam. */
+async function resultRow(sonucId: number): Promise<Row | undefined> {
 	const sql = db();
-	const [talep] = await sql`select * from rapor_talepleri where id = ${talepId}`;
-	if (!talep?.sinav_sonucu_id) return;
-	const [sonuc] =
-		await sql`select r.*, d.document_id as deneme_document_id, d.baslik as d_baslik, d.slug as d_slug, d.sinav_turu as d_sinav_turu
-		from sinav_sonuclari r left join denemeler d on d.id = r.deneme_id where r.id = ${talep.sinav_sonucu_id}`;
+	const [row] = await sql`select r.*, d.document_id as deneme_document_id, d.baslik as d_baslik,
+			d.slug as d_slug, d.sinav_turu as d_sinav_turu
+		from sinav_sonuclari r left join denemeler d on d.id = r.deneme_id where r.id = ${sonucId}`;
+	return row;
+}
+
+/**
+ * Why this result gets no AI comment, or null when it does. Every finished exam has a report and
+ * no form stands before it, so these limits are what bounds the cost.
+ */
+async function commentRefusal(sonuc: Row): Promise<string | null> {
+	if (sonuc.dogru + sonuc.yanlis < MIN_ANSWERS_FOR_COMMENT) return "Çok az soru cevaplandı";
+	const sql = db();
+	const [{ toplam, ziyaret }] = await sql`select count(*)::int as toplam,
+			count(*) filter (where s.oturum_id = ${sonuc.oturum_id})::int as ziyaret
+		from sinav_raporlari p join sinav_sonuclari s on s.id = p.sonuc_id
+		where p.yapay_zeka is not null and p.created_at > now() - interval '24 hours'`;
+	if (ziyaret >= MAX_COMMENTS_PER_VISIT_PER_DAY) return "Bu ziyaretçi için günlük sınır doldu";
+	if (toplam < maxCommentsPerDay()) return null;
+	await reportError({
+		source: "sunucu",
+		error: new Error("Günlük yapay zekâ yorumu sınırı doldu; raporlar yorumsuz açılıyor"),
+		where: "Rapor hazırlama",
+	});
+	return "Günlük yorum sınırı doldu";
+}
+
+/**
+ * Prepares a result's report: its data and, within the limits, the AI comment. Runs after the
+ * response. The first caller for a result does the work; a later one returns at once.
+ */
+export async function prepareReport(sonucId: number) {
+	const sql = db();
+	const [claimed] = await sql`insert into sinav_raporlari (sonuc_id) values (${sonucId})
+		on conflict (sonuc_id) do nothing returning sonuc_id`;
+	if (!claimed) return;
+	const sonuc = await resultRow(sonucId);
 	if (!sonuc) return;
-
-	// Another request for the same result (e.g. the parent's number) reuses its report.
-	const [sibling] =
-		await sql`select * from rapor_talepleri where sinav_sonucu_id = ${sonuc.id} and id <> ${talep.id}
-		and rapor_verisi is not null order by id limit 1`;
-
-	let data: ReportData;
+	const data = await buildReportData(sonuc);
 	let yorum: ReportComment | null = null;
-	let aiLabel: string | null = null;
-	let aiError: string | null = null;
-
-	if (sibling?.rapor_verisi) {
-		data = sibling.rapor_verisi;
-		yorum = sibling.yapay_zeka_yorumu ?? null;
-		aiLabel = sibling.yapay_zeka ?? null;
-		aiError = yorum ? null : "Aynı sonucun diğer talebinde yorum yok";
-	} else {
-		data = await buildReportData(sonuc);
-		const input = commentInput(data);
+	let yapayZeka: string | null = null;
+	let hata = await commentRefusal(sonuc);
+	if (!hata) {
 		try {
-			const result = await writeComment(input);
+			const result = await writeComment(commentInput(data));
 			yorum = result.yorum;
-			aiLabel = `${result.provider}/${result.model}`;
+			yapayZeka = `${result.provider}/${result.model}`;
 		} catch (error) {
-			aiError = (error as Error).message;
-			console.error(`[deneme] AI comment failed for request #${talep.id}: ${aiError}`);
+			hata = (error as Error).message;
+			console.error(`[deneme] AI comment failed for result #${sonucId}: ${hata}`);
+			await reportError({ source: "sunucu", error, where: "Rapor yorumu" });
 		}
 	}
-
-	await sql`update rapor_talepleri set ${sql({
-		rapor_verisi: sql.json(data as never),
-		yapay_zeka_yorumu: yorum ? sql.json(yorum as never) : null,
-		yapay_zeka: aiLabel,
-		yapay_zeka_hatasi: aiError,
-		zayif_konular: data.zayifKonular.map((t) => `${t.ad} (%${t.oran})`).join(", "),
-		updated_at: new Date(),
-	})} where id = ${talep.id}`;
-
-	await notifyTeacher(talep.id);
+	await sql`update sinav_raporlari set veri = ${sql.json(data as never)},
+		yorum = ${yorum ? sql.json(yorum as never) : null}, yapay_zeka = ${yapayZeka}, hata = ${hata}
+		where sonuc_id = ${sonucId}`;
 }
+
+/** prepareReport for after(): a failure is logged and e-mailed, never thrown. */
+export async function prepareReportSafely(sonucId: number) {
+	try {
+		await prepareReport(sonucId);
+	} catch (error) {
+		console.error(
+			`[deneme] Report preparation failed for result #${sonucId}: ${(error as Error).message}`,
+		);
+		await reportError({ source: "sunucu", error, where: "Rapor hazırlama" });
+	}
+}
+
+/** A report still not prepared after this long opens without its comments. */
+const PREPARING_MS = 2 * 60 * 1000;
+
+/**
+ * The report behind a `/rapor/<key>` link: an exam result's own key, or the key of a request
+ * made with a phone number. Null when the key matches neither.
+ */
+export async function findReport(key: string) {
+	const sql = db();
+	const [talep] = await sql`select * from rapor_talepleri where rapor_anahtari = ${key}`;
+	const [sonuc] = talep
+		? await sql`select * from sinav_sonuclari where id = ${talep.sinav_sonucu_id}`
+		: await sql`select * from sinav_sonuclari where sonuc_anahtari = ${key}`;
+	if (!talep && !sonuc) return null;
+	// Older requests carry their report themselves.
+	const kendi = talep?.rapor_verisi
+		? { veri: talep.rapor_verisi, yorum: talep.yapay_zeka_yorumu }
+		: undefined;
+	const [kayit] =
+		kendi || !sonuc
+			? []
+			: await sql`select veri, yorum from sinav_raporlari where sonuc_id = ${sonuc.id}`.catch(
+					(error) => {
+						// The report still opens, without its comments.
+						console.error(`[deneme] Stored report could not be read: ${error.message}`);
+						return [];
+					},
+				);
+	const { veri = null, yorum = null } = kendi ?? kayit ?? {};
+	const bekledi = Boolean(sonuc) && Date.now() - Date.parse(sonuc.created_at) > PREPARING_MS;
+	return {
+		talep: (talep ?? null) as Row | null,
+		sonuc: (sonuc ?? null) as Row | null,
+		veri: veri as ReportData | null,
+		yorum: yorum as ReportComment | null,
+		hazir: Boolean(veri) || bekledi,
+	};
+}
+export type FoundReport = NonNullable<Awaited<ReturnType<typeof findReport>>>;
+
+/** For the report's greeting; empty when no name was given. */
+export const firstName = (adSoyad: unknown) =>
+	typeof adSoyad === "string" ? adSoyad.trim().split(/\s+/)[0] : "";
+
+/** The report's data: as prepared, else built now when it is due. Null while being prepared. */
+export async function reportData({ veri, hazir, sonuc }: FoundReport): Promise<ReportData | null> {
+	if (veri || !hazir || !sonuc) return veri;
+	const row = await resultRow(sonuc.id);
+	return row ? buildReportData(row) : null;
+}
+
+/** The note the teacher wrote in the panel on any request made for this report. */
+export async function teacherNote({ talep, sonuc }: FoundReport): Promise<string | null> {
+	if (talep) return talep.hoca_notu ?? null;
+	const sql = db();
+	const [row] = await sql`select hoca_notu from rapor_talepleri
+		where sinav_sonucu_id = ${sonuc?.id ?? null} and nullif(trim(hoca_notu), '') is not null
+		order by id desc limit 1`;
+	return row?.hoca_notu ?? null;
+}
+
+/** Counts an opening by the family. */
+export async function countOpening({ talep, sonuc }: FoundReport) {
+	const sql = db();
+	if (talep)
+		await sql`update rapor_talepleri set rapor_acilma_sayisi = coalesce(rapor_acilma_sayisi, 0) + 1,
+			ilk_acilma = coalesce(ilk_acilma, now()) where id = ${talep.id}`;
+	else if (sonuc)
+		await sql`update sinav_raporlari set acilma_sayisi = acilma_sayisi + 1,
+			ilk_acilma = coalesce(ilk_acilma, now()) where sonuc_id = ${sonuc.id}`;
+}
+
+// ─── Report requests: a phone number left for a call ─────────────────────────
 
 async function notifyTeacher(talepId: number) {
 	const sql = db();
-	const [talep] = await sql`select yapay_zeka_hatasi, bildirim_hatasi from rapor_talepleri
+	const [talep] = await sql`select bildirim_hatasi, sinav_sonucu_id from rapor_talepleri
 		where id = ${talepId}`;
 	if (!talep) return;
+	// The e-mail goes out even when the report's own row cannot be read.
+	const [rapor] = await sql`select hata from sinav_raporlari
+		where sonuc_id = ${talep.sinav_sonucu_id}`.catch(() => []);
 	try {
 		await notifyTeam(
 			"rapor-talebi",
 			talepId,
-			talep.yapay_zeka_hatasi
-				? "Yapay zekâ yorumu yazılamadı; rapor yorumsuz açılıyor. Panelden 'Hoca notu' ekleyebilirsiniz."
+			rapor?.hata
+				? "Yapay zekâ yorumu yok; rapor yorumsuz açılıyor. Panelden 'Hoca notu' ekleyebilirsiniz."
 				: undefined,
 		);
 		if (talep.bildirim_hatasi)
@@ -616,7 +714,8 @@ async function notifyTeacher(talepId: number) {
 }
 
 type NewRequest = {
-	adSoyad: string;
+	/** Asked by the app's form only; the site asks for the number alone. */
+	adSoyad: string | null;
 	telefon: string;
 	yakinlik: "Veli" | "Ogrenci" | "Diger";
 	aramaIzni: boolean;
@@ -627,7 +726,7 @@ type NewRequest = {
 };
 
 /**
- * Creates a report request for an exam result and prepares the report after the response.
+ * Creates a report request for an exam result and tells the teacher after the response.
  * Students' own numbers are never called (they are minors): the request is marked "Uygun değil".
  */
 async function createRequest(sonuc: Row, input: NewRequest) {
@@ -660,19 +759,19 @@ async function createRequest(sonuc: Row, input: NewRequest) {
 		sinav_sonucu_id: sonuc.id,
 		deneme_baslik: sonuc.deneme_baslik,
 		net: Number(sonuc.net),
+		zayif_konular: weakestTopics(sonuc.konu_oranlari ?? [], WEAK_TOPIC_COUNT)
+			.map((t) => `${t.ad} (%${t.oran})`)
+			.join(", "),
 		kaynak: input.kaynak,
 		rapor_anahtari: raporAnahtari,
 		rapor_linki: `${siteUrl()}/rapor/${raporAnahtari}`,
 		kullanici_id: input.kullanici ?? null,
 	})} returning id`;
-	after(() =>
-		prepareReport(talep.id).catch((error) => {
-			console.error(
-				`[deneme] Report preparation failed for request #${talep.id}: ${error.message}`,
-			);
-			return reportError({ source: "sunucu", error, where: "Rapor hazırlama" });
-		}),
-	);
+	after(async () => {
+		// Already prepared when the exam ended; this covers results from before that.
+		await prepareReportSafely(sonuc.id);
+		await notifyTeacher(talep.id);
+	});
 	return { telefon: maskMobile(input.telefon), raporAnahtari };
 }
 
@@ -688,7 +787,7 @@ export class RequestError extends Error {
 /** Validates a report request (student's own, or a parent's number added later) and creates it. */
 export async function handleNewRequest(sonuc: Row, body: Record<string, unknown>) {
 	const adSoyad = typeof body.adSoyad === "string" ? body.adSoyad.trim().replace(/\s+/g, " ") : "";
-	if (adSoyad.length < 3 || adSoyad.length > 100 || !adSoyad.includes(" "))
+	if (adSoyad && (adSoyad.length < 3 || adSoyad.length > 100 || !adSoyad.includes(" ")))
 		throw new RequestError(400, "Ad ve soyad girin");
 	const telefon = normalizeMobile(body.telefon);
 	if (!telefon)
@@ -708,7 +807,7 @@ export async function handleNewRequest(sonuc: Row, body: Record<string, unknown>
 		);
 	}
 	return createRequest(sonuc, {
-		adSoyad,
+		adSoyad: adSoyad || null,
 		telefon,
 		yakinlik: body.yakinlik as NewRequest["yakinlik"],
 		aramaIzni: body.aramaIzni === true,

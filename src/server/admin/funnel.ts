@@ -4,8 +4,8 @@ import { requireAdmin } from "@/server/admin/session";
 import { db } from "@/server/db";
 
 /**
- * The marketing funnel, from the site's own tables: an exam result (sinav_sonuclari), the report
- * request made for it (rapor_talepleri.sinav_sonucu_id) and how far the call went (its `durum`).
+ * The marketing funnel, from the site's own tables: an exam result (sinav_sonuclari), the
+ * number left for it (rapor_talepleri.sinav_sonucu_id) and how far the call went (its `durum`).
  * Everything is counted by exam result and dated by when the exam was solved, so a row's steps
  * always belong to the same people. The traffic source and campaign are the exam result's.
  *
@@ -18,7 +18,7 @@ export type Period = keyof typeof PERIODS;
 export type Counts = {
 	/** Exams solved. */
 	deneme: number;
-	/** …of which a report was requested. */
+	/** …of which a phone number was left. */
 	talep: number;
 	/** …of which the family may be called (a parent's number, with consent). */
 	aranabilir: number;
@@ -28,7 +28,7 @@ export type Counts = {
 	gorusme: number;
 	/** …of which a package was bought. */
 	paket: number;
-	/** Requests whose report was opened at least once. */
+	/** …of which the PDF report was opened at least once. */
 	acildi: number;
 	/** Requests that gave marketing consent. */
 	izin: number;
@@ -58,7 +58,8 @@ function results(since: Date | null) {
 			nullif(trim(s.utm->>'utm_campaign'), '') as kampanya,
 			coalesce(t.talep, false) as talep, coalesce(t.aranabilir, false) as aranabilir,
 			coalesce(t.arandi, false) as arandi, coalesce(t.gorusme, false) as gorusme,
-			coalesce(t.paket, false) as paket, coalesce(t.acildi, false) as acildi,
+			coalesce(t.paket, false) as paket,
+			coalesce(t.acildi, false) or p.ilk_acilma is not null as acildi,
 			coalesce(t.izin, false) as izin
 		from sinav_sonuclari s
 		left join lateral (
@@ -74,6 +75,7 @@ function results(since: Date | null) {
 			from rapor_talepleri r where r.sinav_sonucu_id = s.id
 			having count(*) > 0
 		) t on true
+		left join sinav_raporlari p on p.sonuc_id = s.id
 		where ${inPeriod}
 			and lower(trim(coalesce(s.kaynak, ''))) <> ${TRIAL_SOURCE}
 			and not exists (

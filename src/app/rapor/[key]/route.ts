@@ -4,7 +4,7 @@ import { getRaporOzeti } from "@/lib/deneme-server";
 import { SITE_ORIGIN } from "@/lib/seo";
 
 /**
- * The report link (`/rapor/<key>`, shown after the form) opens the PDF report straight away.
+ * The report link (`/rapor/<key>`, shown when the exam ends) opens the PDF report straight away.
  * The PDF is built on each request by the report API route; this page adds friendly messages.
  */
 

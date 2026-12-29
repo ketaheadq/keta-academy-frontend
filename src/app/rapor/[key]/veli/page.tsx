@@ -1,9 +1,8 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
-import { VeliForm } from "@/components/features/deneme/veli-form";
+import { NumaraFormu } from "@/components/features/deneme/numara-formu";
 import { PageHeader } from "@/components/shared/page-header";
 import { getRaporOzeti } from "@/lib/deneme-server";
-import { getRaporOgretmeni } from "@/server/deneme/rapor-ogretmeni";
 
 export const metadata: Metadata = {
 	title: "Raporu velinle paylaş | KetaLearn",
@@ -14,10 +13,7 @@ type PageProps = Readonly<{ params: Promise<{ key: string }> }>;
 
 export default async function VeliPage({ params }: PageProps) {
 	const { key } = await params;
-	const [rapor, raporOgretmeni] = await Promise.all([
-		getRaporOzeti(key).catch(() => null),
-		getRaporOgretmeni(),
-	]);
+	const rapor = await getRaporOzeti(key).catch(() => null);
 
 	if (!rapor) notFound();
 
@@ -30,9 +26,9 @@ export default async function VeliPage({ params }: PageProps) {
 						Raporu birlikte <span className="text-electric">değerlendirelim.</span>
 					</>
 				}
-				description="Velinin numarasını yaz; Çağlar Hoca velini arayıp raporu 15 dakikada ücretsiz birlikte değerlendirsin."
+				description="Çağlar Hoca velini arasın, hangi konulardan başlayacağınızı birlikte konuşsunlar."
 			/>
-			<VeliForm raporKey={key} denemeBaslik={rapor.denemeBaslik} ogretmen={raporOgretmeni} />
+			<NumaraFormu raporKey={key} denemeBaslik={rapor.denemeBaslik} />
 			<p className="mt-6 text-center text-sm">
 				<a
 					href={`/rapor/${encodeURIComponent(key)}`}

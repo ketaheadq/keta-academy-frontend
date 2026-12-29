@@ -1,8 +1,15 @@
+import { after } from "next/server";
 import { TRIAL_SOURCE } from "@/lib/traffic-source";
 import { decodeSlug } from "@/lib/utils";
 import { isAdmin } from "@/server/admin/session";
 import { parseAnswers, scoreExam } from "@/server/deneme/scoring";
-import { publishedDeneme, repeatedResult, saveResult } from "@/server/deneme/service";
+import {
+	examSolutions,
+	prepareReportSafely,
+	publishedDeneme,
+	repeatedResult,
+	saveResult,
+} from "@/server/deneme/service";
 import { videoSolutions } from "@/server/deneme/video";
 import { body, currentMember, error, json } from "@/server/http";
 
@@ -31,9 +38,9 @@ export async function POST(request: Request, { params }: { params: Promise<{ slu
 	// publishedDeneme returns the exam's row with its questions; the row's own columns are untyped.
 	const denemeId = Number((deneme as { id?: unknown }).id);
 	const repeated = oturumId ? await repeatedResult(denemeId, oturumId, answers) : null;
-	const sonucAnahtari =
-		repeated ??
-		(await saveResult(deneme, score, {
+	let sonucAnahtari = repeated;
+	if (!sonucAnahtari) {
+		const saved = await saveResult(deneme, score, {
 			cevaplar: answers,
 			// The team trying an exam out, not a visitor.
 			kaynak: (await isAdmin().catch(() => false)) ? TRIAL_SOURCE : kaynak,
@@ -41,7 +48,11 @@ export async function POST(request: Request, { params }: { params: Promise<{ slu
 			oturumId,
 			sureSaniye,
 			kullanici: member?.id ?? null,
-		}));
+		});
+		sonucAnahtari = saved.sonucAnahtari;
+		// The report opens at /rapor/<sonucAnahtari>, with nothing to fill in.
+		after(() => prepareReportSafely(saved.id));
+	}
 	return json({
 		data: {
 			sonucAnahtari,
@@ -50,10 +61,12 @@ export async function POST(request: Request, { params }: { params: Promise<{ slu
 			bos: score.bos,
 			net: score.net,
 			soruSayisi: score.soruSayisi,
-			// Names only: the per-topic percentages are in the report (locked until a number is given).
+			// Names only: an installed app reads this list. The site shows konuSonuclari.
 			konular: score.konular.filter((k) => k.slug !== "diger").map((k) => k.ad),
 			// Only now, once the exam is handed in: the answer key.
 			cevaplar: score.cevaplar,
+			konuSonuclari: score.konular,
+			cozumler: examSolutions(questions),
 			// Only now: during the exam a video solution would give the answers away.
 			videoCozumler: videoSolutions(questions),
 		},

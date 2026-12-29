@@ -69,7 +69,7 @@ function metaDescription(group: YaziliGroup) {
 	const konular = group.konular.slice(0, 3).map((konu) => konu.ad);
 	const topics = konular.length ? `${konular.join(", ")} ve daha fazlası. ` : "";
 	return truncate(
-		`${yaziliFullLabel(group)} soruları: ${topics}Kayıt olmadan online çöz, netini hemen gör; eksik konuların ücretsiz raporunda.`,
+		`${yaziliFullLabel(group)} soruları: ${topics}Kayıt olmadan online çöz, netini ve eksik konularını hemen gör.`,
 		160,
 	);
 }
@@ -99,7 +99,7 @@ function buildFaq(group: YaziliGroup) {
 		},
 		{
 			question: "Sınav bitince ne görürüm?",
-			answer: `Doğru, yanlış, boş sayını ve netini hemen görürsün. Konu konu başarını ve hangi konulara çalışman gerektiğini gösteren ayrıntılı rapor da ücretsiz; raporu açmak için ad ve telefon numarası istenir.${examLength}`,
+			answer: `Doğru, yanlış, boş sayını, netini, soruların cevaplarını ve konu konu başarını hemen görürsün. Çözümleri ve çalışman gereken konuları içeren PDF raporun form doldurmadan, ücretsiz açılır; istersen WhatsApp'tan velinle paylaşırsın.${examLength}`,
 		},
 	];
 	return faq;
@@ -182,7 +182,7 @@ export default async function YaziliPage({ params }: PageProps) {
 			/>
 			<PageHeader
 				title={`${label} soruları`}
-				description={`${schoolYear()} eğitim yılı ${label.toLocaleLowerCase("tr")} sınavına hazırlan. Öğretmenlerimizin hazırladığı ${first.soruSayisi} soruluk seviye tespit sınavını kayıt olmadan online çöz; bitince netini hemen gör. Hangi konularda eksik olduğunu ücretsiz raporun gösterir.`}
+				description={`${schoolYear()} eğitim yılı ${label.toLocaleLowerCase("tr")} sınavına hazırlan. Öğretmenlerimizin hazırladığı ${first.soruSayisi} soruluk seviye tespit sınavını kayıt olmadan online çöz; bitince netini ve hangi konularda eksik olduğunu hemen gör.`}
 				actions={
 					<Button asChild size="lg">
 						<Link href={`/deneme-sinavlari/${first.slug}`}>
@@ -251,7 +251,7 @@ export default async function YaziliPage({ params }: PageProps) {
 						["Netini hemen gör", "Doğru, yanlış, boş sayın ve netin sınav biter bitmez ekranda."],
 						[
 							"Eksiklerini kapat",
-							"İstersen eksik konularını ve çalışma önerilerini anlatan ücretsiz raporu al.",
+							"Konu konu başarın ve çalışman gereken konular ücretsiz raporunda. Form doldurman gerekmez.",
 						],
 					].map(([title, text], index) => (
 						<li key={title} className="bg-card rounded-2xl border p-5">

@@ -30,8 +30,10 @@ const C = {
 const MARGIN = 50;
 
 type PdfInput = {
+	/** Empty when no name was given. */
 	ad: string;
-	yakinlik: "Veli" | "Ogrenci" | "Diger";
+	/** Whose number was left; null when none was. */
+	yakinlik: "Veli" | "Ogrenci" | "Diger" | null;
 	aramaIzni: boolean;
 	raporAnahtari: string;
 	data: ReportData;
@@ -155,7 +157,11 @@ function drawHeader({ doc, left, width, paragraph }: Sheet, input: PdfInput) {
 		.fillColor("#cbd5e1")
 		.text(input.tarih.toLocaleDateString("tr-TR", { timeZone: "Europe/Istanbul" }), left, 82);
 	doc.y = 135;
-	doc.font("bold").fontSize(13).fillColor(C.ink).text(`Merhaba ${input.ad},`, left, doc.y);
+	doc
+		.font("bold")
+		.fontSize(13)
+		.fillColor(C.ink)
+		.text(input.ad ? `Merhaba ${input.ad},` : "Merhaba,", left, doc.y);
 	doc.moveDown(0.3);
 	paragraph(
 		"Deneme sonucunun konu konu analizi, yanlış ve boş soruların çözümleri ve sana özel çalışma önerileri aşağıda.",
@@ -415,8 +421,11 @@ function drawClosing({ doc, ensureSpace, heading, paragraph }: Sheet, yorum: Rep
 	}
 }
 
+/** No number yet, or a student's own, which is never called. */
+const wantsParentNumber = ({ yakinlik }: PdfInput) => !yakinlik || yakinlik === "Ogrenci";
+
 function offerText(input: PdfInput) {
-	if (input.yakinlik === "Ogrenci")
+	if (wantsParentNumber(input))
 		return "Velinin numarasını ekle: Çağlar Hoca velini arayıp raporu birlikte 15 dakikada ücretsiz değerlendirsin.";
 	const callNote = input.aramaIzni ? " Sizi bu numaradan arayacağız." : "";
 	return `Çağlar Hoca bu raporu sizinle 15 dakikada ücretsiz değerlendirsin.${callNote}`;
@@ -438,7 +447,7 @@ function drawCallToAction({ doc, left, width, ensureSpace }: Sheet, input: PdfIn
 		.fillColor(C.ink)
 		.text(offerText(input), left + 16, ctaY + 36, { width: width - 32, lineGap: 2 });
 	const ctaLinkY = ctaY + 84;
-	if (input.yakinlik === "Ogrenci") {
+	if (wantsParentNumber(input)) {
 		doc
 			.font("bold")
 			.fillColor(C.link)

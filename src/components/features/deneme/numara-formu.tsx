@@ -5,87 +5,70 @@ import Link from "next/link";
 import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import {
-	ARAMA_IZNI_METNI,
-	addParentNumber,
-	DenemeApiError,
-	ILETISIM_ONAY_SURUMU,
-	PAZARLAMA_IZNI_METNI,
-	type RaporOgretmeni,
-} from "@/lib/deneme";
+import { addParentNumber, DenemeApiError, GORUSME_METNI, PAZARLAMA_IZNI_METNI } from "@/lib/deneme";
 import { getTrafficSource, trackDeneme } from "@/lib/deneme-tracking";
-import { RaporHazir } from "./rapor-hazir";
 
-/** Students' own numbers aren't called: the PDF links here to add a parent's number. */
-export function VeliForm({
+/**
+ * A parent's number, for a family that wants a call about the report. The report is open without
+ * it. `onLater` adds the way out ("Sonra") on the result screen.
+ */
+export function NumaraFormu({
 	raporKey,
 	denemeBaslik,
-	ogretmen = null,
-}: Readonly<{ raporKey: string; denemeBaslik: string; ogretmen?: RaporOgretmeni | null }>) {
-	const [adSoyad, setAdSoyad] = useState("");
+	onLater,
+}: Readonly<{ raporKey: string; denemeBaslik: string; onLater?: () => void }>) {
 	const [telefon, setTelefon] = useState("");
 	const [raporIzni, setRaporIzni] = useState(false);
-	const [aramaIzni, setAramaIzni] = useState(false);
 	const [pazarlamaIzni, setPazarlamaIzni] = useState(false);
-	const [sending, setSending] = useState(false);
+	const [status, setStatus] = useState<"idle" | "sending" | "sent">("idle");
 	const [error, setError] = useState<string | null>(null);
-	const [sent, setSent] = useState(false);
 
-	const submit = async (event: React.SubmitEvent) => {
+	const submit = async (event: React.SubmitEvent<HTMLFormElement>) => {
 		event.preventDefault();
-		setSending(true);
+		setStatus("sending");
 		setError(null);
 		try {
 			await addParentNumber(raporKey, {
-				adSoyad,
 				telefon,
 				raporIzni,
-				aramaIzni,
 				pazarlamaIzni,
-				onaySurumu: ILETISIM_ONAY_SURUMU,
 				kaynak: getTrafficSource().kaynak,
 			});
 			trackDeneme("rapor_talebi", denemeBaslik, {
 				yakinlik: "Veli",
-				arama_izni: aramaIzni,
 				pazarlama_izni: pazarlamaIzni,
-				rapordan: true,
 			});
-			setSent(true);
+			setStatus("sent");
 		} catch (e) {
 			setError(e instanceof DenemeApiError ? e.message : "Bağlantı sorunu, lütfen tekrar deneyin.");
-		} finally {
-			setSending(false);
+			setStatus("idle");
 		}
 	};
 
-	if (sent) {
+	if (status === "sent") {
 		return (
-			<output className="bg-accent/15 border-primary/20 block rounded-2xl border p-6">
+			<output className="bg-accent/15 border-primary/20 block rounded-2xl border p-5 sm:p-6">
 				<CheckCircle2 className="text-primary mb-3 h-8 w-8" aria-hidden="true" />
 				<p className="text-foreground">
-					Teşekkürler. Çağlar Hoca velini arayıp raporu birlikte değerlendirecek. Raporu veline
-					şimdi de gönderebilirsin:
+					Teşekkürler. Çağlar Hoca velini arayıp raporu birlikte değerlendirecek.
 				</p>
-				<RaporHazir raporKey={raporKey} denemeBaslik={denemeBaslik} ogretmen={ogretmen} />
 			</output>
 		);
 	}
 
 	return (
-		<form onSubmit={submit} className="bg-card space-y-4 rounded-2xl border p-6 sm:p-7">
+		<form
+			onSubmit={submit}
+			aria-labelledby="numara-baslik"
+			className="bg-card space-y-4 rounded-2xl border p-5 shadow-sm sm:p-6"
+		>
 			<div>
-				<label htmlFor="veli-ad" className="mb-2 block text-sm font-semibold">
-					Velinin adı soyadı
-				</label>
-				<Input
-					id="veli-ad"
-					placeholder="Ad soyad"
-					required
-					autoComplete="off"
-					value={adSoyad}
-					onChange={(e) => setAdSoyad(e.target.value)}
-				/>
+				<h2 id="numara-baslik" className="text-foreground text-xl font-bold">
+					Raporu velinle birlikte değerlendirelim mi?
+				</h2>
+				<p id="numara-amac" className="text-muted-foreground mt-1 text-sm">
+					{GORUSME_METNI}
+				</p>
 			</div>
 			<div>
 				<label htmlFor="veli-telefon" className="mb-2 block text-sm font-semibold">
@@ -96,6 +79,9 @@ export function VeliForm({
 					placeholder="05xx xxx xx xx"
 					type="tel"
 					inputMode="tel"
+					// The student's own number, which a phone would fill in, is the wrong one here.
+					autoComplete="off"
+					aria-describedby="numara-amac"
 					required
 					value={telefon}
 					onChange={(e) => setTelefon(e.target.value)}
@@ -110,21 +96,12 @@ export function VeliForm({
 					className="accent-primary mt-1 size-4 shrink-0"
 				/>
 				<span>
-					Bilgilerin rapor ve değerlendirme için işlenmesine ilişkin{" "}
+					Numaranın bu görüşme için işlenmesine ilişkin{" "}
 					<Link href="/gizlilik-politikasi" target="_blank" className="text-primary underline">
 						KVKK aydınlatma metnini
 					</Link>{" "}
 					okudum ve anladım.
 				</span>
-			</label>
-			<label className="flex items-start gap-2 text-sm">
-				<input
-					type="checkbox"
-					checked={aramaIzni}
-					onChange={(e) => setAramaIzni(e.target.checked)}
-					className="accent-primary mt-1 size-4 shrink-0"
-				/>
-				<span>{ARAMA_IZNI_METNI}</span>
 			</label>
 			<label className="flex items-start gap-2 text-sm">
 				<input
@@ -140,9 +117,16 @@ export function VeliForm({
 					{error}
 				</p>
 			)}
-			<Button type="submit" disabled={sending} className="w-full">
-				{sending ? "Gönderiliyor..." : "Veliye gönder"}
-			</Button>
+			<div className="flex flex-wrap gap-3">
+				<Button type="submit" disabled={status === "sending"} className="flex-1">
+					{status === "sending" ? "Gönderiliyor..." : "Velim aransın"}
+				</Button>
+				{onLater && (
+					<Button type="button" variant="outline" onClick={onLater}>
+						Sonra
+					</Button>
+				)}
+			</div>
 		</form>
 	);
 }

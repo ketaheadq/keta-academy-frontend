@@ -1078,7 +1078,6 @@ export const CONTENT_TYPES = {
 			{
 				name: "adSoyad",
 				type: "string",
-				required: true,
 				column: "ad_soyad",
 			},
 			{

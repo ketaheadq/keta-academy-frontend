@@ -253,7 +253,7 @@ export function UtmBuilder({
 					)}
 				</div>
 				<p className="text-muted-foreground text-sm">
-					"Dene" ile açtığınız ziyaret de sayılır. Deneme çözüp rapor isterseniz, talebi "Test"
+					"Dene" ile açtığınız ziyaret de sayılır. Deneme çözüp numara bırakırsanız, talebi "Test"
 					olarak işaretleyin.
 				</p>
 			</div>

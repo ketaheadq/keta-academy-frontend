@@ -45,7 +45,7 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
 	return {
 		title: `${label} Yazılı Soruları (${schoolYear()}) – 1. ve 2. Dönem | KetaLearn`,
 		description: truncate(
-			`${label} 1. ve 2. dönem yazılı soruları. Her yazılıya özel seviye tespit sınavını kayıt olmadan online çöz, netini hemen gör; eksik konuların ücretsiz raporunda.`,
+			`${label} 1. ve 2. dönem yazılı soruları. Her yazılıya özel seviye tespit sınavını kayıt olmadan online çöz, netini ve eksik konularını hemen gör.`,
 			160,
 		),
 		alternates: { canonical: canonicalUrl(dersPath(data)) },

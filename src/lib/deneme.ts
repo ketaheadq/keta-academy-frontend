@@ -51,13 +51,17 @@ export type SonucOzeti = {
 	konular: string[];
 	/** Each question's given and right answer. Missing in a result kept from before 2026-12-29. */
 	cevaplar?: { no: number; verilen: string | null; dogru: string }[];
+	/** Success per topic. Missing, like the solutions, in a result kept from before 2026-12-29. */
+	konuSonuclari?: { slug: string; ad: string; toplam: number; dogru: number; oran: number }[];
+	/** The written solutions, for the questions that have one. */
+	cozumler?: { no: number; cozum: CmsBlock[] }[];
 	/** Video solutions: one for the whole exam, or one per question. */
 	videoCozumler?: { deneme: string | null; sorular: { no: number; url: string }[] };
 };
 
 export type Yakinlik = "Veli" | "Ogrenci" | "Diger";
 
-/** What the parent-number page needs; the report itself is a PDF (`/rapor/<key>`). */
+/** What the report's screens need; the report itself is a PDF (`/rapor/<key>`). */
 export type RaporOzeti = {
 	hazir: boolean;
 	ad: string;
@@ -140,36 +144,17 @@ export function reportQuestion(
 }
 
 /**
- * The two call/message consents on the report forms, kept apart (Ticari İleti Yönetmeliği:
- * marketing consent is separate, optional and never pre-ticked). The version is stored with
- * each request and also covers the forms' privacy-notice box ("okudum ve anladım", KVKK ilke
- * kararı 2026/347); bump it whenever any of these texts changes, and keep the old text in git
- * history.
+ * What a parent's number is asked for, and the marketing consent, kept apart (Ticari İleti
+ * Yönetmeliği: marketing consent is separate, optional and never pre-ticked). The version is
+ * stored with each request and also covers the form's privacy-notice box ("okudum ve anladım",
+ * KVKK ilke kararı 2026/347); bump it whenever any of these texts changes, and keep the old text
+ * in git history.
  */
-export const ILETISIM_ONAY_SURUMU = "2026-12-15";
-export const ARAMA_IZNI_METNI =
-	"Raporun benimle birlikte değerlendirilmesi için bu numaradan aranmak istiyorum.";
+export const ILETISIM_ONAY_SURUMU = "2026-12-29";
+export const GORUSME_METNI =
+	"Velinin numarasını yazarsan Çağlar Hoca velini arar ve raporu 15 dakikada ücretsiz birlikte değerlendirirler. Numarayı yalnızca bu görüşme için istiyoruz.";
 export const PAZARLAMA_IZNI_METNI =
-	"İsteğe bağlı: Özel ders önerileri ve kampanyalar için bu numaradan aranmak, SMS ve WhatsApp mesajı almak istiyorum.";
-
-type RaporTalebiInput = {
-	adSoyad: string;
-	telefon: string;
-	yakinlik: Yakinlik;
-	raporIzni: boolean;
-	aramaIzni: boolean;
-	pazarlamaIzni: boolean;
-	onaySurumu: string;
-	kaynak: string;
-};
-
-export function requestReport(sonucAnahtari: string, input: RaporTalebiInput, jwt?: string | null) {
-	return post<{ telefon: string; raporAnahtari: string }>(
-		"denemeler/rapor-talebi",
-		{ sonucAnahtari, ...input },
-		jwt,
-	);
-}
+	"İsteğe bağlı: Özel ders önerileri ve kampanyalar için de bu numaradan aranmak, SMS ve WhatsApp mesajı almak istiyorum.";
 
 /** One of the signed-in member's exam results (GET /denemeler/benim). */
 export type MyDenemeResult = {
@@ -195,8 +180,16 @@ export async function getMyDenemeResults(jwt: string): Promise<MyDenemeResult[]>
 	return (json.data ?? []) as MyDenemeResult[];
 }
 
-export function addParentNumber(raporAnahtari: string, input: Omit<RaporTalebiInput, "yakinlik">) {
-	return post<{ telefon: string }>(`raporlar/${encodeURIComponent(raporAnahtari)}/veli`, input);
+/** Leaves a parent's number for a call about the report: asking for the call is the consent. */
+export function addParentNumber(
+	raporAnahtari: string,
+	input: { telefon: string; raporIzni: boolean; pazarlamaIzni: boolean; kaynak: string },
+) {
+	return post<{ telefon: string }>(`raporlar/${encodeURIComponent(raporAnahtari)}/veli`, {
+		...input,
+		aramaIzni: true,
+		onaySurumu: ILETISIM_ONAY_SURUMU,
+	});
 }
 
 export async function getRaporOzeti(key: string): Promise<RaporOzeti | null> {

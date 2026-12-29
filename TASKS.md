@@ -14,7 +14,7 @@ The goal until the summer: LGS students take the free exam, and their parents ge
 | 2 | Send the legal questions to the lawyer | 👤 | hours | ✅ done 2026-12-29 |
 | 3 | Watch five people take the exam | 👤 | days | early January |
 | 4 | Give shared exam links a picture | 💻 | hours | ✅ done 2026-12-29 |
-| 5 | Open the topic report without a form | 💻 | days | January |
+| 5 | Open the topic report without a form | 💻 | days | ✅ done 2026-12-29 |
 | 6 | Bring back the 2nd-term written exams | 👤 | hours | **by 31 January** |
 | 7 | See errors on the live site | 💻 | days | ✅ done 2026-12-29 |
 | 8 | Small fixes: FAQ data, large photos, funnel | 💻 | a day | ✅ done 2026-12-29 |
@@ -33,16 +33,12 @@ If time runs short, 6 goes first: its date does not move.
   - _Why first:_ the work is done except for the check, and LGS students have only two exams on the site today.
 - [x] **2. Send the legal questions to the lawyer** (2026-12-29). They are [below](#️-legal-questions); write each answer there. Task 14 and any phone call depend on the answers.
 - [ ] **3. Watch five people take the exam:** 8th-grade students, two or three of them with a parent.
-  - Say nothing while they use it. Count who stops at the phone form.
+  - Say nothing while they use it. Watch what they open on the result screen, and whether anyone leaves a number.
   - Ask each what they think the site is for, to test the sentence in `src/lib/lgs.ts`.
 - [x] **4. Give shared exam links a picture.** Exam, written-exam, calculator, subject and most guide pages showed no picture when shared. They use the site's share card now, and a page with its own picture keeps it (2026-12-29, `src/lib/share-card.ts`).
   - A card made for each exam, with its name and number of questions, can come later.
-- [ ] **5. Open the topic report without a form.** Today the answers show at once, but the solutions, topic analysis and study plan wait behind a name and phone number.
-  - The report opens when the exam ends; sharing it on WhatsApp asks for nothing.
-  - A number is asked only from someone who wants to keep the report or be called: one field, what it is for beside it, "Sonra" as the way out. The promotion consent stays a separate, unticked box.
-  - Put a new limit in place of today's limit per phone number, because every report costs an AI call.
-  - Write the first automated tests with it: the net calculation, and exam → report without a phone number.
-  - Then change the texts that promise only the net, on the site and in the app, and check the privacy text.
+- [x] **5. Open the topic report without a form.** The net, topic analysis, solutions and PDF report open when the exam ends, and sharing asks for nothing. A parent's number is asked only for a call, with "Sonra" as the way out; AI comments have a daily limit; the first automated tests run in CI (2026-12-29).
+  - Left: the app still asks for the form, so its texts stay as they are until its result screen changes too.
 - [ ] **6. Bring back the 2nd-term written exams.** They are hidden on purpose until the term starts. The 1st written exam of the 2nd term must be back **by 31 January** so Google finds it before the exams in March; the 2nd **by early May**. The teacher checks them first. Nine advert landing pages depend on them.
 - [x] **7. See errors on the live site.** Server errors and pages that crash in a visitor's browser are e-mailed to `NOTIFY_EMAIL`, with what a visitor may have typed masked, and `global-error.tsx` covers a broken layout (2026-12-29, `src/server/error-report.ts`).
 - [x] **8. Small fixes:** `FAQPage` data on `/sikca-sorulan-sorular`, question photos sent in the size the screen needs, and trial runs left out of the funnel (2026-12-29). A run counts as a trial in a browser signed in to the panel, or through a link ending in `?utm_source=test`.
@@ -79,7 +75,7 @@ For task 2. Not technical, and not legal advice.
 
 ## 📏 Rules that stay
 
-- Promise only the net at once until task 5 is live.
+- In the app, promise only the net at once until it opens the report without the form too.
 - No student rankings, public results, chat, forums or duels: the users are minors.
 - No payment, price page or paid package while the permit question is open.
 - Tutor ratings stay off until each one can be tied to a bought lesson.

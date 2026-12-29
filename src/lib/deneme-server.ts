@@ -1,7 +1,12 @@
 import "server-only";
 import { cache } from "react";
-import { db } from "@/server/db";
-import { denemeDetail, lessonExams, listDenemeler } from "@/server/deneme/service";
+import {
+	denemeDetail,
+	findReport,
+	firstName,
+	lessonExams,
+	listDenemeler,
+} from "@/server/deneme/service";
 import { cachedRead } from "./content-cache";
 import type { DenemeDetail, DenemeSummary, RaporOzeti } from "./deneme";
 
@@ -38,16 +43,14 @@ export async function getLessonExams(
 }
 
 export async function getRaporOzeti(key: string): Promise<RaporOzeti | null> {
-	const sql = db();
-	const [talep] =
-		await sql`select ad_soyad, yakinlik, deneme_baslik, rapor_verisi is not null as hazir
-		from rapor_talepleri where rapor_anahtari = ${key}`;
-	if (!talep) return null;
+	const rapor = await findReport(key);
+	if (!rapor) return null;
+	const { talep, sonuc, hazir } = rapor;
 	return {
-		hazir: talep.hazir,
-		ad: String(talep.ad_soyad).trim().split(/\s+/)[0],
-		yakinlik: talep.yakinlik,
-		denemeBaslik: talep.deneme_baslik,
-		veliNumarasiIstenir: talep.yakinlik === "Ogrenci",
-	} as RaporOzeti;
+		hazir,
+		ad: firstName(talep?.ad_soyad),
+		yakinlik: talep?.yakinlik ?? "Ogrenci",
+		denemeBaslik: (talep ?? sonuc)?.deneme_baslik,
+		veliNumarasiIstenir: !talep || talep.yakinlik === "Ogrenci",
+	};
 }

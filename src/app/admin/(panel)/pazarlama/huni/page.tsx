@@ -49,7 +49,7 @@ function Tip({ children, className }: Readonly<{ children: React.ReactNode; clas
 
 const STEPS: { key: keyof Counts; label: string; detail: string }[] = [
 	{ key: "deneme", label: "Deneme çözüldü", detail: "Sonuna kadar çözülüp puanı gösterilen" },
-	{ key: "talep", label: "Rapor istendi", detail: "Telefon bırakıp konu raporunu isteyen" },
+	{ key: "talep", label: "Numara bırakıldı", detail: "Rapor için telefon numarası bırakan" },
 	{ key: "aranabilir", label: "Aranabilir", detail: "Numara velinin ve arama izni var" },
 	{ key: "arandi", label: "Arandı", detail: "Ulaşılan ya da ulaşılamayan" },
 	{ key: "gorusme", label: "Görüşme yapıldı", detail: "Veliyle konuşulan" },
@@ -208,8 +208,8 @@ function GroupTable({
 					<tr>
 						<th className={TH}>{nameHeader}</th>
 						<th className={cn(TH, "text-right")}>Deneme</th>
-						<th className={cn(TH, "text-right")}>Rapor talebi</th>
-						<th className={cn(TH, "text-right")}>Rapor oranı</th>
+						<th className={cn(TH, "text-right")}>Numara</th>
+						<th className={cn(TH, "text-right")}>Numara oranı</th>
 						{calls && (
 							<>
 								<th className={cn(TH, "text-right")}>Aranabilir</th>
@@ -300,14 +300,14 @@ export default async function FunnelPage({
 
 					<div className="grid gap-4 sm:grid-cols-3">
 						<Tile
-							label="Deneme → rapor talebi"
+							label="Deneme → numara"
 							value={percent(total.talep, total.deneme)}
-							detail={`${number(total.talep)} talep / ${number(total.deneme)} deneme`}
+							detail={`${number(total.talep)} numara / ${number(total.deneme)} deneme`}
 						/>
 						<Tile
 							label="Raporunu açanlar"
-							value={percent(total.acildi, total.talep)}
-							detail={`${number(total.acildi)} / ${number(total.talep)} talep raporu en az bir kez açtı`}
+							value={percent(total.acildi, total.deneme)}
+							detail={`${number(total.acildi)} / ${number(total.deneme)} denemenin PDF raporu en az bir kez açıldı`}
 						/>
 						<Tile
 							label="Pazarlama izni verenler"
@@ -340,7 +340,7 @@ export default async function FunnelPage({
 					<section className={CARD}>
 						<SectionTitle
 							title="Denemeye göre"
-							note="Hangi deneme çözülüyor, hangisi rapor talebine dönüyor."
+							note="Hangi deneme çözülüyor, hangisinden sonra numara bırakılıyor."
 						/>
 						<GroupTable nameHeader="Deneme" rows={data.exams} empty="Kayıt yok." />
 					</section>
@@ -359,8 +359,8 @@ export default async function FunnelPage({
 						weeks={data.weeks.map((week) => ({ start: week.start, value: week.deneme }))}
 					/>
 					<WeeklyColumns
-						title="Rapor talebi"
-						unit="rapor talebi"
+						title="Bırakılan numara"
+						unit="numara"
 						weeks={data.weeks.map((week) => ({ start: week.start, value: week.talep }))}
 					/>
 				</div>
@@ -374,8 +374,8 @@ export default async function FunnelPage({
 								<tr>
 									<th className={TH}>Hafta başı</th>
 									<th className={cn(TH, "text-right")}>Deneme</th>
-									<th className={cn(TH, "text-right")}>Rapor talebi</th>
-									<th className={cn(TH, "text-right")}>Rapor oranı</th>
+									<th className={cn(TH, "text-right")}>Numara</th>
+									<th className={cn(TH, "text-right")}>Numara oranı</th>
 								</tr>
 							</thead>
 							<tbody className="divide-y">
