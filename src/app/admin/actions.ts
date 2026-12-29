@@ -285,14 +285,15 @@ export async function saveAiVisibility(entry: AiEntry) {
 	revalidatePath("/admin/pazarlama/ai-gorunurluk");
 }
 
-export async function deleteDocument(key: string, id: number) {
+/** `stay`: deleted from its list, which is only refreshed; otherwise the list is opened. */
+export async function deleteDocument(key: string, id: number, stay = false) {
 	await requireAdmin();
 	const type = adminType(key);
 	if (!type) return;
 	await afterChange(type.key, id);
 	await remove(type.uid, id);
 	revalidatePath("/", "layout");
-	redirect(`/admin/${key}`);
+	if (!stay) redirect(`/admin/${key}`);
 }
 
 /** The site shows the change right away; stored PDFs of a changed quiz or exam are rebuilt. */

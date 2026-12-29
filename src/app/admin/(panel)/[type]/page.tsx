@@ -1,6 +1,7 @@
 import { Plus } from "lucide-react";
 import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
+import { DeleteRowButton } from "@/components/admin/delete-row-button";
 import { ListFilters } from "@/components/admin/list-filters";
 import { ReportRequestCheck } from "@/components/admin/report-request-check";
 import { PENDING_STATUS, StatusPill } from "@/components/admin/status-pill";
@@ -42,6 +43,7 @@ export default async function AdminList({
 	const link = (p: number) => query({ ...values, sayfa: String(p) });
 	const hasStatus = type.fields.some((f) => f.name === "durum");
 	const withCheck = type.key === "rapor-talebi";
+	const withDelete = type.key === "soru-bildirimi";
 	let emptyText = "Henüz kayıt yok.";
 	if (filtered) emptyText = "Bu filtrelere uyan kayıt yok.";
 	else if (q) emptyText = "Aramayla eşleşen kayıt yok.";
@@ -108,20 +110,26 @@ export default async function AdminList({
 							{hasStatus && <th className="px-5 py-3 font-semibold">Durum</th>}
 							{type.draftAndPublish && <th className="px-5 py-3 font-semibold">Durum</th>}
 							<th className="px-5 py-3 font-semibold">Güncellendi</th>
+							{withDelete && (
+								<th className="w-0 py-3 pr-3 font-semibold">
+									<span className="sr-only">Sil</span>
+								</th>
+							)}
 						</tr>
 					</thead>
 					<tbody className="divide-y">
 						{list.rows.map((row) => (
-							<tr key={row.id} className="hover:bg-muted/50 transition-colors">
+							<tr key={row.id} className="hover:bg-muted/50 relative transition-colors">
 								{withCheck && (
-									<td className="py-3 pl-5">
+									<td className="relative z-10 py-3 pl-5">
 										<ReportRequestCheck id={row.id} status={row.status ?? null} />
 									</td>
 								)}
 								<td className="px-5 py-3">
 									<Link
 										href={`/admin/${type.key}/${row.id}`}
-										className="hover:text-primary font-medium hover:underline"
+										// Stretched over the row, so a click anywhere in it opens the record.
+										className="hover:text-primary font-medium after:absolute after:inset-0 hover:underline"
 									>
 										{row.title}
 									</Link>
@@ -155,6 +163,11 @@ export default async function AdminList({
 										timeStyle: "short",
 									})}
 								</td>
+								{withDelete && (
+									<td className="relative z-10 pr-3">
+										<DeleteRowButton typeKey={type.key} id={row.id} title={row.title} />
+									</td>
+								)}
 							</tr>
 						))}
 					</tbody>
