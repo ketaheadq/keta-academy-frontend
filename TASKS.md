@@ -38,7 +38,7 @@ If time runs short, 6 goes first: its date does not move.
 - [x] **4. Give shared exam links a picture.** Exam, written-exam, calculator, subject and most guide pages showed no picture when shared. They use the site's share card now, and a page with its own picture keeps it (2026-12-29, `src/lib/share-card.ts`).
   - A card made for each exam, with its name and number of questions, can come later.
 - [x] **5. Open the topic report without a form.** The net, topic analysis, solutions and PDF report open when the exam ends, and sharing asks for nothing. A parent's number is asked only for a call, with "Sonra" as the way out; AI comments have a daily limit; the first automated tests run in CI (2026-12-29).
-  - Left: the app still asks for the form, so its texts stay as they are until its result screen changes too.
+  - The app does the same (2026-12-29); it reaches phones with the next build. Older builds still send the form, so `POST /api/denemeler/rapor-talebi` stays.
 - [ ] **6. Bring back the 2nd-term written exams.** They are hidden on purpose until the term starts. The 1st written exam of the 2nd term must be back **by 31 January** so Google finds it before the exams in March; the 2nd **by early May**. The teacher checks them first. Nine advert landing pages depend on them.
 - [x] **7. See errors on the live site.** Server errors and pages that crash in a visitor's browser are e-mailed to `NOTIFY_EMAIL`, with what a visitor may have typed masked, and `global-error.tsx` covers a broken layout (2026-12-29, `src/server/error-report.ts`).
 - [x] **8. Small fixes:** `FAQPage` data on `/sikca-sorulan-sorular`, question photos sent in the size the screen needs, and trial runs left out of the funnel (2026-12-29). A run counts as a trial in a browser signed in to the panel, or through a link ending in `?utm_source=test`.
@@ -75,7 +75,6 @@ For task 2. Not technical, and not legal advice.
 
 ## 📏 Rules that stay
 
-- In the app, promise only the net at once until it opens the report without the form too.
 - No student rankings, public results, chat, forums or duels: the users are minors.
 - No payment, price page or paid package while the permit question is open.
 - Tutor ratings stay off until each one can be tied to a bought lesson.
