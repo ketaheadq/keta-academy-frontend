@@ -1,6 +1,7 @@
 import "server-only";
 import { randomBytes } from "node:crypto";
 import { after } from "next/server";
+import { TRIAL_SOURCE } from "@/lib/traffic-source";
 import { db } from "@/server/db";
 import { reportError } from "@/server/error-report";
 import { type CommentInput, type ReportComment, writeComment } from "./ai";
@@ -455,7 +456,8 @@ async function rank(denemeId: number, net: number) {
 	const sql = db();
 	const [row] =
 		await sql`select count(*)::int as total, count(*) filter (where net < ${net})::int as below
-		from sinav_sonuclari where deneme_id = ${denemeId}`;
+		from sinav_sonuclari where deneme_id = ${denemeId}
+			and lower(trim(coalesce(kaynak, ''))) <> ${TRIAL_SOURCE}`;
 	if (row.total < RANK_THRESHOLD) return null;
 	return { yuzde: Math.round((row.below / row.total) * 100), katilimci: row.total };
 }

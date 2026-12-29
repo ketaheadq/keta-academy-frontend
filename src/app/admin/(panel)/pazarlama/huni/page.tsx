@@ -261,7 +261,9 @@ export default async function FunnelPage({
 				<p className="text-muted-foreground max-w-3xl text-sm">
 					Çözülen denemeden pakete: sitenin kendi kayıtlarından, çerez iznine bağlı olmadan. Her
 					satır, o dönemde çözülen denemelerin sonradan nereye vardığını gösterir. "Test" olarak
-					işaretlenen talepler ve onların deneme sonuçları sayılmaz.
+					işaretlenen talepler ve onların deneme sonuçları sayılmaz. Panele giriş yaptığın
+					tarayıcıda çözdüğün denemeler de sayılmaz; başka bir cihazda denemek için bağlantının
+					sonuna ?utm_source=test ekle.
 				</p>
 			</div>
 			<nav aria-label="Dönem" className="flex flex-wrap gap-2">

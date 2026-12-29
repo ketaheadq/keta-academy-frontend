@@ -1,6 +1,6 @@
-import Image from "next/image";
+import { SoruGorseli } from "@/components/features/deneme/soru-gorseli";
 import RichTextRenderer from "@/components/shared/content/rich-text-renderer";
-import type { DenemeDetail, Media, SonucOzeti } from "@/lib/deneme";
+import type { DenemeDetail, SonucOzeti } from "@/lib/deneme";
 import { cn } from "@/lib/utils";
 
 type Cevap = NonNullable<SonucOzeti["cevaplar"]>[number];
@@ -23,20 +23,6 @@ export const CEVAP_DURUMU = {
 	},
 	bos: { label: "Boş", className: "bg-secondary text-muted-foreground" },
 };
-
-function MediaImage({ media, className }: Readonly<{ media: Media; className?: string }>) {
-	if (!media?.url) return null;
-	return (
-		<Image
-			src={media.url}
-			alt={media.alt}
-			width={media.width ?? 800}
-			height={media.height ?? 450}
-			className={className ?? "mt-3 h-auto max-w-full rounded-lg"}
-			unoptimized
-		/>
-	);
-}
 
 /**
  * Exam questions as plain readable HTML. Without `cevaplar` they show no answers: what the yazılı page
@@ -73,7 +59,7 @@ export function SoruOnizleme({
 						<div className="text-foreground">
 							<RichTextRenderer content={soru.metin} />
 						</div>
-						<MediaImage media={soru.gorsel} />
+						<SoruGorseli media={soru.gorsel} tur="soru" className="mt-3" />
 						<ul className="mt-4 grid gap-2 sm:grid-cols-2">
 							{soru.secenekler.map((secenek) => {
 								const dogru = cevap?.dogru === secenek.harf;
@@ -95,10 +81,7 @@ export function SoruOnizleme({
 										</span>
 										<span className="min-w-0 pt-0.5">
 											{secenek.metin}
-											<MediaImage
-												media={secenek.gorsel}
-												className="mt-2 max-h-28 w-auto max-w-[min(100%,14rem)] object-contain"
-											/>
+											<SoruGorseli media={secenek.gorsel} tur="secenek" className="mt-2" />
 											{not && (
 												<span
 													className={cn(

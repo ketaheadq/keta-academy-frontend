@@ -65,6 +65,13 @@ export function siteGraph(name: string, description: string) {
 	};
 }
 
+/** One question and its answer, as search engines read them from an FAQPage's mainEntity. */
+const questionNode = ({ question, answer }: { question: string; answer: string }) => ({
+	"@type": "Question",
+	name: question,
+	acceptedAnswer: { "@type": "Answer", text: answer },
+});
+
 function breadcrumbNode(id: string, crumbs: Crumb[]) {
 	return {
 		"@type": "BreadcrumbList",
@@ -151,11 +158,7 @@ export function blogPostingGraph(blog: CmsBlog, page: BlogCollection) {
 				inLanguage: LANGUAGE,
 				...dates,
 				...(hasFaq && {
-					mainEntity: faq.map(({ question, answer }) => ({
-						"@type": "Question",
-						name: question,
-						acceptedAnswer: { "@type": "Answer", text: answer },
-					})),
+					mainEntity: faq.map(questionNode),
 				}),
 			},
 			...(image ? [imageNode(image, `${url}#primaryimage`)] : []),
@@ -273,6 +276,37 @@ export function courseGraph(course: CmsCourse, channel?: { name: string; url: st
 	};
 }
 
+/** A page of questions and answers (/sikca-sorulan-sorular). */
+export function faqGraph(input: {
+	path: string;
+	name: string;
+	description: string;
+	faq: { question: string; answer: string }[];
+}) {
+	const url = absoluteUrl(input.path);
+	return {
+		"@context": "https://schema.org",
+		"@graph": [
+			organizationNode(),
+			{
+				"@type": "FAQPage",
+				"@id": `${url}#webpage`,
+				url,
+				name: input.name,
+				description: input.description,
+				isPartOf: { "@id": WEBSITE_ID },
+				breadcrumb: { "@id": `${url}#breadcrumb` },
+				inLanguage: LANGUAGE,
+				mainEntity: input.faq.map(questionNode),
+			},
+			breadcrumbNode(`${url}#breadcrumb`, [
+				{ name: "Ana Sayfa", url: SITE_ORIGIN },
+				{ name: input.name, url },
+			]),
+		],
+	};
+}
+
 /**
  * A yazılı landing page (/yazili-sorulari/…): a collection of exams, with its breadcrumb and,
  * when the page shows questions and answers, an FAQPage for them.
@@ -306,11 +340,7 @@ export function yaziliGraph(input: {
 				// Google reads an FAQPage's questions from mainEntity; the exam list is its own node then.
 				...(hasFaq
 					? {
-							mainEntity: input.faq?.map((entry) => ({
-								"@type": "Question",
-								name: entry.question,
-								acceptedAnswer: { "@type": "Answer", text: entry.answer },
-							})),
+							mainEntity: input.faq?.map(questionNode),
 							...(input.items.length > 0 && { hasPart: { "@id": `${url}#list` } }),
 						}
 					: input.items.length > 0 && { mainEntity: { "@id": `${url}#list` } }),

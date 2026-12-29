@@ -1,5 +1,5 @@
 import "server-only";
-import { sourceName } from "@/lib/traffic-source";
+import { sourceName, TRIAL_SOURCE } from "@/lib/traffic-source";
 import { requireAdmin } from "@/server/admin/session";
 import { db } from "@/server/db";
 
@@ -9,8 +9,7 @@ import { db } from "@/server/db";
  * Everything is counted by exam result and dated by when the exam was solved, so a row's steps
  * always belong to the same people. The traffic source and campaign are the exam result's.
  *
- * Left out: results whose request was marked "Test". A trial run that never asked for a report
- * cannot be told apart from a real visitor and stays in.
+ * Left out: results whose request was marked "Test", and trial runs (TRIAL_SOURCE).
  */
 
 export const PERIODS = { "7": 7, "30": 30, "90": 90, tum: null } as const;
@@ -76,6 +75,7 @@ function results(since: Date | null) {
 			having count(*) > 0
 		) t on true
 		where ${inPeriod}
+			and lower(trim(coalesce(s.kaynak, ''))) <> ${TRIAL_SOURCE}
 			and not exists (
 				select 1 from rapor_talepleri x where x.sinav_sonucu_id = s.id and x.durum = 'Test'
 			)`;

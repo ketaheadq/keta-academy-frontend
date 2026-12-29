@@ -1,4 +1,6 @@
+import { TRIAL_SOURCE } from "@/lib/traffic-source";
 import { decodeSlug } from "@/lib/utils";
+import { isAdmin } from "@/server/admin/session";
 import { parseAnswers, scoreExam } from "@/server/deneme/scoring";
 import { publishedDeneme, repeatedResult, saveResult } from "@/server/deneme/service";
 import { videoSolutions } from "@/server/deneme/video";
@@ -22,6 +24,7 @@ export async function POST(request: Request, { params }: { params: Promise<{ slu
 	const utm =
 		input.utm && typeof input.utm === "object" && !Array.isArray(input.utm) ? input.utm : null;
 	const member = await currentMember(request);
+	const kaynak = typeof input.kaynak === "string" ? input.kaynak.slice(0, 100) : "dogrudan";
 
 	const score = scoreExam(questions, answers);
 	const oturumId = typeof input.oturumId === "string" ? input.oturumId.slice(0, 64) : null;
@@ -32,7 +35,8 @@ export async function POST(request: Request, { params }: { params: Promise<{ slu
 		repeated ??
 		(await saveResult(deneme, score, {
 			cevaplar: answers,
-			kaynak: typeof input.kaynak === "string" ? input.kaynak.slice(0, 100) : "dogrudan",
+			// The team trying an exam out, not a visitor.
+			kaynak: (await isAdmin().catch(() => false)) ? TRIAL_SOURCE : kaynak,
 			utm,
 			oturumId,
 			sureSaniye,

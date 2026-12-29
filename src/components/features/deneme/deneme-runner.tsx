@@ -26,7 +26,6 @@ import {
 	DenemeApiError,
 	type DenemeDetail,
 	ILETISIM_ONAY_SURUMU,
-	type Media,
 	PAZARLAMA_IZNI_METNI,
 	type RaporOgretmeni,
 	requestReport,
@@ -52,6 +51,7 @@ import {
 } from "./karalama";
 import { RaporHazir } from "./rapor-hazir";
 import { SavedReportNotice } from "./saved-reports";
+import { SoruGorseli } from "./soru-gorseli";
 
 type Stage = "intro" | "running" | "result";
 type Saved = { startedAt: number; answers: Record<number, string | null>; current: number };
@@ -94,26 +94,6 @@ function readResult(raw: string): SonucOzeti | null {
 	} catch {
 		return null;
 	}
-}
-
-/** Uploaded images: Cloudinary URLs are absolute, local ones ("/uploads/…") are served by this site. */
-function mediaUrl(media: Media) {
-	return media?.url ?? null;
-}
-
-function MediaImage({ media, className }: Readonly<{ media: Media; className?: string }>) {
-	const src = mediaUrl(media);
-	if (!src || !media) return null;
-	return (
-		<Image
-			src={src}
-			alt={media.alt}
-			width={media.width ?? 800}
-			height={media.height ?? 450}
-			className={cn("h-auto max-w-full rounded-lg", className)}
-			unoptimized
-		/>
-	);
 }
 
 const formatTime = (seconds: number) =>
@@ -394,7 +374,7 @@ export function DenemeRunner({
 							<div className="text-foreground text-lg">
 								<RichTextRenderer content={question.metin} />
 							</div>
-							<MediaImage media={question.gorsel} className="mt-3" />
+							<SoruGorseli media={question.gorsel} tur="soru" className="mt-3" />
 
 							<KalemYeri acik={karalamali} />
 
@@ -429,12 +409,10 @@ export function DenemeRunner({
 											</span>
 											<span className="min-w-0 pt-0.5">
 												{secenek.metin}
-												<MediaImage
+												<SoruGorseli
 													media={secenek.gorsel}
-													className={cn(
-														"max-h-28 w-auto max-w-[min(100%,14rem)] object-contain sm:max-h-32",
-														secenek.metin && "mt-2",
-													)}
+													tur="secenek"
+													className={cn("sm:max-h-32", secenek.metin && "mt-2")}
 												/>
 											</span>
 										</button>

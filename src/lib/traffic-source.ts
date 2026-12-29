@@ -3,7 +3,15 @@
  * the referring site's host); the admin panel groups the variants of one place under one name.
  */
 
+/**
+ * The source of the team's own trial runs. An exam solved by someone signed in to the panel gets
+ * it, and so does a visit through a link with ?utm_source=test. Left out of the funnel and of
+ * the comparison in the report.
+ */
+export const TRIAL_SOURCE = "test";
+
 const SOURCES: [RegExp, string][] = [
+	[/^test$/, "Test (sayılmaz)"],
 	[/^(dogrudan|direct|\(direct\)|none)$/, "Doğrudan"],
 	[/chatgpt|openai/, "ChatGPT"],
 	[/perplexity/, "Perplexity"],
