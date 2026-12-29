@@ -1,4 +1,5 @@
 import type { ReactNode } from "react";
+import { FlyingText } from "@/components/motion/flying-text";
 import { cn } from "@/lib/utils";
 
 interface PageHeaderProps {
@@ -75,7 +76,7 @@ export function SectionHeader({
 			<div className="max-w-2xl">
 				{eyebrow && <p className="eyebrow mb-3">{eyebrow}</p>}
 				<h2 id={id} className="section-title">
-					{title}
+					{typeof title === "string" ? <FlyingText text={title} /> : title}
 				</h2>
 				{description && (
 					<p className="text-muted-foreground mt-3 max-w-xl text-sm leading-relaxed sm:text-base">

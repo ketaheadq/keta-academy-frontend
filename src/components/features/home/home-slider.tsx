@@ -14,6 +14,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { SiteSearch } from "@/components/layout/site-search";
+import { FlyingText } from "@/components/motion/flying-text";
 import { Button } from "@/components/ui/button";
 import { GRADE_CHOICES } from "@/lib/subject-style";
 import { cn } from "@/lib/utils";
@@ -202,7 +203,7 @@ export function HomeSlider({ slides }: Readonly<{ slides: Slide[] }>) {
 					id="hero-title"
 					className="font-display text-[clamp(2.2rem,6vw,4.25rem)] leading-[1.05] font-extrabold tracking-[-0.04em] text-balance"
 				>
-					Sadece net değil, eksik konular da
+					<FlyingText text="Sadece net değil, eksik konular da" trigger="load" underline="eksik" />
 				</h1>
 				<p className="text-muted-foreground mt-4 max-w-2xl text-lg leading-relaxed text-balance sm:text-xl">
 					Kayıt olmadan ücretsiz deneme çöz, netin hemen çıksın. Konu raporunu bir öğretmen ailenle

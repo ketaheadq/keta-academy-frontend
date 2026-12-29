@@ -16,6 +16,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useCallback, useEffect, useRef, useState } from "react";
+import { CountUp } from "@/components/motion/count-up";
 import RichTextRenderer from "@/components/shared/content/rich-text-renderer";
 import { WhatsAppIcon } from "@/components/ui/brand-icons";
 import { Button } from "@/components/ui/button";
@@ -111,6 +112,9 @@ function MediaImage({ media, className }: Readonly<{ media: Media; className?: s
 const formatTime = (seconds: number) =>
 	`${String(Math.floor(seconds / 60)).padStart(2, "0")}:${String(seconds % 60).padStart(2, "0")}`;
 
+/** Columns of the question numbers in the side panel on wide screens. */
+const sutunSayisi = (total: number) => (total > 20 ? 5 : 4);
+
 export function DenemeRunner({
 	deneme,
 	raporOgretmeni = null,
@@ -124,6 +128,8 @@ export function DenemeRunner({
 	const [submitting, setSubmitting] = useState(false);
 	const [submitError, setSubmitError] = useState<string | null>(null);
 	const submittedRef = useRef(false);
+	/** The option just picked: only that one is circled in motion, not an old answer revisited. */
+	const [yeniSecim, setYeniSecim] = useState<string | null>(null);
 	/**
 	 * Height the question needs, which the side panel follows on wide screens. The card itself
 	 * fills the row, so the empty stretch above its buttons is left out of the measurement.
@@ -253,8 +259,10 @@ export function DenemeRunner({
 
 	const question = deneme.sorular[saved.current];
 	const karalamali = karalama.acik || Boolean(karalama.cizimler[saved.current]?.length);
+	const sutun = sutunSayisi(total);
 	const answered = Object.values(saved.answers).filter(Boolean).length;
-	const choose = (letter: string) =>
+	const choose = (letter: string) => {
+		setYeniSecim(letter);
 		setSaved({
 			...saved,
 			answers: {
@@ -262,9 +270,11 @@ export function DenemeRunner({
 				[saved.current]: saved.answers[saved.current] === letter ? null : letter,
 			},
 		});
+	};
 	const go = (index: number) => {
 		const next = Math.min(total - 1, Math.max(0, index));
 		setDir(next >= saved.current ? 1 : -1);
+		setYeniSecim(null);
 		setSaved({ ...saved, current: next });
 	};
 	/** "Sonraki": the next blank question, else the first blank one before it, else simply the next. */
@@ -360,13 +370,14 @@ export function DenemeRunner({
 										>
 											<span
 												className={cn(
-													"flex h-7 w-7 shrink-0 items-center justify-center rounded-full text-sm font-bold",
+													"relative flex h-7 w-7 shrink-0 items-center justify-center rounded-full text-sm font-bold",
 													selected
 														? "bg-primary text-primary-foreground"
 														: "bg-secondary text-foreground",
 												)}
 											>
 												{secenek.harf}
+												{selected && <KalemHalkasi cizilsin={yeniSecim === secenek.harf} />}
 											</span>
 											<span className="min-w-0 pt-0.5">
 												{secenek.metin}
@@ -417,7 +428,8 @@ export function DenemeRunner({
 			</div>
 
 			{/* Side panel: time, question numbers, finish. Under the question on phones. On wide
-			    screens it is as tall as the question, up to what fits on the screen. */}
+			    screens it is as tall as the question, up to what fits on the screen. Extra height makes
+			    the numbers a little taller and otherwise goes equally between the four parts. */}
 			<aside
 				style={
 					{
@@ -428,18 +440,16 @@ export function DenemeRunner({
 				}
 				className="bg-card rounded-2xl border p-4 shadow-sm lg:sticky lg:top-[92px] lg:flex lg:min-h-[min(var(--kart),calc(100svh-108px))] lg:flex-col lg:p-5 lg:transition-[min-height] lg:duration-(--sure) lg:ease-(--egri)"
 			>
-				<div className="mb-4 hidden items-center justify-between gap-2 lg:flex">
+				<div className="mb-4 hidden grow items-start justify-between gap-2 lg:flex">
 					{timer}
-					<span className="text-muted-foreground text-sm">
+					<span className="text-muted-foreground pt-1 text-sm">
 						{answered}/{total} cevaplandı
 					</span>
 				</div>
 				<nav
 					aria-label="Sorular"
-					className={cn(
-						"flex flex-wrap gap-2 lg:grid lg:flex-1 lg:auto-rows-[minmax(2.75rem,1fr)] lg:items-center",
-						total > 20 ? "lg:grid-cols-5" : "lg:grid-cols-4",
-					)}
+					style={{ "--satir": Math.ceil(total / sutun), "--sutun": sutun } as React.CSSProperties}
+					className="flex flex-wrap gap-2 lg:grid lg:max-h-[calc(var(--satir)*3.75rem-0.5rem)] lg:grow-[3] lg:auto-rows-[minmax(2.75rem,1fr)] lg:grid-cols-[repeat(var(--sutun),minmax(0,1fr))]"
 				>
 					{deneme.sorular.map((soru, index) => (
 						<button
@@ -447,10 +457,12 @@ export function DenemeRunner({
 							type="button"
 							onClick={() => go(index)}
 							aria-current={index === saved.current ? "step" : undefined}
+							style={{ "--sira": index } as React.CSSProperties}
 							aria-label={`${soru.no}. soru${saved.answers[index] ? ", cevaplandı" : ""}`}
 							className={cn(
-								"h-9 w-9 rounded-lg border text-sm font-medium transition-[translate,scale,box-shadow,color,background-color,border-color] duration-200 ease-out hover:-translate-y-0.5 active:translate-y-0 lg:h-full lg:max-h-16 lg:w-full lg:rounded-xl lg:text-base",
+								"h-9 w-9 rounded-lg border text-sm font-medium transition-[translate,scale,box-shadow,color,background-color,border-color] duration-200 ease-out hover:-translate-y-0.5 active:translate-y-0 lg:h-full lg:w-full lg:rounded-xl lg:text-base",
 								index === saved.current && "ring-primary scale-105 ring-2",
+								answered === total && "number-wave",
 								saved.answers[index]
 									? "border-primary bg-primary text-primary-foreground"
 									: "bg-card",
@@ -460,7 +472,7 @@ export function DenemeRunner({
 						</button>
 					))}
 				</nav>
-				<div className="mt-4 flex flex-wrap items-center justify-between gap-3">
+				<div className="mt-4 flex flex-wrap items-center justify-between gap-3 lg:grow-[2] lg:content-center">
 					<p className="text-muted-foreground text-sm">
 						{total - answered > 0 ? `${total - answered} soru boş.` : "Bütün sorular cevaplandı."}
 					</p>
@@ -738,7 +750,11 @@ function Result({
 					animate="shown"
 					variants={{ shown: { transition: { staggerChildren: 0.08, delayChildren: 0.15 } } }}
 				>
-					<ResultStat label="Net" value={result.net.toLocaleString("tr-TR")} highlight />
+					<ResultStat
+						label="Net"
+						value={<CountUp value={result.net} />}
+						oran={result.soruSayisi > 0 ? result.dogru / result.soruSayisi : 0}
+					/>
 					<ResultStat label="Doğru" value={result.dogru} />
 					<ResultStat label="Yanlış" value={result.yanlis} />
 					<ResultStat label="Boş" value={result.bos} />
@@ -903,11 +919,39 @@ function VideoSolutions({
 	);
 }
 
+/** Pen circle around the picked option's letter, as on a paper exam. */
+function KalemHalkasi({ cizilsin }: Readonly<{ cizilsin: boolean }>) {
+	return (
+		<svg
+			viewBox="0 0 40 40"
+			aria-hidden="true"
+			className="pointer-events-none absolute -inset-1.5 size-10"
+		>
+			<path
+				d="M23 3 C11 1 2 9 3 21 C4 32 13 38 22 37 C32 36 39 28 37 18 C36 9 28 2 17 4"
+				pathLength={1}
+				fill="none"
+				stroke="#fbbf24"
+				strokeWidth="2.5"
+				strokeLinecap="round"
+				className={cn(cizilsin && "pen-draw")}
+				style={{ "--pen-time": "0.4s" } as React.CSSProperties}
+			/>
+		</svg>
+	);
+}
+
 function ResultStat({
 	label,
 	value,
-	highlight,
-}: Readonly<{ label: string; value: string | number; highlight?: boolean }>) {
+	oran,
+}: Readonly<{
+	label: string;
+	value: React.ReactNode;
+	/** Share of right answers, 0-1. Makes this the highlighted card, with a ring filled that far. */
+	oran?: number;
+}>) {
+	const highlight = oran !== undefined;
 	return (
 		<m.div
 			variants={{
@@ -915,11 +959,43 @@ function ResultStat({
 				shown: { opacity: 1, y: 0, scale: 1, transition: { duration: 0.35, ease: EASE_OUT } },
 			}}
 			className={cn(
-				"rounded-xl p-4 text-center",
+				"relative flex flex-col items-center justify-center overflow-hidden rounded-xl p-4 text-center",
 				highlight ? "bg-accent text-ink" : "bg-secondary",
 			)}
 		>
-			<div className="text-3xl font-bold">{value}</div>
+			{highlight && (
+				<span
+					aria-hidden="true"
+					className="shine absolute inset-y-0 left-0 w-1/3 bg-linear-to-r from-transparent via-white/60 to-transparent"
+				/>
+			)}
+			<div
+				className={cn(
+					"relative text-3xl font-bold",
+					highlight && "mb-1 grid size-24 place-items-center text-2xl",
+				)}
+			>
+				{highlight && (
+					<svg viewBox="0 0 96 96" aria-hidden="true" className="absolute inset-0 -rotate-90">
+						<circle cx="48" cy="48" r="43" fill="none" strokeWidth="6" className="stroke-ink/15" />
+						{oran > 0 && (
+							<circle
+								cx="48"
+								cy="48"
+								r="43"
+								fill="none"
+								strokeWidth="6"
+								strokeLinecap="round"
+								pathLength={1}
+								strokeDasharray={1}
+								strokeDashoffset={1 - oran}
+								className="stroke-primary ring-fill"
+							/>
+						)}
+					</svg>
+				)}
+				<span className="relative">{value}</span>
+			</div>
 			<div className={cn("text-sm", highlight ? "text-ink/65" : "text-muted-foreground")}>
 				{label}
 			</div>

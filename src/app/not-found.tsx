@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import type { CSSProperties } from "react";
 import Client404Tracker from "@/components/ui/client-404-tracker";
 import { cn } from "@/lib/utils";
 
@@ -38,6 +39,9 @@ export default function NotFound() {
 							<path d="M168 46 L148 98 L190 96 M180 70 L177 126" />
 						</g>
 						<path
+							pathLength={1}
+							className="pen-draw"
+							style={{ "--pen-delay": "0.45s", "--pen-time": "0.9s" } as CSSProperties}
 							stroke="#fbbf24"
 							strokeWidth="5"
 							d="M112 14 C40 10 6 50 10 88 C14 140 80 160 128 156 C190 152 226 122 220 78 C214 32 160 12 92 20"
