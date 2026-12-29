@@ -560,33 +560,39 @@ html:not([data-motion-ready]) [style*="opacity:0"] {
 	}
 }
 
-/* The exam's pen button when the exam starts. It grows to the left: its right edge is the card's. */
-@keyframes pen-hint {
-	0%,
-	100% {
-		transform: scale(1);
+/*
+ * The exam's pen button when the exam starts: the pencil slides over and underlines the label
+ * (the line itself is .pen-draw, 0.3s after this starts and 0.9s long), then hops back over it.
+ */
+@keyframes pen-hint-trip {
+	16.7% {
+		transform: translate(24px, 4px);
+		animation-timing-function: ease-in-out;
 	}
-	15%,
-	55% {
-		transform: scale(1.22);
+	66.7% {
+		transform: translate(100%, 4px);
+		animation-timing-function: ease-in;
 	}
-	35% {
-		transform: scale(1.08);
-	}
-	10%,
-	75% {
-		border-color: #fbbf24;
-		background-color: #fbbf24;
-		color: #0f172a;
+	83% {
+		transform: translate(50%, -14px);
+		animation-timing-function: ease-out;
 	}
 }
 
-@keyframes pen-hint-ring {
-	from {
-		box-shadow: 0 0 0 0 rgb(251 191 36 / 0.7);
+@keyframes pen-hint-pencil {
+	20%,
+	60% {
+		transform: rotate(-9deg);
 	}
-	to {
-		box-shadow: 0 0 0 16px rgb(251 191 36 / 0);
+	40%,
+	80% {
+		transform: rotate(7deg);
+	}
+}
+
+@keyframes ink-fade {
+	from {
+		opacity: 1;
 	}
 }
 
@@ -596,6 +602,11 @@ html:not([data-motion-ready]) [style*="opacity:0"] {
 		clip-path: inset(-20px -40px 100% -40px);
 	}
 	to {
+/* A circle that picked an option; the option's own ring takes its place. */
+.ink-fade {
+	opacity: 0;
+}
+
 		clip-path: inset(-20px -40px -60px -40px);
 	}
 }
@@ -746,18 +757,16 @@ html:not([data-motion-ready]) [style*="opacity:0"] {
 		animation: doodle-drift var(--drift, 6s) ease-in-out 2s infinite;
 	}
 
-	.pen-hint {
-		transform-origin: right center;
-		animation: pen-hint 2s ease-in-out 0.6s;
+	.pen-hint-trip {
+		animation: pen-hint-trip 1.8s ease-in-out 0.6s;
 	}
 
-	.pen-hint::after {
-		position: absolute;
-		inset: 0;
-		border-radius: inherit;
-		animation: pen-hint-ring 0.8s ease-out 0.8s 2;
-		content: "";
-		pointer-events: none;
+	.pen-hint-pencil {
+		animation: pen-hint-pencil 0.45s ease-in-out 0.9s 2;
+	}
+
+	.ink-fade {
+		animation: ink-fade 0.45s ease-out;
 	}
 
 	.card-curtain {

@@ -1,7 +1,14 @@
 "use client";
 
 import { Eraser, Pencil, Trash2, Undo2, X } from "lucide-react";
-import { type PointerEvent, useCallback, useEffect, useRef, useState } from "react";
+import {
+	type CSSProperties,
+	type PointerEvent,
+	useCallback,
+	useEffect,
+	useRef,
+	useState,
+} from "react";
 import { cn } from "@/lib/utils";
 
 /**
@@ -16,6 +23,8 @@ const GENISLIK = 1000;
 /** A press that moves less than this many pixels is a tap, not a line. */
 const DOKUNMA_PX = 6;
 const SILGI_PX = 14;
+/** How far round an option a line must go to count as a circle: hand-drawn ones rarely close. */
+const HALKA_DERECE = 270;
 
 const storageKey = (slug: string) => `keta-deneme-karalama:${slug}`;
 
@@ -103,6 +112,40 @@ function uzaklik(c: Cizgi, x: number, y: number) {
 	return nearest;
 }
 
+/** Degrees the line turns around a point: about 360 for a circle, near 0 when it passes by. */
+function donus(c: Cizgi, x: number, y: number) {
+	let toplam = 0;
+	for (let i = 0; i + 3 < c.length; i += 2) {
+		const ax = c[i] - x;
+		const ay = c[i + 1] - y;
+		const bx = c[i + 2] - x;
+		const by = c[i + 3] - y;
+		toplam += Math.atan2(ax * by - ay * bx, ax * bx + ay * by);
+	}
+	return Math.abs(toplam * 180) / Math.PI;
+}
+
+/** The one option the line circles, by its letter or its answer; none when it circles several. */
+function halkadakiSik(c: Cizgi, katman: HTMLElement) {
+	const box = katman.getBoundingClientRect();
+	const scale = GENISLIK / box.width;
+	const xs = c.filter((_, i) => i % 2 === 0);
+	const genislik = Math.max(...xs) - Math.min(...xs);
+	const icinde = (element: Element | null) => {
+		if (!element) return false;
+		const r = element.getBoundingClientRect();
+		// A small ring inside a long answer marks a word, not the answer.
+		if (!r.width || genislik < (r.width * scale) / 2) return false;
+		const x = (r.left + r.width / 2 - box.left) * scale;
+		const y = (r.top + r.height / 2 - box.top) * scale;
+		return donus(c, x, y) >= HALKA_DERECE;
+	};
+	const siklar = [
+		...(katman.parentElement?.querySelectorAll<HTMLButtonElement>("button[data-sik]") ?? []),
+	].filter((sik) => icinde(sik.firstElementChild) || icinde(sik.lastElementChild));
+	return siklar.length === 1 ? siklar[0] : null;
+}
+
 type Hareket = {
 	id: number;
 	x: number;
@@ -113,7 +156,8 @@ type Hareket = {
 /**
  * The see-through sheet over the question card. One finger, a pen or the mouse draws; two
  * fingers scroll the page; a tap goes through to the option underneath, so the student can
- * answer without putting the pen away.
+ * answer without putting the pen away. Circling an option picks it too: the hand-drawn line
+ * fades into the ring every picked option gets, so changing the answer leaves no old circle.
  */
 export function KaralamaKatmani({
 	karalama,
@@ -124,6 +168,8 @@ export function KaralamaKatmani({
 	/** The line being drawn, or what is left while erasing; stored when the finger lifts. */
 	const [yeni, setYeni] = useState<Cizgi | null>(null);
 	const [kalan, setKalan] = useState<Cizgi[] | null>(null);
+	/** The circle that just picked an option, fading out. */
+	const [sonen, setSonen] = useState<Cizgi | null>(null);
 	const hareket = useRef<Hareket | null>(null);
 	const parmaklar = useRef(new Map<number, number>());
 	/** Once a stylus is used, touches are the resting palm. */
@@ -206,7 +252,14 @@ export function KaralamaKatmani({
 					return uzaklik(c, x, y) > SILGI_PX * scale;
 				});
 			if (sonuc.length < kayitli.length) karalama.degistir(soru, sonuc);
-		} else if (yeni) karalama.degistir(soru, [...kayitli, yeni]);
+		} else if (yeni) {
+			const sik = halkadakiSik(yeni, event.currentTarget);
+			if (sik) {
+				// A click on the picked option would empty it.
+				if (sik.getAttribute("aria-pressed") !== "true") sik.click();
+				setSonen(yeni);
+			} else karalama.degistir(soru, [...kayitli, yeni]);
+		}
 		birak();
 	};
 	const cancel = (event: PointerEvent<HTMLDivElement>) => {
@@ -242,6 +295,14 @@ export function KaralamaKatmani({
 					<path key={index} d={yol(cizgi)} vectorEffect="non-scaling-stroke" />
 				))}
 				{yeni && <path d={yol(yeni)} vectorEffect="non-scaling-stroke" />}
+				{sonen && (
+					<path
+						key={sonen.join()}
+						d={yol(sonen)}
+						vectorEffect="non-scaling-stroke"
+						className="ink-fade"
+					/>
+				)}
 			</svg>
 		</div>
 	);
@@ -253,25 +314,59 @@ export function KaralamaDugmesi({
 	vurgula,
 }: Readonly<{
 	karalama: Karalama;
-	/** Turns yellow and grows for a moment, so a student who just started notices the pen. */
+	/** The pencil underlines its own label once, so a student who just started notices the pen. */
 	vurgula?: boolean;
 }>) {
 	const { acik, setAcik } = karalama;
+	/** Over once the pen has been opened; closing it does not play it again. */
+	const [ipucu, setIpucu] = useState(vurgula);
 	const Icon = acik ? X : Pencil;
 	return (
 		<button
 			type="button"
-			onClick={() => setAcik(!acik)}
+			onClick={() => {
+				setIpucu(false);
+				setAcik(!acik);
+			}}
 			className={cn(
 				"relative z-20 inline-flex h-10 items-center gap-2 rounded-full border px-4 text-sm font-semibold transition-colors",
 				acik
 					? "border-[#fbbf24] bg-[#fbbf24] text-[#0f172a] hover:bg-[#f5a524]"
 					: "bg-card hover:border-primary hover:text-primary",
-				vurgula && !acik && "pen-hint",
 			)}
 		>
-			<Icon className="size-4" aria-hidden="true" />
-			{acik ? "Kalemi bırak" : "Üstüne çiz"}
+			{ipucu ? (
+				// As wide as icon and label together: 100% of it is the pencil's whole trip.
+				<>
+					<span className="size-4" />
+					<span className="pen-hint-trip pointer-events-none absolute inset-x-4 z-10">
+						<Pencil className="pen-hint-pencil size-4" aria-hidden="true" />
+					</span>
+				</>
+			) : (
+				<Icon className="size-4" aria-hidden="true" />
+			)}
+			<span className="relative whitespace-nowrap">
+				{acik ? "Kalemi bırak" : "Üstüne çiz"}
+				{ipucu && (
+					<svg
+						viewBox="0 0 70 8"
+						fill="none"
+						aria-hidden="true"
+						className="pointer-events-none absolute inset-x-0 top-[calc(100%-3px)] w-full overflow-visible"
+					>
+						<path
+							d="M1 4 Q6 0 11 4 T21 4 T31 4 T41 4 T51 4 Q58 1 69 3"
+							pathLength={1}
+							stroke="#fbbf24"
+							strokeWidth="2.5"
+							strokeLinecap="round"
+							className="pen-draw"
+							style={{ "--pen-time": "0.9s", "--pen-delay": "0.9s" } as CSSProperties}
+						/>
+					</svg>
+				)}
+			</span>
 		</button>
 	);
 }
@@ -291,7 +386,7 @@ export function KaralamaAraclari({
 	return (
 		<div className="pointer-events-none sticky bottom-3 z-20 mt-4 flex flex-col items-center gap-1.5">
 			<p className="bg-card text-muted-foreground hidden rounded-full border px-3 py-1 text-xs pointer-coarse:block">
-				İki parmakla sayfayı kaydır, dokunup şık seç.
+				İki parmakla kaydır, şıkkı daire içine al.
 			</p>
 			<div
 				role="toolbar"

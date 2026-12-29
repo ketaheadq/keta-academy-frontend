@@ -135,7 +135,7 @@ export function DenemeRunner({
 	 * fills the row, so the empty stretch above its buttons is left out of the measurement.
 	 */
 	const [kartBoyu, setKartBoyu] = useState(0);
-	/** True on the first question of an exam just started: the pen button shows itself once. */
+	/** True on the first question of an exam just started: the pen button shows what it does, once. */
 	const [yeniBasladi, setYeniBasladi] = useState(false);
 	const soruRef = useCallback((govde: HTMLDivElement | null) => {
 		const kart = govde?.parentElement;
@@ -363,6 +363,7 @@ export function DenemeRunner({
 										<button
 											key={secenek.harf}
 											type="button"
+											data-sik={secenek.harf}
 											aria-pressed={selected}
 											onClick={() => choose(secenek.harf)}
 											className={cn(
@@ -398,6 +399,7 @@ export function DenemeRunner({
 								})}
 							</fieldset>
 							<p className="text-muted-foreground mt-2 text-xs">
+								{karalama.acik && "Daire içine aldığın şık seçilir. "}
 								Seçili şıkka tekrar dokunursan soru boş kalır.
 							</p>
 						</div>
