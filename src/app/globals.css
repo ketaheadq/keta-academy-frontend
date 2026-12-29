@@ -494,6 +494,12 @@ html:not([data-motion-ready]) [style*="opacity:0"] {
 	}
 }
 
+@keyframes level-rise {
+	from {
+		transform: scaleY(0);
+	}
+}
+
 @keyframes shine {
 	from {
 		transform: translateX(-120%) skewX(-18deg);
@@ -515,6 +521,10 @@ html:not([data-motion-ready]) [style*="opacity:0"] {
 
 	.number-wave {
 		animation: number-wave 0.5s ease-in-out calc(var(--sira) * 35ms);
+	}
+
+	.level-rise {
+		animation: level-rise 0.9s cubic-bezier(0.33, 1, 0.68, 1) var(--pen-delay, 0s) both;
 	}
 
 	.ring-fill {

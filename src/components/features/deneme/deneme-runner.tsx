@@ -750,14 +750,13 @@ function Result({
 					animate="shown"
 					variants={{ shown: { transition: { staggerChildren: 0.08, delayChildren: 0.15 } } }}
 				>
-					<ResultStat
-						label="Net"
-						value={<CountUp value={result.net} />}
+					<NetKarti
+						net={result.net}
 						oran={result.soruSayisi > 0 ? result.dogru / result.soruSayisi : 0}
 					/>
-					<ResultStat label="Doğru" value={result.dogru} />
-					<ResultStat label="Yanlış" value={result.yanlis} />
-					<ResultStat label="Boş" value={result.bos} />
+					<SayiKarti tur="dogru" value={result.dogru} total={result.soruSayisi} />
+					<SayiKarti tur="yanlis" value={result.yanlis} total={result.soruSayisi} />
+					<SayiKarti tur="bos" value={result.bos} total={result.soruSayisi} />
 				</m.div>
 			</section>
 
@@ -941,64 +940,104 @@ function KalemHalkasi({ cizilsin }: Readonly<{ cizilsin: boolean }>) {
 	);
 }
 
-function ResultStat({
-	label,
+const STAT_CLASS =
+	"relative flex flex-col items-center justify-center overflow-hidden rounded-xl p-4 text-center";
+const STAT_VARIANTS = {
+	hidden: { opacity: 0, y: 12, scale: 0.96 },
+	shown: { opacity: 1, y: 0, scale: 1, transition: { duration: 0.35, ease: EASE_OUT } },
+};
+
+/** The net, inside a ring filled as far as the share of right answers (`oran`, 0-1). */
+function NetKarti({ net, oran }: Readonly<{ net: number; oran: number }>) {
+	return (
+		<m.div variants={STAT_VARIANTS} className={cn(STAT_CLASS, "bg-accent text-ink")}>
+			<span
+				aria-hidden="true"
+				className="shine absolute inset-y-0 left-0 w-1/3 bg-linear-to-r from-transparent via-white/60 to-transparent"
+			/>
+			<div className="relative mb-1 grid size-24 place-items-center text-2xl font-bold">
+				<svg viewBox="0 0 96 96" aria-hidden="true" className="absolute inset-0 -rotate-90">
+					<circle cx="48" cy="48" r="43" fill="none" strokeWidth="6" className="stroke-ink/15" />
+					{oran > 0 && (
+						<circle
+							cx="48"
+							cy="48"
+							r="43"
+							fill="none"
+							strokeWidth="6"
+							strokeLinecap="round"
+							pathLength={1}
+							strokeDasharray={1}
+							strokeDashoffset={1 - oran}
+							className="stroke-primary ring-fill"
+						/>
+					)}
+				</svg>
+				<span className="relative">
+					<CountUp value={net} />
+				</span>
+			</div>
+			<div className="text-ink/65 text-sm">Net</div>
+		</m.div>
+	);
+}
+
+/** Colour, pen mark and start time of each count: they play one after another. */
+const SAYI_KARTLARI = {
+	dogru: {
+		label: "Doğru",
+		className: "bg-emerald-500/10 text-emerald-700 dark:text-emerald-400",
+		cizgi: "M8 21 L17 30 L33 11",
+		delay: 0.4,
+	},
+	yanlis: {
+		label: "Yanlış",
+		className: "bg-destructive/10 text-destructive",
+		cizgi: "M11 11 L30 30 M30 10 L10 31",
+		delay: 0.8,
+	},
+	bos: {
+		label: "Boş",
+		className: "bg-slate-500/10 text-slate-600 dark:text-slate-300",
+		cizgi: "M9 21 C16 18 24 23 32 20",
+		delay: 1.2,
+	},
+} as const;
+
+/** How many were right, wrong or blank; the card's colour rises as high as their share. */
+function SayiKarti({
+	tur,
 	value,
-	oran,
-}: Readonly<{
-	label: string;
-	value: React.ReactNode;
-	/** Share of right answers, 0-1. Makes this the highlighted card, with a ring filled that far. */
-	oran?: number;
-}>) {
-	const highlight = oran !== undefined;
+	total,
+}: Readonly<{ tur: keyof typeof SAYI_KARTLARI; value: number; total: number }>) {
+	const kart = SAYI_KARTLARI[tur];
 	return (
 		<m.div
-			variants={{
-				hidden: { opacity: 0, y: 12, scale: 0.96 },
-				shown: { opacity: 1, y: 0, scale: 1, transition: { duration: 0.35, ease: EASE_OUT } },
-			}}
-			className={cn(
-				"relative flex flex-col items-center justify-center overflow-hidden rounded-xl p-4 text-center",
-				highlight ? "bg-accent text-ink" : "bg-secondary",
-			)}
+			variants={STAT_VARIANTS}
+			className={cn(STAT_CLASS, kart.className)}
+			style={{ "--pen-delay": `${kart.delay}s`, "--pen-time": "0.45s" } as React.CSSProperties}
 		>
-			{highlight && (
-				<span
-					aria-hidden="true"
-					className="shine absolute inset-y-0 left-0 w-1/3 bg-linear-to-r from-transparent via-white/60 to-transparent"
-				/>
-			)}
-			<div
-				className={cn(
-					"relative text-3xl font-bold",
-					highlight && "mb-1 grid size-24 place-items-center text-2xl",
-				)}
+			<span
+				aria-hidden="true"
+				className="level-rise absolute inset-x-0 bottom-0 origin-bottom bg-current opacity-15"
+				style={{ height: `${total > 0 ? (value / total) * 100 : 0}%` }}
+			/>
+			<svg
+				viewBox="0 0 41 41"
+				aria-hidden="true"
+				fill="none"
+				stroke="currentColor"
+				strokeWidth="5"
+				strokeLinecap="round"
+				strokeLinejoin="round"
+				className="relative mb-1 size-8"
 			>
-				{highlight && (
-					<svg viewBox="0 0 96 96" aria-hidden="true" className="absolute inset-0 -rotate-90">
-						<circle cx="48" cy="48" r="43" fill="none" strokeWidth="6" className="stroke-ink/15" />
-						{oran > 0 && (
-							<circle
-								cx="48"
-								cy="48"
-								r="43"
-								fill="none"
-								strokeWidth="6"
-								strokeLinecap="round"
-								pathLength={1}
-								strokeDasharray={1}
-								strokeDashoffset={1 - oran}
-								className="stroke-primary ring-fill"
-							/>
-						)}
-					</svg>
-				)}
-				<span className="relative">{value}</span>
+				<path d={kart.cizgi} pathLength={1} className="pen-draw" />
+			</svg>
+			<div className="relative text-3xl font-bold">
+				<CountUp value={value} />
 			</div>
-			<div className={cn("text-sm", highlight ? "text-ink/65" : "text-muted-foreground")}>
-				{label}
-			</div>
+			<div className="relative text-sm font-medium">{kart.label}</div>
 		</m.div>
 	);
 }
