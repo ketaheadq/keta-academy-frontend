@@ -28,10 +28,10 @@ const KITLELER: Kitle[] = [
 		iconClass: "bg-[#dbe4ff] text-[#2952e3]",
 		rowClass: "border-[#d8deea] hover:text-[#2952e3]",
 		links: [
-			{ name: "Deneme çöz", href: "/deneme-sinavlari" },
 			{ name: "Yazılıya hazırlan", href: "/yazili-sorulari" },
-			{ name: "Netimi hesapla", href: "/hesaplama" },
 			{ name: "Ders izle", href: "/kurslar" },
+			{ name: "Netimi hesapla", href: "/hesaplama" },
+			{ name: "Takdir alıyor muyum?", href: "/hesaplama/takdir-tesekkur-hesaplama" },
 		],
 	},
 	{
