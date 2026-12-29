@@ -92,13 +92,17 @@ Varsayılan hedef **canlı sitedir**; betik ilk satırda hedefi yazar. Yerelde d
 | İşlev                                             | Ne yapar                                                                                |
 | ------------------------------------------------- | --------------------------------------------------------------------------------------- |
 | `check(slug, title, seo, body, alt, folder)`      | Öneriler: başlık/açıklama uzunluğu, kelime sayısı, anahtar kelime, iç bağlantı, benzer yazı. Hiçbir şeyi durdurmaz |
-| `blockers(slug, title, body, folder, site_url)`   | **Yayın kapısı.** Engeller: 600 kelimeden kısa, 3'ten az ara başlık, gövdede `#` başlık, 2'den az site içi bağlantı, unutulmuş yer tutucu (`TODO`, `[kaynak …]`), söylenmemesi gereken ifade, tarih var ama resmî kaynağa (`gov.tr`, `edu.tr`) bağlantı yok, aynı konuda yazı var, kırık bağlantı |
+| `blockers(slug, title, body, folder, site_url)`   | **Yayın kapısı.** Engeller: 600 kelimeden kısa, 3'ten az ara başlık, gövdede `#` başlık, 2'den az site içi bağlantı, unutulmuş yer tutucu (`TODO`, `[kaynak …]`), söylenmemesi gereken ifade, tarih var ama resmî kaynağa (`gov.tr`, `edu.tr`) bağlantı yok, aynı konuda yazı var, kırık bağlantı, `blog_dil.py` bulguları |
 | `check_links(body, site_url)`                     | `(kırık, doğrulanamayan)`. Site içi bağlantı 200 dönmeli; dışta yalnızca 404/410 ve açılmayan alan adı kırık sayılır |
 | `link_status(url, site_url)`                      | Tek bağlantının HTTP durumu                                                             |
 | `similar_posts(slug, title, folder)`              | Başlığı büyük ölçüde örtüşen yazılar                                                    |
 | `has_phrase(phrase, text)`, `plain(text)`         | Türkçe eklere dayanıklı kelime araması                                                  |
 
 Kapının bakamadığı şey **doğruluktur**: bir tarihin doğru olup olmadığını değil, kaynağının gösterilip gösterilmediğini denetler.
+
+### `blog_dil.py`: dil denetimi
+
+Bütün yazılarda tekrar eden kalıpları sayar ("X değil, Y", "Sonuç" kapanışı, tekdüze cümle boyu, çok "-ebilir", uydurma deneyim, başka yazıyla aynı cümle) ve geçtikleri cümleyi gösterir. Parametresiz çalışınca bütün yazıların özetini verir. Sınırlar `PATTERNS` içindedir. Nasıl düzeltileceği `blog-yazari` becerisinin "İnsanlaştır" bölümündedir.
 
 ### `blog_images.py`: ücretsiz fotoğraf arama
 

@@ -62,6 +62,28 @@ Az gösterimle (onlarca) kesin sonuç çıkarma; sayıyı yanında yaz.
 
 Metin: ilk paragraf soruyu doğrudan cevaplar; H2'ler gerçek sorulardır; en az iki site içi bağlantı (`/hesaplama/…`, `/deneme-sinavlari`, `/yazili-sorulari/…` ya da ilgili yazı). Bağlantı verdiğin sayfanın var olduğunu kontrol et.
 
+## 3b. İnsanlaştır
+
+Taslak bitince **ayrı bir geçişte** yeniden yaz; ilk yazışta "doğal ol" demek yetmez. Aralık 2026'da yayındaki 28 yazının hepsi aynı kalıplarla doluydu: 121 kez "X değil, Y", 23 yazıda "Sonuç" ya da "Kaynaklar ve son kontrol" kapanışı. Amaç yapay zekâ dedektörünü kandırmak değil, okurun her yazıda aynı cümleyi okumamasıdır.
+
+1. `py scripts/blog_dil.py ../content/blogs/<slug>.md` çalıştır. Sınırı aşan her kalıbı cümlesiyle gösterir; yayın kapısı da aynı denetimi yapar.
+2. İşaretlenen cümleyi eş anlamlısıyla değiştirme. Ne dediğini düşün, düz söyle:
+
+| Taslak                                                                   | İnsanlaştırılmış                                                          |
+| ------------------------------------------------------------------------ | ------------------------------------------------------------------------- |
+| "Denemede en sık kaybedilen şey bilgi değil, süredir."                   | "Bir soruda beş dakika oyalanırsan sondaki üç kolay soruya yetişemezsin." |
+| "Bu rehberde Pomodoro tekniğini adım adım ele alacağız."                 | (sil; ilk cümle soruyu cevaplasın)                                        |
+| "Düzenli tekrar yapmak başarıyı artırabilir."                            | "Salı öğrendiğin konudan cuma günü 10 soru çöz."                          |
+| "## Sonuç: ölç, onar, doğrula"                                           | (sil; yazı son işe yarar bilgiyle bitsin)                                 |
+
+3. Baştan sona bir kez daha oku ve şunlara bak; betik bunları ölçemez:
+   - **Aynı kalıp:** her bölüm "soru, kısa cevap, üç madde" diye gidiyorsa en az ikisini boz. Bir bölüm tek paragraf, biri yalnızca örnek olabilir.
+   - **Üçlemeler:** "plan yap, tekrar et, dinlen" gibi hep üçlü sıralamaları azalt.
+   - **Her öğrenciye uyan cümle:** başka bir yazıya kopyalansa da anlamlı kalıyorsa sil ya da sayı, ders, saat, soru ekle.
+   - **Konuşma dili:** cümleyi 14 yaşındaki birine sesli söyler miydin? "Gerçekleştirmek", "sağlamak", "söz konusu" yerine "yapmak", "olmak".
+4. **Deneyim uydurma.** Yazıları bir öğretmen yazmıyor ve kimse okuyup onaylamıyor (kullanıcının kararı, 29 Aralık 2026). "Öğrencilerimde gördüm", "yıllardır", öğretmen adı ya da uydurma öğrenci hikâyesi yazma. Örnek kişi gerekiyorsa örnek olduğu belli olsun: "16.00'da eve gelen bir 8. sınıf öğrencisi düşün."
+5. **Siteye özgü bir şey koy.** Her yazıda başka sitede olmayan en az bir parça olsun: baştan sona çözülmüş özgün bir soru ya da sayılarla yapılmış bir hesap. Çözümü iki kez kontrol et; yanlış çözüm, çözümsüz yazıdan kötüdür. Sitedeki denemelerden "en çok yanlış yapılan konu" gibi bir sayı ancak gerçek veriden okunduysa yazılır; şu an böyle bir kaynak yok, uydurma.
+
 ## 4. Denetle
 
 ```
@@ -113,6 +135,7 @@ Adımlar:
    - Tarih, kontenjan, puan, ücret: bugün resmî sayfayı (osym.gov.tr, meb.gov.tr, yok.gov.tr) açıp oku, o sayfaya bağlantı ver, yazıya "Son güncelleme: <bugün>" satırı koy. Sayfa açılmıyor ya da bilgi henüz açıklanmamışsa o konuyu atla; hatırladığın tarihi yazma.
    - 900–1400 kelime; ilk paragraf soruyu cevaplar; en az bir tablo yerine geçen liste ya da adım adım örnek; plandaki "Bağlanacak sayfa"lara ve en az bir ilgili yazıya bağlantı.
    - Somut ol: sayı, örnek, ne zaman ne yapılacağı. Her yazıya uyan genel öğütleri ve boş girişleri yazma.
+   - Sonra 3b bölümündeki "İnsanlaştır" geçişini yap; atlanamaz, çünkü yazıyı yayından önce kimse okumuyor.
    - `py scripts/blog_seo.py --kapi` hem denetimi hem kapıyı gösterir; ikisi de temiz olana kadar düzelt.
 4. `py scripts/publish-blogs.py --gunluk`. Son satır `SONUÇ: …` ile başlar; onu aynen bildir. Çıkış kodu 2 ise yazıyı düzeltip bir kez daha dene.
 5. Yayınlandıysa adresi aç, başlığın ve kapağın göründüğünü kontrol et.

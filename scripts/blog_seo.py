@@ -18,6 +18,8 @@ import urllib.request
 from pathlib import Path
 from typing import Any, Dict, List, Set, Tuple
 
+import blog_dil
+
 DEFAULT_FOLDER = Path(__file__).resolve().parent.parent.parent / "content" / "blogs"
 SITE = "ketalearn.cloud"
 LINK = re.compile(r"(?<!!)\[[^\]]+\]\(([^)\s]+)\)")
@@ -136,6 +138,7 @@ def blockers(slug: str, title: str, body: str, folder: Path = DEFAULT_FOLDER, si
     similar = similar_posts(slug, title, folder)
     if similar:
         found.append(f"aynı konuda yazı var: {', '.join(similar)}")
+    found.extend(blog_dil.problems(body, slug, folder))
     if site_url:
         broken, unverified = check_links(body, site_url)
         found.extend(f"kırık bağlantı: {link}" for link in broken)
