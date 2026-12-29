@@ -252,34 +252,44 @@ export function DenemeRunner({
 		go(blank.find((index) => index > saved.current) ?? blank[0] ?? saved.current + 1);
 	};
 
+	const timer = (
+		<div
+			role="timer"
+			aria-label="Kalan süre"
+			className={cn(
+				"flex items-center gap-1 rounded-full px-3 py-1 font-mono text-sm font-semibold transition-colors duration-300",
+				remaining <= 60
+					? "bg-destructive/10 text-destructive animate-pulse"
+					: "bg-primary/10 text-primary",
+			)}
+		>
+			<Clock className="h-4 w-4" aria-hidden="true" />
+			{formatTime(remaining)}
+		</div>
+	);
+	// Short answers sit two by two, so a question fits the screen; long ones keep the full row.
+	const longest = Math.max(...question.secenekler.map((s) => s.metin.length));
+	const withImages = question.secenekler.some((s) => s.gorsel);
+	let columns = "";
+	if (withImages || longest <= 14) columns = "grid-cols-2";
+	else if (longest <= 45) columns = "sm:grid-cols-2";
+
 	return (
 		<m.div
-			className="space-y-4"
+			className="space-y-4 lg:grid lg:grid-cols-[minmax(0,1fr)_17rem] lg:items-start lg:gap-4 lg:space-y-0"
 			initial={{ opacity: 0, y: 12 }}
 			animate={{ opacity: 1, y: 0 }}
 			transition={{ duration: DURATION.slow, ease: EASE_OUT }}
 		>
-			{/* Sticky timer bar */}
-			<div className="bg-card/95 sticky top-[92px] z-30 -mx-4 flex items-center justify-between gap-3 border-y px-4 py-3 backdrop-blur sm:mx-0 sm:rounded-xl sm:border">
+			{/* Sticky timer bar; on wide screens the side panel shows the time instead. */}
+			<div className="bg-card/95 sticky top-[92px] z-30 -mx-4 flex items-center justify-between gap-3 border-y px-4 py-3 backdrop-blur sm:mx-0 sm:rounded-xl sm:border lg:hidden">
 				<div className="text-sm">
 					<span className="text-foreground font-semibold">
 						Soru {saved.current + 1}/{total}
 					</span>
 					<span className="text-muted-foreground ml-2">{answered} cevaplandı</span>
 				</div>
-				<div
-					role="timer"
-					aria-label="Kalan süre"
-					className={cn(
-						"flex items-center gap-1 rounded-full px-3 py-1 font-mono text-sm font-semibold transition-colors duration-300",
-						remaining <= 60
-							? "bg-destructive/10 text-destructive animate-pulse"
-							: "bg-primary/10 text-primary",
-					)}
-				>
-					<Clock className="h-4 w-4" aria-hidden="true" />
-					{formatTime(remaining)}
-				</div>
+				{timer}
 			</div>
 
 			<AnimatePresence mode="wait" initial={false}>
@@ -300,7 +310,7 @@ export function DenemeRunner({
 					</div>
 					<MediaImage media={question.gorsel} className="mt-3" />
 
-					<fieldset className="mt-5 space-y-2">
+					<fieldset className={cn("mt-5 grid gap-2", columns)}>
 						<legend className="sr-only">Cevabınız</legend>
 						{question.secenekler.map((secenek) => {
 							const selected = saved.answers[saved.current] === secenek.harf;
@@ -366,13 +376,18 @@ export function DenemeRunner({
 							</Button>
 						)}
 					</div>
-					<HataBildir deneme={deneme} soruNo={question.no} className="mt-4 border-t pt-3" />
 				</m.section>
 			</AnimatePresence>
 
-			{/* Question navigator */}
-			<nav aria-label="Sorular" className="bg-card rounded-2xl border p-4 shadow-sm">
-				<div className="flex flex-wrap gap-2">
+			{/* Side panel: time, question numbers, finish. Under the question on phones. */}
+			<aside className="bg-card rounded-2xl border p-4 shadow-sm lg:sticky lg:top-[92px]">
+				<div className="mb-4 hidden items-center justify-between gap-2 lg:flex">
+					{timer}
+					<span className="text-muted-foreground text-sm">
+						{answered}/{total} cevaplandı
+					</span>
+				</div>
+				<nav aria-label="Sorular" className="flex flex-wrap gap-2 lg:grid lg:grid-cols-5">
 					{deneme.sorular.map((soru, index) => (
 						<button
 							key={soru.no}
@@ -391,12 +406,12 @@ export function DenemeRunner({
 							{soru.no}
 						</button>
 					))}
-				</div>
+				</nav>
 				<div className="mt-4 flex flex-wrap items-center justify-between gap-3">
 					<p className="text-muted-foreground text-sm">
 						{total - answered > 0 ? `${total - answered} soru boş.` : "Bütün sorular cevaplandı."}
 					</p>
-					<Button variant="secondary" onClick={finish} disabled={submitting}>
+					<Button variant="secondary" onClick={finish} disabled={submitting} className="lg:w-full">
 						{submitting ? "Gönderiliyor..." : "Sınavı bitir"}
 					</Button>
 				</div>
@@ -410,7 +425,13 @@ export function DenemeRunner({
 						{submitError}
 					</m.p>
 				)}
-			</nav>
+				<HataBildir
+					key={question.no}
+					deneme={deneme}
+					soruNo={question.no}
+					className="mt-3 border-t pt-2"
+				/>
+			</aside>
 		</m.div>
 	);
 }
