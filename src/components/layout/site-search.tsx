@@ -8,8 +8,9 @@ const inputClass: Record<SearchSize, string> = {
 	default: "bg-background h-11 rounded-xl pr-4 pl-11 text-[0.95rem]",
 	lg: "bg-card h-14 rounded-2xl pr-5 pl-13 text-base shadow-[var(--shadow-float)] sm:h-16 sm:pr-28 sm:text-[1.05rem]",
 	// Between lg and xl the desktop menu needs the room: the field shrinks to its icon and
-	// opens over the menu while it has focus.
-	nav: "bg-secondary/70 hover:bg-secondary focus-visible:bg-card h-10 rounded-full border-transparent pr-10 pl-10 text-[0.95rem] lg:max-xl:pr-3 lg:max-xl:placeholder:text-transparent lg:max-xl:focus-visible:placeholder:text-muted-foreground",
+	// opens over the menu while it has focus. The padding goes too, or it would be wider than
+	// the 40px circle and cover the line beside it.
+	nav: "bg-secondary/70 hover:bg-secondary focus-visible:bg-card h-10 rounded-full border-transparent pr-10 pl-10 text-[0.95rem] lg:max-xl:pr-3 lg:max-xl:not-focus:cursor-pointer lg:max-xl:not-focus:px-0 lg:max-xl:not-focus:text-transparent lg:max-xl:not-focus:placeholder:text-transparent lg:max-xl:not-focus:[&::-webkit-search-cancel-button]:hidden",
 };
 
 const iconClass: Record<SearchSize, string> = {
