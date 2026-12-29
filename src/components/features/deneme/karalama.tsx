@@ -36,7 +36,8 @@ function readCizimler(slug: string): Cizimler {
 		for (const [soru, cizgiler] of Object.entries(value)) {
 			if (!Array.isArray(cizgiler)) continue;
 			sound[Number(soru)] = cizgiler.filter(
-				(cizgi): cizgi is Cizgi => Array.isArray(cizgi) && cizgi.every(Number.isFinite),
+				(cizgi): cizgi is Cizgi =>
+					Array.isArray(cizgi) && cizgi.length > 1 && cizgi.every(Number.isFinite),
 			);
 		}
 		return sound;
@@ -95,6 +96,14 @@ function yol(c: Cizgi) {
 	for (let i = 2; i + 3 < c.length; i += 2)
 		d += `Q${c[i]} ${c[i + 1]} ${(c[i] + c[i + 2]) / 2} ${(c[i + 1] + c[i + 3]) / 2}`;
 	return `${d}L${c.at(-2)} ${c.at(-1)}`;
+}
+
+/** The button under the drawing at the point of a press. */
+function alttakiDugme(event: PointerEvent) {
+	return document
+		.elementsFromPoint(event.clientX, event.clientY)
+		.map((element) => element.closest("button"))
+		.find(Boolean);
 }
 
 /** Distance from a point to the nearest part of the line. */
@@ -228,16 +237,22 @@ export function KaralamaKatmani({
 		setYeni((c) => (c ? [...c, x, y] : c));
 	};
 
+	/** A finished pen line picks the option it circles; any other line stays on the page. */
+	const bitir = (cizgi: Cizgi, yuzey: HTMLDivElement) => {
+		const sik = halkadakiSik(cizgi, yuzey);
+		if (!sik) return karalama.degistir(soru, [...kayitli, cizgi]);
+		// A click on the picked option would empty it.
+		if (sik.getAttribute("aria-pressed") !== "true") sik.click();
+		setSonen(cizgi);
+	};
+
 	const up = (event: PointerEvent<HTMLDivElement>) => {
 		parmaklar.current.delete(event.pointerId);
 		const h = hareket.current;
 		if (h?.id !== event.pointerId) return;
 		const avuc = kalemVar.current && event.pointerType === "touch";
 		if (!h.moved) {
-			const altta = document
-				.elementsFromPoint(event.clientX, event.clientY)
-				.map((element) => element.closest("button"))
-				.find(Boolean);
+			const altta = alttakiDugme(event);
 			if (altta) {
 				altta.click();
 				return birak();
@@ -252,14 +267,7 @@ export function KaralamaKatmani({
 					return uzaklik(c, x, y) > SILGI_PX * scale;
 				});
 			if (sonuc.length < kayitli.length) karalama.degistir(soru, sonuc);
-		} else if (yeni) {
-			const sik = halkadakiSik(yeni, event.currentTarget);
-			if (sik) {
-				// A click on the picked option would empty it.
-				if (sik.getAttribute("aria-pressed") !== "true") sik.click();
-				setSonen(yeni);
-			} else karalama.degistir(soru, [...kayitli, yeni]);
-		}
+		} else if (yeni) bitir(yeni, event.currentTarget);
 		birak();
 	};
 	const cancel = (event: PointerEvent<HTMLDivElement>) => {
@@ -290,10 +298,7 @@ export function KaralamaKatmani({
 				strokeLinejoin="round"
 				aria-hidden="true"
 			>
-				{gorunen.map((cizgi, index) => (
-					// biome-ignore lint/suspicious/noArrayIndexKey: lines have no identity but their place.
-					<path key={index} d={yol(cizgi)} vectorEffect="non-scaling-stroke" />
-				))}
+				<path d={gorunen.map(yol).join(" ")} vectorEffect="non-scaling-stroke" />
 				{yeni && <path d={yol(yeni)} vectorEffect="non-scaling-stroke" />}
 				{sonen && (
 					<path

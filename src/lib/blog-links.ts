@@ -103,10 +103,9 @@ function denemeLink(konu: Konu, ders: string | null, denemeler: DenemeSummary[])
 }
 
 function yaziliLink(konu: Konu, ders: string | null, denemeler: DenemeSummary[]): BlogLink {
-	const sinifin = denemeler.flatMap((d) => {
-		const yazili = parseYazili(d);
-		return yazili && yazili.sinif === konu.sinif ? [yazili] : [];
-	});
+	const sinifin = denemeler
+		.flatMap((d) => parseYazili(d) ?? [])
+		.filter((yazili) => yazili.sinif === konu.sinif);
 	const dersin = sinifin.find((y) => y.dersSlug === ders);
 	const link: BlogLink = {
 		tur: "yazili",

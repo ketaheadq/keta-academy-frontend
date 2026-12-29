@@ -93,7 +93,7 @@ export default async function Footer() {
 								href="/deneme-sinavlari"
 								className="group inline-flex h-14 items-center gap-4 rounded-full bg-[#fbbf24] pr-2 pl-6 text-base font-bold text-[#0f172a] transition-[scale,background-color] duration-200 hover:scale-105 hover:bg-white active:scale-95"
 							>
-								Denemeye başla
+								<span>Denemeye başla</span>
 								<span className="grid size-10 place-items-center rounded-full bg-[#0f172a] text-white">
 									<ArrowRight
 										className="size-5 transition-transform duration-300 group-hover:translate-x-0.5"
