@@ -41,6 +41,7 @@ import { cn } from "@/lib/utils";
 import { useJWT } from "@/stores/auth-store";
 import { Cevaplarin } from "./cevaplarin";
 import { HataBildir } from "./hata-bildir";
+import { KaralamaAraclari, KaralamaDugmesi, KaralamaKatmani, useKaralama } from "./karalama";
 import { RaporHazir } from "./rapor-hazir";
 import { SavedReportNotice } from "./saved-reports";
 
@@ -123,6 +124,8 @@ export function DenemeRunner({
 	const [submitting, setSubmitting] = useState(false);
 	const [submitError, setSubmitError] = useState<string | null>(null);
 	const submittedRef = useRef(false);
+	const karalama = useKaralama(deneme.slug);
+	const { sifirla: karalamayiSil } = karalama;
 	// Signed-in members get the result saved to their account.
 	const jwt = useJWT();
 	const total = deneme.sorular.length;
@@ -177,6 +180,7 @@ export function DenemeRunner({
 			);
 			trackDeneme("deneme_bitir", deneme.baslik, { net: response.net });
 			sessionStorage.removeItem(storageKey(deneme.slug));
+			karalamayiSil();
 			sessionStorage.setItem(resultKey(deneme.slug), JSON.stringify(response));
 			setResult(response);
 			setStage("result");
@@ -191,7 +195,7 @@ export function DenemeRunner({
 		} finally {
 			setSubmitting(false);
 		}
-	}, [saved, deneme.slug, deneme.baslik, limitSeconds, jwt]);
+	}, [saved, deneme.slug, deneme.baslik, limitSeconds, jwt, karalamayiSil]);
 
 	useEffect(() => {
 		if (stage !== "running") return;
@@ -209,6 +213,7 @@ export function DenemeRunner({
 	const start = () => {
 		if (!startable) return;
 		trackDeneme("deneme_baslat", deneme.baslik);
+		karalamayiSil();
 		setSaved({ startedAt: Date.now(), answers: {}, current: 0 });
 		setNow(Date.now());
 		setStage("running");
@@ -230,6 +235,7 @@ export function DenemeRunner({
 	if (!saved || !startable) return null;
 
 	const question = deneme.sorular[saved.current];
+	const karalamali = karalama.acik || Boolean(karalama.cizimler[saved.current]?.length);
 	const answered = Object.values(saved.answers).filter(Boolean).length;
 	const choose = (letter: string) =>
 		setSaved({
@@ -300,15 +306,21 @@ export function DenemeRunner({
 					initial="initial"
 					animate="animate"
 					exit="exit"
-					className="bg-card rounded-2xl border p-4 shadow-sm sm:p-6"
+					className="bg-card relative rounded-2xl border p-4 shadow-sm sm:p-6"
 				>
-					<h2 id="soru-baslik" className="text-muted-foreground mb-3 text-sm font-semibold">
-						{question.no}. soru
-					</h2>
+					<div className="mb-3 flex items-center justify-between gap-3">
+						<h2 id="soru-baslik" className="text-muted-foreground text-sm font-semibold">
+							{question.no}. soru
+						</h2>
+						<KaralamaDugmesi karalama={karalama} />
+					</div>
 					<div className="text-foreground text-lg">
 						<RichTextRenderer content={question.metin} />
 					</div>
 					<MediaImage media={question.gorsel} className="mt-3" />
+
+					{/* Room to work in; it stays while there is a drawing, so the lines keep their place. */}
+					{karalamali && <div className="h-40" />}
 
 					<fieldset className={cn("mt-5 grid gap-2", columns)}>
 						<legend className="sr-only">Cevabınız</legend>
@@ -353,7 +365,7 @@ export function DenemeRunner({
 						Seçili şıkka tekrar dokunursan soru boş kalır.
 					</p>
 
-					<div className="mt-6 flex items-center justify-between gap-2">
+					<div className="relative z-20 mt-6 flex items-center justify-between gap-2">
 						<Button
 							variant="outline"
 							onClick={() => go(saved.current - 1)}
@@ -376,6 +388,8 @@ export function DenemeRunner({
 							</Button>
 						)}
 					</div>
+					<KaralamaKatmani karalama={karalama} soru={saved.current} />
+					<KaralamaAraclari karalama={karalama} soru={saved.current} />
 				</m.section>
 			</AnimatePresence>
 
