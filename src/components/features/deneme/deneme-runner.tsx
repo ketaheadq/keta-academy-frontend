@@ -752,7 +752,7 @@ function Result({
 				>
 					<NetKarti
 						net={result.net}
-						oran={result.soruSayisi > 0 ? result.dogru / result.soruSayisi : 0}
+						oran={result.soruSayisi > 0 ? Math.max(0, result.net / result.soruSayisi) : 0}
 					/>
 					<SayiKarti tur="dogru" value={result.dogru} total={result.soruSayisi} />
 					<SayiKarti tur="yanlis" value={result.yanlis} total={result.soruSayisi} />
@@ -947,7 +947,7 @@ const STAT_VARIANTS = {
 	shown: { opacity: 1, y: 0, scale: 1, transition: { duration: 0.35, ease: EASE_OUT } },
 };
 
-/** The net, inside a ring filled as far as the share of right answers (`oran`, 0-1). */
+/** The net, inside a ring filled as far as its share of the questions (`oran`, 0-1). */
 function NetKarti({ net, oran }: Readonly<{ net: number; oran: number }>) {
 	return (
 		<m.div variants={STAT_VARIANTS} className={cn(STAT_CLASS, "bg-accent text-ink")}>

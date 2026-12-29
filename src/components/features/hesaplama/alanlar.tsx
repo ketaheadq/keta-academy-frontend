@@ -103,7 +103,12 @@ export function SonucPaneli({
 		>
 			<p className="text-bone/70 text-sm font-semibold">{etiket}</p>
 			<p className="font-display mt-1 text-5xl font-extrabold tracking-[-0.04em] tabular-nums sm:text-6xl">
-				{deger}
+				<span
+					key={typeof deger === "string" ? deger : undefined}
+					className="number-pop inline-block"
+				>
+					{deger}
+				</span>
 			</p>
 			{altBilgi && <p className="text-bone/80 mt-2 text-sm leading-relaxed">{altBilgi}</p>}
 			{children && <div className="mt-5">{children}</div>}

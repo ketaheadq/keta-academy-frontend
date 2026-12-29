@@ -31,7 +31,7 @@ export function PageHeader({
 		>
 			<div className={cn("max-w-3xl", align === "center" && "mx-auto")}>
 				<h1 className="font-display text-3xl leading-tight font-extrabold tracking-[-0.03em] text-balance sm:text-4xl">
-					{title}
+					{typeof title === "string" ? <FlyingText text={title} trigger="load" /> : title}
 				</h1>
 				{description && (
 					<p

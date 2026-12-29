@@ -3,6 +3,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { DenemeRunner } from "@/components/features/deneme/deneme-runner";
 import { BreadcrumbNav } from "@/components/layout/breadcrum-nav";
+import { FlyingText } from "@/components/motion/flying-text";
 import { Badge } from "@/components/ui/badge";
 import { SINAV_TURU_LABEL } from "@/lib/deneme";
 import { getDeneme } from "@/lib/deneme-server";
@@ -69,7 +70,7 @@ export default async function DenemePage({ params }: PageProps) {
 					{deneme.ders && <Badge variant="outline">{deneme.ders.title}</Badge>}
 				</div>
 				<h1 className="mt-4 max-w-4xl text-3xl leading-tight font-semibold tracking-[-0.045em] sm:text-4xl">
-					{deneme.baslik}
+					<FlyingText text={deneme.baslik} trigger="load" />
 				</h1>
 				{deneme.aciklama && (
 					<p className="text-muted-foreground mt-3 max-w-3xl leading-relaxed">{deneme.aciklama}</p>

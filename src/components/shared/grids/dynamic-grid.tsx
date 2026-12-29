@@ -286,7 +286,7 @@ export default function DynamicGrid<T extends FilterableItem>({
 						initial="hidden"
 						animate="shown"
 						exit={{ opacity: 0, transition: { duration: 0.1 } }}
-						className="grid gap-5 md:grid-cols-2 lg:grid-cols-3"
+						className="card-stagger grid gap-5 md:grid-cols-2 lg:grid-cols-3"
 					>
 						{paginatedItems.map((item, index) => (
 							<m.div

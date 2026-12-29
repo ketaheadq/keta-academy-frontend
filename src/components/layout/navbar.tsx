@@ -19,10 +19,10 @@ export default async function Navbar() {
 			<div className="mx-auto flex h-16 max-w-[1440px] items-center gap-3 px-4 sm:px-6 lg:gap-5 lg:px-10">
 				<Link
 					href="/"
-					className="flex shrink-0 items-center gap-2.5 rounded-xl"
+					className="wiggle-host flex shrink-0 items-center gap-2.5 rounded-xl"
 					aria-label="KetaLearn ana sayfa"
 				>
-					<BrandMark />
+					<BrandMark className="wiggle" />
 					<span className="font-display text-xl font-extrabold tracking-[-0.03em]">
 						{settings.siteName}
 					</span>

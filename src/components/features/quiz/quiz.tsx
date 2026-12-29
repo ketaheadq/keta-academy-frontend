@@ -15,6 +15,7 @@ import {
 } from "lucide-react";
 import Image from "next/image";
 import { useCallback, useEffect, useRef, useState } from "react";
+import { CountUp } from "@/components/motion/count-up";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
@@ -97,7 +98,7 @@ function QuizResults({
 				</Button>
 				<div className="mb-4 flex justify-center">
 					{result.passed ? (
-						<div className="bg-primary/10 rounded-full p-3">
+						<div className="bg-primary/10 pop-in rounded-full p-3">
 							<Trophy className="text-primary h-8 w-8" />
 						</div>
 					) : (
@@ -123,12 +124,14 @@ function QuizResults({
 						<div className="text-muted-foreground text-sm">Final Puan</div>
 					</div>
 					<div className="bg-primary/10 rounded-lg p-4 text-center">
-						<div className="text-primary text-2xl font-bold">{result.correctAnswers}</div>
+						<div className="text-primary text-2xl font-bold">
+							<CountUp value={result.correctAnswers} />
+						</div>
 						<div className="text-muted-foreground text-sm">Doğru</div>
 					</div>
 					<div className="bg-destructive/10 rounded-lg p-4 text-center">
 						<div className="text-destructive text-2xl font-bold">
-							{result.totalQuestions - result.correctAnswers}
+							<CountUp value={result.totalQuestions - result.correctAnswers} />
 						</div>
 						<div className="text-muted-foreground text-sm">Yanlış</div>
 					</div>
@@ -388,8 +391,8 @@ export default function Quiz({ quiz, onSubmit, onClose }: Readonly<QuizProps>) {
 			</CardHeader>
 
 			<CardContent className="space-y-6">
-				{/* Current Question */}
-				<div className="space-y-4">
+				{/* Current Question; the key replays the entrance for each one. */}
+				<div key={currentQuestion.id} className="animate-rise space-y-4">
 					<div className="flex items-start gap-3">
 						<Badge className="mt-0.5 shrink-0">{currentQuestionIndex + 1}</Badge>
 						<h3 className="text-foreground min-w-0 flex-1 text-base leading-snug font-medium sm:text-lg">
@@ -418,7 +421,7 @@ export default function Quiz({ quiz, onSubmit, onClose }: Readonly<QuizProps>) {
 											<RadioGroupItem
 												value={String(option.id)}
 												id={`option-${option.id}`}
-												className="shrink-0"
+												className="pick-pop shrink-0"
 											/>
 											<span className="min-w-0 flex-1">{option.text}</span>
 										</Label>

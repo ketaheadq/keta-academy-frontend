@@ -26,7 +26,7 @@ function TutorCard({
 	const subjects = tutor.subjects ?? [];
 
 	return (
-		<article className="interactive-card glass group relative flex h-full flex-col overflow-hidden rounded-3xl transition-[transform,border-color,box-shadow] duration-500 ease-[cubic-bezier(0.16,1,0.3,1)] hover:-translate-y-1">
+		<article className="interactive-card glass group relative flex h-full flex-col overflow-hidden rounded-3xl transition-[translate,border-color,box-shadow] duration-500 ease-[cubic-bezier(0.16,1,0.3,1)] hover:-translate-y-1">
 			<div className="flex items-start gap-4 p-5 pb-4 sm:p-6 sm:pb-5">
 				<div className="relative size-16 shrink-0 sm:size-20">
 					<Image
@@ -233,7 +233,7 @@ export default function TutoringContent({
 					initial="hidden"
 					animate="shown"
 					exit={{ opacity: 0, transition: { duration: 0.1 } }}
-					className="grid gap-5 lg:grid-cols-2"
+					className="card-stagger grid gap-5 lg:grid-cols-2"
 				>
 					{filteredTutors.map((tutor) => (
 						<m.div

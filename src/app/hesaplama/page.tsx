@@ -48,11 +48,11 @@ export default function HesaplamaPage() {
 			{GRUPLAR.map(({ grup, baslik }) => (
 				<section key={grup} className="mt-10">
 					<h2 className="font-display mb-4 text-2xl font-bold tracking-[-0.03em]">{baslik}</h2>
-					<div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+					<div className="card-stagger grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
 						{ARACLAR.filter((arac) => arac.grup === grup).map((arac) => (
 							<article
 								key={arac.slug}
-								className="interactive-card glass group relative flex h-full flex-col rounded-3xl p-5 sm:p-6"
+								className="interactive-card glass group relative flex h-full flex-col rounded-3xl p-5 transition-[translate,border-color,box-shadow] duration-500 hover:-translate-y-1 sm:p-6"
 							>
 								<div className="mb-4 flex items-start justify-between gap-3">
 									<Badge variant="secondary">{arac.grup}</Badge>

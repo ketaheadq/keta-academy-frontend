@@ -1,6 +1,7 @@
 import { FileText, Rss } from "lucide-react";
 import { BlogIndex } from "@/components/features/blog/blog-index";
 import { BreadcrumbNav } from "@/components/layout/breadcrum-nav";
+import { FlyingText } from "@/components/motion/flying-text";
 import EmptyContent from "@/components/shared/feedback/empty-content";
 import { JsonLd } from "@/components/shared/json-ld";
 import { formatBlogDate, sortByNewest, toBlogSummary } from "@/lib/blog";
@@ -25,7 +26,9 @@ export default async function BlogCollection({ page }: Readonly<{ page: CmsPage 
 			<header className="mb-10 flex flex-col gap-6 sm:mb-14 lg:flex-row lg:items-end lg:justify-between">
 				<div className="max-w-3xl">
 					<p className="eyebrow mb-4">KetaLearn Blog</p>
-					<h1 className="display-title">{page.title}</h1>
+					<h1 className="display-title">
+						<FlyingText text={page.title} trigger="load" />
+					</h1>
 					<p className="text-muted-foreground mt-5 max-w-2xl text-lg leading-relaxed text-pretty">
 						{description}
 					</p>

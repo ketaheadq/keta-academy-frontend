@@ -164,7 +164,7 @@ export default function CourseCard({ course, title, index }: Readonly<CourseCard
 	};
 
 	return (
-		<article className="group bg-card text-card-foreground flex h-full flex-col overflow-hidden rounded-[1.375rem] border shadow-[var(--shadow-float)] transition-[transform,box-shadow] duration-300 hover:-translate-y-1">
+		<article className="group bg-card text-card-foreground flex h-full flex-col overflow-hidden rounded-[1.375rem] border shadow-[var(--shadow-float)] transition-[translate,box-shadow] duration-300 hover:-translate-y-1">
 			{course.cover ? (
 				<ImageCover {...coverProps} src={course.cover} />
 			) : (

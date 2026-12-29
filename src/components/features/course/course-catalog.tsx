@@ -216,7 +216,7 @@ export default async function CourseCatalog({ filters }: Readonly<{ filters: Cat
 										href={catalogHref(filters, { sinif: active ? null : grade })}
 										aria-current={active ? "true" : undefined}
 										className={cn(
-											"flex h-11 items-center justify-center rounded-xl border text-[0.95rem] font-semibold transition-colors",
+											"flex h-11 items-center justify-center rounded-xl border text-[0.95rem] font-semibold transition-[translate,scale,color,background-color,border-color] duration-200 hover:-translate-y-0.5 active:scale-90",
 											active
 												? "bg-primary text-primary-foreground border-primary"
 												: "bg-card hover:border-primary/60",
@@ -313,7 +313,7 @@ export default async function CourseCatalog({ filters }: Readonly<{ filters: Cat
 								{gradeRange(section.grades) ? ` · ${gradeRange(section.grades)}` : ""}
 							</span>
 						</div>
-						<div className="grid gap-5 sm:grid-cols-2 xl:grid-cols-3">
+						<div className="card-stagger grid gap-5 sm:grid-cols-2 xl:grid-cols-3">
 							{section.courses.map((course, index) => (
 								<CourseCard
 									key={course.documentId}

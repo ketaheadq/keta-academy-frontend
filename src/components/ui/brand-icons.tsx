@@ -1,4 +1,5 @@
 import type React from "react";
+import { useId } from "react";
 
 interface BrandIconProps extends React.SVGProps<SVGSVGElement> {
 	size?: number;
@@ -33,42 +34,57 @@ export const GoogleIcon = ({ size = 24, ...props }: BrandIconProps) => (
 	</svg>
 );
 
-export const InstagramIcon = ({ size = 24, ...props }: BrandIconProps) => (
-	<svg
-		width={size}
-		height={size}
-		viewBox="0 0 24 24"
-		fill="none"
-		stroke="currentColor"
-		strokeWidth="2"
-		strokeLinecap="round"
-		strokeLinejoin="round"
-		xmlns="http://www.w3.org/2000/svg"
-		aria-hidden="true"
-		{...props}
-	>
-		<rect x="2" y="2" width="20" height="20" rx="5" ry="5" />
-		<path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z" />
-		<line x1="17.5" y1="6.5" x2="17.51" y2="6.5" />
-	</svg>
-);
+/** Instagram's glyph in its own gradient. */
+export const InstagramIcon = ({ size = 24, ...props }: BrandIconProps) => {
+	const id = useId();
+	return (
+		<svg
+			width={size}
+			height={size}
+			viewBox="0 0 24 24"
+			fill="none"
+			xmlns="http://www.w3.org/2000/svg"
+			aria-hidden="true"
+			{...props}
+		>
+			<defs>
+				<radialGradient id={`${id}a`} cx="0.27" cy="1.08" r="1">
+					<stop offset="0" stopColor="#fd5" />
+					<stop offset="0.1" stopColor="#fd5" />
+					<stop offset="0.5" stopColor="#ff543e" />
+					<stop offset="1" stopColor="#c837ab" />
+				</radialGradient>
+				<radialGradient id={`${id}b`} cx="-0.17" cy="0.07" r="0.75">
+					<stop offset="0" stopColor="#3771c8" />
+					<stop offset="0.13" stopColor="#3771c8" />
+					<stop offset="1" stopColor="#60f" stopOpacity="0" />
+				</radialGradient>
+			</defs>
+			<rect width="24" height="24" rx="6" fill={`url(#${id}a)`} />
+			<rect width="24" height="24" rx="6" fill={`url(#${id}b)`} />
+			<rect x="4" y="4" width="16" height="16" rx="4.6" stroke="#fff" strokeWidth="1.7" />
+			<circle cx="12" cy="12" r="3.7" stroke="#fff" strokeWidth="1.7" />
+			<circle cx="16.6" cy="7.4" r="1.05" fill="#fff" />
+		</svg>
+	);
+};
 
+/** YouTube's red play button. */
 export const YoutubeIcon = ({ size = 24, ...props }: BrandIconProps) => (
 	<svg
 		width={size}
 		height={size}
 		viewBox="0 0 24 24"
 		fill="none"
-		stroke="currentColor"
-		strokeWidth="2"
-		strokeLinecap="round"
-		strokeLinejoin="round"
 		xmlns="http://www.w3.org/2000/svg"
 		aria-hidden="true"
 		{...props}
 	>
-		<path d="M22.54 6.42a2.78 2.78 0 0 0-1.94-2C18.88 4 12 4 12 4s-6.88 0-8.6.46a2.78 2.78 0 0 0-1.94 2A29 29 0 0 0 1 11.75a29 29 0 0 0 .46 5.33A2.78 2.78 0 0 0 3.4 19c1.72.46 8.6.46 8.6.46s6.88 0 8.6-.46a2.78 2.78 0 0 0 1.94-2 29 29 0 0 0 .46-5.25 29 29 0 0 0-.46-5.33z" />
-		<polygon points="9.75 15.02 15.5 11.75 9.75 8.48 9.75 15.02" />
+		<path
+			fill="#f00"
+			d="M23.498 6.186a3.016 3.016 0 0 0-2.122-2.136C19.505 3.545 12 3.545 12 3.545s-7.505 0-9.377.505A3.017 3.017 0 0 0 .502 6.186C0 8.07 0 12 0 12s0 3.93.502 5.814a3.016 3.016 0 0 0 2.122 2.136c1.871.505 9.376.505 9.376.505s7.505 0 9.377-.505a3.015 3.015 0 0 0 2.122-2.136C24 15.93 24 12 24 12s0-3.93-.502-5.814z"
+		/>
+		<path fill="#fff" d="M9.545 15.568V8.432L15.818 12z" />
 	</svg>
 );
 

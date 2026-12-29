@@ -14,6 +14,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { SiteSearch } from "@/components/layout/site-search";
+import { Doodles } from "@/components/motion/doodles";
 import { FlyingText } from "@/components/motion/flying-text";
 import { Button } from "@/components/ui/button";
 import { GRADE_CHOICES } from "@/lib/subject-style";
@@ -80,7 +81,9 @@ function SlideCard({ slide, index }: Readonly<{ slide: Slide; index: number }>) 
 					/>
 				</div>
 			) : (
-				<span className={cn("flex size-13 items-center justify-center rounded-2xl", tone.icon)}>
+				<span
+					className={cn("wiggle flex size-13 items-center justify-center rounded-2xl", tone.icon)}
+				>
 					<Icon className="size-6" aria-hidden="true" />
 				</span>
 			)}
@@ -196,6 +199,7 @@ export function HomeSlider({ slides }: Readonly<{ slides: Slide[] }>) {
 				aria-hidden="true"
 				className="hero-wash -inset-x-4 -top-6 bottom-0 sm:-inset-x-6 sm:-top-8 lg:-inset-x-10"
 			/>
+			<Doodles />
 			<div className="mx-auto flex max-w-5xl flex-col items-center text-center">
 				{/* What sets KetaLearn apart, each part true today. It does not say the report opens at
 				    once: that still takes the form. */}
@@ -231,11 +235,15 @@ export function HomeSlider({ slides }: Readonly<{ slides: Slide[] }>) {
 					<span className="text-muted-foreground text-sm font-medium">Sınıfına git:</span>
 					{/* One swipeable row on phones; wraps on wider screens. */}
 					<ul className="no-scrollbar -mx-4 flex w-[calc(100%+2rem)] gap-2 overflow-x-auto px-4 pb-1 sm:mx-0 sm:w-auto sm:flex-wrap sm:justify-center sm:overflow-visible sm:px-0 sm:pb-0">
-						{GRADE_CHOICES.map((grade) => (
-							<li key={grade} className="shrink-0">
+						{GRADE_CHOICES.map((grade, index) => (
+							<li
+								key={grade}
+								className="pop-in shrink-0"
+								style={{ "--sira": index } as React.CSSProperties}
+							>
 								<Link
 									href={`/kurslar?sinif=${grade}`}
-									className="bg-card/80 hover:border-primary hover:text-primary flex h-10 items-center justify-center rounded-full border px-4 text-sm font-semibold tabular-nums transition-colors"
+									className="bg-card/80 hover:border-primary hover:text-primary flex h-10 items-center justify-center rounded-full border px-4 text-sm font-semibold tabular-nums transition-[translate,rotate,scale,color,border-color] duration-200 hover:-translate-y-1 hover:-rotate-3 active:scale-90"
 								>
 									{grade}. sınıf
 								</Link>

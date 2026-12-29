@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import CourseCatalog, { parseCatalogFilters } from "@/components/features/course/course-catalog";
+import { FlyingText } from "@/components/motion/flying-text";
 import { GradeSuggestion } from "@/components/onboarding/grade-shortcuts";
 import { canonicalUrl } from "@/lib/seo";
 
@@ -19,7 +20,7 @@ export default async function CoursesPage({
 		<>
 			<header className="mb-8 flex flex-col gap-2 sm:mb-10">
 				<h1 className="font-display text-4xl font-extrabold tracking-[-0.03em] sm:text-5xl">
-					{heading}
+					<FlyingText text={heading} trigger="load" />
 				</h1>
 				<p className="text-muted-foreground text-lg">Sınıfını seç, dersini bul. Hepsi ücretsiz.</p>
 			</header>

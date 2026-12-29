@@ -1,7 +1,8 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import type { CSSProperties } from "react";
+import { FlyingText } from "@/components/motion/flying-text";
 import Client404Tracker from "@/components/ui/client-404-tracker";
+import { NotFoundDrawing } from "@/components/ui/not-found-drawing";
 import { cn } from "@/lib/utils";
 
 export const metadata: Metadata = {
@@ -10,7 +11,7 @@ export const metadata: Metadata = {
 };
 
 const buttonClass =
-	"inline-flex h-12 items-center justify-center rounded-full px-6 text-base font-bold transition-colors";
+	"inline-flex h-12 items-center justify-center rounded-full px-6 text-base font-bold transition-[translate,scale,color,background-color,border-color] duration-200 hover:-translate-y-1 active:scale-95";
 
 export default function NotFound() {
 	return (
@@ -23,32 +24,9 @@ export default function NotFound() {
 					className="absolute inset-0 -z-10 bg-[linear-gradient(var(--color-border)_1px,transparent_1px),linear-gradient(90deg,var(--color-border)_1px,transparent_1px)] mask-[radial-gradient(closest-side,black_35%,transparent)] bg-size-[2rem_2rem] bg-center"
 				/>
 				<div className="animate-rise flex w-full max-w-xl flex-col items-center text-center">
-					{/* 404 in pen, circled with a marker. */}
-					<svg
-						viewBox="0 0 230 170"
-						role="img"
-						aria-label="404"
-						className="w-60 sm:w-80"
-						fill="none"
-						strokeLinecap="round"
-						strokeLinejoin="round"
-					>
-						<g className="stroke-primary" strokeWidth="11">
-							<path d="M66 46 L44 98 L88 96 M78 70 L75 126" />
-							<path d="M118 46 C94 48 92 124 116 126 C142 126 143 48 118 46" />
-							<path d="M168 46 L148 98 L190 96 M180 70 L177 126" />
-						</g>
-						<path
-							pathLength={1}
-							className="pen-draw"
-							style={{ "--pen-delay": "0.45s", "--pen-time": "0.9s" } as CSSProperties}
-							stroke="#fbbf24"
-							strokeWidth="5"
-							d="M112 14 C40 10 6 50 10 88 C14 140 80 160 128 156 C190 152 226 122 220 78 C214 32 160 12 92 20"
-						/>
-					</svg>
+					<NotFoundDrawing />
 					<h1 className="font-display mt-8 text-4xl leading-tight font-extrabold tracking-[-0.045em] sm:text-5xl">
-						Bu sayfaya ulaşamadık.
+						<FlyingText text="Bu sayfaya ulaşamadık." trigger="load" />
 					</h1>
 					<p className="text-muted-foreground mt-3 text-base leading-relaxed sm:text-lg">
 						Kaldırılmış ya da adresi değişmiş olabilir.

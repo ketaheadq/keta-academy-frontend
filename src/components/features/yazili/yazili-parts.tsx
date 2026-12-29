@@ -9,7 +9,7 @@ import type { YaziliGroup, YaziliKonu } from "@/lib/yazili-server";
 export function YaziliCard({ group, title }: Readonly<{ group: YaziliGroup; title?: ReactNode }>) {
 	const soru = group.denemeler.reduce((total, deneme) => total + deneme.soruSayisi, 0);
 	return (
-		<article className="interactive-card glass group relative flex h-full flex-col rounded-3xl p-5 sm:p-6">
+		<article className="interactive-card glass group relative flex h-full flex-col rounded-3xl p-5 transition-[translate,border-color,box-shadow] duration-500 hover:-translate-y-1 sm:p-6">
 			<div className="mb-4 flex items-start justify-between gap-3">
 				<Badge variant="secondary">{yaziliDonemi(group)}</Badge>
 				<ArrowUpRight
@@ -40,7 +40,9 @@ export function CardGrid({
 	children,
 	heading,
 }: Readonly<{ children: ReactNode; heading?: string }>) {
-	const grid = <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">{children}</div>;
+	const grid = (
+		<div className="card-stagger grid gap-4 sm:grid-cols-2 lg:grid-cols-3">{children}</div>
+	);
 	if (!heading) return grid;
 	return (
 		<section>

@@ -5,7 +5,7 @@ import type * as React from "react";
 import { cn } from "@/lib/utils";
 
 const buttonVariants = cva(
-	"focus-visible:ring-ring/40 aria-invalid:ring-destructive/20 aria-invalid:border-destructive sheen relative inline-flex shrink-0 cursor-pointer items-center justify-center gap-2 overflow-hidden rounded-full text-sm font-semibold tracking-[-0.01em] whitespace-nowrap transition-[background-color,color,border-color,transform,box-shadow] duration-300 ease-[cubic-bezier(0.16,1,0.3,1)] outline-none hover:-translate-y-0.5 focus-visible:ring-[3px] active:translate-y-0 active:scale-[0.98] disabled:pointer-events-none disabled:opacity-50 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4",
+	"focus-visible:ring-ring/40 aria-invalid:ring-destructive/20 aria-invalid:border-destructive sheen relative inline-flex shrink-0 cursor-pointer items-center justify-center gap-2 overflow-hidden rounded-full text-sm font-semibold tracking-[-0.01em] whitespace-nowrap transition-[background-color,color,border-color,translate,scale,box-shadow] duration-300 ease-[cubic-bezier(0.16,1,0.3,1)] outline-none hover:-translate-y-0.5 focus-visible:ring-[3px] active:translate-y-0 active:scale-95 disabled:pointer-events-none disabled:opacity-50 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4",
 	{
 		variants: {
 			variant: {

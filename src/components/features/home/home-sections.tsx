@@ -62,7 +62,7 @@ export function HomeDenemeler({ denemeler }: Readonly<{ denemeler: DenemeSummary
 					<ol className="space-y-5">
 						{DENEME_ADIMLARI.map((adim, index) => (
 							<li key={adim.baslik} className="flex gap-4">
-								<span className="bg-primary/10 text-primary relative flex size-11 shrink-0 items-center justify-center rounded-2xl">
+								<span className="bg-primary/10 text-primary pop-in-scroll relative flex size-11 shrink-0 items-center justify-center rounded-2xl">
 									<adim.icon className="size-5" aria-hidden="true" />
 									<span className="bg-accent text-accent-foreground absolute -top-1.5 -right-1.5 flex size-5 items-center justify-center rounded-full text-[0.7rem] font-bold">
 										{index + 1}
@@ -89,7 +89,7 @@ export function HomeDenemeler({ denemeler }: Readonly<{ denemeler: DenemeSummary
 							href="/deneme-sinavlari"
 							className="group border-primary/30 bg-primary/[0.04] hover:border-primary hover:bg-primary/[0.07] flex h-full min-h-40 flex-col justify-between gap-6 rounded-3xl border border-dashed p-6 transition-colors"
 						>
-							<span className="bg-primary text-primary-foreground flex size-11 items-center justify-center rounded-2xl">
+							<span className="bg-primary text-primary-foreground wiggle flex size-11 items-center justify-center rounded-2xl">
 								<ClipboardList className="size-5" aria-hidden="true" />
 							</span>
 							<span>

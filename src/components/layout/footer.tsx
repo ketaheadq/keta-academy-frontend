@@ -1,6 +1,7 @@
 import { ArrowRight, GraduationCap, type LucideIcon, UsersRound } from "lucide-react";
 import Link from "next/link";
 import { HideOnDenemeler } from "@/components/layout/hide-on-denemeler";
+import { FlyingText } from "@/components/motion/flying-text";
 import { CookiePreferencesButton } from "@/components/shared/feedback/cookie-preferences-button";
 import { InstagramIcon, YoutubeIcon } from "@/components/ui/brand-icons";
 import { getSettings } from "@/lib/content";
@@ -61,7 +62,7 @@ const altLinkClass =
 	"inline-flex min-h-10 items-center text-sm text-white/85 transition-colors hover:text-white";
 
 const socialClass =
-	"flex size-11 items-center justify-center rounded-full border border-white/30 transition-colors hover:border-white hover:bg-white hover:text-[#2952e3]";
+	"wiggle-host flex size-14 items-center justify-center rounded-full bg-white transition-[translate,scale] duration-200 hover:-translate-y-1 active:scale-90";
 
 /**
  * The closing block of every page, in the brand's blue: the exam call, then one card for
@@ -82,7 +83,7 @@ export default async function Footer() {
 							id="footer-cta"
 							className="font-display max-w-[13ch] text-[clamp(2.4rem,6vw,5rem)] leading-none font-extrabold tracking-[-0.05em]"
 						>
-							Bugün bir deneme çöz, eksiğini gör.
+							<FlyingText text="Bugün bir deneme çöz, eksiğini gör." />
 						</h2>
 						<div className="flex flex-col items-start gap-5 lg:max-w-xs">
 							<p className="text-base leading-relaxed text-white/90 sm:text-lg">
@@ -90,7 +91,7 @@ export default async function Footer() {
 							</p>
 							<Link
 								href="/deneme-sinavlari"
-								className="group inline-flex h-14 items-center gap-4 rounded-full bg-[#fbbf24] pr-2 pl-6 text-base font-bold text-[#0f172a] transition-colors hover:bg-white"
+								className="group inline-flex h-14 items-center gap-4 rounded-full bg-[#fbbf24] pr-2 pl-6 text-base font-bold text-[#0f172a] transition-[scale,background-color] duration-200 hover:scale-105 hover:bg-white active:scale-95"
 							>
 								Denemeye başla
 								<span className="grid size-10 place-items-center rounded-full bg-[#0f172a] text-white">
@@ -109,13 +110,15 @@ export default async function Footer() {
 						<nav
 							key={id}
 							aria-labelledby={id}
-							className={cn("rounded-3xl p-5 sm:p-8 lg:rounded-[2rem]", cardClass)}
+							className={cn("wiggle-host rounded-3xl p-5 sm:p-8 lg:rounded-[2rem]", cardClass)}
 						>
 							<h2
 								id={id}
 								className="font-display flex items-center gap-3 text-2xl font-extrabold tracking-[-0.03em] sm:text-3xl"
 							>
-								<span className={cn("grid size-12 place-items-center rounded-full", iconClass)}>
+								<span
+									className={cn("wiggle grid size-12 place-items-center rounded-full", iconClass)}
+								>
 									<Icon className="size-6" aria-hidden="true" />
 								</span>
 								{baslik}
@@ -152,7 +155,7 @@ export default async function Footer() {
 						KetaLearn ücretsizdir; sitede hiçbir şey için ödeme alınmaz. Özel dersi, sitede
 						listelenen bağımsız öğretmenler kendi ücretleriyle verir.
 					</p>
-					<div className="flex gap-2">
+					<div className="flex gap-3">
 						<Link
 							href={SOCIAL_LINKS.instagram}
 							aria-label="KetaLearn Instagram sayfası (yeni sekmede açılır)"
@@ -160,7 +163,7 @@ export default async function Footer() {
 							target="_blank"
 							rel="noopener noreferrer"
 						>
-							<InstagramIcon className="size-4" />
+							<InstagramIcon className="wiggle size-8" />
 						</Link>
 						<Link
 							href={SOCIAL_LINKS.youtube}
@@ -169,7 +172,7 @@ export default async function Footer() {
 							target="_blank"
 							rel="noopener noreferrer"
 						>
-							<YoutubeIcon className="size-4" />
+							<YoutubeIcon className="wiggle size-9" />
 						</Link>
 					</div>
 				</div>

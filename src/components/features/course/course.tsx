@@ -147,7 +147,7 @@ function CompleteButton({
 			className="flex items-center space-x-2"
 			disabled={disabled}
 		>
-			{done ? <CheckCircle className="h-4 w-4" /> : <Circle className="h-4 w-4" />}
+			{done ? <CheckCircle className="pop-in h-4 w-4" /> : <Circle className="h-4 w-4" />}
 			<span>{done ? "Tamamlandı" : "Tamamlandı İşaretle"}</span>
 		</Button>
 	);
@@ -209,7 +209,7 @@ export default function CoursePage({
 	const totalLessons = extendedLessons.length;
 
 	const getCurrentLessonUrl = () => {
-		if (globalThis.window !== undefined) {
+		if ("window" in globalThis) {
 			return `${globalThis.window.location.origin}${pathname}?ders_ismi=${currentLesson?.slug}`;
 		}
 		return "";

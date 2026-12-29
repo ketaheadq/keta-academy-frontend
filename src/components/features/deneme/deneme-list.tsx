@@ -131,7 +131,7 @@ export function DenemeList({ denemeler }: Readonly<{ denemeler: DenemeSummary[] 
 						},
 					}}
 					exit={{ opacity: 0, y: -6, transition: { duration: 0.12, ease: EASE_OUT } }}
-					className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3"
+					className="card-stagger grid gap-5 sm:grid-cols-2 lg:grid-cols-3"
 				>
 					{visible.length ? (
 						visible.map((deneme) => (
