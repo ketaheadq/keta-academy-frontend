@@ -560,6 +560,36 @@ html:not([data-motion-ready]) [style*="opacity:0"] {
 	}
 }
 
+/* The exam's pen button when the exam starts. It grows to the left: its right edge is the card's. */
+@keyframes pen-hint {
+	0%,
+	100% {
+		transform: scale(1);
+	}
+	15%,
+	55% {
+		transform: scale(1.22);
+	}
+	35% {
+		transform: scale(1.08);
+	}
+	10%,
+	75% {
+		border-color: #fbbf24;
+		background-color: #fbbf24;
+		color: #0f172a;
+	}
+}
+
+@keyframes pen-hint-ring {
+	from {
+		box-shadow: 0 0 0 0 rgb(251 191 36 / 0.7);
+	}
+	to {
+		box-shadow: 0 0 0 16px rgb(251 191 36 / 0);
+	}
+}
+
 /* Card entrances (components/motion/card-reveal.tsx). The curtain's edges leave room for the shadow. */
 @keyframes card-curtain {
 	from {
@@ -714,6 +744,20 @@ html:not([data-motion-ready]) [style*="opacity:0"] {
 
 	.doodle {
 		animation: doodle-drift var(--drift, 6s) ease-in-out 2s infinite;
+	}
+
+	.pen-hint {
+		transform-origin: right center;
+		animation: pen-hint 2s ease-in-out 0.6s;
+	}
+
+	.pen-hint::after {
+		position: absolute;
+		inset: 0;
+		border-radius: inherit;
+		animation: pen-hint-ring 0.8s ease-out 0.8s 2;
+		content: "";
+		pointer-events: none;
 	}
 
 	.card-curtain {

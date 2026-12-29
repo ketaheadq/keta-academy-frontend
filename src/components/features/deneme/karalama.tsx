@@ -248,7 +248,14 @@ export function KaralamaKatmani({
 }
 
 /** Opens and closes the pen; sits beside the question number. */
-export function KaralamaDugmesi({ karalama }: Readonly<{ karalama: Karalama }>) {
+export function KaralamaDugmesi({
+	karalama,
+	vurgula,
+}: Readonly<{
+	karalama: Karalama;
+	/** Turns yellow and grows for a moment, so a student who just started notices the pen. */
+	vurgula?: boolean;
+}>) {
 	const { acik, setAcik } = karalama;
 	const Icon = acik ? X : Pencil;
 	return (
@@ -260,6 +267,7 @@ export function KaralamaDugmesi({ karalama }: Readonly<{ karalama: Karalama }>) 
 				acik
 					? "border-[#fbbf24] bg-[#fbbf24] text-[#0f172a] hover:bg-[#f5a524]"
 					: "bg-card hover:border-primary hover:text-primary",
+				vurgula && !acik && "pen-hint",
 			)}
 		>
 			<Icon className="size-4" aria-hidden="true" />

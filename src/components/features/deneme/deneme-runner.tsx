@@ -135,6 +135,8 @@ export function DenemeRunner({
 	 * fills the row, so the empty stretch above its buttons is left out of the measurement.
 	 */
 	const [kartBoyu, setKartBoyu] = useState(0);
+	/** True on the first question of an exam just started: the pen button shows itself once. */
+	const [yeniBasladi, setYeniBasladi] = useState(false);
 	const soruRef = useCallback((govde: HTMLDivElement | null) => {
 		const kart = govde?.parentElement;
 		const dugmeler = govde?.nextElementSibling;
@@ -239,6 +241,7 @@ export function DenemeRunner({
 		karalamayiSil();
 		setSaved({ startedAt: Date.now(), answers: {}, current: 0 });
 		setNow(Date.now());
+		setYeniBasladi(true);
 		setStage("running");
 	};
 
@@ -275,6 +278,7 @@ export function DenemeRunner({
 		const next = Math.min(total - 1, Math.max(0, index));
 		setDir(next >= saved.current ? 1 : -1);
 		setYeniSecim(null);
+		setYeniBasladi(false);
 		setSaved({ ...saved, current: next });
 	};
 	/** "Sonraki": the next blank question, else the first blank one before it, else simply the next. */
@@ -341,7 +345,7 @@ export function DenemeRunner({
 								<h2 id="soru-baslik" className="text-muted-foreground text-sm font-semibold">
 									{question.no}. soru
 								</h2>
-								<KaralamaDugmesi karalama={karalama} />
+								<KaralamaDugmesi karalama={karalama} vurgula={yeniBasladi} />
 							</div>
 							<div className="text-foreground text-lg">
 								<RichTextRenderer content={question.metin} />
@@ -858,7 +862,11 @@ function Result({
 						</m.div>
 					)}
 					<div className="text-center">
-						<Button size="lg" onClick={onRestart}>
+						<Button
+							size="lg"
+							onClick={onRestart}
+							className="bg-accent text-accent-foreground hover:bg-accent/90 shadow-[0_12px_30px_-14px_rgb(245_165_36/0.8)]"
+						>
 							Denemeyi yeniden çöz
 						</Button>
 						<HataBildir deneme={deneme} className="mt-4" />
