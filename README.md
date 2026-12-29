@@ -23,7 +23,7 @@ Palette **"Gece Mavisi"**: action blue `#2952e3`, amber highlight `#f5a524`, ink
 ## 🚀 Tech Stack
 
 - **Core:** [Next.js 16](https://nextjs.org) (App Router, Turbopack), [React 19](https://react.dev)
-- **Language:** [TypeScript 7](https://devblogs.microsoft.com/typescript/typescript-native-port/) (`@typescript/native-preview`)
+- **Language:** [TypeScript 7](https://devblogs.microsoft.com/typescript/typescript-native-port/)
 - **Styling:** [Tailwind CSS 4](https://tailwindcss.com), [Shadcn UI](https://ui.shadcn.com)
 - **Backend:** in this app: Postgres (Supabase), an admin panel at `/admin` and the API; see [BACKEND.md](BACKEND.md)
 - **State Management:** [Zustand](https://docs.pmnd.rs/zustand/getting-started/introduction)

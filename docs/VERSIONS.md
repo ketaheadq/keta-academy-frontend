@@ -43,10 +43,8 @@ Verified on 2026-12-13 against `node_modules` after `pnpm install` (the versions
 | `@types/pdfkit`              | 0.17.7           | Types for PDFKit.                                                               |
 | `@types/react`               | 19.2.14          | React types.                                                                    |
 | `@types/react-dom`           | 19.2.3           | React DOM types.                                                                |
-| `@typescript/native-preview` | 7.0.2            | Alias of `typescript@7` (the TypeScript 7 setup named in the README).           |
 | `husky`                      | 9.1.7            | Git hooks (runs lint-staged before each commit).                                |
 | `lint-staged`                | 17.7.0           | Runs Biome on staged files only.                                                |
-| `postcss`                    | 8.5.35           | CSS pipeline for Tailwind.                                                      |
 | `tailwindcss`                | 4.2.2            | Utility CSS; tokens live in `src/app/globals.css`.                              |
 | `typescript`                 | 7.0.2            | Type checking (`pnpm typecheck`) and Next.js's build-time type check.           |
 
