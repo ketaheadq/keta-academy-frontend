@@ -12,6 +12,7 @@ import type {
 	CmsVideo,
 } from "./cms";
 import { tutorPath } from "./cms";
+import { SHARE_CARD } from "./share-card";
 
 // Types for different content that can have SEO
 export type SEOContent =
@@ -136,16 +137,16 @@ export function generateSEOMetadata(
 			locale: seoConfig.locale,
 			siteName: seoConfig.siteName,
 			...(canonicalUrl && { url: canonicalUrl }),
-			...(image && {
-				images: [
-					{
-						url: image.url,
-						width: image.width,
-						height: image.height,
-						alt: image.alt || title || "",
-					},
-				],
-			}),
+			images: [
+				image
+					? {
+							url: image.url,
+							width: image.width,
+							height: image.height,
+							alt: image.alt || title || "",
+						}
+					: SHARE_CARD,
+			],
 			...(seoConfig.type === "article" &&
 				config.publishedTime && {
 					publishedTime: config.publishedTime,
@@ -155,7 +156,8 @@ export function generateSEOMetadata(
 				}),
 		},
 		twitter: {
-			card: image ? "summary_large_image" : "summary",
+			// Without images here, Next.js copies the ones from openGraph.
+			card: "summary_large_image",
 			title,
 			description: shortDescription,
 			...(image && { images: [image.url] }),

@@ -4,7 +4,8 @@ import { ImageResponse } from "next/og";
 
 /**
  * The share card for every page that has no image of its own (home, /kurslar, /sayfalar…).
- * Child routes inherit it; pages with their own SEO image override it.
+ * Child routes inherit it; a page that sets `openGraph` itself names it through
+ * lib/share-card.ts, or uses its own image.
  */
 export const alt = "KetaLearn: ücretsiz dersler ve deneme sınavları";
 export const size = { width: 1200, height: 630 };

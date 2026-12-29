@@ -1,3 +1,5 @@
+import { SHARE_CARD } from "@/lib/share-card";
+
 /** The calculator pages under /hesaplama: one entry per page, shared by the hub, the pages and the sitemap. */
 
 export const HESAPLAMA_BASE_PATH = "/hesaplama";
@@ -129,6 +131,7 @@ export function aracMetadata(slug: AracSlug, canonical: (path: string) => string
 			title: arac.metaTitle,
 			description: arac.metaDescription,
 			url: canonical(aracPath(slug)),
+			images: [SHARE_CARD],
 		},
 	};
 }

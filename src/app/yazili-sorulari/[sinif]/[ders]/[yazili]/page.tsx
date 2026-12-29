@@ -18,6 +18,7 @@ import { Button } from "@/components/ui/button";
 import { truncate } from "@/lib/blog";
 import { getDeneme } from "@/lib/deneme-server";
 import { canonicalUrl } from "@/lib/seo";
+import { SHARE_CARD } from "@/lib/share-card";
 import { yaziliGraph } from "@/lib/structured-data";
 import {
 	dersPath,
@@ -114,7 +115,15 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
 		title,
 		description,
 		alternates: { canonical: url },
-		openGraph: { title, description, url, type: "website", siteName: "KetaLearn", locale: "tr_TR" },
+		openGraph: {
+			title,
+			description,
+			url,
+			type: "website",
+			siteName: "KetaLearn",
+			locale: "tr_TR",
+			images: [SHARE_CARD],
+		},
 	};
 }
 

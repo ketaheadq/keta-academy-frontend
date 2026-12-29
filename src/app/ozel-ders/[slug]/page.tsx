@@ -9,6 +9,7 @@ import { MetaViewContent } from "@/components/shared/meta-pixel";
 import { BrandMark } from "@/components/ui/brand-mark";
 import { tutorPath } from "@/lib/cms";
 import { getContactPage, getTutoringProfile } from "@/lib/content";
+import { SHARE_CARD } from "@/lib/share-card";
 
 const FRONTEND_URL = process.env.NEXT_PUBLIC_FRONTEND_URL || "https://ketalearn.cloud";
 
@@ -44,7 +45,7 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
 			type: "profile",
 			siteName: "KetaLearn",
 			locale: "tr_TR",
-			...(image && { images: [{ url: image, alt: tutor.name }] }),
+			images: [image ? { url: image, alt: tutor.name } : SHARE_CARD],
 		},
 	};
 }

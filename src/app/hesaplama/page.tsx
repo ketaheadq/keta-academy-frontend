@@ -8,6 +8,7 @@ import { PageHeader } from "@/components/shared/page-header";
 import { Badge } from "@/components/ui/badge";
 import { ARACLAR, aracPath, HESAPLAMA_BASE_PATH } from "@/lib/hesaplama/araclar";
 import { canonicalUrl } from "@/lib/seo";
+import { SHARE_CARD } from "@/lib/share-card";
 import { yaziliGraph } from "@/lib/structured-data";
 
 const TITLE =
@@ -19,7 +20,12 @@ export const metadata: Metadata = {
 	title: TITLE,
 	description: DESCRIPTION,
 	alternates: { canonical: canonicalUrl(HESAPLAMA_BASE_PATH) },
-	openGraph: { title: TITLE, description: DESCRIPTION, url: canonicalUrl(HESAPLAMA_BASE_PATH) },
+	openGraph: {
+		title: TITLE,
+		description: DESCRIPTION,
+		url: canonicalUrl(HESAPLAMA_BASE_PATH),
+		images: [SHARE_CARD],
+	},
 };
 
 const GRUPLAR = [

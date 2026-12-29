@@ -8,6 +8,7 @@ import { Badge } from "@/components/ui/badge";
 import { SINAV_TURU_LABEL } from "@/lib/deneme";
 import { getDeneme } from "@/lib/deneme-server";
 import { aracPath } from "@/lib/hesaplama/araclar";
+import { SHARE_CARD } from "@/lib/share-card";
 import { decodeSlug } from "@/lib/utils";
 import { yaziliFullLabel, yaziliPath } from "@/lib/yazili";
 import { yaziliOfDeneme } from "@/lib/yazili-server";
@@ -45,7 +46,7 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
 			type: "website",
 			siteName: "KetaLearn",
 			locale: "tr_TR",
-			...(deneme.SEO?.metaImage?.url && { images: [{ url: deneme.SEO.metaImage.url }] }),
+			images: [deneme.SEO?.metaImage?.url ? { url: deneme.SEO.metaImage.url } : SHARE_CARD],
 		},
 	};
 }

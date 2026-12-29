@@ -13,7 +13,7 @@ The goal until the summer: LGS students take the free exam, and their parents ge
 | 1 | Check and publish the second LGS maths exam | 👤 | hours | this week |
 | 2 | Send the legal questions to the lawyer | 👤 | hours | this week |
 | 3 | Watch five people take the exam | 👤 | days | early January |
-| 4 | Give shared exam links a picture | 💻 | hours | January |
+| 4 | Give shared exam links a picture | 💻 | hours | ✅ done 2026-12-29 |
 | 5 | Open the topic report without a form | 💻 | days | January |
 | 6 | Bring back the 2nd-term written exams | 👤 | hours | **by 31 January** |
 | 7 | See errors on the live site | 💻 | days | January |
@@ -36,8 +36,7 @@ If time runs short, 6 and 10 go first: their dates do not move.
 - [ ] **3. Watch five people take the exam:** 8th-grade students, two or three of them with a parent.
   - Say nothing while they use it. Count who stops at the phone form.
   - Ask each what they think the site is for, to test the sentence in `src/lib/lgs.ts`.
-- [ ] **4. Give shared exam links a picture.** An exam page or `/hesaplama` sent on WhatsApp shows no picture (checked on the live site, 2026-12-29). These pages set their own `openGraph` without an image, so the site's share card is left out.
-  - Use the site's share card on every page that has no picture of its own.
+- [x] **4. Give shared exam links a picture.** Exam, written-exam, calculator, subject and most guide pages showed no picture when shared. They use the site's share card now, and a page with its own picture keeps it (2026-12-29, `src/lib/share-card.ts`).
   - A card made for each exam, with its name and number of questions, can come later.
 - [ ] **5. Open the topic report without a form.** Today the answers show at once, but the solutions, topic analysis and study plan wait behind a name and phone number.
   - The report opens when the exam ends; sharing it on WhatsApp asks for nothing.
