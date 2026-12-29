@@ -16,7 +16,7 @@ export default function NotFound() {
 		<>
 			<Client404Tracker contentType="General" requestedSlug="unknown" />
 			<div className="grid min-h-[calc(100svh-11rem)] place-items-center">
-				<div className="animate-rise flex w-full max-w-3xl flex-col-reverse gap-6 rounded-3xl border border-[#dbe4ff] bg-[#f7f9fe] bg-[linear-gradient(#dbe4ff_1px,transparent_1px),linear-gradient(90deg,#dbe4ff_1px,transparent_1px)] bg-size-[1.5rem_1.5rem] p-6 text-[#0f172a] [--color-ring:#2952e3] sm:flex-row sm:items-center sm:justify-between sm:gap-10 sm:p-10">
+				<div className="animate-rise flex min-h-[28rem] w-full max-w-3xl flex-col-reverse justify-center gap-8 rounded-3xl border border-[#dbe4ff] bg-[#f7f9fe] bg-[linear-gradient(#dbe4ff_1px,transparent_1px),linear-gradient(90deg,#dbe4ff_1px,transparent_1px)] bg-size-[1.5rem_1.5rem] p-6 text-[#0f172a] [--color-ring:#2952e3] sm:min-h-[24rem] sm:flex-row sm:items-center sm:justify-between sm:gap-10 sm:p-10">
 					<div>
 						<h1 className="font-display isolate text-3xl leading-[1.08] font-extrabold tracking-[-0.05em] sm:text-4xl">
 							Bu sayfaya{" "}
