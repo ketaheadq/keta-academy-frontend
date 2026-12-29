@@ -433,7 +433,8 @@ export function DenemeRunner({
 
 			{/* Side panel: time, question numbers, finish. Under the question on phones. On wide
 			    screens it is as tall as the question, up to what fits on the screen. Extra height makes
-			    the numbers a little taller and otherwise goes equally between the four parts. */}
+			    the numbers a little taller, goes between the four parts, and keeps the first and last
+			    a little in from the edges. */}
 			<aside
 				style={
 					{
@@ -442,7 +443,7 @@ export function DenemeRunner({
 						"--egri": `cubic-bezier(${EASE_OUT.join(",")})`,
 					} as React.CSSProperties
 				}
-				className="bg-card rounded-2xl border p-4 shadow-sm lg:sticky lg:top-[92px] lg:flex lg:min-h-[min(var(--kart),calc(100svh-108px))] lg:flex-col lg:p-5 lg:transition-[min-height] lg:duration-(--sure) lg:ease-(--egri)"
+				className="bg-card rounded-2xl border p-4 shadow-sm lg:sticky lg:top-[92px] lg:flex lg:min-h-[min(var(--kart),calc(100svh-108px))] lg:flex-col lg:p-5 lg:transition-[min-height] lg:duration-(--sure) lg:ease-(--egri) lg:before:grow-[0.6] lg:after:grow-[0.6]"
 			>
 				<div className="mb-4 hidden grow items-start justify-between gap-2 lg:flex">
 					{timer}
