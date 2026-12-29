@@ -1,11 +1,13 @@
 import { db } from "@/server/db";
 import { body, error, json, requireMember } from "@/server/http";
-import { checkPassword, hashPassword, session } from "@/server/members";
+import { checkPassword, hashPassword, isDemoMember, session } from "@/server/members";
 
 /** POST { currentPassword, password, passwordConfirmation } → { jwt, user }. */
 export async function POST(request: Request) {
 	const { member, response } = await requireMember(request);
 	if (!member) return response ?? error(401, "Unauthorized");
+	// Every visitor shares the demo learner: a new password would lock the others out.
+	if (isDemoMember(member)) return error(409, "Demo hesabında bu ayar kapalı.");
 	const input = await body<{
 		currentPassword?: string;
 		password?: string;

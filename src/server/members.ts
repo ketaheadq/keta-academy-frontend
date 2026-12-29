@@ -73,6 +73,144 @@ export async function updateConsent(memberId: number, version: string | null) {
 	return row ? toMember(row) : null;
 }
 
+/**
+ * The shared demo learner (DEMO_LOGIN_EMAIL, see giris/actions.ts). Every visitor signs in to
+ * the same account, so none of them may rename it, change its password or delete it.
+ */
+export function isDemoMember(member: Member) {
+	const demo = process.env.DEMO_LOGIN_EMAIL?.trim().toLowerCase();
+	if (!demo) return false;
+	return member.email.toLowerCase() === demo || member.username.toLowerCase() === demo;
+}
+
+/**
+ * Deletes the member and everything stored under the account: lesson, course and quiz progress,
+ * tutor reviews, exam results with their reports, report requests and contact-form messages.
+ * The foreign keys alone would only unlink the last three (`on delete set null`) and leave the
+ * name and phone number in them; older progress rows carry the member only in their key
+ * ("<user>_<lesson>"), so those go by key.
+ */
+export async function deleteMember(memberId: number) {
+	const key = `${memberId}_`;
+	await db().begin(async (tx) => {
+		await tx`delete from rapor_talepleri where kullanici_id = ${memberId}
+			or sinav_sonucu_id in (select id from sinav_sonuclari where kullanici_id = ${memberId})`;
+		await tx`delete from sinav_sonuclari where kullanici_id = ${memberId}`;
+		await tx`delete from iletisim_mesajlari where kullanici_id = ${memberId}`;
+		await tx`delete from lesson_progresses
+			where learner_id = ${memberId} or starts_with(user_plus_lesson_id, ${key})`;
+		await tx`delete from quiz_progresses
+			where learner_id = ${memberId} or starts_with(user_plus_quiz_id, ${key})`;
+		await tx`delete from user_course_progresses
+			where learner_id = ${memberId} or starts_with(user_plus_course_id, ${key})`;
+		await tx`delete from tutor_reviews
+			where author_id = ${memberId} or starts_with(user_plus_tutor_id, ${key})`;
+		await tx`delete from users where id = ${memberId}`;
+	});
+}
+
+const iso = (value: unknown) => (value ? new Date(value as string).toISOString() : null);
+
+/**
+ * Everything stored about the member, for the "verilerimi indir" file: the account, what they
+ * studied, their exam results, and what they wrote in the report and contact forms. Notes the
+ * team keeps on a request (call notes, status) are the team's, not the member's, and stay out.
+ */
+export async function exportMember(member: Member) {
+	const sql = db();
+	const key = `${member.id}_`;
+	const [dersler, konular, quizler, denemeler, raporTalepleri, mesajlar, degerlendirmeler] =
+		await Promise.all([
+			sql`select c.title, p.course_status, p.completed_at, p.created_at
+				from user_course_progresses p left join courses c on c.id = p.course_id
+				where p.learner_id = ${member.id} order by p.created_at`,
+			sql`select l.title, p.is_completed, p.completed_at, p.created_at
+				from lesson_progresses p left join lessons l on l.id = p.lesson_id
+				where p.learner_id = ${member.id} or starts_with(p.user_plus_lesson_id, ${key})
+				order by p.created_at`,
+			sql`select q.title, p.quiz_status, p.score, p.result, p.completed_at, p.created_at
+				from quiz_progresses p left join quizzes q on q.id = p.quiz_id
+				where p.learner_id = ${member.id} order by p.created_at`,
+			sql`select deneme_baslik, dogru, yanlis, bos, net, sure_saniye, cevaplar, created_at
+				from sinav_sonuclari where kullanici_id = ${member.id} order by created_at`,
+			sql`select ad_soyad, telefon, yakinlik, deneme_baslik, rapor_izni, arama_izni,
+					pazarlama_izni, onay_surumu, created_at
+				from rapor_talepleri where kullanici_id = ${member.id}
+					or sinav_sonucu_id in (select id from sinav_sonuclari where kullanici_id = ${member.id})
+				order by created_at`,
+			sql`select kategori, ad_soyad, eposta, telefon, konu, mesaj, created_at
+				from iletisim_mesajlari where kullanici_id = ${member.id} order by created_at`,
+			sql`select rating, comment, created_at from tutor_reviews
+				where author_id = ${member.id} order by created_at`,
+		]);
+	return {
+		hazirlanma: new Date().toISOString(),
+		hesap: {
+			kullaniciAdi: member.username,
+			eposta: member.email,
+			girisYontemi: member.provider,
+			sinif: member.sinif,
+			hedef: member.hedef,
+			onaylananMetinSurumu: member.onaySurumu,
+			onayTarihi: member.onayTarihi,
+			uyelikTarihi: member.createdAt,
+		},
+		dersler: dersler.map((r) => ({
+			ders: r.title,
+			durum: r.course_status,
+			baslama: iso(r.created_at),
+			bitirme: iso(r.completed_at),
+		})),
+		konular: konular.map((r) => ({
+			konu: r.title,
+			tamamlandi: Boolean(r.is_completed),
+			tarih: iso(r.completed_at ?? r.created_at),
+		})),
+		quizler: quizler.map((r) => ({
+			quiz: r.title,
+			durum: r.quiz_status,
+			puan: r.score,
+			sonuc: r.result,
+			tarih: iso(r.completed_at ?? r.created_at),
+		})),
+		denemeler: denemeler.map((r) => ({
+			deneme: r.deneme_baslik,
+			dogru: r.dogru,
+			yanlis: r.yanlis,
+			bos: r.bos,
+			net: r.net,
+			sureSaniye: r.sure_saniye,
+			cevaplar: r.cevaplar,
+			tarih: iso(r.created_at),
+		})),
+		raporTalepleri: raporTalepleri.map((r) => ({
+			adSoyad: r.ad_soyad,
+			telefon: r.telefon,
+			yakinlik: r.yakinlik,
+			deneme: r.deneme_baslik,
+			raporIzni: Boolean(r.rapor_izni),
+			aramaIzni: Boolean(r.arama_izni),
+			pazarlamaIzni: Boolean(r.pazarlama_izni),
+			onaylananMetinSurumu: r.onay_surumu,
+			tarih: iso(r.created_at),
+		})),
+		iletisimMesajlari: mesajlar.map((r) => ({
+			kategori: r.kategori,
+			adSoyad: r.ad_soyad,
+			eposta: r.eposta,
+			telefon: r.telefon,
+			konu: r.konu,
+			mesaj: r.mesaj,
+			tarih: iso(r.created_at),
+		})),
+		ogretmenDegerlendirmeleri: degerlendirmeler.map((r) => ({
+			puan: r.rating,
+			yorum: r.comment,
+			tarih: iso(r.created_at),
+		})),
+	};
+}
+
 const SMTP_VARS = ["SMTP_HOST", "SMTP_PORT", "SMTP_USER", "SMTP_PASS", "NOTIFY_EMAIL"];
 
 /** E-mails NOTIFY_EMAIL about a new member after the response; without SMTP settings nothing is sent. */

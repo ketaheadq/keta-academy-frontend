@@ -79,6 +79,13 @@ export default function AuthSection({ mobile = false, onNavigate }: Readonly<Aut
 					>
 						Derslerim
 					</Link>
+					<Link
+						href="/ayarlar"
+						onClick={handleLinkClick}
+						className="dropdown-item text-foreground flex min-h-11 items-center rounded-lg px-2 text-sm font-medium"
+					>
+						Ayarlar
+					</Link>
 					<button
 						type="button"
 						onClick={handleSignOut}
@@ -155,6 +162,17 @@ export default function AuthSection({ mobile = false, onNavigate }: Readonly<Aut
 											className="dropdown-item text-foreground block rounded-lg px-4 py-2.5 text-sm font-medium"
 										>
 											Derslerim
+										</Link>
+										<Link
+											role="menuitem"
+											href="/ayarlar"
+											onClick={() => {
+												setMenuOpen(false);
+												handleLinkClick();
+											}}
+											className="dropdown-item text-foreground block rounded-lg px-4 py-2.5 text-sm font-medium"
+										>
+											Ayarlar
 										</Link>
 										<button
 											type="button"

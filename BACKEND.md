@@ -60,6 +60,9 @@ Answers are `{ "data": … }`; errors are `{ "data": null, "error": { status, na
 | `GET /api/auth/google/callback`        | Google returns here; the site continues to `/auth/callback`, the app to its `redirect` |
 | `POST /api/auth/change-password`       | `{ currentPassword, password, passwordConfirmation }` → `{ jwt, user }`                |
 | `GET /api/users/me`, `PUT /api/profil` | The signed-in member; their grade and goal                                             |
+| `GET /api/hesap`, `PUT /api/hesap`     | The account as `/ayarlar` shows it; `{ username }` renames it                          |
+| `DELETE /api/hesap`                    | `{ password }`, or `{ onay: "<e-mail>" }` for a Google account: deletes the account    |
+| `GET /api/hesap/veri`                  | Everything stored about the member, as a JSON file                                     |
 
 Send the token as `Authorization: Bearer <jwt>`. It lasts 30 days and is signed with `JWT_SECRET`
 (changing that signs everyone out). Google's console must list

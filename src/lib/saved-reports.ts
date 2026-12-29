@@ -59,6 +59,11 @@ export function removeReport(raporKey: string) {
 	write(read().filter((r) => r.raporKey !== raporKey));
 }
 
+/** Forgets every saved report link (the account that owned them was deleted). */
+export function clearSavedReports() {
+	write([]);
+}
+
 /** Calls `listener` when the saved reports change (in this tab or another one). */
 export function onSavedReportsChange(listener: () => void) {
 	const onStorage = (event: StorageEvent) => {
