@@ -49,6 +49,8 @@ export type SonucOzeti = {
 	net: number;
 	soruSayisi: number;
 	konular: string[];
+	/** Each question's given and right answer. Missing in a result kept from before 2026-12-29. */
+	cevaplar?: { no: number; verilen: string | null; dogru: string }[];
 	/** Video solutions: one for the whole exam, or one per question. */
 	videoCozumler?: { deneme: string | null; sorular: { no: number; url: string }[] };
 };

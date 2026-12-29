@@ -48,6 +48,8 @@ export async function POST(request: Request, { params }: { params: Promise<{ slu
 			soruSayisi: score.soruSayisi,
 			// Names only: the per-topic percentages are in the report (locked until a number is given).
 			konular: score.konular.filter((k) => k.slug !== "diger").map((k) => k.ad),
+			// Only now, once the exam is handed in: the answer key.
+			cevaplar: score.cevaplar,
 			// Only now: during the exam a video solution would give the answers away.
 			videoCozumler: videoSolutions(questions),
 		},

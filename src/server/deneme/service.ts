@@ -18,7 +18,8 @@ import { blocksToText } from "./text";
 import { videoSolutions } from "./video";
 
 /**
- * Free mock exams (deneme sınavları): the answer key and solutions never leave the server.
+ * Free mock exams (deneme sınavları): the solutions never leave the server, and the answer key
+ * only with the result of a finished exam.
  * Questions live in `denemeler.sorular` (JSON); each question's topic is a konu documentId.
  */
 

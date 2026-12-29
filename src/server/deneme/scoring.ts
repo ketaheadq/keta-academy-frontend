@@ -16,6 +16,8 @@ export type Score = {
 	net: number;
 	soruSayisi: number;
 	konular: TopicStat[];
+	/** Per question: the student's answer (null when blank) and the right one. */
+	cevaplar: { no: number; verilen: Letter | null; dogru: Letter }[];
 };
 
 /** Answers arrive as { "0": "A", "1": null, ... } keyed by question index. */
@@ -51,6 +53,7 @@ export function scoreExam(
 	let yanlis = 0;
 	let bos = 0;
 	let net = 0;
+	const cevaplar: Score["cevaplar"] = [];
 	const topics = new Map<string, TopicStat>();
 
 	questions.forEach((question, index) => {
@@ -58,6 +61,8 @@ export function scoreExam(
 		const answer = answers[index] ?? null;
 		const validAnswer = answer && LETTERS.indexOf(answer) < optionCount ? answer : null;
 		const correct = validAnswer === question.dogruSecenek;
+
+		cevaplar.push({ no: index + 1, verilen: validAnswer, dogru: question.dogruSecenek });
 
 		if (!validAnswer) bos++;
 		else if (correct) {
@@ -92,6 +97,7 @@ export function scoreExam(
 		net: Math.round(net * 100) / 100,
 		soruSayisi: questions.length,
 		konular,
+		cevaplar,
 	};
 }
 

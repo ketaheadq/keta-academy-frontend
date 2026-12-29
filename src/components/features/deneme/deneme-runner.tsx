@@ -39,6 +39,7 @@ import { authHref } from "@/lib/redirect";
 import { saveReport } from "@/lib/saved-reports";
 import { cn } from "@/lib/utils";
 import { useJWT } from "@/stores/auth-store";
+import { Cevaplarin } from "./cevaplarin";
 import { HataBildir } from "./hata-bildir";
 import { RaporHazir } from "./rapor-hazir";
 import { SavedReportNotice } from "./saved-reports";
@@ -562,7 +563,7 @@ function Stat({
 }
 
 const ANALIZ_MADDELERI = [
-	"Yanlış ve boş bıraktığın her soru: doğru cevap, çözüm ve ipucu",
+	"Yanlış ve boş bıraktığın her soru: çözüm ve ipucu",
 	"Konu konu başarı oranın",
 	"Eksik konuların için izlemen gereken dersler",
 	"Yapay zekâ ile hazırlanan konu yorumları ve bir haftalık çalışma planı",
@@ -669,6 +670,8 @@ function Result({
 				</m.div>
 			</section>
 
+			{result.cevaplar && <Cevaplarin deneme={deneme} cevaplar={result.cevaplar} />}
+
 			<VideoSolutions deneme={deneme} result={result} />
 
 			<div className="grid gap-6 lg:grid-cols-2">
@@ -684,7 +687,7 @@ function Result({
 						</h2>
 						<p className="text-muted-foreground mt-1 text-sm">
 							{hasMistakes &&
-								"Yanlış ve boş bıraktığın soruların doğru cevaplarını ve çözümlerini bu raporda bulursun. "}
+								"Yanlış ve boş bıraktığın soruların çözümlerini bu raporda bulursun. "}
 							Ücretsizdir; ad ve telefon numarası yazınca raporunu PDF olarak hemen burada
 							hazırlıyoruz.
 						</p>
