@@ -195,7 +195,8 @@ export interface CmsLesson {
 	videoURL?: string | null;
 	content?: CmsBlock[];
 	attachments?: CmsAttachment[] | null;
-	quiz?: CmsQuiz | null;
+	/** On the course page without its questions, only their number; see `fetchQuiz`. */
+	quiz?: (Omit<CmsQuiz, "questions"> & { questionCount?: number }) | null;
 	createdAt: string;
 	updatedAt: string;
 	publishedAt: string;
@@ -495,6 +496,13 @@ export async function downloadPrintablePdf(path: string, fileName: string, token
 	link.click();
 	link.remove();
 	setTimeout(() => URL.revokeObjectURL(url), 10_000);
+}
+
+/** A quiz with its questions, asked for when a student opens it. */
+export async function fetchQuiz(documentId: string): Promise<CmsQuiz> {
+	const response = await fetch(`${API}/mobile/quizzes/${encodeURIComponent(documentId)}`);
+	if (!response.ok) throw new Error(`Quiz request failed: ${response.status}`);
+	return (await response.json()).data;
 }
 
 export function downloadQuizPdf(documentId: string, fileName: string, token: string) {

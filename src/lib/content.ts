@@ -8,8 +8,10 @@ import type {
 	CmsCourse,
 	CmsCourseLesson,
 	CmsGrade,
+	CmsLesson,
 	CmsPage,
 	CmsPageCategory,
+	CmsQuiz,
 	CmsSubject,
 	CmsTutoringProfile,
 	CmsVideo,
@@ -17,6 +19,7 @@ import type {
 } from "@/lib/cms";
 import { type Doc, findMany, findOne } from "@/server/content/repo";
 import { db } from "@/server/db";
+import { cachedRead } from "./content-cache";
 
 export { idOf } from "@/server/content/repo";
 
@@ -27,8 +30,14 @@ export { idOf } from "@/server/content/repo";
 
 const as = <T>(value: unknown) => value as T;
 
+// The menu and the footer read these two on every page.
+const readSettings = cachedRead("settings-v1", () => findOne("api::setting.setting"));
+const readPageCategories = cachedRead("page-categories-v1", () =>
+	findMany("api::page-category.page-category", { populate: "*" }),
+);
+
 export async function getSettings() {
-	const settings = await findOne("api::setting.setting");
+	const settings = await readSettings();
 	if (!settings?.siteName)
 		throw new Error("Site settings have not been published or are unavailable");
 	return settings as Doc & {
@@ -41,7 +50,7 @@ export async function getSettings() {
 }
 
 export async function getPageCategories(): Promise<CmsPageCategory[]> {
-	return as(await findMany("api::page-category.page-category", { populate: "*" }));
+	return as(await readPageCategories());
 }
 
 /**
@@ -56,14 +65,55 @@ export const getPageBySlug = cache(
 		as(await findOne("api::page.page", { where: { slug }, populate: { page_category: true } })),
 );
 
-export async function getCourse(slug: string): Promise<CmsCourse | undefined> {
-	const course = await findOne("api::course.course", {
+const readCourse = cachedRead("course-v1", (slug: string) =>
+	findOne("api::course.course", {
 		where: { slug },
 		populate: { subject: true, grades: true, course_lessons: true },
-	});
-	return as(course ?? undefined);
+	}),
+);
+
+export async function getCourse(slug: string): Promise<CmsCourse | undefined> {
+	return as((await readCourse(slug)) ?? undefined);
 }
 
+/**
+ * A course's lessons for its page. Each quiz comes without its questions, only their number
+ * (`questionCount`): they are most of a course's data, and few visitors open a quiz. The page
+ * asks for them when one does (`getQuiz`).
+ */
+export const getCoursePageLessons = cachedRead(
+	"course-page-lessons-v1",
+	async (courseId: number): Promise<CmsLesson[]> => {
+		const links = await findMany("api::course-lesson.course-lesson", {
+			where: { course: courseId },
+			populate: { lesson: { quiz: true } },
+			orderBy: "order",
+			omit: { "api::quiz.quiz": ["questions"] },
+		});
+		const lessons = links.filter((link) => link.lesson).map((link) => link.lesson as Doc);
+		const quizIds = lessons.flatMap((lesson) => (lesson.quiz ? [lesson.quiz.id as number] : []));
+		if (quizIds.length) {
+			const sql = db();
+			const counts = await sql`select id, case jsonb_typeof(questions) when 'array'
+					then jsonb_array_length(questions) else 0 end as n
+				from quizzes where id in ${sql([...new Set(quizIds)])}`;
+			const countOf = new Map(counts.map((row) => [row.id as number, row.n as number]));
+			for (const { quiz } of lessons) {
+				if (!quiz) continue;
+				delete quiz.questions;
+				quiz.questionCount = countOf.get(quiz.id) ?? 0;
+			}
+		}
+		return as(lessons);
+	},
+);
+
+/** A published quiz with its questions, without the answer key and explanations. */
+export async function getQuiz(documentId: string): Promise<CmsQuiz | null> {
+	return as(await findOne("api::quiz.quiz", { where: { documentId } }));
+}
+
+/** Lessons with their quizzes' questions, as the mobile app reads them. */
 export async function getLessonsByCourseId(courseId: number): Promise<CmsCourseLesson[]> {
 	const links = await findMany("api::course-lesson.course-lesson", {
 		where: { course: courseId },
@@ -112,11 +162,15 @@ export async function getCoursesByDocumentIds(documentIds: string[]): Promise<Cm
 	return as(courses);
 }
 
+const readPublishedCourses = cachedRead("published-courses-v1", (limit: number | null) =>
+	courseCards({ orderBy: "title", limit: limit ?? undefined }),
+);
+
 export async function getPublishedCourses(
 	limit?: number,
 	_revalidate?: number,
 ): Promise<CmsCourse[]> {
-	return as(await courseCards({ orderBy: "title", limit }));
+	return as(await readPublishedCourses(limit ?? null));
 }
 
 export async function getCoursesBySubject(subjectSlug: string): Promise<CmsCourse[]> {
@@ -125,9 +179,10 @@ export async function getCoursesBySubject(subjectSlug: string): Promise<CmsCours
 	return as(await courseCards({ where: { subject: subject.id } }));
 }
 
-export async function getSubjectBySlug(slug: string): Promise<CmsSubject | undefined> {
-	return as((await findOne("api::subject.subject", { where: { slug } })) ?? undefined);
-}
+export const getSubjectBySlug = cache(
+	async (slug: string): Promise<CmsSubject | undefined> =>
+		as((await findOne("api::subject.subject", { where: { slug } })) ?? undefined),
+);
 
 type LegalText = { text: CmsBlock[] | null; updatedAt: string };
 
@@ -146,7 +201,8 @@ export async function getTermsAndCondition(): Promise<LegalText | null> {
 const WITHOUT_TABLE = { "api::admission-score.admission-score": ["tableData"] };
 
 const withoutTable = (doc: Doc) => {
-	const { tableData: _tableData, ...rest } = doc;
+	const rest = { ...doc };
+	delete rest.tableData;
 	return rest;
 };
 
@@ -286,20 +342,22 @@ export async function getTutoringProfiles(): Promise<CmsTutoringProfile[]> {
 }
 
 /** Finds a tutor by slug, falling back to documentId (for tutors without a slug). */
-export async function getTutoringProfile(slugOrId: string): Promise<CmsTutoringProfile | null> {
-	const populate = { subjects: true } as const;
-	const bySlug = await findOne("api::tutoring-profile.tutoring-profile", {
-		where: { slug: slugOrId },
-		populate,
-	});
-	if (bySlug) return as(bySlug);
-	return as(
-		await findOne("api::tutoring-profile.tutoring-profile", {
-			where: { documentId: slugOrId },
+export const getTutoringProfile = cache(
+	async (slugOrId: string): Promise<CmsTutoringProfile | null> => {
+		const populate = { subjects: true } as const;
+		const bySlug = await findOne("api::tutoring-profile.tutoring-profile", {
+			where: { slug: slugOrId },
 			populate,
-		}),
-	);
-}
+		});
+		if (bySlug) return as(bySlug);
+		return as(
+			await findOne("api::tutoring-profile.tutoring-profile", {
+				where: { documentId: slugOrId },
+				populate,
+			}),
+		);
+	},
+);
 
 /**
  * Rating summary of every tutor, keyed by tutor documentId. Empty for now: reviews are off the

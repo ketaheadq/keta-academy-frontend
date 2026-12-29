@@ -16,6 +16,13 @@ import CourseListing from "@/sections/course-listing-wrapper";
 
 const FRONTEND_URL = process.env.NEXT_PUBLIC_FRONTEND_URL || "https://ketalearn.cloud";
 
+// Rendered on the first visit, then served from cache and refreshed at most every hour.
+export const revalidate = 3600;
+
+export function generateStaticParams() {
+	return [];
+}
+
 export async function generateMetadata(
 	props: Readonly<{ params: Promise<{ slug: string }> }>,
 ): Promise<Metadata> {

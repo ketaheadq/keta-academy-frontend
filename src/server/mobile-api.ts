@@ -13,6 +13,7 @@ import {
 	getPageCategories,
 	getPrivacyPolicy,
 	getPublishedCourses,
+	getQuiz,
 	getSubjects,
 	getTermsAndCondition,
 	getTutoringProfile,
@@ -51,6 +52,7 @@ const ROUTES: Record<string, Handler> = {
 		const course = await getCourse(slug);
 		return course && getLessonsByCourseId(course.id);
 	},
+	"quizzes/:documentId": ([documentId]) => getQuiz(documentId), // the site's course page asks for this one too
 	subjects: () => getSubjects(),
 	"page-categories": () => getPageCategories(),
 	"pages/:slug": ([slug]) =>

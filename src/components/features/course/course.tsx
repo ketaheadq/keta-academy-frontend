@@ -27,7 +27,7 @@ import { Separator } from "@/components/ui/separator";
 import ShareButton from "@/components/ui/share-button";
 import { useLessonProgress } from "@/hooks/useLessonProgress";
 import type { CmsCourse, CmsGrade, CmsLesson, CmsQuiz } from "@/lib/cms";
-import { downloadQuizPdf, startCourse, submitQuiz } from "@/lib/cms";
+import { downloadQuizPdf, fetchQuiz, startCourse, submitQuiz } from "@/lib/cms";
 import { DURATION, EASE_IN, EASE_OUT } from "@/lib/motion";
 import { authHref } from "@/lib/redirect";
 import { subjectColor } from "@/lib/subject-style";
@@ -53,6 +53,16 @@ interface CoursePageProps {
 	/** The YouTube channel of the lesson the server opened; another lesson's arrives with its URL. */
 	videoChannel?: { lessonId: string; name: string; url: string } | null;
 }
+
+type LessonQuiz = NonNullable<CmsLesson["quiz"]>;
+
+type QuizState = "idle" | "loading" | "error";
+
+const QUIZ_LABEL: Record<QuizState, string> = {
+	idle: "Quiz Çöz",
+	loading: "Quiz açılıyor...",
+	error: "Quiz açılamadı",
+};
 
 type PdfState = "idle" | "loading" | "error";
 
@@ -249,13 +259,22 @@ export default function CoursePage({
 		}
 	};
 
-	const handleStartQuiz = (quiz: CmsQuiz) => {
+	const [quizState, setQuizState] = useState<QuizState>("idle");
+	const handleStartQuiz = async (quiz: LessonQuiz) => {
 		if (!jwt) {
 			router.push(loginHref);
 			return;
 		}
-		setCurrentQuiz(quiz);
-		setShowQuiz(true);
+		setQuizState("loading");
+		try {
+			setCurrentQuiz(await fetchQuiz(quiz.documentId));
+			setShowQuiz(true);
+			setQuizState("idle");
+		} catch (error) {
+			console.error("Quiz could not be opened", error);
+			setQuizState("error");
+			setTimeout(() => setQuizState("idle"), 3000);
+		}
 	};
 
 	const handleCloseQuiz = () => {
@@ -281,7 +300,7 @@ export default function CoursePage({
 	}, [showQuiz]);
 
 	const [pdfState, setPdfState] = useState<PdfState>("idle");
-	const handleDownloadQuizPdf = async (quiz: CmsQuiz) => {
+	const handleDownloadQuizPdf = async (quiz: LessonQuiz) => {
 		if (!jwt) {
 			router.push(loginHref);
 			return;
@@ -462,20 +481,23 @@ export default function CoursePage({
 														</Button>
 													)}
 
-													{currentLesson.quiz?.questions?.length ? (
+													{currentLesson.quiz?.questionCount ? (
 														<Button
 															variant="outline"
-															onClick={() => handleStartQuiz(currentLesson.quiz as CmsQuiz)}
+															onClick={() => handleStartQuiz(currentLesson.quiz as LessonQuiz)}
+															disabled={quizState === "loading"}
 															className="flex items-center space-x-2"
 														>
 															<Target className="h-4 w-4" />
-															<span>Quiz Çöz</span>
+															<span>{QUIZ_LABEL[quizState]}</span>
 														</Button>
 													) : null}
-													{currentLesson.quiz?.questions?.length ? (
+													{currentLesson.quiz?.questionCount ? (
 														<Button
 															variant="outline"
-															onClick={() => handleDownloadQuizPdf(currentLesson.quiz as CmsQuiz)}
+															onClick={() =>
+																handleDownloadQuizPdf(currentLesson.quiz as LessonQuiz)
+															}
 															disabled={pdfState === "loading"}
 															className="flex items-center space-x-2"
 															title="Soruları yazdırmak için PDF olarak indir (cevap anahtarı yok)"

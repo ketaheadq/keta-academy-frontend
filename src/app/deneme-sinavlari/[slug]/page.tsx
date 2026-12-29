@@ -17,6 +17,13 @@ const FRONTEND_URL = process.env.NEXT_PUBLIC_FRONTEND_URL || "https://ketalearn.
 
 type PageProps = Readonly<{ params: Promise<{ slug: string }> }>;
 
+// Rendered on the first visit, then served from cache and refreshed at most every hour.
+export const revalidate = 3600;
+
+export function generateStaticParams() {
+	return [];
+}
+
 export async function generateMetadata({ params }: PageProps): Promise<Metadata> {
 	const slug = decodeSlug((await params).slug);
 	const deneme = await getDeneme(slug);

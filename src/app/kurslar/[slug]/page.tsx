@@ -4,7 +4,7 @@ import { notFound } from "next/navigation";
 import CoursePage from "@/components/features/course/course";
 import { CardGrid, Section, YaziliCard } from "@/components/features/yazili/yazili-parts";
 import { JsonLd } from "@/components/shared/json-ld";
-import { getCourse, getLessonsByCourseId } from "@/lib/content";
+import { getCourse, getCoursePageLessons } from "@/lib/content";
 import { getLessonExams } from "@/lib/deneme-server";
 import { generateSEOMetadata } from "@/lib/seo";
 import { courseGraph } from "@/lib/structured-data";
@@ -31,8 +31,8 @@ export async function generateMetadata({
 
 	// A single lesson is open: use the lesson's own SEO.
 	if (ders_ismi) {
-		const courseLessons = await getLessonsByCourseId(course.id);
-		const lesson = courseLessons.find((item) => item.lesson?.slug === ders_ismi)?.lesson;
+		const lessons = await getCoursePageLessons(course.id);
+		const lesson = lessons.find((item) => item.slug === ders_ismi);
 		if (lesson) {
 			const metadata = generateSEOMetadata(lesson, {
 				title: `${lesson.title} | ${course.title} | KetaLearn`,
@@ -72,9 +72,7 @@ export default async function DerslerPage({
 
 	const course = await getCourse(slug);
 	if (!course) notFound();
-	const courseLessons = await getLessonsByCourseId(course.id);
-	// Extract lessons from course-lessons (they're already sorted by order)
-	const lessons = courseLessons.map((courseLesson) => courseLesson.lesson);
+	const lessons = await getCoursePageLessons(course.id);
 
 	// The lesson the page opens on, chosen as CoursePage does. Picking another one changes the URL,
 	// so the page is asked again and brings that video's channel.

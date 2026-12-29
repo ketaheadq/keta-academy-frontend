@@ -14,6 +14,13 @@ const FRONTEND_URL = process.env.NEXT_PUBLIC_FRONTEND_URL || "https://ketalearn.
 
 type PageProps = Readonly<{ params: Promise<{ slug: string }> }>;
 
+// Rendered on the first visit, then served from cache and refreshed at most every hour.
+export const revalidate = 3600;
+
+export function generateStaticParams() {
+	return [];
+}
+
 export async function generateMetadata({ params }: PageProps): Promise<Metadata> {
 	const { slug } = await params;
 	const tutor = await getTutoringProfile(decodeURIComponent(slug));
@@ -97,7 +104,7 @@ export default async function TutorPage({ params }: PageProps) {
 									fill
 									sizes="(min-width: 640px) 160px, 112px"
 									className="border-sidebar relative rounded-2xl border-2 object-cover"
-									priority
+									preload
 								/>
 							</div>
 							<div className="min-w-0">
