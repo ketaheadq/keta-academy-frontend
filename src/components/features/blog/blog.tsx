@@ -37,42 +37,46 @@ export default function BlogPage({ blog, page, more, links }: Readonly<BlogPageP
 	const summary = blog.SEO?.metaDescription?.trim();
 	const published = formatBlogDate(blog.publishedAt);
 	const updated = formatBlogDate(blog.updatedAt);
-	const share = <BlogShare url={url} title={blog.title} markdownUrl={`${path}.md`} />;
 
 	return (
 		<>
 			<article className="blog-article mx-auto max-w-6xl">
 				<div className="reading-progress" aria-hidden="true" />
 
-				<header className="pt-2 sm:pt-6">
-					<p className="flex flex-wrap items-center gap-x-3 gap-y-1 text-sm font-semibold">
-						<Link href={`/sayfalar/${page.slug}`} className="accent-link text-electric">
-							{page.title}
-						</Link>
-						{blog.category && (
-							<>
-								<span aria-hidden="true" className="bg-accent size-1.5 rounded-full" />
-								<span className="text-muted-foreground">{blog.category}</span>
-							</>
-						)}
-					</p>
-					<h1
-						id="article-title"
-						className="font-display mt-5 max-w-4xl text-[clamp(2.1rem,5.4vw,4rem)] leading-[1.05] font-extrabold tracking-[-0.045em] text-balance"
-					>
-						{blog.title}
-					</h1>
-					{summary && (
-						<p
-							id="article-summary"
-							className="text-muted-foreground mt-6 max-w-3xl text-lg leading-relaxed text-pretty sm:text-xl"
-						>
-							{summary}
-						</p>
+				{/* The cover stays small beside the title, so the text starts on the first screen. */}
+				<header
+					className={cn(
+						"grid items-center gap-7 border-b pt-2 pb-8 sm:pt-4 lg:gap-12",
+						blog.image && "md:grid-cols-[minmax(0,1fr)_17rem] lg:grid-cols-[minmax(0,1fr)_23rem]",
 					)}
-
-					<div className="mt-8 flex flex-col gap-4 border-t pt-5 sm:flex-row sm:items-center sm:justify-between">
-						<div className="text-muted-foreground flex flex-wrap items-center gap-x-5 gap-y-2 text-sm">
+				>
+					<div>
+						<p className="flex flex-wrap items-center gap-x-3 gap-y-1 text-sm font-semibold">
+							<Link href={`/sayfalar/${page.slug}`} className="accent-link text-electric">
+								{page.title}
+							</Link>
+							{blog.category && (
+								<>
+									<span aria-hidden="true" className="bg-accent size-1.5 rounded-full" />
+									<span className="text-muted-foreground">{blog.category}</span>
+								</>
+							)}
+						</p>
+						<h1
+							id="article-title"
+							className="font-display mt-4 text-[clamp(1.9rem,3.6vw,2.9rem)] leading-[1.1] font-extrabold tracking-[-0.04em] text-balance"
+						>
+							{blog.title}
+						</h1>
+						{summary && (
+							<p
+								id="article-summary"
+								className="text-muted-foreground mt-4 text-base leading-relaxed text-pretty sm:text-lg"
+							>
+								{summary}
+							</p>
+						)}
+						<div className="text-muted-foreground mt-5 flex flex-wrap items-center gap-x-5 gap-y-2 text-sm">
 							<span className={metaItemClass}>
 								<CalendarDays className="size-4" aria-hidden="true" />
 								<time dateTime={blog.publishedAt}>{published}</time>
@@ -88,42 +92,30 @@ export default function BlogPage({ blog, page, more, links }: Readonly<BlogPageP
 								</span>
 							)}
 						</div>
-						{share}
 					</div>
-				</header>
 
-				{blog.image && (
-					<figure className="mt-8 sm:mt-10">
-						<div className="relative">
-							{/* A blurred copy behind the cover gives it a glow in the photo's own colours. */}
-							<Image
-								src={blog.image.url}
-								alt=""
-								aria-hidden="true"
-								fill
-								sizes="160px"
-								className="hidden translate-y-8 scale-[0.92] object-cover opacity-45 blur-3xl saturate-150 md:block"
-							/>
-							<div className="bg-secondary relative aspect-[16/10] overflow-hidden rounded-3xl border sm:aspect-[2/1] sm:rounded-[2rem]">
+					{blog.image && (
+						<figure>
+							<div className="bg-secondary relative aspect-video overflow-hidden rounded-2xl border">
 								<Image
 									src={blog.image.url}
 									alt={blog.image.alternativeText || blog.title}
 									fill
 									preload
-									sizes="(min-width: 1280px) 1152px, 100vw"
-									className="blog-hero-image object-cover"
+									sizes="(min-width: 1024px) 368px, (min-width: 768px) 272px, 100vw"
+									className="object-cover"
 								/>
 							</div>
-						</div>
-						{article.coverCaption && (
-							<figcaption className="text-muted-foreground relative mt-3 text-center text-xs leading-relaxed [&_a]:underline [&_a]:underline-offset-2">
-								<Caption text={article.coverCaption} />
-							</figcaption>
-						)}
-					</figure>
-				)}
+							{article.coverCaption && (
+								<figcaption className="text-muted-foreground mt-2 text-[0.7rem] leading-relaxed [&_a]:underline [&_a]:underline-offset-2">
+									<Caption text={article.coverCaption} />
+								</figcaption>
+							)}
+						</figure>
+					)}
+				</header>
 
-				<div className="mt-10 grid gap-8 lg:mt-16 lg:grid-cols-[minmax(0,1fr)_17rem] lg:gap-14 xl:grid-cols-[minmax(0,1fr)_19rem]">
+				<div className="mt-8 grid gap-8 lg:mt-10 lg:grid-cols-[minmax(0,1fr)_17rem] lg:gap-14 xl:grid-cols-[minmax(0,1fr)_19rem]">
 					{/* Without a contents list the rail only holds the desktop call to action. */}
 					<aside className={cn("lg:order-2", article.outline.length < 2 && "hidden lg:block")}>
 						<div className="space-y-4 lg:sticky lg:top-24">
@@ -159,7 +151,7 @@ export default function BlogPage({ blog, page, more, links }: Readonly<BlogPageP
 								<p className="font-display text-lg font-bold tracking-[-0.02em]">
 									Yazıyı faydalı bulduysan paylaş
 								</p>
-								{share}
+								<BlogShare url={url} title={blog.title} markdownUrl={`${path}.md`} />
 							</div>
 							<div className="bg-card mt-8 flex gap-4 rounded-3xl border p-5 sm:gap-5 sm:p-6">
 								<BrandMark className="size-11 sm:size-12" />

@@ -43,7 +43,7 @@ function listItemTexts(list: ListBlock): string[] {
 }
 
 /** The readable text of one block; images have none. */
-function blockText(block: CmsBlock): string {
+export function blockText(block: CmsBlock): string {
 	if (block.type === "image") return "";
 	if (block.type === "list") return listItemTexts(block).filter(Boolean).join("\n");
 	return inlineText(block.children).trim();

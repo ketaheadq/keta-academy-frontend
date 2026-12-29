@@ -2,7 +2,7 @@ import { ArrowUpRight } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
 import { Fragment, type JSX, type ReactNode } from "react";
-import type { ArticleBlock } from "@/lib/blog";
+import { type ArticleBlock, blockText } from "@/lib/blog";
 import type { CmsBlock } from "@/lib/cms";
 import { SITE_ORIGIN } from "@/lib/seo";
 
@@ -75,7 +75,23 @@ function Inline({ nodes }: Readonly<{ nodes: readonly InlineNode[] }>) {
 	);
 }
 
-function List({ block }: Readonly<{ block: ListBlock }>) {
+/** "**Label:** text": the item opens with a bold label and goes on after it. */
+function hasLabel({ children }: ListItem): boolean {
+	const [first, ...rest] = children.filter((node) => node.type === "link" || node.text?.trim());
+	return first?.type === "text" && Boolean(first.bold) && rest.length > 0;
+}
+
+/**
+ * How a list is drawn, read from how it is written, so older posts get it too: a checklist under
+ * a "kontrol listesi" heading, labelled items as steps (numbered) or cards, anything else plain.
+ */
+function listVariant(block: ListBlock, items: ListItem[], heading: string) {
+	if (/kontrol listesi/i.test(heading)) return "check";
+	if (items.length < 3 || items.length < block.children.length || !items.every(hasLabel)) return;
+	return block.format === "ordered" ? "steps" : "cards";
+}
+
+function List({ block, heading = "" }: Readonly<{ block: ListBlock; heading?: string }>) {
 	// The blocks format stores a nested list as a sibling of the items; HTML wants it inside the item above.
 	const items: { item: ListItem; nested: ListBlock[] }[] = [];
 	for (const child of block.children) {
@@ -84,8 +100,13 @@ function List({ block }: Readonly<{ block: ListBlock }>) {
 	}
 
 	const Tag = block.format === "ordered" ? "ol" : "ul";
+	const variant = listVariant(
+		block,
+		items.map(({ item }) => item),
+		heading,
+	);
 	return (
-		<Tag>
+		<Tag data-variant={variant}>
 			{keyed(items, "item").map(({ item: { item, nested }, key }) => (
 				<li key={key}>
 					<Inline nodes={item.children} />
@@ -134,7 +155,13 @@ function ArticleFigure({
 	);
 }
 
-function Block({ block, heading }: Readonly<Pick<ArticleBlock, "block" | "heading">>) {
+type BlockProps = Pick<ArticleBlock, "block" | "heading"> & {
+	/** The heading this block sits under. */
+	section: string;
+	role?: "lede" | "updated";
+};
+
+function Block({ block, heading, section, role }: Readonly<BlockProps>) {
 	switch (block.type) {
 		case "heading": {
 			const Tag = `h${heading?.level ?? 2}` as keyof JSX.IntrinsicElements;
@@ -154,7 +181,7 @@ function Block({ block, heading }: Readonly<Pick<ArticleBlock, "block" | "headin
 			);
 		}
 		case "list":
-			return <List block={block} />;
+			return <List block={block} heading={section} />;
 		case "quote":
 			return (
 				<blockquote>
@@ -175,7 +202,7 @@ function Block({ block, heading }: Readonly<Pick<ArticleBlock, "block" | "headin
 			return <ArticleFigure image={block.image} />;
 		default:
 			return (
-				<p>
+				<p data-role={role}>
 					<Inline nodes={block.children} />
 				</p>
 			);
@@ -188,10 +215,24 @@ export default function BlogRichTextRenderer({
 	blocks,
 	className = "",
 }: Readonly<{ blocks: ArticleBlock[]; className?: string }>) {
+	// The opening paragraph answers the question; some posts put a "Son güncelleme" line before it.
+	const isUpdated = ({ block }: ArticleBlock) =>
+		block.type === "paragraph" && /^son güncelleme/i.test(blockText(block));
+	const updated = blocks.slice(0, 2).find(isUpdated);
+	const opening = blocks.find((item) => item !== updated);
+	const lede = opening?.block.type === "paragraph" ? opening : undefined;
+
+	let section = "";
+	const rows = blocks.map((item) => {
+		if (item.heading) section = item.heading.text;
+		const role = item === lede ? "lede" : item === updated ? "updated" : undefined;
+		return { ...item, section, role } as const;
+	});
+
 	return (
 		<div className={`article-prose ${className}`}>
-			{blocks.map(({ key, block, heading }) => (
-				<Block key={key} block={block} heading={heading} />
+			{rows.map(({ key, ...row }) => (
+				<Block key={key} {...row} />
 			))}
 		</div>
 	);
