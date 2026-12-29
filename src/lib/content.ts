@@ -32,9 +32,22 @@ const as = <T>(value: unknown) => value as T;
 
 // The menu and the footer read these two on every page.
 const readSettings = cachedRead("settings-v1", () => findOne("api::setting.setting"));
-const readPageCategories = cachedRead("page-categories-v1", () =>
-	findMany("api::page-category.page-category", { populate: "*" }),
-);
+// The topic with the most posts comes first; topics with equally many keep their order.
+const readPageCategories = cachedRead("page-categories-v2", async () => {
+	const sql = db();
+	const [categories, counts] = await Promise.all([
+		findMany("api::page-category.page-category", { populate: "*" }),
+		sql`select page_id, count(*)::int as n from blogs
+			where published_at is not null and page_id is not null group by page_id`,
+	]);
+	const postsOf = new Map(counts.map((row) => [row.page_id as number, row.n as number]));
+	for (const category of categories) {
+		category.pages = (category.pages as Doc[]).toSorted(
+			(a, b) => (postsOf.get(b.id as number) ?? 0) - (postsOf.get(a.id as number) ?? 0),
+		);
+	}
+	return categories;
+});
 
 export async function getSettings() {
 	const settings = await readSettings();
