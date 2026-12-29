@@ -143,10 +143,11 @@ export default async function RootLayout({
 					</a>
 					<div className="flex min-h-screen flex-col">
 						<Navbar />
+						{/* At least one screen tall, so on a short page the footer starts below the fold. */}
 						<main
 							id="main-content"
 							tabIndex={-1}
-							className="mx-auto w-full max-w-[1440px] grow scroll-mt-32 px-4 pt-6 pb-16 sm:px-6 sm:pt-8 lg:px-10"
+							className="mx-auto min-h-[calc(100svh-4rem)] w-full max-w-[1440px] grow scroll-mt-32 px-4 pt-6 pb-16 sm:px-6 sm:pt-8 lg:px-10"
 						>
 							{children}
 						</main>
