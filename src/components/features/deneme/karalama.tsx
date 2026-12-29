@@ -376,6 +376,14 @@ export function KaralamaDugmesi({
 	);
 }
 
+/** Pace at which the question makes room for the pen, and the side panel follows after it. */
+export const KALEM_GECISI = "duration-700 ease-in-out";
+
+/** Room to work in; it stays while there is a drawing, so the lines keep their place. */
+export function KalemYeri({ acik }: Readonly<{ acik: boolean }>) {
+	return <div className={cn("transition-[height]", KALEM_GECISI, acik ? "h-40" : "h-0")} />;
+}
+
 const aracClass =
 	"inline-flex h-11 min-w-11 items-center justify-center gap-2 rounded-full px-3 text-sm font-semibold transition-colors disabled:opacity-40";
 
@@ -385,11 +393,20 @@ export function KaralamaAraclari({
 	soru,
 }: Readonly<{ karalama: Karalama; soru: number }>) {
 	const { acik, arac, setArac } = karalama;
-	if (!acik) return null;
 	const secili = (kendisi: Arac) =>
 		cn(aracClass, arac === kendisi ? "bg-[#fbbf24] text-[#0f172a]" : "hover:bg-secondary");
 	return (
-		<div className="pointer-events-none sticky bottom-3 z-20 mt-4 flex flex-col items-center gap-1.5">
+		// Closed, the negative margin is exactly its own height, so it takes no room and the card
+		// can grow and shrink smoothly. The phone's hint line makes it taller.
+		<div
+			inert={!acik}
+			className={cn(
+				"pointer-events-none sticky bottom-3 z-20 mt-4 flex flex-col items-center gap-1.5 transition-[margin-bottom,opacity,visibility]",
+				KALEM_GECISI,
+				!acik &&
+					"invisible -mb-[calc(4.25rem+2px)] opacity-0 pointer-coarse:-mb-[calc(6.125rem+4px)]",
+			)}
+		>
 			<p className="bg-card text-muted-foreground hidden rounded-full border px-3 py-1 text-xs pointer-coarse:block">
 				İki parmakla kaydır, şıkkı daire içine al.
 			</p>

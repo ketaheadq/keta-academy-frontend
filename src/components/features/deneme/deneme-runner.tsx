@@ -42,7 +42,14 @@ import { cn } from "@/lib/utils";
 import { useJWT } from "@/stores/auth-store";
 import { Cevaplarin } from "./cevaplarin";
 import { HataBildir } from "./hata-bildir";
-import { KaralamaAraclari, KaralamaDugmesi, KaralamaKatmani, useKaralama } from "./karalama";
+import {
+	KALEM_GECISI,
+	KalemYeri,
+	KaralamaAraclari,
+	KaralamaDugmesi,
+	KaralamaKatmani,
+	useKaralama,
+} from "./karalama";
 import { RaporHazir } from "./rapor-hazir";
 import { SavedReportNotice } from "./saved-reports";
 
@@ -115,6 +122,43 @@ const formatTime = (seconds: number) =>
 /** Columns of the question numbers in the side panel on wide screens. */
 const sutunSayisi = (total: number) => (total > 20 ? 5 : 4);
 
+/** Height of the side panel without the minimum that stretches it; read without moving it. */
+function dogalBoy(panel: HTMLElement) {
+	panel.style.transition = "none";
+	panel.style.minHeight = "0";
+	const boy = panel.offsetHeight;
+	panel.style.minHeight = "";
+	// Reading the height applies the old minimum again before transitions come back.
+	panel.getBoundingClientRect();
+	panel.style.transition = "";
+	return boy;
+}
+
+/**
+ * Reports the height a question needs: at once when it appears, and only after it has stopped
+ * moving when it grows or shrinks in place, so the side panel starts once the question is done.
+ */
+function olcKart(govde: HTMLDivElement | null, bildir: (boy: number, yerinde: boolean) => void) {
+	const kart = govde?.parentElement;
+	const dugmeler = govde?.nextElementSibling;
+	if (!govde || !kart || !(dugmeler instanceof HTMLElement)) return;
+	const boy = () => kart.offsetHeight - (dugmeler.offsetTop - govde.offsetTop - govde.offsetHeight);
+	let ilk = true;
+	let bekleyen: ReturnType<typeof setTimeout> | undefined;
+	const observer = new ResizeObserver(() => {
+		clearTimeout(bekleyen);
+		if (ilk) bildir(boy(), false);
+		else bekleyen = setTimeout(() => bildir(boy(), true), 80);
+		ilk = false;
+	});
+	observer.observe(govde);
+	observer.observe(kart);
+	return () => {
+		clearTimeout(bekleyen);
+		observer.disconnect();
+	};
+}
+
 export function DenemeRunner({
 	deneme,
 	raporOgretmeni = null,
@@ -135,19 +179,19 @@ export function DenemeRunner({
 	 * fills the row, so the empty stretch above its buttons is left out of the measurement.
 	 */
 	const [kartBoyu, setKartBoyu] = useState(0);
+	/** The question changed size in place (the pen opened or closed), so the panel follows slowly. */
+	const [yerinde, setYerinde] = useState(false);
+	const panelRef = useRef<HTMLElement>(null);
+	/** Never less than the panel's own height: part of its move would be below that, unseen. */
+	const panelBoyu = useRef(0);
 	/** True on the first question of an exam just started: the pen button shows what it does, once. */
 	const [yeniBasladi, setYeniBasladi] = useState(false);
 	const soruRef = useCallback((govde: HTMLDivElement | null) => {
-		const kart = govde?.parentElement;
-		const dugmeler = govde?.nextElementSibling;
-		if (!govde || !kart || !(dugmeler instanceof HTMLElement)) return;
-		const observer = new ResizeObserver(() => {
-			const bosluk = dugmeler.offsetTop - govde.offsetTop - govde.offsetHeight;
-			setKartBoyu(kart.offsetHeight - bosluk);
+		return olcKart(govde, (boy, buyudu) => {
+			if (panelRef.current) panelBoyu.current ||= dogalBoy(panelRef.current);
+			setYerinde(buyudu);
+			setKartBoyu(Math.max(boy, panelBoyu.current));
 		});
-		observer.observe(govde);
-		observer.observe(kart);
-		return () => observer.disconnect();
 	}, []);
 	const karalama = useKaralama(deneme.slug);
 	const { sifirla: karalamayiSil } = karalama;
@@ -352,8 +396,7 @@ export function DenemeRunner({
 							</div>
 							<MediaImage media={question.gorsel} className="mt-3" />
 
-							{/* Room to work in; it stays while there is a drawing, so the lines keep their place. */}
-							{karalamali && <div className="h-40" />}
+							<KalemYeri acik={karalamali} />
 
 							<fieldset className={cn("mt-5 grid gap-2", columns)}>
 								<legend className="sr-only">Cevabınız</legend>
@@ -438,6 +481,7 @@ export function DenemeRunner({
 			    the numbers a little taller, goes between the four parts, and keeps the first and last
 			    a little in from the edges. */}
 			<aside
+				ref={panelRef}
 				style={
 					{
 						"--kart": `${kartBoyu}px`,
@@ -445,7 +489,10 @@ export function DenemeRunner({
 						"--egri": `cubic-bezier(${EASE_OUT.join(",")})`,
 					} as React.CSSProperties
 				}
-				className="bg-card rounded-2xl border p-4 shadow-sm lg:sticky lg:top-[92px] lg:flex lg:min-h-[min(var(--kart),calc(100svh-108px))] lg:flex-col lg:p-5 lg:transition-[min-height] lg:duration-(--sure) lg:ease-(--egri) lg:before:grow-[0.6] lg:after:grow-[0.6]"
+				className={cn(
+					"bg-card rounded-2xl border p-4 shadow-sm lg:sticky lg:top-[92px] lg:flex lg:min-h-[min(var(--kart),calc(100svh-108px))] lg:flex-col lg:p-5 lg:transition-[min-height] lg:before:grow-[0.6] lg:after:grow-[0.6]",
+					yerinde ? KALEM_GECISI : "duration-(--sure) ease-(--egri)",
+				)}
 			>
 				<div className="mb-4 hidden grow items-start justify-between gap-2 lg:flex">
 					{timer}
@@ -815,7 +862,7 @@ function Result({
 							{choice === "ask" && (
 								<m.div
 									key="ask"
-									className="mt-5 flex flex-wrap gap-3"
+									className="mt-5 flex flex-wrap justify-center gap-3"
 									initial={{ opacity: 0, y: 8 }}
 									animate={{ opacity: 1, y: 0 }}
 									exit={{ opacity: 0, transition: { duration: 0.12 } }}
@@ -831,7 +878,7 @@ function Result({
 							{choice === "no" && (
 								<m.div
 									key="no"
-									className="mt-5 flex flex-wrap items-center gap-3 text-sm"
+									className="mt-5 flex justify-center"
 									initial={{ opacity: 0, y: 8 }}
 									animate={{ opacity: 1, y: 0 }}
 									exit={{ opacity: 0, transition: { duration: 0.12 } }}
@@ -839,16 +886,6 @@ function Result({
 									<Button asChild>
 										<Link href="/kurslar">Derslere göz at</Link>
 									</Button>
-									<Link href="/deneme-sinavlari" className="text-muted-foreground underline">
-										Başka bir deneme çöz
-									</Link>
-									<button
-										type="button"
-										onClick={() => answer("yes")}
-										className="text-primary underline"
-									>
-										Fikrimi değiştirdim, raporu istiyorum
-									</button>
 								</m.div>
 							)}
 						</AnimatePresence>
