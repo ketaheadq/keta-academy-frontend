@@ -147,6 +147,17 @@
 	inherits: false;
 }
 
+/* The cookie notice as sent with the page, for a visitor who has already chosen (lib/consent). */
+html[data-cerez] .cerez-ilk {
+	display: none;
+}
+
+@keyframes cerez-in {
+	from {
+		transform: translateY(32px);
+	}
+}
+
 @keyframes rise {
 	from {
 		opacity: 0;

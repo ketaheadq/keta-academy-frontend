@@ -91,6 +91,38 @@ function subscribe(listener: () => void) {
 }
 
 /**
+ * Runs in <head>, before the first paint. The cookie notice is part of every page's HTML, so it
+ * shows without waiting for the scripts; this hides it (`data-cerez`, see globals.css) for a
+ * visitor who has already chosen, by the same rules as `isCurrent`. It also keeps a tap on the
+ * notice's buttons made before the page is interactive, for `erkenCerezSecimi`.
+ */
+export const CEREZ_SCRIPT = `(() => {
+	try {
+		const v = JSON.parse(localStorage.getItem("${CEREZ_KEY}") ?? "null");
+		const age = Date.now() - Date.parse(v?.tarih);
+		if (v?.surum === "${CEREZ_METNI_SURUMU}" && age >= 0 && age < ${YIL_MS})
+			document.documentElement.dataset.cerez = "secildi";
+	} catch {}
+	const keep = (event) => {
+		const button = event.target.closest?.("[data-cerez-secim]");
+		if (button) window.__cerezSecim = button.dataset.cerezSecim;
+	};
+	document.addEventListener("click", keep);
+	window.__cerezHazir = () => {
+		document.removeEventListener("click", keep);
+		return window.__cerezSecim;
+	};
+})();`;
+
+/** The notice button tapped before the page was interactive, if any; stops listening for one. */
+export function erkenCerezSecimi(): string | undefined {
+	const win = window as Window & { __cerezHazir?: () => string | undefined };
+	const secim = win.__cerezHazir?.();
+	win.__cerezHazir = undefined;
+	return secim;
+}
+
+/**
  * The visitor's cookie choice: `undefined` while rendering on the server and during hydration
  * (nothing is known yet), `null` when they have not chosen, or the choice.
  */

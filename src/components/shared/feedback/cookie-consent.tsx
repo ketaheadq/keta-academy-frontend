@@ -3,9 +3,19 @@
 import { ChartColumn, ChevronDown, CirclePlay, Cookie, Lock, Megaphone, X } from "lucide-react";
 import { AnimatePresence, m, type Variants } from "motion/react";
 import Link from "next/link";
-import { type ComponentType, type ReactNode, useEffect, useId, useRef, useState } from "react";
+import {
+	type ComponentType,
+	type ReactNode,
+	useEffect,
+	useEffectEvent,
+	useId,
+	useRef,
+	useState,
+} from "react";
 import { Button } from "@/components/ui/button";
 import {
+	CEREZ_SCRIPT,
+	erkenCerezSecimi,
 	onOpenCerezTercihleri,
 	PAZARLAMA_CEREZLERI_VAR,
 	saveCerezTercihi,
@@ -99,18 +109,12 @@ const VIDEO: Kayit[] = [
 
 const kart: Variants = {
 	hidden: { opacity: 0, y: 32, scale: 0.97 },
-	show: (delay: number) => ({
+	show: {
 		opacity: 1,
 		y: 0,
 		scale: 1,
-		transition: {
-			duration: 0.6,
-			ease: EASE_OUT,
-			delay,
-			delayChildren: delay + 0.15,
-			staggerChildren: 0.06,
-		},
-	}),
+		transition: { duration: 0.6, ease: EASE_OUT, delayChildren: 0.15, staggerChildren: 0.06 },
+	},
 	exit: { opacity: 0, y: 24, scale: 0.98, transition: { duration: 0.2, ease: EASE_IN } },
 };
 
@@ -119,7 +123,17 @@ const parca: Variants = {
 	show: { opacity: 1, y: 0, transition: { duration: 0.4, ease: EASE_OUT } },
 };
 
-/** Cookie notice and preferences (KVKK cookie guide: analytics and marketing off until allowed). */
+/** Goes in <head>: see `CEREZ_SCRIPT`. */
+export function CerezScript() {
+	return <script suppressHydrationWarning dangerouslySetInnerHTML={{ __html: CEREZ_SCRIPT }} />;
+}
+
+/**
+ * Cookie notice and preferences (KVKK cookie guide: analytics and marketing off until allowed).
+ *
+ * The notice is in the page's HTML: on a phone it is the largest thing on the first screen, so
+ * the page only counts as loaded once it shows (LCP), and waiting for the scripts cost seconds.
+ */
 export function CookieConsent() {
 	const tercih = useCerezTercihi();
 	const [reopened, setReopened] = useState(false);
@@ -152,7 +166,9 @@ export function CookieConsent() {
 		if (reopened) titleRef.current?.focus();
 	}, [reopened]);
 
-	const visible = tercih === null || reopened;
+	// Not known yet: on the server and during hydration, where `cerez-ilk` hides it if needed.
+	const bilinmiyor = tercih === undefined;
+	const visible = !tercih || reopened;
 	const canClose = Boolean(tercih);
 
 	const close = () => {
@@ -166,6 +182,14 @@ export function CookieConsent() {
 		close();
 		saveCerezTercihi(analitikIzni, pazarlamaIzni);
 	};
+
+	// A button tapped before the scripts had loaded.
+	const erken = useEffectEvent(() => {
+		const secim = erkenCerezSecimi();
+		if (secim === "tercihler") setShowPrefs(true);
+		else if (secim) save(secim === "kabul", secim === "kabul");
+	});
+	useEffect(() => erken(), []);
 
 	useEffect(() => {
 		if (!visible || !canClose) return;
@@ -183,18 +207,22 @@ export function CookieConsent() {
 					key="cerez"
 					aria-labelledby={titleId}
 					variants={kart}
-					custom={reopened ? 0 : 0.8}
-					initial="hidden"
+					initial={bilinmiyor ? false : "hidden"}
 					animate="show"
 					exit="exit"
-					className="bg-card fixed inset-x-4 bottom-4 z-[60] mx-auto max-h-[calc(100dvh-2rem)] max-w-xl overflow-y-auto overscroll-contain rounded-3xl border p-5 shadow-[0_24px_60px_-24px_rgb(15_23_42/0.45)] sm:inset-x-6 sm:bottom-6 sm:p-6"
+					data-nosnippet
+					className={cn(
+						"bg-card fixed inset-x-4 bottom-4 z-[60] mx-auto max-h-[calc(100dvh-2rem)] max-w-xl overflow-y-auto overscroll-contain rounded-3xl border p-5 shadow-[0_24px_60px_-24px_rgb(15_23_42/0.45)] sm:inset-x-6 sm:bottom-6 sm:p-6",
+						bilinmiyor && "cerez-ilk",
+						!reopened && "motion-safe:animate-[cerez-in_0.6s_cubic-bezier(0.16,1,0.3,1)]",
+					)}
 				>
 					<m.div variants={parca} className="flex items-start gap-4">
 						<m.span
 							aria-hidden="true"
 							className="bg-accent/15 text-accent-foreground dark:text-accent flex size-11 shrink-0 items-center justify-center rounded-2xl"
 							animate={{ rotate: [0, -16, 12, -6, 0] }}
-							transition={{ delay: (reopened ? 0 : 0.8) + 0.6, duration: 0.9, ease: "easeInOut" }}
+							transition={{ delay: 0.6, duration: 0.9, ease: "easeInOut" }}
 						>
 							<Cookie className="size-6" />
 						</m.span>
@@ -245,54 +273,60 @@ export function CookieConsent() {
 						)}
 					>
 						<div className="min-h-0 overflow-hidden">
-							<div className="mt-5 flex flex-col gap-3">
-								<Kategori
-									icon={Lock}
-									baslik="Zorunlu"
-									aciklama="Giriş, tema ve deneme ilerlemen gibi sitenin çalışması için gerekenler. Yalnızca KetaLearn kullanır; kapatılamaz."
-									kayitlar={ZORUNLU}
-									kontrol={
-										<span className="bg-secondary text-secondary-foreground rounded-full px-3 py-1 text-xs font-semibold whitespace-nowrap">
-											Her zaman açık
-										</span>
-									}
-								/>
-								<Kategori
-									icon={ChartColumn}
-									baslik="Analitik"
-									aciklama="Hangi sayfaların ve denemelerin kullanıldığını sayar, sayfaların ne kadar hızlı açıldığını ölçer. Google Analytics 4, Google Tag Manager ve çerez kullanmayan Vercel Web Analytics ile Vercel Speed Insights kullanılır; veriler Google'ın ve Vercel'in yurt dışındaki sunucularına gider. Reklam için kullanılmaz."
-									kayitlar={ANALITIK}
-									kontrol={
-										<Anahtar checked={analitik} onChange={setAnalitik} label="Analitik çerezler" />
-									}
-								/>
-								{PAZARLAMA_CEREZLERI_VAR && (
+							{showPrefs && (
+								<div className="mt-5 flex flex-col gap-3">
 									<Kategori
-										icon={Megaphone}
-										baslik="Pazarlama"
-										aciklama="Instagram ve Facebook reklamlarımızdan gelenlerin deneme çözüp çözmediğini, rapor isteyip istemediğini ya da öğretmene yazıp yazmadığını Meta Pixel ile ölçer; reklamlarımızı buna göre gösteririz. Ad, telefon ya da e-posta gönderilmez. Veriler Meta'nın yurt dışındaki sunucularına gider."
-										kayitlar={PAZARLAMA}
+										icon={Lock}
+										baslik="Zorunlu"
+										aciklama="Giriş, tema ve deneme ilerlemen gibi sitenin çalışması için gerekenler. Yalnızca KetaLearn kullanır; kapatılamaz."
+										kayitlar={ZORUNLU}
+										kontrol={
+											<span className="bg-secondary text-secondary-foreground rounded-full px-3 py-1 text-xs font-semibold whitespace-nowrap">
+												Her zaman açık
+											</span>
+										}
+									/>
+									<Kategori
+										icon={ChartColumn}
+										baslik="Analitik"
+										aciklama="Hangi sayfaların ve denemelerin kullanıldığını sayar, sayfaların ne kadar hızlı açıldığını ölçer. Google Analytics 4, Google Tag Manager ve çerez kullanmayan Vercel Web Analytics ile Vercel Speed Insights kullanılır; veriler Google'ın ve Vercel'in yurt dışındaki sunucularına gider. Reklam için kullanılmaz."
+										kayitlar={ANALITIK}
 										kontrol={
 											<Anahtar
-												checked={pazarlama}
-												onChange={setPazarlama}
-												label="Pazarlama çerezleri"
+												checked={analitik}
+												onChange={setAnalitik}
+												label="Analitik çerezler"
 											/>
 										}
 									/>
-								)}
-								<Kategori
-									icon={CirclePlay}
-									baslik="Ders videoları"
-									aciklama="Bir ders sayfası açıldığında video YouTube oynatıcısıyla yüklenir ve YouTube (Google) kendi çerezlerini kullanır; veriler yurt dışındaki sunuculara gider. Video olmadan ders izlenemediği için ayrı bir seçeneği yok."
-									kayitlar={VIDEO}
-									kontrol={
-										<span className="bg-secondary text-secondary-foreground rounded-full px-3 py-1 text-xs font-semibold whitespace-nowrap">
-											Ders açılınca
-										</span>
-									}
-								/>
-							</div>
+									{PAZARLAMA_CEREZLERI_VAR && (
+										<Kategori
+											icon={Megaphone}
+											baslik="Pazarlama"
+											aciklama="Instagram ve Facebook reklamlarımızdan gelenlerin deneme çözüp çözmediğini, rapor isteyip istemediğini ya da öğretmene yazıp yazmadığını Meta Pixel ile ölçer; reklamlarımızı buna göre gösteririz. Ad, telefon ya da e-posta gönderilmez. Veriler Meta'nın yurt dışındaki sunucularına gider."
+											kayitlar={PAZARLAMA}
+											kontrol={
+												<Anahtar
+													checked={pazarlama}
+													onChange={setPazarlama}
+													label="Pazarlama çerezleri"
+												/>
+											}
+										/>
+									)}
+									<Kategori
+										icon={CirclePlay}
+										baslik="Ders videoları"
+										aciklama="Bir ders sayfası açıldığında video YouTube oynatıcısıyla yüklenir ve YouTube (Google) kendi çerezlerini kullanır; veriler yurt dışındaki sunuculara gider. Video olmadan ders izlenemediği için ayrı bir seçeneği yok."
+										kayitlar={VIDEO}
+										kontrol={
+											<span className="bg-secondary text-secondary-foreground rounded-full px-3 py-1 text-xs font-semibold whitespace-nowrap">
+												Ders açılınca
+											</span>
+										}
+									/>
+								</div>
+							)}
 						</div>
 					</div>
 
@@ -301,6 +335,7 @@ export function CookieConsent() {
 							type="button"
 							variant="outline"
 							className="px-3"
+							data-cerez-secim="reddet"
 							onClick={() => save(false, false)}
 						>
 							Reddet
@@ -321,6 +356,7 @@ export function CookieConsent() {
 								className="px-3"
 								aria-expanded={false}
 								aria-controls={panelId}
+								data-cerez-secim="tercihler"
 								onClick={() => setShowPrefs(true)}
 							>
 								Tercihler
@@ -330,6 +366,7 @@ export function CookieConsent() {
 							type="button"
 							variant="outline"
 							className="px-3"
+							data-cerez-secim="kabul"
 							onClick={() => save(true, true)}
 						>
 							Kabul et

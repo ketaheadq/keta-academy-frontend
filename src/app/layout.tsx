@@ -4,7 +4,7 @@ import Footer from "@/components/layout/footer";
 import Navbar from "@/components/layout/navbar";
 import { PointerSpotlight } from "@/components/motion/pointer-spotlight";
 import { Analytics } from "@/components/shared/analytics";
-import { CookieConsent } from "@/components/shared/feedback/cookie-consent";
+import { CerezScript, CookieConsent } from "@/components/shared/feedback/cookie-consent";
 import { JsonLd } from "@/components/shared/json-ld";
 import { MetaPixel } from "@/components/shared/meta-pixel";
 import { ThemeScript } from "@/components/theme/theme-provider";
@@ -119,6 +119,11 @@ export default async function RootLayout({
 		<html lang="tr" suppressHydrationWarning className={`${manrope.variable} ${jakarta.variable}`}>
 			<head>
 				<ThemeScript />
+				<CerezScript />
+				{/* Without scripts nothing is measured and the notice could not be closed. */}
+				<noscript>
+					<style>{".cerez-ilk{display:none}"}</style>
+				</noscript>
 			</head>
 			<body>
 				{/* Who runs the site and what it is, for search engines and AI assistants. */}

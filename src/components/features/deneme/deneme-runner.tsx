@@ -627,6 +627,7 @@ function SampleReport({ onOpen }: Readonly<{ onOpen?: () => void }>) {
 						alt=""
 						width={744}
 						height={1052}
+						sizes="(min-width: 1024px) 12rem, 45vw"
 						className="h-auto w-full rounded-md border shadow-sm transition hover:shadow-md"
 					/>
 				))}
