@@ -90,7 +90,8 @@ function denemeLink(konu: Konu, ders: string | null, denemeler: DenemeSummary[])
 		(ders &&
 			denemeler.find((d) => {
 				const yazili = parseYazili(d);
-				return yazili !== null && yazili.sinif === konu.sinif && yazili.dersSlug === ders;
+				if (!yazili) return false;
+				return yazili.sinif === konu.sinif && yazili.dersSlug === ders;
 			}));
 	if (!uygun) return LISTE;
 	return {
