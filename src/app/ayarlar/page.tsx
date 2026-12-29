@@ -65,7 +65,7 @@ export default function AyarlarPage() {
 			<section className="mx-auto max-w-md py-10 text-center" aria-live="polite">
 				<h1 className="font-display text-3xl font-extrabold tracking-[-0.03em]">Hesabın silindi</h1>
 				<p className="text-muted-foreground mt-3 leading-relaxed">
-					Hesabın ve ona bağlı bilgiler kalıcı olarak silindi. Seni yeniden görmek isteriz.
+					Hesabın ve hesabındaki bilgiler kalıcı olarak silindi. Seni yeniden görmek isteriz.
 				</p>
 				<Button asChild size="lg" className="mt-6">
 					{/* A full page load, so nothing of the old session is left in memory. */}

@@ -12,9 +12,13 @@ import { problemText, SettingsSection } from "./settings-section";
 const DELETED = [
 	"Hesap bilgilerin: kullanıcı adın, e-posta adresin, sınıfın ve hedefin",
 	"Derslerdeki ilerlemen ve quiz sonuçların",
-	"Deneme sınavı sonuçların ve raporların",
-	"Rapor ve iletişim formlarında bıraktığın bilgiler",
+	"Deneme sınavı sonuçların ve konu raporların",
+	"İletişim formundan gönderdiğin mesajlar",
 ];
+
+/** What deleteMember leaves: report requests, kept as the record of the consent to be called. */
+const KEPT =
+	"Rapor için ad ve telefon bıraktıysan o talep, izin kaydıyla birlikte en fazla 1 yıl daha saklanır.";
 
 /**
  * Deletes the account after a second step: the password, or for a Google account (no password)
@@ -57,7 +61,7 @@ export function DeleteAccount({
 		<SettingsSection
 			id="ayar-hesabi-sil"
 			title="Hesabı sil"
-			description="Hesabın ve ona bağlı her şey kalıcı olarak silinir. Bu işlem geri alınamaz."
+			description="Hesabın ve hesabındaki bilgiler kalıcı olarak silinir. Bu işlem geri alınamaz."
 			danger
 		>
 			{account.demo && <p className="text-muted-foreground text-sm">Demo hesabı silinemez.</p>}
@@ -76,6 +80,7 @@ export function DeleteAccount({
 								<li key={item}>{item}</li>
 							))}
 						</ul>
+						<p className="text-muted-foreground mt-3 max-w-prose text-sm leading-relaxed">{KEPT}</p>
 					</div>
 					<div className="flex max-w-sm flex-col gap-2">
 						<Label htmlFor="ayar-silme-onayi">

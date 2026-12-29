@@ -84,17 +84,19 @@ export function isDemoMember(member: Member) {
 }
 
 /**
- * Deletes the member and everything stored under the account: lesson, course and quiz progress,
- * tutor reviews, exam results with their reports, report requests and contact-form messages.
- * The foreign keys alone would only unlink the last three (`on delete set null`) and leave the
- * name and phone number in them; older progress rows carry the member only in their key
+ * Deletes the member and what is stored under the account: lesson, course and quiz progress,
+ * tutor reviews, exam results with their reports, and contact-form messages. The foreign keys
+ * alone would only unlink the results and the messages (`on delete set null`) and leave the
+ * answers and the name in them; older progress rows carry the member only in their key
  * ("<user>_<lesson>"), so those go by key.
+ *
+ * Report requests stay, unlinked by their foreign keys: each holds the record of a consent to be
+ * called, which the privacy notice says is kept as proof. The nightly cleanup removes them
+ * within a year (api/cron/temizlik).
  */
 export async function deleteMember(memberId: number) {
 	const key = `${memberId}_`;
 	await db().begin(async (tx) => {
-		await tx`delete from rapor_talepleri where kullanici_id = ${memberId}
-			or sinav_sonucu_id in (select id from sinav_sonuclari where kullanici_id = ${memberId})`;
 		await tx`delete from sinav_sonuclari where kullanici_id = ${memberId}`;
 		await tx`delete from iletisim_mesajlari where kullanici_id = ${memberId}`;
 		await tx`delete from lesson_progresses
