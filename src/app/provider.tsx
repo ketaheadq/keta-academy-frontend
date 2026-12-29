@@ -53,7 +53,7 @@ function TrafficSourceCapture() {
 }
 
 export function Providers({ children }: Readonly<{ children: React.ReactNode }>) {
-	// No Suspense boundary around the page here: every route has its own loading.tsx, and a
+	// No Suspense boundary around the page here: NavigationSkeleton covers the wait, and a
 	// boundary around the whole app made React stream it out of line, so the first paint was
 	// a full-page skeleton and the real page only appeared once an inline script swapped it in.
 	return (

@@ -165,7 +165,9 @@ Sizes: `sm` h-9, `default` h-10, `lg` h-12, `icon` 40×40.
 | `Badge`                                                                              | `ui/badge.tsx`                                    | Chips and status labels                                 |
 | `CourseCard`, `BlogCard`, `VideoCard`, `AdmissionScoreCard`, `ExpandableContentCard` | `shared/cards/`                                   | Listing cards                                           |
 | `DynamicGrid`, `CourseGridWrapper`, `VideoGrid`, `AdmissionGrid`                     | `shared/grids/`                                   | Responsive listing grids                                |
-| Loading skeletons                                                                    | `shared/loading-skeletons.tsx`, `ui/skeleton.tsx` | Placeholders for `loading.tsx`                          |
+| Loading skeletons                                                                    | `shared/loading-skeletons.tsx`, `ui/skeleton.tsx` | Placeholders in the shape of each layout                |
+| `NavigationSkeleton`, `routeSkeleton`                                                | `layout/`, `shared/route-skeletons.tsx`           | The next page's skeleton while it loads                 |
+| Admin skeletons                                                                      | `admin/admin-skeletons.tsx`                       | Placeholders for the panel's `loading.tsx` files        |
 | `Reveal`, `RevealGroup`, `RevealItem`                                                | `motion/reveal.tsx`                               | Entrance animation                                      |
 | `MeterBar`                                                                           | `motion/meter-bar.tsx`                            | Animated progress/score bar                             |
 | `PointerSpotlight`                                                                   | `motion/pointer-spotlight.tsx`                    | Writes `--mx/--my` for `.spotlight` cards               |
@@ -187,7 +189,9 @@ Sizes: `sm` h-9, `default` h-10, `lg` h-12, `icon` 40×40.
 | `.dropdown-item`                                | Menu item that indents and shows an amber dot on hover                                                  |
 | `.sheen`                                        | Diagonal light sweep on hover                                                                           |
 | `.signal-dot`                                   | Pulsing amber status dot                                                                                |
-| `.skeleton-shimmer`                             | Loading shimmer                                                                                         |
+| `.skeleton-shimmer`                             | Loading shimmer; runs across a row in `--card` order                                                    |
+| `.skeleton-in`, `.after-skeleton`               | A skeleton that waits 0.12s before it shows; the fade of the content that replaces it                   |
+| `.skeleton-host`                                | Gives its direct children the `.after-skeleton` fade (admin content area)                               |
 | `.text-holo`, `.text-holo-console`              | Gradient text (on paper / on console)                                                                   |
 | `.marquee-mask`, `.no-scrollbar`, `.hairline-x` | Layout helpers                                                                                          |
 | `.site-header`                                  | Frosted sticky header; its hairline and soft shadow fade in over the first 72px of scroll               |
@@ -223,6 +227,19 @@ CSS animations: `animate-rise` (0.55s), `animate-signal` (2.4s), `animate-marque
 
 `MotionProvider` wraps the app in `MotionConfig reducedMotion="user"` (and `LazyMotion`); CSS effects are disabled under
 `prefers-reduced-motion: reduce`. Animate `opacity` and `transform` only. No WebGL.
+
+### Loading skeletons
+
+- **Public pages have no `loading.tsx`.** React would put a skeleton in the HTML and the page's text
+  in a hidden block, which crawlers that run no scripts never read. Only pages that are not indexed
+  may have one (`/giris`, the parent report, the admin panel).
+- Instead, `NavigationSkeleton` covers the old page with the next page's skeleton when a link takes
+  longer than 120ms. It fades out while the new page plays its own entrance. Back and forward never
+  show it. A new public route needs a line in `ROUTES` (`shared/route-skeletons.tsx`).
+- A skeleton copies the layout it stands for, and its cards carry the same `--card` index as
+  `CardReveal`, so the shimmer runs in the order the cards enter.
+- In the admin panel, a page with child routes sits in a route group with its `loading.tsx`
+  (`(genel)`, `(liste)`, `(profil)`), so its skeleton doesn't flash before a child's.
 
 ## Theming
 

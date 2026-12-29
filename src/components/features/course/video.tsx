@@ -4,7 +4,7 @@ import { BookOpen, Eye, Play, Target, Video } from "lucide-react";
 import { AnimatePresence, m } from "motion/react";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { useEffect, useMemo, useState } from "react";
-import { DetailLoadingSkeleton } from "@/components/shared/loading-skeletons";
+import { LessonLoadingSkeleton } from "@/components/shared/loading-skeletons";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
@@ -73,7 +73,7 @@ export default function VideoPage({ video }: Readonly<VideoPageProps>) {
 	};
 
 	if (!currentVideo) {
-		return <DetailLoadingSkeleton showBreadcrumb={false} />;
+		return <LessonLoadingSkeleton />;
 	}
 
 	const youtubeVideoId = extractYouTubeVideoId(currentVideo.href);

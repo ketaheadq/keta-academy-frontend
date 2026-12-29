@@ -8,7 +8,7 @@ import VideoPage from "@/components/features/course/video";
 import { BreadcrumbNav } from "@/components/layout/breadcrum-nav";
 import ExpandableContentCard from "@/components/shared/cards/expandable-content-card";
 import { JsonLd } from "@/components/shared/json-ld";
-import { DetailLoadingSkeleton } from "@/components/shared/loading-skeletons";
+import { LessonLoadingSkeleton } from "@/components/shared/loading-skeletons";
 import { PageHeader } from "@/components/shared/page-header";
 import { blogPath, lastModified, pickMorePosts } from "@/lib/blog";
 import { blogLinks } from "@/lib/blog-links";
@@ -251,7 +251,7 @@ export default async function SayfaDetayi({ params }: Readonly<PageProps>) {
 								]}
 							/>
 							{/* The player picks its video from `?video=`, which only the browser knows. */}
-							<Suspense fallback={<DetailLoadingSkeleton showBreadcrumb={false} />}>
+							<Suspense fallback={<LessonLoadingSkeleton />}>
 								<VideoPage video={video} />
 							</Suspense>
 							{relatedData && (

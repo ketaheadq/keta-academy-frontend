@@ -5,11 +5,13 @@ import Link from "next/link";
 import { useEffect, useState } from "react";
 import { MyDenemeResults } from "@/components/features/deneme/my-results";
 import { BreadcrumbNav } from "@/components/layout/breadcrum-nav";
+import { CardReveal } from "@/components/motion/card-reveal";
 import { ProfileSummary } from "@/components/onboarding/grade-shortcuts";
 import CourseCard from "@/components/shared/cards/course-card";
-import { CardGridSkeleton } from "@/components/shared/loading-skeletons";
+import { CardGridSkeleton, LoadingRegion } from "@/components/shared/loading-skeletons";
 import { PageHeader } from "@/components/shared/page-header";
 import { Button } from "@/components/ui/button";
+import { Skeleton } from "@/components/ui/skeleton";
 import { getCoursesByDocumentIds, getMyCourses } from "@/lib/cms";
 import { type CourseCardData, toCourseCardData } from "@/lib/course-card";
 import { useIsAuthenticated, useJWT } from "@/stores/auth-store";
@@ -84,10 +86,11 @@ export default function DerslerimPage() {
 			<ProfileSummary />
 
 			{isLoading && (
-				<output aria-label="Dersleriniz yükleniyor" aria-busy="true">
-					<span className="sr-only">Dersleriniz yükleniyor</span>
-					<CardGridSkeleton count={3} />
-				</output>
+				<LoadingRegion label="Dersleriniz yükleniyor">
+					{/* The section's heading, then its cards. */}
+					<Skeleton className="mb-6 h-7 w-56" />
+					<CardGridSkeleton count={3} className="sm:grid-cols-1 md:grid-cols-2" />
+				</LoadingRegion>
 			)}
 
 			{error && (
@@ -102,18 +105,23 @@ export default function DerslerimPage() {
 					<section aria-labelledby="devam-eden-dersler">
 						<div className="mb-6 flex items-center gap-3">
 							<LibraryBig className="text-electric size-5" aria-hidden="true" />
-							<h2 id="devam-eden-dersler" className="text-xl font-semibold tracking-[-0.03em]">
+							<h2
+								id="devam-eden-dersler"
+								className="after-skeleton text-xl font-semibold tracking-[-0.03em]"
+							>
 								Devam ettiğin dersler
 							</h2>
 						</div>
 						<div className="grid gap-5 md:grid-cols-2 lg:grid-cols-3">
-							{continueCourses.map((course) => (
-								<CourseCard key={course.id} course={course} />
+							{continueCourses.map((course, index) => (
+								<CardReveal key={course.id} kind="curtain" index={index}>
+									<CourseCard course={course} />
+								</CardReveal>
 							))}
 						</div>
 					</section>
 				) : (
-					<div className="bg-card flex flex-col items-center rounded-2xl border px-6 py-14 text-center">
+					<div className="after-skeleton bg-card flex flex-col items-center rounded-2xl border px-6 py-14 text-center">
 						<span className="bg-accent text-ink flex size-14 items-center justify-center rounded-2xl">
 							<BookOpen className="size-6" aria-hidden="true" />
 						</span>

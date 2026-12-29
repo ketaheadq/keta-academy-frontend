@@ -5,7 +5,7 @@ import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { Suspense, useEffect, useState } from "react";
 import { AccountConsentFields, useAccountConsent } from "@/components/onboarding/account-consent";
-import { FormLoadingSkeleton } from "@/components/shared/loading-skeletons";
+import { LoadingRegion, SignInSkeleton } from "@/components/shared/loading-skeletons";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { GoogleIcon } from "@/components/ui/brand-icons";
 import { BrandMark } from "@/components/ui/brand-mark";
@@ -340,7 +340,13 @@ function LoginContent() {
 export default function LoginPage() {
 	return (
 		<div className="py-2 sm:py-4 lg:py-6">
-			<Suspense fallback={<FormLoadingSkeleton />}>
+			<Suspense
+				fallback={
+					<LoadingRegion label="Giriş formu yükleniyor">
+						<SignInSkeleton />
+					</LoadingRegion>
+				}
+			>
 				<LoginContent />
 			</Suspense>
 		</div>

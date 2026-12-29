@@ -1,235 +1,258 @@
-import type { ReactNode } from "react";
-import { Card, CardContent } from "@/components/ui/card";
+import type { CSSProperties, ReactNode } from "react";
 import { Skeleton } from "@/components/ui/skeleton";
 import { cn } from "@/lib/utils";
 
-function LoadingRegion({
+/**
+ * Placeholders in the shape of what they stand for, so nothing moves when the content comes.
+ *
+ * Cards carry the same `--card` index as CardReveal: the shimmer runs across a row in the order the
+ * real cards enter it.
+ */
+
+export const times = (count: number) => Array.from({ length: count }, (_, index) => index);
+
+const place = (index: number) => ({ "--card": index % 3 }) as CSSProperties;
+
+/** Announces the wait. It comes in after a moment, so a quick answer never flashes a skeleton. */
+export function LoadingRegion({
 	label,
 	className,
 	children,
 }: Readonly<{ label: string; className?: string; children: ReactNode }>) {
 	return (
-		<output aria-label={label} aria-busy="true" className={cn("animate-rise block", className)}>
+		<output aria-label={label} aria-busy="true" className={cn("skeleton-in block", className)}>
 			<span className="sr-only">{label}</span>
 			{children}
 		</output>
 	);
 }
 
-function TextLines({ lines = 3 }: Readonly<{ lines?: number }>) {
+export function TextLines({
+	lines = 3,
+	className,
+}: Readonly<{ lines?: number; className?: string }>) {
 	return (
-		<div className="space-y-3">
-			{Array.from({ length: lines }, (_, index) => index).map((item) => (
+		<div className={cn("space-y-3", className)}>
+			{times(lines).map((item) => (
 				<Skeleton
-					key={`line-${item}`}
-					className={cn("h-4", item === lines - 1 ? "w-3/4" : "w-full")}
+					key={item}
+					className={cn("h-4 rounded-md", item === lines - 1 ? "w-3/4" : "w-full")}
 				/>
 			))}
 		</div>
 	);
 }
 
-function BreadcrumbSkeleton() {
+/** Stands for BreadcrumbNav. */
+export function BreadcrumbSkeleton() {
 	return (
-		<div className="border-border/60 bg-muted/30 mb-4 flex min-h-12 w-full items-center gap-2 overflow-hidden border-b py-2">
-			<Skeleton className="h-8 w-24 rounded-full" />
-			<Skeleton className="size-3.5 shrink-0 rounded-full" />
-			<Skeleton className="h-8 w-40 max-w-[50%] rounded-full" />
+		<div className="border-border bg-muted/35 mb-7 flex min-h-12 items-center gap-3 border-y px-3 py-2">
+			<Skeleton className="h-3 w-20 rounded-md" />
+			<Skeleton className="size-2 rounded-full" />
+			<Skeleton className="h-3 w-36 rounded-md" />
 		</div>
 	);
 }
 
-function PageHeaderSkeleton({
-	centered = false,
-	description = true,
-}: Readonly<{ centered?: boolean; description?: boolean }>) {
+/** Stands for PageHeader. */
+export function PageHeaderSkeleton({ action = false }: Readonly<{ action?: boolean }>) {
 	return (
-		<div className={cn("mb-8 space-y-3", centered && "text-center")}>
-			<Skeleton className={cn("h-9 w-56 sm:h-10 sm:w-72", centered && "mx-auto")} />
-			{description && <Skeleton className={cn("h-5 w-full max-w-xl", centered && "mx-auto")} />}
-		</div>
-	);
-}
-
-function FilterBarSkeleton() {
-	return (
-		<div className="mb-8 flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
-			<Skeleton className="h-10 w-full sm:w-64" />
-			<div className="flex gap-3">
-				<Skeleton className="h-10 w-28" />
-				<Skeleton className="h-10 w-28" />
+		<div
+			className={cn(
+				"mb-8 flex flex-col gap-5 sm:mb-10",
+				action && "lg:flex-row lg:items-end lg:justify-between",
+			)}
+		>
+			<div className="w-full max-w-3xl">
+				<Skeleton className="h-9 w-4/5 max-w-md sm:h-11" />
+				<Skeleton className="mt-3 h-5 w-full max-w-2xl rounded-md" />
+				<Skeleton className="mt-2 h-5 w-3/5 max-w-md rounded-md" />
 			</div>
+			{action && <Skeleton className="h-12 w-44 shrink-0" />}
 		</div>
 	);
 }
 
-function ContentCardSkeleton({ className }: Readonly<{ className?: string }>) {
+/** A row of filter chips or tags. */
+export function PillsSkeleton({
+	count = 5,
+	className,
+}: Readonly<{ count?: number; className?: string }>) {
 	return (
-		<Card className={cn("h-full overflow-hidden py-0", className)}>
-			<Skeleton className="aspect-video w-full rounded-none" />
-			<CardContent className="space-y-4 p-5">
-				<div className="flex gap-2">
-					<Skeleton className="h-5 w-16" />
-					<Skeleton className="h-5 w-20" />
-				</div>
-				<Skeleton className="h-6 w-4/5" />
-				<TextLines lines={2} />
-				<Skeleton className="mt-5 h-9 w-full" />
-			</CardContent>
-		</Card>
-	);
-}
-
-export function CardGridSkeleton({
-	count = 6,
-	gridClassName,
-}: Readonly<{ count?: number; gridClassName?: string }>) {
-	return (
-		<div className={cn("grid gap-6 md:grid-cols-2 lg:grid-cols-3", gridClassName)}>
-			{Array.from({ length: count }, (_, index) => index).map((item) => (
-				<ContentCardSkeleton key={`skeleton-card-${item}`} />
+		<div className={cn("flex flex-wrap gap-2", className)}>
+			{times(count).map((item) => (
+				<Skeleton key={item} className={cn("h-9 rounded-lg", item % 2 ? "w-24" : "w-20")} />
 			))}
 		</div>
 	);
 }
 
-export function ListingLoadingSkeleton({
-	count = 6,
-	centered = false,
-	gridClassName,
-}: Readonly<{ count?: number; centered?: boolean; gridClassName?: string }>) {
+/** A card led by a picture: courses and blog posts. */
+function CoverCardSkeleton({ index }: Readonly<{ index: number }>) {
 	return (
-		<LoadingRegion label="İçerik listesi yükleniyor">
-			<BreadcrumbSkeleton />
-			<PageHeaderSkeleton centered={centered} />
-			<FilterBarSkeleton />
-			<CardGridSkeleton count={count} gridClassName={gridClassName} />
-		</LoadingRegion>
-	);
-}
-
-export function DetailLoadingSkeleton({
-	variant = "video",
-	showBreadcrumb = true,
-}: Readonly<{ variant?: "video" | "tutor"; showBreadcrumb?: boolean }>) {
-	return (
-		<LoadingRegion label="Sayfa detayı yükleniyor">
-			{showBreadcrumb && <BreadcrumbSkeleton />}
-			<div className="grid gap-6 lg:grid-cols-3">
-				<div className="min-w-0 space-y-6 lg:col-span-2">
-					<Card className="overflow-hidden py-0">
-						{variant === "video" ? (
-							<Skeleton className="aspect-video w-full rounded-none" />
-						) : (
-							<CardContent className="p-4 sm:p-6">
-								<div className="flex flex-col gap-5 sm:flex-row sm:items-center">
-									<Skeleton className="h-28 w-28 shrink-0 rounded-full" />
-									<div className="flex-1 space-y-3">
-										<Skeleton className="h-8 w-3/4" />
-										<Skeleton className="h-5 w-1/2" />
-										<div className="flex gap-2">
-											<Skeleton className="h-6 w-20 rounded-full" />
-											<Skeleton className="h-6 w-24 rounded-full" />
-										</div>
-									</div>
-								</div>
-								<div className="mt-6 grid grid-cols-3 gap-3">
-									{Array.from({ length: 3 }, (_, index) => index).map((item) => (
-										<Skeleton key={`stat-${item}`} className="h-20 rounded-xl" />
-									))}
-								</div>
-							</CardContent>
-						)}
-						<CardContent className="space-y-4 p-4 sm:p-6">
-							<Skeleton className="h-8 w-3/4" />
-							<TextLines lines={2} />
-							<div className="flex gap-3 pt-2">
-								<Skeleton className="h-10 w-28" />
-								<Skeleton className="h-10 w-28" />
-								<Skeleton className="ml-auto h-10 w-32" />
-							</div>
-						</CardContent>
-					</Card>
-					<Card>
-						<CardContent className="space-y-5">
-							<Skeleton className="h-6 w-44" />
-							<TextLines lines={5} />
-						</CardContent>
-					</Card>
-				</div>
-				<Card className="h-fit">
-					<CardContent className="space-y-4">
-						<Skeleton className="h-6 w-36" />
-						<Skeleton className="h-4 w-48 max-w-full" />
-						{Array.from({ length: 6 }, (_, index) => index).map((item) => (
-							<div key={`detail-row-${item}`} className="flex items-center gap-3 py-2">
-								<Skeleton className="h-5 w-5 shrink-0 rounded-full" />
-								<div className="flex-1 space-y-2">
-									<Skeleton className="h-4 w-full" />
-									<Skeleton className="h-3 w-2/3" />
-								</div>
-							</div>
-						))}
-					</CardContent>
-				</Card>
+		<div
+			style={place(index)}
+			className="bg-card overflow-hidden rounded-[1.375rem] border shadow-[var(--shadow-float)]"
+		>
+			<Skeleton className="aspect-[16/9] w-full rounded-none" />
+			<div className="flex flex-col gap-3 p-5">
+				<Skeleton className="h-6 w-4/5 rounded-md" />
+				<TextLines lines={2} />
+				<Skeleton className="h-4 w-2/5 rounded-md" />
+				<Skeleton className="h-10 w-full" />
 			</div>
-		</LoadingRegion>
+		</div>
 	);
 }
 
-export function ArticleLoadingSkeleton() {
+/** A card of text alone: exams, school exams and calculators. */
+function TextCardSkeleton({ index }: Readonly<{ index: number }>) {
 	return (
-		<LoadingRegion label="İçerik yükleniyor">
-			<BreadcrumbSkeleton />
-			<div className="mx-auto max-w-4xl">
-				<div className="mb-10 space-y-5 text-center">
-					<Skeleton className="mx-auto h-10 w-4/5 sm:h-12" />
-					<Skeleton className="mx-auto h-10 w-3/5 sm:h-12" />
-					<div className="flex justify-center gap-3">
-						<Skeleton className="h-8 w-28 rounded-full" />
-						<Skeleton className="h-8 w-24 rounded-full" />
-						<Skeleton className="h-8 w-20 rounded-full" />
+		<div style={place(index)} className="bg-card rounded-3xl border p-5 sm:p-6">
+			<div className="mb-5 flex items-start justify-between gap-3">
+				<Skeleton className="h-6 w-24 rounded-full" />
+				<Skeleton className="size-9 rounded-full" />
+			</div>
+			<Skeleton className="h-6 w-4/5 rounded-md" />
+			<TextLines lines={2} className="mt-4" />
+			<Skeleton className="mt-6 h-4 w-1/2 rounded-md" />
+		</div>
+	);
+}
+
+export function CardGridSkeleton({
+	count = 6,
+	kind = "cover",
+	className,
+}: Readonly<{ count?: number; kind?: "cover" | "text"; className?: string }>) {
+	const CardSkeleton = kind === "cover" ? CoverCardSkeleton : TextCardSkeleton;
+	return (
+		<div className={cn("grid gap-5 sm:grid-cols-2 lg:grid-cols-3", className)}>
+			{times(count).map((item) => (
+				<CardSkeleton key={item} index={item} />
+			))}
+		</div>
+	);
+}
+
+/** The course catalog's results: subjects, each with its courses. */
+export function CatalogResultsSkeleton() {
+	return (
+		<div className="flex min-w-0 grow flex-col gap-12">
+			{times(3).map((section) => (
+				<div key={section} className="flex flex-col gap-5">
+					<Skeleton className="h-7 w-48" />
+					<CardGridSkeleton count={3} className="lg:grid-cols-2 xl:grid-cols-3" />
+				</div>
+			))}
+		</div>
+	);
+}
+
+/** A video with its text, and the list of lessons beside it. */
+export function LessonSkeleton() {
+	return (
+		<div className="grid gap-6 lg:grid-cols-3">
+			<div className="bg-card min-w-0 overflow-hidden rounded-3xl border lg:col-span-2">
+				<Skeleton className="aspect-video w-full rounded-none" />
+				<div className="p-4 sm:p-7">
+					<TextLines lines={3} />
+					<div className="mt-6 flex justify-between gap-3">
+						<Skeleton className="h-10 w-28" />
+						<Skeleton className="h-10 w-32" />
 					</div>
 				</div>
-				<Card>
-					<CardContent className="space-y-6 py-8">
-						<TextLines lines={12} />
-					</CardContent>
-				</Card>
 			</div>
+			<div className="bg-card h-fit rounded-3xl border p-6">
+				<Skeleton className="h-6 w-36 rounded-md" />
+				<div className="mt-5 space-y-5">
+					{times(7).map((item) => (
+						<div key={item} className="flex items-center gap-3">
+							<Skeleton className="size-6 shrink-0 rounded-full" />
+							<div className="flex-1 space-y-2">
+								<Skeleton className="h-4 w-full rounded-md" />
+								<Skeleton className="h-3 w-1/3 rounded-md" />
+							</div>
+						</div>
+					))}
+				</div>
+			</div>
+		</div>
+	);
+}
+
+export function LessonLoadingSkeleton() {
+	return (
+		<LoadingRegion label="Ders yükleniyor">
+			<LessonSkeleton />
 		</LoadingRegion>
 	);
 }
 
-export function FormLoadingSkeleton() {
+/** Labelled fields and a button, in a card. */
+export function FormCardSkeleton({
+	fields = 3,
+	className,
+}: Readonly<{ fields?: number; className?: string }>) {
 	return (
-		<LoadingRegion label="Form yükleniyor" className="mx-auto w-full max-w-md space-y-8 py-8">
-			<div className="space-y-3 text-center">
-				<Skeleton className="mx-auto h-16 w-16 rounded-full" />
-				<Skeleton className="mx-auto h-8 w-56" />
-				<Skeleton className="mx-auto h-5 w-72 max-w-full" />
+		<div className={cn("bg-card space-y-5 rounded-2xl border p-6 sm:p-8", className)}>
+			{times(fields).map((item) => (
+				<div key={item} className="space-y-2">
+					<Skeleton className="h-4 w-28 rounded-md" />
+					<Skeleton className="h-11 w-full" />
+				</div>
+			))}
+			<Skeleton className="h-12 w-full" />
+		</div>
+	);
+}
+
+/** The sign-in page: what an account brings, and the form. */
+export function SignInSkeleton() {
+	return (
+		<div className="mx-auto grid w-full max-w-6xl gap-8 lg:grid-cols-[1.05fr_0.95fr] lg:gap-12 xl:gap-16">
+			<div className="bg-card hidden rounded-[2rem] border p-10 lg:block">
+				<Skeleton className="h-11 w-40" />
+				<Skeleton className="mt-14 h-14 w-4/5" />
+				<Skeleton className="mt-3 h-14 w-3/5" />
+				<TextLines lines={2} className="mt-6 max-w-md" />
+				<div className="mt-12 space-y-6">
+					{times(3).map((item) => (
+						<div key={item} className="flex items-center gap-4">
+							<Skeleton className="size-9 shrink-0 rounded-full" />
+							<Skeleton className="h-4 w-3/5 rounded-md" />
+						</div>
+					))}
+				</div>
 			</div>
-			<Card>
-				<CardContent className="space-y-5">
-					<Skeleton className="h-6 w-40" />
-					<Skeleton className="h-12 w-full rounded-lg" />
-					<Skeleton className="h-12 w-full rounded-lg" />
-					<Skeleton className="h-11 w-full rounded-lg" />
-				</CardContent>
-			</Card>
-		</LoadingRegion>
+			<div className="lg:hidden">
+				<Skeleton className="h-10 w-40" />
+				<Skeleton className="mt-12 h-11 w-4/5" />
+				<TextLines lines={2} className="mt-5 max-w-md" />
+			</div>
+			<FormCardSkeleton fields={4} className="mx-auto w-full max-w-md lg:max-w-none" />
+		</div>
+	);
+}
+
+/** The form that sends an exam report to a parent. */
+export function ParentReportSkeleton() {
+	return (
+		<div className="mx-auto max-w-3xl">
+			<PageHeaderSkeleton />
+			<FormCardSkeleton />
+		</div>
 	);
 }
 
 export function ReviewListSkeleton({ count = 3 }: Readonly<{ count?: number }>) {
 	return (
-		<LoadingRegion label="Değerlendirmeler yükleniyor" className="divide-y">
-			{Array.from({ length: count }, (_, index) => index).map((item) => (
-				<div key={`review-${item}`} className="space-y-3 py-4">
+		<LoadingRegion label="Değerlendirmeler yükleniyor" className="space-y-3">
+			{times(count).map((item) => (
+				<div key={item} style={place(item)} className="space-y-3 rounded-xl border p-4">
 					<div className="flex items-center gap-3">
-						<Skeleton className="h-5 w-28" />
-						<Skeleton className="h-4 w-20" />
-						<Skeleton className="ml-auto h-3 w-20" />
+						<Skeleton className="h-5 w-28 rounded-md" />
+						<Skeleton className="h-4 w-20 rounded-md" />
 					</div>
 					<TextLines lines={2} />
 				</div>
@@ -241,14 +264,15 @@ export function ReviewListSkeleton({ count = 3 }: Readonly<{ count?: number }>) 
 export function ReportListSkeleton({ count = 3 }: Readonly<{ count?: number }>) {
 	return (
 		<LoadingRegion label="Raporlar yükleniyor" className="space-y-3">
-			{Array.from({ length: count }, (_, index) => index).map((item) => (
+			{times(count).map((item) => (
 				<div
-					key={`report-row-${item}`}
+					key={item}
+					style={place(item)}
 					className="bg-card flex flex-col gap-3 rounded-xl border p-4 sm:flex-row sm:items-center sm:justify-between"
 				>
 					<div className="flex-1 space-y-2">
-						<Skeleton className="h-5 w-2/3" />
-						<Skeleton className="h-4 w-1/2" />
+						<Skeleton className="h-5 w-2/3 rounded-md" />
+						<Skeleton className="h-4 w-1/2 rounded-md" />
 					</div>
 					<Skeleton className="h-9 w-32 shrink-0" />
 				</div>

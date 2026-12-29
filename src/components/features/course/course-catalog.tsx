@@ -1,5 +1,6 @@
 import { ChevronRight, Search, X } from "lucide-react";
 import Link from "next/link";
+import { CatalogResults } from "@/components/features/course/catalog-results";
 import CoursesError from "@/components/features/home/courses-error";
 import { CardReveal } from "@/components/motion/card-reveal";
 import CourseCard from "@/components/shared/cards/course-card";
@@ -276,7 +277,7 @@ export default async function CourseCatalog({ filters }: Readonly<{ filters: Cat
 				) : null}
 			</aside>
 
-			<div className="flex min-w-0 grow flex-col gap-12">
+			<CatalogResults>
 				{filters.q && lessons.length > 0 ? (
 					<LessonResults query={filters.q} lessons={lessons} />
 				) : null}
@@ -327,7 +328,7 @@ export default async function CourseCatalog({ filters }: Readonly<{ filters: Cat
 						</div>
 					</section>
 				))}
-			</div>
+			</CatalogResults>
 		</div>
 	);
 }

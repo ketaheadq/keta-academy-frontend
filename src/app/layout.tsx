@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { Manrope, Plus_Jakarta_Sans } from "next/font/google";
 import Footer from "@/components/layout/footer";
 import Navbar from "@/components/layout/navbar";
+import { NavigationSkeleton } from "@/components/layout/navigation-skeleton";
 import { PointerSpotlight } from "@/components/motion/pointer-spotlight";
 import { Analytics } from "@/components/shared/analytics";
 import { CerezScript, CookieConsent } from "@/components/shared/feedback/cookie-consent";
@@ -116,7 +117,13 @@ export default async function RootLayout({
 	const settings = await getSettings().catch(() => null);
 	const analyticsID = settings?.analyticsID || "";
 	return (
-		<html lang="tr" suppressHydrationWarning className={`${manrope.variable} ${jakarta.variable}`}>
+		<html
+			lang="tr"
+			suppressHydrationWarning
+			// Lets Next.js jump to the top of a new page, where its skeleton was, instead of gliding there.
+			data-scroll-behavior="smooth"
+			className={`${manrope.variable} ${jakarta.variable}`}
+		>
 			<head>
 				<ThemeScript />
 				<CerezScript />
@@ -152,6 +159,7 @@ export default async function RootLayout({
 							{children}
 						</main>
 						<Footer />
+						<NavigationSkeleton />
 					</div>
 					{/* Nothing from Google loads until the visitor allows analytics cookies. */}
 					<CookieConsent />

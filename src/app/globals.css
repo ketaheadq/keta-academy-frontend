@@ -182,6 +182,12 @@ html[data-cerez] .cerez-ilk {
 	}
 }
 
+@keyframes fade-in {
+	from {
+		opacity: 0;
+	}
+}
+
 @keyframes skeleton-pulse {
 	0%,
 	100% {
@@ -596,17 +602,17 @@ html:not([data-motion-ready]) [style*="opacity:0"] {
 	}
 }
 
+/* A circle that picked an option; the option's own ring takes its place. */
+.ink-fade {
+	opacity: 0;
+}
+
 /* Card entrances (components/motion/card-reveal.tsx). The curtain's edges leave room for the shadow. */
 @keyframes card-curtain {
 	from {
 		clip-path: inset(-20px -40px 100% -40px);
 	}
 	to {
-/* A circle that picked an option; the option's own ring takes its place. */
-.ink-fade {
-	opacity: 0;
-}
-
 		clip-path: inset(-20px -40px -60px -40px);
 	}
 }
@@ -1203,8 +1209,20 @@ html:not([data-motion-ready]) [style*="opacity:0"] {
 		animation: var(--animate-signal);
 	}
 
+	/* Cards in a row light up one after another, in the order CardReveal brings them in. */
 	.skeleton-shimmer {
-		animation: skeleton-pulse 1.8s ease-in-out infinite;
+		animation: skeleton-pulse 1.8s ease-in-out calc(var(--card, 0) * 90ms) infinite backwards;
+	}
+
+	/* The wait before it keeps a quick answer from flashing a skeleton. */
+	.skeleton-in {
+		animation: fade-in 0.18s cubic-bezier(0.16, 1, 0.3, 1) 0.12s backwards;
+	}
+
+	/* What takes a skeleton's place. Opacity only: the skeleton already stood where it stands. */
+	.after-skeleton,
+	.skeleton-host > :not(.skeleton-in) {
+		animation: fade-in 0.28s cubic-bezier(0.16, 1, 0.3, 1) backwards;
 	}
 
 	.marquee-mask {

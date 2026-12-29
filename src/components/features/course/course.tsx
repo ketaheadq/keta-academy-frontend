@@ -18,7 +18,7 @@ import { useEffect, useMemo, useState } from "react";
 import { createPortal } from "react-dom";
 import Quiz from "@/components/features/quiz/quiz";
 import RichTextRenderer from "@/components/shared/content/rich-text-renderer";
-import { DetailLoadingSkeleton } from "@/components/shared/loading-skeletons";
+import { LessonLoadingSkeleton } from "@/components/shared/loading-skeletons";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
@@ -318,7 +318,7 @@ export default function CoursePage({
 	};
 
 	if (extendedLessons.length === 0 || !currentLesson) {
-		return <DetailLoadingSkeleton showBreadcrumb={false} />;
+		return <LessonLoadingSkeleton />;
 	}
 
 	return (

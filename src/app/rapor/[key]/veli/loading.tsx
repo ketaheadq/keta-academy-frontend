@@ -1,5 +1,9 @@
-import { ArticleLoadingSkeleton } from "@/components/shared/loading-skeletons";
+import { LoadingRegion, ParentReportSkeleton } from "@/components/shared/loading-skeletons";
 
 export default function Loading() {
-	return <ArticleLoadingSkeleton />;
+	return (
+		<LoadingRegion label="Rapor yükleniyor">
+			<ParentReportSkeleton />
+		</LoadingRegion>
+	);
 }

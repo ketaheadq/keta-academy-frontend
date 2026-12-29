@@ -249,7 +249,7 @@ export function TutorReviews({
 			{/* List */}
 			{isLoading && <ReviewListSkeleton />}
 			{!isLoading && reviews.length > 0 && (
-				<ul className="space-y-3">
+				<ul className="after-skeleton space-y-3">
 					{reviews.map((review) => (
 						<li key={`${review.author}-${review.updatedAt}`} className="rounded-xl border p-4">
 							<div className="mb-1 flex flex-wrap items-center gap-2">

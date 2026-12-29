@@ -116,5 +116,5 @@ Static pages are prerendered and refreshed every hour since the root layout stop
 
 - [x] **Dark mode:** done through token overrides in `.dark` (`globals.css`) and the in-house `ThemeProvider`; see [DESIGN.md](DESIGN.md#theming).
 - [ ] **Micro-animations:** prefer the [View Transitions API](https://developer.mozilla.org/en-US/docs/Web/API/View_Transition_API) and [Motion](https://motion.dev) over `three.js`. A WebGL runtime is ~150 KB+ of JS on a content site whose Core Web Vitals matter for SEO; reserve it for a single hero flourish if at all.
-- [ ] **Skeleton states:** extend the existing `loading.tsx` files to the listing routes still missing them.
+- [x] **Skeleton states:** public routes show the next page's skeleton while it loads, the admin panel uses `loading.tsx`; see [DESIGN.md](DESIGN.md#loading-skeletons).
 - [ ] **URL state with [nuqs](https://nuqs.dev):** `?ders_ismi=` and `?video=` are parsed by hand. nuqs gives type-safe searchParam state and removes a reason those routes must stay dynamic.

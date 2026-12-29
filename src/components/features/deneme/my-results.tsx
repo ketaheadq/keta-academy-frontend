@@ -44,7 +44,7 @@ export function MyDenemeResults({ jwt }: Readonly<{ jwt: string }>) {
 			)}
 			{!error && results === null && <ReportListSkeleton />}
 			{!error && results !== null && results.length === 0 && (
-				<div className="bg-card rounded-2xl border p-8 text-center">
+				<div className="after-skeleton bg-card rounded-2xl border p-8 text-center">
 					<p className="text-muted-foreground mb-4">
 						Henüz deneme çözmedin. Giriş yapmışken çözdüğün denemeler ve raporları burada görünür.
 					</p>
@@ -54,7 +54,7 @@ export function MyDenemeResults({ jwt }: Readonly<{ jwt: string }>) {
 				</div>
 			)}
 			{!error && results !== null && results.length > 0 && (
-				<ul className="space-y-3">
+				<ul className="after-skeleton space-y-3">
 					{results.map((r) => (
 						<li
 							key={`${r.tarih}-${r.denemeSlug}`}
