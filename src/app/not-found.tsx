@@ -18,17 +18,20 @@ export default function NotFound() {
 			<div className="animate-rise grid min-h-[60vh] items-center gap-10 lg:grid-cols-[0.8fr_1.2fr]">
 				<div className="bg-card rounded-2xl border p-7 sm:p-10">
 					<BrandMark />
-					<p className="eyebrow mt-8">404 / Rota bulunamadı</p>
+					<p className="eyebrow mt-8">404 / Sayfa bulunamadı</p>
 					<h1 className="mt-4 text-4xl leading-[1.02] font-semibold tracking-[-0.055em] sm:text-5xl">
-						Bu rota öğrenme haritanızda yok.
+						Bu sayfaya ulaşamadık.
 					</h1>
 					<p className="text-muted-foreground mt-5 max-w-md leading-relaxed">
-						Aradığın sayfa taşınmış veya adresi değişmiş olabilir. Ders arşivinden devam
-						edebilirsin.
+						Sayfa kaldırılmış ya da adresi değişmiş olabilir. Adresi yanlış yazmadıysan derslerden
+						ya da ana sayfadan devam edebilirsin.
 					</p>
 					<div className="mt-8 flex flex-col gap-3 sm:flex-row">
 						<Button asChild>
-							<Link href="/kurslar">Dersleri keşfet</Link>
+							<Link href="/kurslar">Derslere git</Link>
+						</Button>
+						<Button asChild variant="outline">
+							<Link href="/">Ana sayfa</Link>
 						</Button>
 						<BackButton className="border-border bg-card text-foreground hover:bg-secondary border shadow-none">
 							<ArrowLeft className="size-4" /> Geri git

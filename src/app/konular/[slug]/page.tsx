@@ -51,7 +51,7 @@ export default async function SubjectPage(props: Readonly<{ params: Promise<{ sl
 					</p>
 					<Button asChild className="mt-6">
 						<Link href="/kurslar">
-							<ArrowLeft className="size-4" /> Ders arşivine dön
+							<ArrowLeft className="size-4" /> Derslere dön
 						</Link>
 					</Button>
 				</div>
@@ -68,7 +68,7 @@ export default async function SubjectPage(props: Readonly<{ params: Promise<{ sl
 		<>
 			<BreadcrumbNav breadcrumbs={[{ label: subject.title, href: `/konular/${slug}` }]} />
 			<PageHeader
-				eyebrow={`${subject.title} / Konu rotası`}
+				eyebrow={`${subject.title} / Konu`}
 				title={
 					<>
 						Temeli sağlamlaş, <span className="text-electric">konuyu tamamla.</span>

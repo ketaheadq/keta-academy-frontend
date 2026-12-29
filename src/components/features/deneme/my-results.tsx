@@ -33,7 +33,7 @@ export function MyDenemeResults({ jwt }: Readonly<{ jwt: string }>) {
 	return (
 		<section aria-labelledby="deneme-sonuclarim" className="border-border mt-14 border-t pt-10">
 			<SectionHeader
-				eyebrow="Performans arşivi"
+				eyebrow="Deneme geçmişi"
 				title={<span id="deneme-sonuclarim">Deneme sonuçlarım</span>}
 				description="Çözdüğün sınavlar ve hazırlanan analiz raporları."
 			/>

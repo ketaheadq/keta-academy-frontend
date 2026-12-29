@@ -309,7 +309,7 @@ export default function CoursePage({
 					href="/kurslar"
 					className="text-muted-foreground hover:text-foreground mb-5 inline-flex items-center gap-2 text-sm font-medium"
 				>
-					<ArrowLeft className="size-4" /> Ders arşivine dön
+					<ArrowLeft className="size-4" /> Derslere dön
 				</Link>
 				<header className="border-border mb-6 flex flex-col gap-4 border-b pb-6 sm:flex-row sm:items-end sm:justify-between">
 					<div>

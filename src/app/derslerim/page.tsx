@@ -71,7 +71,7 @@ export default function DerslerimPage() {
 				eyebrow="Kişisel öğrenme alanı"
 				title={
 					<>
-						Öğrenme rotan, <span className="text-electric">senin kontrolünde.</span>
+						Derslerin, <span className="text-electric">kaldığın yerde.</span>
 					</>
 				}
 				description="Başladığın dersler, ilerleme durumun ve çözdüğün denemeler burada."
@@ -121,7 +121,7 @@ export default function DerslerimPage() {
 							İlk adımı atmaya hazırsın.
 						</h2>
 						<p className="text-muted-foreground mt-2 max-w-md">
-							Henüz ders başlatmadın. İlgilendiğin konuyu seç ve öğrenme rotanı oluşturmaya başla.
+							Henüz ders başlatmadın. İlgilendiğin konuyu seç, ilk dersini aç.
 						</p>
 						<Button asChild className="mt-6">
 							<Link href="/kurslar">
