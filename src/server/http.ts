@@ -2,6 +2,7 @@ import "server-only";
 import { createHash, timingSafeEqual } from "node:crypto";
 import { jwtVerify, SignJWT } from "jose";
 import { NextResponse } from "next/server";
+import { omit } from "@/lib/utils";
 import { db } from "@/server/db";
 
 /**
@@ -72,6 +73,9 @@ export type Member = {
 	createdAt: string;
 	updatedAt: string;
 };
+
+/** The member as the browser may see it: without the record of which terms were accepted, and when. */
+export const publicMember = (member: Member) => omit(member, "onaySurumu", "onayTarihi");
 
 // biome-ignore lint/suspicious/noExplicitAny: database row
 export function toMember(row: any): Member {

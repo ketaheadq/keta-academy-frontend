@@ -3,7 +3,7 @@
 import { Eye, EyeOff, Loader2, MailCheck } from "lucide-react";
 import { AnimatePresence, m } from "motion/react";
 import { useRouter } from "next/navigation";
-import { type FormEvent, useState } from "react";
+import { type SubmitEvent, useState } from "react";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import { type AuthResponse, userFromApi } from "@/lib/auth";
@@ -41,7 +41,7 @@ export function EmailSignIn({ redirect }: Readonly<{ redirect: string | null }>)
 	const [problem, setProblem] = useState<Problem | null>(null);
 	const [resent, setResent] = useState<"sent" | "failed" | null>(null);
 
-	const handleSubmit = async (event: FormEvent<HTMLFormElement>) => {
+	const handleSubmit = async (event: SubmitEvent<HTMLFormElement>) => {
 		event.preventDefault();
 		setBusy(true);
 		setProblem(null);

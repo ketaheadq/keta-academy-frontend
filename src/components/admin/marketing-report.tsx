@@ -49,6 +49,7 @@ export function MarketingReport({ meta }: Readonly<{ meta: Meta | null }>) {
 				return;
 			const undo = () => {
 				setError("İşaret kaydedilemedi, tekrar deneyin.");
+				// "*" because a sandboxed frame has no address to name; `view` is the frame itself.
 				view.postMessage({ type: "keta-isaret-geri", item, checked: !checked }, "*");
 			};
 			fetch(ADDRESS, {

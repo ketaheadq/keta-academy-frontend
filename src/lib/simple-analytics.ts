@@ -19,7 +19,7 @@ export function track404ToGA(data: {
 	parentSlug?: string;
 }) {
 	// Only run on client side
-	if (globalThis.window === undefined) return;
+	if (!("window" in globalThis)) return;
 
 	const win = globalThis.window as WindowWithAnalytics;
 

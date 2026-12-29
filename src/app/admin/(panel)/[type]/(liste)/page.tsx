@@ -6,7 +6,7 @@ import { QuestionReportBoard } from "@/components/admin/question-report-board";
 import { ReportRequestCheck } from "@/components/admin/report-request-check";
 import { PENDING_STATUS, StatusPill } from "@/components/admin/status-pill";
 import { Button } from "@/components/ui/button";
-import { cn } from "@/lib/utils";
+import { cn, omit } from "@/lib/utils";
 import { adminType } from "@/server/admin/catalog";
 import { listDocuments } from "@/server/admin/data";
 import { listFilters } from "@/server/admin/filters";
@@ -38,7 +38,7 @@ export default async function AdminList({
 	const onlyPending = Boolean(pendingStatus) && values.durum === pendingStatus;
 	const list = await listDocuments(type, { q, page, condition, pendingFirst: pendingStatus });
 	const filtered = Object.keys(values).length > 0;
-	const { durum: _durum, ...withoutStatus } = values;
+	const withoutStatus = omit(values, "durum");
 	const query = (extra: Record<string, string>) =>
 		`/admin/${type.key}?${new URLSearchParams({ ...(q ? { q } : {}), ...extra })}`;
 	const link = (p: number) => query({ ...values, sayfa: String(p) });

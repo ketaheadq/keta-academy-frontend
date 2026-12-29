@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
 import { db } from "@/server/db";
-import { issueJwt, siteUrl, toMember } from "@/server/http";
+import { issueJwt, publicMember, siteUrl, toMember } from "@/server/http";
 import { createMember, freeUsername, onaySurumu, updateConsent } from "@/server/members";
 
 type State = { mobile?: boolean; redirect?: string | null; onay?: string | null };
@@ -68,10 +68,9 @@ export async function GET(request: Request) {
 		}
 		if (member.blocked) throw new Error("Your account has been blocked by an administrator");
 
-		const { onaySurumu: _v, onayTarihi: _t, ...user } = member;
 		return finish(state, {
 			token: await issueJwt(member.id),
-			user: JSON.stringify(user),
+			user: JSON.stringify(publicMember(member)),
 			success: "true",
 		});
 	} catch (e) {

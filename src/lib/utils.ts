@@ -108,3 +108,10 @@ export function decodeSlug(segment: string): string {
 		return segment;
 	}
 }
+
+/** A copy of an object without some of its fields. */
+export function omit<T extends object, K extends keyof T>(value: T, ...names: K[]): Omit<T, K> {
+	const copy = { ...value };
+	for (const name of names) delete copy[name];
+	return copy;
+}

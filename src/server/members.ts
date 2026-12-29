@@ -3,7 +3,7 @@ import bcrypt from "bcryptjs";
 import { after } from "next/server";
 import { db } from "@/server/db";
 import { notifyTeam } from "@/server/deneme/notify";
-import { issueJwt, type Member, toMember } from "@/server/http";
+import { issueJwt, type Member, publicMember, toMember } from "@/server/http";
 
 /**
  * Member accounts. Passwords are bcrypt hashes.
@@ -31,8 +31,7 @@ export const hashPassword = (password: string) => bcrypt.hash(password, 10);
 
 /** The sign-in response: { jwt, user }. */
 export async function session(member: Member) {
-	const { onaySurumu: _v, onayTarihi: _t, ...user } = member;
-	return { jwt: await issueJwt(member.id), user };
+	return { jwt: await issueJwt(member.id), user: publicMember(member) };
 }
 
 export type NewMember = {

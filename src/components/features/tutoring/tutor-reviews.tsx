@@ -104,7 +104,7 @@ export function TutorReviews({
 			.catch((error) => console.error("Could not load your review", error));
 	}, [jwt, tutorDocumentId]);
 
-	const submit = async (event: React.FormEvent) => {
+	const submit = async (event: React.SubmitEvent) => {
 		event.preventDefault();
 		if (!jwt || !rating) return;
 		setStatus("saving");

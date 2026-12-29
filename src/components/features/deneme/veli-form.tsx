@@ -31,7 +31,7 @@ export function VeliForm({
 	const [error, setError] = useState<string | null>(null);
 	const [sent, setSent] = useState(false);
 
-	const submit = async (event: React.FormEvent) => {
+	const submit = async (event: React.SubmitEvent) => {
 		event.preventDefault();
 		setSending(true);
 		setError(null);

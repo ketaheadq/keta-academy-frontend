@@ -211,11 +211,7 @@ function relatedList(field: FieldDef, value: Doc[string]): Related[] {
 	}));
 }
 
-/** A relation as the form holds it: one id, or a list of ids. */
-function relationFormValue(field: FieldDef, value: Doc[string]) {
-	if (field.storage === "column") return value ? String(value.id) : "";
-	return ((value ?? []) as Doc[]).map((d) => String(d.id));
-}
+const relatedId = (doc: Doc) => String(doc.id);
 
 /** Gives related documents without a title of their own the title derived from their relations. */
 async function nameRelated(type: AdminType, related: Record<string, Related[]>) {
@@ -250,8 +246,11 @@ export async function loadForEdit(type: AdminType, id: number) {
 	for (const field of type.fields) {
 		const value = doc[field.name];
 		if (field.type === "relation") {
+			// In the form a relation is one id, or a list of ids.
 			if (field.storage === "inverse") related[field.name] = relatedList(field, value);
-			else values[field.name] = relationFormValue(field, value);
+			else if (field.storage === "column")
+				values[field.name] = asList(value).map(relatedId)[0] ?? "";
+			else values[field.name] = asList(value).map(relatedId);
 		} else if (field.type === "password") values[field.name] = "";
 		else values[field.name] = value ?? null;
 	}

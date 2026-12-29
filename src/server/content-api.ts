@@ -112,26 +112,32 @@ function asList(v: unknown): unknown[] {
 	return v == null ? [] : [v];
 }
 
-/** populate=* / populate[a]=true / populate[a][populate][b]=… / populate[a][fields][0]=x → repo populate. */
-function toPopulate(value: unknown): Populate | undefined {
-	if (value == null) return undefined;
-	if (value === "*" || value === "true" || value === true) return "*";
-	if (Array.isArray(value) || typeof value !== "object") {
-		const names = asList(value).flatMap((v) => String(v).split(","));
-		return Object.fromEntries(names.map((n) => [n.trim(), true]));
-	}
+/** `a,b` or a list of names → each of them, one level deep. */
+function namedPopulate(value: unknown): Populate {
+	const names = asList(value).flatMap((v) => String(v).split(","));
+	return Object.fromEntries(names.map((n) => [n.trim(), true]));
+}
+
+/** `[a]=true`, `[0]=a` and `[a][populate]…` → a populate per name. */
+function nestedPopulate(value: Q): Populate {
 	const out: Record<string, Populate> = {};
-	for (const [name, inner] of Object.entries(value as Q)) {
-		if (/^\d+$/.test(name)) {
-			out[String(inner)] = true;
-			continue;
-		}
-		if (inner === "true" || inner === "*" || inner === true) out[name] = true;
-		else if (inner && typeof inner === "object" && "populate" in inner) {
-			out[name] = (toPopulate(inner.populate) ?? true) as Populate;
-		} else out[name] = true;
+	for (const [name, inner] of Object.entries(value)) {
+		if (/^\d+$/.test(name)) out[String(inner)] = true;
+		else if (inner && typeof inner === "object" && "populate" in inner)
+			out[name] = toPopulate(inner.populate) ?? true;
+		else out[name] = true;
 	}
 	return out;
+}
+
+/** populate=* / populate[a]=true / populate[a][populate][b]=… / populate[a][fields][0]=x → repo populate. */
+function toPopulate(value: unknown): Populate | undefined {
+	let populate: Populate | undefined;
+	if (value === "*" || value === "true" || value === true) populate = "*";
+	else if (Array.isArray(value) || (value != null && typeof value !== "object"))
+		populate = namedPopulate(value);
+	else if (value) populate = nestedPopulate(value as Q);
+	return populate;
 }
 
 // ─── Filters → SQL ───────────────────────────────────────────────────────────

@@ -207,7 +207,7 @@ export const useAuthStore = create<AuthStore>()(
 
 // Signing in or out in another tab changes the stored session: follow it, so this tab does not
 // later write its old session back.
-if (globalThis.window !== undefined) {
+if ("window" in globalThis) {
 	globalThis.window.addEventListener("storage", (event) => {
 		if (event.key === "auth-storage") void useAuthStore.persist.rehydrate();
 	});

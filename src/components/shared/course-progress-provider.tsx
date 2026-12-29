@@ -1,22 +1,21 @@
 "use client";
 
-import { usePathname } from "next/navigation";
 import { createContext, useContext, useEffect, useState } from "react";
 import { getAllCourseLessons, getUserLessonProgress } from "@/lib/cms";
 import { calculateCourseProgressById } from "@/lib/progress-utils";
 import { useJWT } from "@/stores/auth-store";
 
-type ProgressSnapshot = { jwt: string; byCourseId: Map<number, number> };
+type ProgressSnapshot = { owner: string | null; byCourseId: Map<number, number> | null };
+const NO_PROGRESS: ProgressSnapshot = { owner: null, byCourseId: null };
 const CourseProgressContext = createContext<Map<number, number> | null>(null);
 
 export function CourseProgressProvider({ children }: Readonly<{ children: React.ReactNode }>) {
 	const jwt = useJWT();
-	const _pathname = usePathname();
-	const [snapshot, setSnapshot] = useState<ProgressSnapshot | null>(null);
+	const [{ owner, byCourseId }, setSnapshot] = useState(NO_PROGRESS);
 
 	useEffect(() => {
 		if (!jwt) {
-			setSnapshot(null);
+			setSnapshot(NO_PROGRESS);
 			return;
 		}
 
@@ -24,7 +23,7 @@ export function CourseProgressProvider({ children }: Readonly<{ children: React.
 		Promise.all([getAllCourseLessons(jwt), getUserLessonProgress(undefined, jwt)])
 			.then(([lessons, progress]) => {
 				if (active)
-					setSnapshot({ jwt, byCourseId: calculateCourseProgressById(lessons, progress) });
+					setSnapshot({ owner: jwt, byCourseId: calculateCourseProgressById(lessons, progress) });
 			})
 			.catch((error) => console.error("Could not load course progress", error));
 		return () => {
@@ -33,7 +32,7 @@ export function CourseProgressProvider({ children }: Readonly<{ children: React.
 	}, [jwt]);
 
 	return (
-		<CourseProgressContext.Provider value={snapshot?.jwt === jwt ? snapshot.byCourseId : null}>
+		<CourseProgressContext.Provider value={owner === jwt ? byCourseId : null}>
 			{children}
 		</CourseProgressContext.Provider>
 	);

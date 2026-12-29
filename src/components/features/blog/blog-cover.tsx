@@ -23,7 +23,7 @@ export function BlogCover({ image, title, sizes, priority, className }: Readonly
 				alt={image.alt}
 				fill
 				sizes={sizes}
-				priority={priority}
+				preload={priority}
 				className={cn("object-cover", className)}
 			/>
 		);

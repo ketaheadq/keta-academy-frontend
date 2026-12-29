@@ -10,6 +10,7 @@ import type {
 	CmsListItemNode,
 	CmsTextNode,
 } from "@/lib/cms";
+import { omit } from "@/lib/utils";
 
 interface RichTextRendererProps {
 	content: CmsBlock[];
@@ -155,15 +156,14 @@ function keyed<T>(items: readonly T[]): { key: string; item: T }[] {
 
 /** A text node: line breaks become <br>, then each mark that is set wraps the result. */
 function TextRun({ node }: Readonly<{ node: CmsTextNode }>) {
-	const { type: _type, text, ...marks } = node;
-	const lines = keyed(text.split(/\r?\n|\r/g));
+	const lines = keyed(node.text.split(/\r?\n|\r/g));
 	let run: React.ReactNode = lines.map(({ key, item: line }) => (
 		<Fragment key={key}>
 			{key !== lines[0].key && <br />}
 			{line}
 		</Fragment>
 	));
-	for (const [name, on] of Object.entries(marks)) {
+	for (const [name, on] of Object.entries(omit(node, "type", "text"))) {
 		const Mark = MODIFIERS[name];
 		if (on && Mark) run = <Mark>{run}</Mark>;
 	}

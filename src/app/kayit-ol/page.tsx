@@ -3,7 +3,7 @@
 import { ArrowLeft, ArrowRight, BarChart3, BookOpen, ClipboardCheck, Loader2 } from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { type FormEvent, useEffect, useState } from "react";
+import { type SubmitEvent, useEffect, useState } from "react";
 import { AccountConsentFields, useAccountConsent } from "@/components/onboarding/account-consent";
 import { GoalStep, GradeStep, StepProgress } from "@/components/onboarding/profile-steps";
 import { Alert, AlertDescription } from "@/components/ui/alert";
@@ -92,7 +92,7 @@ export default function SignUpPage() {
 		}
 	};
 
-	const handleEmail = async (event: FormEvent<HTMLFormElement>) => {
+	const handleEmail = async (event: SubmitEvent<HTMLFormElement>) => {
 		event.preventDefault();
 		if (!sinif || !hedef || !consent.require()) return;
 		const form = new FormData(event.currentTarget);

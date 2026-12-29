@@ -61,7 +61,7 @@ export default function ContactForm() {
 		setFormData((prev) => ({ ...prev, [name]: value }));
 	};
 
-	const handleSubmit = async (e: React.FormEvent) => {
+	const handleSubmit = async (e: React.SubmitEvent) => {
 		e.preventDefault();
 		setIsSubmitting(true);
 		setError(null);

@@ -42,7 +42,7 @@ export default function VideoPage({ video }: Readonly<VideoPageProps>) {
 	}, [currentVideoSlug, video, allVideos]);
 
 	const getCurrentVideoUrl = () => {
-		if (globalThis.window !== undefined) {
+		if ("window" in globalThis) {
 			return `${globalThis.window.location.origin}${pathname}?video=${currentVideo?.slug}`;
 		}
 		return "";
