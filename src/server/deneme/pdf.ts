@@ -144,19 +144,19 @@ const AI_NOTICE =
 	"Genel değerlendirme, konu yorumları, ipuçları ve çalışma planı yapay zekâ ile hazırlanmıştır. Yol göstermek içindir; resmî bir sonuç ya da başarı garantisi değildir.";
 
 function drawHeader({ doc, left, width, paragraph }: Sheet, input: PdfInput) {
-	doc.rect(0, 0, doc.page.width, 110).fill(C.primary);
+	const { baslik } = input.data.deneme;
+	// A long exam name takes a second line: the band and the date below it move down with it.
+	const titleHeight = doc.font("bold").fontSize(20).heightOfString(baslik, { width });
+	const dateY = 58 + titleHeight;
+	doc.rect(0, 0, doc.page.width, dateY + 28).fill(C.primary);
 	doc.font("bold").fontSize(11).fillColor("#fbbf24").text("KetaLearn · Deneme Raporu", left, 32);
-	doc
-		.font("bold")
-		.fontSize(20)
-		.fillColor("#ffffff")
-		.text(input.data.deneme.baslik, left, 50, { width });
+	doc.font("bold").fontSize(20).fillColor("#ffffff").text(baslik, left, 50, { width });
 	doc
 		.font("regular")
 		.fontSize(10)
 		.fillColor("#cbd5e1")
-		.text(input.tarih.toLocaleDateString("tr-TR", { timeZone: "Europe/Istanbul" }), left, 82);
-	doc.y = 135;
+		.text(input.tarih.toLocaleDateString("tr-TR", { timeZone: "Europe/Istanbul" }), left, dateY);
+	doc.y = dateY + 53;
 	doc
 		.font("bold")
 		.fontSize(13)
