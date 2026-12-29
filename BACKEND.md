@@ -167,6 +167,8 @@ py scripts/create-blog.py ..\content\blogs\yazim.md --update     # publishes it
 
 1. Add the column to `src/server/db/schema.sql`, and the `alter table` for existing databases to a
    dated file in `src/server/db/migrations/`. Run that file on Supabase **before** deploying.
+   A new table also needs `alter table <name> enable row level security;` in that file: it keeps
+   Supabase's web API out, and the site needs no policies.
 2. Add the field to `src/server/content/model.ts`. The panel's form and the content API follow it.
    Mark it `private: true` if it must never reach the site or the app.
 
