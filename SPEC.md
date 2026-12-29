@@ -228,7 +228,6 @@ form data after the retention period.
 
 - No automated tests.
 - No `global-error.tsx`; production errors only reach Docker logs.
-- Several routes render per request because of `revalidate: 0` fetches (see README "Phase 1").
 - The single types `setting`, `contact-page`, `privacy-policy`, `term-and-condition` must be
   published or their pages fall back to defaults/empty.
 

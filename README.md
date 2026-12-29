@@ -11,7 +11,7 @@ An interactive education platform designed to help students succeed in universit
 | [BACKEND.md](BACKEND.md)                      | The backend: running it, the admin panel, every API endpoint, the content scripts, deploying        |
 | [SPEC.md](SPEC.md)                            | What the site does: audiences, routes, features, analytics, non-functional requirements, known gaps |
 | [DESIGN.md](DESIGN.md)                        | Design system "Gece Mavisi": tokens, type, components, motion, theming                              |
-| [TASKS.md](TASKS.md)                          | What is still to do: features, admin panel, legal review, technical work                            |
+| [TASKS.md](TASKS.md)                          | What to do next, in order, with the legal questions and what is left out on purpose                 |
 | [GLOSSARY.md](GLOSSARY.md)                    | Domain terms (Program, Kamp, Ön kayıt, Veli, …)                                                     |
 | [docs/VERSIONS.md](docs/VERSIONS.md)          | Every direct dependency, its version and why it is here; the last update and how to run one         |
 | [docs/adr/](docs/adr/)                        | Architecture decisions                                                                              |
@@ -68,7 +68,7 @@ pnpm build        # production build
 
 ## 🧭 Feature roadmap
 
-The task lists (features, admin panel, legal review and technical work) are in [TASKS.md](TASKS.md).
+What to do next, in order, is in [TASKS.md](TASKS.md).
 
 ## 📄 License
 
