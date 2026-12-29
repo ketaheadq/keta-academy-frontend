@@ -154,7 +154,7 @@ html[data-cerez] .cerez-ilk {
 
 @keyframes cerez-in {
 	from {
-		transform: translateY(32px);
+		transform: translateY(20px);
 	}
 }
 

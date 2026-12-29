@@ -1,10 +1,11 @@
 "use client";
 
-import { ChartColumn, ChevronDown, CirclePlay, Cookie, Lock, Megaphone, X } from "lucide-react";
+import { ChartColumn, ChevronDown, CirclePlay, Lock, Megaphone, X } from "lucide-react";
 import { AnimatePresence, m, type Variants } from "motion/react";
 import Link from "next/link";
 import {
 	type ComponentType,
+	type CSSProperties,
 	type ReactNode,
 	useEffect,
 	useEffectEvent,
@@ -108,20 +109,31 @@ const VIDEO: Kayit[] = [
 ];
 
 const kart: Variants = {
-	hidden: { opacity: 0, y: 32, scale: 0.97 },
+	hidden: { opacity: 0, y: 20, scale: 0.97 },
 	show: {
 		opacity: 1,
 		y: 0,
 		scale: 1,
-		transition: { duration: 0.6, ease: EASE_OUT, delayChildren: 0.15, staggerChildren: 0.06 },
+		transition: { duration: 0.6, ease: EASE_OUT, delayChildren: 0.1, staggerChildren: 0.06 },
 	},
-	exit: { opacity: 0, y: 24, scale: 0.98, transition: { duration: 0.2, ease: EASE_IN } },
+	exit: { opacity: 0, y: 16, scale: 0.97, transition: { duration: 0.2, ease: EASE_IN } },
 };
 
 const parca: Variants = {
 	hidden: { opacity: 0, y: 10 },
 	show: { opacity: 1, y: 0, transition: { duration: 0.4, ease: EASE_OUT } },
 };
+
+/** A round cookie with a bite out of its top right corner. */
+const KURABIYE_YOLU =
+	"M27 5 C14 3 4 13 4 25 C4 36 13 44 24 44 C35 44 44 35 43 23 C39 24 36 22 35 18 C30 18 26 12 27 5 Z";
+/** Its chocolate chips: x, y, radius. */
+const PARCALAR = [
+	[17, 17, 2.8],
+	[15, 30, 2.4],
+	[25, 26, 3],
+	[29, 36, 2.4],
+] as const;
 
 /** Goes in <head>: see `CEREZ_SCRIPT`. */
 export function CerezScript() {
@@ -131,8 +143,12 @@ export function CerezScript() {
 /**
  * Cookie notice and preferences (KVKK cookie guide: analytics and marketing off until allowed).
  *
- * The notice is in the page's HTML: on a phone it is the largest thing on the first screen, so
- * the page only counts as loaded once it shows (LCP), and waiting for the scripts cost seconds.
+ * A small card in the bottom left corner that stays, page after page, until the visitor chooses.
+ * It says first that refusing costs nothing: a parent read the longer text as something they had
+ * to accept. Names, transfers abroad and the list of cookies are one tap away in "Tercihler".
+ *
+ * The notice is in the page's HTML, so it shows without waiting for the scripts. Its entrance is
+ * plain CSS for the same reason.
  */
 export function CookieConsent() {
 	const tercih = useCerezTercihi();
@@ -211,170 +227,209 @@ export function CookieConsent() {
 					animate="show"
 					exit="exit"
 					data-nosnippet
+					style={{ "--card": 3 } as CSSProperties}
 					className={cn(
-						"bg-card fixed inset-x-4 bottom-4 z-[60] mx-auto max-h-[calc(100dvh-2rem)] max-w-xl overflow-y-auto overscroll-contain rounded-3xl border p-5 shadow-[0_24px_60px_-24px_rgb(15_23_42/0.45)] sm:inset-x-6 sm:bottom-6 sm:p-6",
+						"group card-pen bg-card fixed bottom-3 left-3 z-[60] rounded-2xl border shadow-[0_24px_60px_-24px_rgb(15_23_42/0.45)] transition-[width] duration-500 ease-[cubic-bezier(0.16,1,0.3,1)] motion-reduce:transition-none sm:bottom-5 sm:left-5",
+						showPrefs ? "w-[min(27rem,calc(100vw-1.5rem))]" : "w-[min(19.5rem,calc(100vw-1.5rem))]",
 						bilinmiyor && "cerez-ilk",
 						!reopened && "motion-safe:animate-[cerez-in_0.6s_cubic-bezier(0.16,1,0.3,1)]",
 					)}
 				>
-					<m.div variants={parca} className="flex items-start gap-4">
-						<m.span
-							aria-hidden="true"
-							className="bg-accent/15 text-accent-foreground dark:text-accent flex size-11 shrink-0 items-center justify-center rounded-2xl"
-							animate={{ rotate: [0, -16, 12, -6, 0] }}
-							transition={{ delay: 0.6, duration: 0.9, ease: "easeInOut" }}
+					<div className="max-h-[calc(100dvh-1.5rem)] overflow-y-auto overscroll-contain rounded-[inherit] p-4">
+						<m.div variants={parca} className="flex items-start gap-3">
+							<Kurabiye />
+							<div className="min-w-0 flex-1">
+								<h2
+									id={titleId}
+									ref={titleRef}
+									tabIndex={-1}
+									className="font-display text-[0.95rem] leading-snug font-bold tracking-[-0.02em] outline-none"
+								>
+									{showPrefs ? "Çerez tercihleri" : "Çerezlere izin verir misin?"}
+								</h2>
+								<p className="text-muted-foreground mt-1 text-[0.8rem] leading-snug">
+									Siteyi kaç kişinin kullandığını
+									{PAZARLAMA_CEREZLERI_VAR && " ve reklamlarımızın sonucunu"} görmemizi sağlar.
+									İstemezsen reddet, site aynı çalışır.{" "}
+									<Link
+										href="/gizlilik-politikasi"
+										className="accent-link text-primary inline-block"
+									>
+										Gizlilik
+									</Link>
+								</p>
+							</div>
+							{canClose && (
+								<Button
+									type="button"
+									variant="ghost"
+									size="icon"
+									onClick={close}
+									aria-label="Kapat"
+									className="-mt-2 -mr-2 size-9"
+								>
+									<X />
+								</Button>
+							)}
+						</m.div>
+
+						<div
+							id={panelId}
+							inert={!showPrefs}
+							className={cn(
+								"grid transition-[grid-template-rows,opacity] duration-500 ease-[cubic-bezier(0.16,1,0.3,1)]",
+								showPrefs ? "grid-rows-[1fr] opacity-100" : "grid-rows-[0fr] opacity-0",
+							)}
 						>
-							<Cookie className="size-6" />
-						</m.span>
-						<div className="min-w-0 flex-1">
-							<p className="text-primary font-mono text-[0.65rem] font-medium tracking-[0.2em] uppercase">
-								Çerez tercihleri
-							</p>
-							<h2
-								id={titleId}
-								ref={titleRef}
-								tabIndex={-1}
-								className="font-display mt-1 text-lg font-bold tracking-[-0.02em] outline-none"
-							>
-								Çerezler senin kontrolünde
-							</h2>
-						</div>
-						{canClose && (
-							<Button
-								type="button"
-								variant="ghost"
-								size="icon"
-								onClick={close}
-								aria-label="Kapat"
-								className="-mt-1 -mr-2 size-9"
-							>
-								<X />
-							</Button>
-						)}
-					</m.div>
-
-					<m.p variants={parca} className="text-muted-foreground mt-4 text-sm leading-relaxed">
-						Siteyi çalıştırmak için gereken çerezleri her zaman kullanırız. Ziyaretleri ölçen Google
-						Analytics ve Vercel Analytics araçlarını
-						{PAZARLAMA_CEREZLERI_VAR && " ve reklamlarımızın sonucunu ölçen Meta çerezlerini"} ise
-						yalnızca sen izin verirsen açarız. Seçimini sayfanın altındaki “Çerez tercihleri”
-						bağlantısından istediğin zaman değiştirebilirsin.{" "}
-						<Link href="/gizlilik-politikasi" className="accent-link text-primary inline-block">
-							Gizlilik Politikası
-						</Link>
-					</m.p>
-
-					<div
-						id={panelId}
-						inert={!showPrefs}
-						className={cn(
-							"grid transition-[grid-template-rows,opacity] duration-500 ease-[cubic-bezier(0.16,1,0.3,1)]",
-							showPrefs ? "grid-rows-[1fr] opacity-100" : "grid-rows-[0fr] opacity-0",
-						)}
-					>
-						<div className="min-h-0 overflow-hidden">
-							{showPrefs && (
-								<div className="mt-5 flex flex-col gap-3">
-									<Kategori
-										icon={Lock}
-										baslik="Zorunlu"
-										aciklama="Giriş, tema ve deneme ilerlemen gibi sitenin çalışması için gerekenler. Yalnızca KetaLearn kullanır; kapatılamaz."
-										kayitlar={ZORUNLU}
-										kontrol={
-											<span className="bg-secondary text-secondary-foreground rounded-full px-3 py-1 text-xs font-semibold whitespace-nowrap">
-												Her zaman açık
-											</span>
-										}
-									/>
-									<Kategori
-										icon={ChartColumn}
-										baslik="Analitik"
-										aciklama="Hangi sayfaların ve denemelerin kullanıldığını sayar, sayfaların ne kadar hızlı açıldığını ölçer. Google Analytics 4, Google Tag Manager ve çerez kullanmayan Vercel Web Analytics ile Vercel Speed Insights kullanılır; veriler Google'ın ve Vercel'in yurt dışındaki sunucularına gider. Reklam için kullanılmaz."
-										kayitlar={ANALITIK}
-										kontrol={
-											<Anahtar
-												checked={analitik}
-												onChange={setAnalitik}
-												label="Analitik çerezler"
-											/>
-										}
-									/>
-									{PAZARLAMA_CEREZLERI_VAR && (
+							<div className="min-h-0 overflow-hidden">
+								{showPrefs && (
+									<div className="mt-4 flex flex-col gap-2">
 										<Kategori
-											icon={Megaphone}
-											baslik="Pazarlama"
-											aciklama="Instagram ve Facebook reklamlarımızdan gelenlerin deneme çözüp çözmediğini, rapor için numara bırakıp bırakmadığını ya da öğretmene yazıp yazmadığını Meta Pixel ile ölçer; reklamlarımızı buna göre gösteririz. Ad, telefon ya da e-posta gönderilmez. Veriler Meta'nın yurt dışındaki sunucularına gider."
-											kayitlar={PAZARLAMA}
+											icon={Lock}
+											baslik="Zorunlu"
+											aciklama="Girişini, temanı ve deneme ilerlemeni hatırlar."
+											ayrinti="Sitenin çalışması için gerekir, bu yüzden kapatılamaz. Yalnızca KetaLearn kullanır."
+											kayitlar={ZORUNLU}
+											kontrol={
+												<span className="bg-secondary text-secondary-foreground rounded-full px-3 py-1 text-xs font-semibold whitespace-nowrap">
+													Her zaman açık
+												</span>
+											}
+										/>
+										<Kategori
+											icon={ChartColumn}
+											baslik="Analitik"
+											aciklama="Kaç kişinin geldiğini ve sayfaların hızını ölçer."
+											ayrinti="Hangi sayfaların ve denemelerin kullanıldığını sayar, sayfaların ne kadar hızlı açıldığını ölçer. Google Analytics 4, Google Tag Manager ve çerez kullanmayan Vercel Web Analytics ile Vercel Speed Insights kullanılır; veriler Google'ın ve Vercel'in yurt dışındaki sunucularına gider. Reklam için kullanılmaz."
+											kayitlar={ANALITIK}
 											kontrol={
 												<Anahtar
-													checked={pazarlama}
-													onChange={setPazarlama}
-													label="Pazarlama çerezleri"
+													checked={analitik}
+													onChange={setAnalitik}
+													label="Analitik çerezler"
 												/>
 											}
 										/>
-									)}
-									<Kategori
-										icon={CirclePlay}
-										baslik="Ders videoları"
-										aciklama="Bir ders sayfası açıldığında video YouTube oynatıcısıyla yüklenir ve YouTube (Google) kendi çerezlerini kullanır; veriler yurt dışındaki sunuculara gider. Video olmadan ders izlenemediği için ayrı bir seçeneği yok."
-										kayitlar={VIDEO}
-										kontrol={
-											<span className="bg-secondary text-secondary-foreground rounded-full px-3 py-1 text-xs font-semibold whitespace-nowrap">
-												Ders açılınca
-											</span>
-										}
-									/>
-								</div>
-							)}
+										{PAZARLAMA_CEREZLERI_VAR && (
+											<Kategori
+												icon={Megaphone}
+												baslik="Pazarlama"
+												aciklama="Instagram ve Facebook reklamlarımızın sonucunu ölçer."
+												ayrinti="Instagram ve Facebook reklamlarımızdan gelenlerin deneme çözüp çözmediğini, rapor için numara bırakıp bırakmadığını ya da öğretmene yazıp yazmadığını Meta Pixel ile ölçer; reklamlarımızı buna göre gösteririz. Ad, telefon ya da e-posta gönderilmez. Veriler Meta'nın yurt dışındaki sunucularına gider."
+												kayitlar={PAZARLAMA}
+												kontrol={
+													<Anahtar
+														checked={pazarlama}
+														onChange={setPazarlama}
+														label="Pazarlama çerezleri"
+													/>
+												}
+											/>
+										)}
+										<Kategori
+											icon={CirclePlay}
+											baslik="Ders videoları"
+											aciklama="Ders videolarını YouTube oynatır ve kendi çerezlerini kullanır."
+											ayrinti="Bir ders sayfası açıldığında video YouTube oynatıcısıyla yüklenir ve YouTube (Google) kendi çerezlerini kullanır; veriler yurt dışındaki sunuculara gider. Video olmadan ders izlenemediği için ayrı bir seçeneği yok."
+											kayitlar={VIDEO}
+											kontrol={
+												<span className="bg-secondary text-secondary-foreground rounded-full px-3 py-1 text-xs font-semibold whitespace-nowrap">
+													Ders açılınca
+												</span>
+											}
+										/>
+										<p className="text-muted-foreground px-1 text-xs leading-snug">
+											Seçimini sayfanın altındaki “Çerez tercihleri” bağlantısından istediğin zaman
+											değiştirebilirsin.
+										</p>
+									</div>
+								)}
+							</div>
 						</div>
-					</div>
 
-					<m.div variants={parca} className="mt-5 grid grid-cols-3 gap-2">
-						<Button
-							type="button"
-							variant="outline"
-							className="px-3"
-							data-cerez-secim="reddet"
-							onClick={() => save(false, false)}
-						>
-							Reddet
-						</Button>
-						{showPrefs ? (
+						<m.div variants={parca} className="mt-3 grid grid-cols-3 gap-2">
 							<Button
 								type="button"
 								variant="outline"
-								className="px-3"
-								onClick={() => save(analitik, pazarlama)}
+								className="h-10 px-2 text-[0.8rem]"
+								data-cerez-secim="reddet"
+								onClick={() => save(false, false)}
 							>
-								Kaydet
+								Reddet
 							</Button>
-						) : (
+							{showPrefs ? (
+								<Button
+									type="button"
+									variant="outline"
+									className="h-10 px-2 text-[0.8rem]"
+									onClick={() => save(analitik, pazarlama)}
+								>
+									Kaydet
+								</Button>
+							) : (
+								<Button
+									type="button"
+									variant="outline"
+									className="h-10 px-2 text-[0.8rem]"
+									aria-expanded={false}
+									aria-controls={panelId}
+									data-cerez-secim="tercihler"
+									onClick={() => setShowPrefs(true)}
+								>
+									Tercihler
+								</Button>
+							)}
 							<Button
 								type="button"
 								variant="outline"
-								className="px-3"
-								aria-expanded={false}
-								aria-controls={panelId}
-								data-cerez-secim="tercihler"
-								onClick={() => setShowPrefs(true)}
+								className="h-10 px-2 text-[0.8rem]"
+								data-cerez-secim="kabul"
+								onClick={() => save(true, true)}
 							>
-								Tercihler
+								Kabul et
 							</Button>
-						)}
-						<Button
-							type="button"
-							variant="outline"
-							className="px-3"
-							data-cerez-secim="kabul"
-							onClick={() => save(true, true)}
-						>
-							Kabul et
-						</Button>
-					</m.div>
+						</m.div>
+					</div>
 				</m.section>
 			)}
 		</AnimatePresence>
+	);
+}
+
+/** A cookie drawn in pen like the home page's doodles; it wiggles when the card is pointed at. */
+function Kurabiye() {
+	return (
+		<svg
+			aria-hidden="true"
+			viewBox="0 0 48 48"
+			fill="none"
+			strokeWidth="3.5"
+			strokeLinecap="round"
+			strokeLinejoin="round"
+			className="wiggle size-10 shrink-0 overflow-visible text-[#fbbf24]"
+		>
+			<path
+				d={KURABIYE_YOLU}
+				className="pop-in fill-accent/20 origin-center [transform-box:fill-box]"
+			/>
+			<path
+				d={KURABIYE_YOLU}
+				pathLength="1"
+				stroke="currentColor"
+				className="pen-draw"
+				style={{ "--pen-delay": "0.3s", "--pen-time": "0.8s" } as CSSProperties}
+			/>
+			{PARCALAR.map(([cx, cy, r], index) => (
+				<circle
+					key={cx}
+					cx={cx}
+					cy={cy}
+					r={r}
+					className="pop-in fill-primary origin-center [transform-box:fill-box]"
+					style={{ "--sira": 14 + index * 2 } as CSSProperties}
+				/>
+			))}
+		</svg>
 	);
 }
 
@@ -382,33 +437,37 @@ function Kategori({
 	icon: Icon,
 	baslik,
 	aciklama,
+	ayrinti,
 	kayitlar,
 	kontrol,
 }: Readonly<{
 	icon: ComponentType<{ className?: string }>;
 	baslik: string;
 	aciklama: string;
+	/** The full account, with who gets the data and where it goes; opens with the list. */
+	ayrinti: string;
 	kayitlar: Kayit[];
 	kontrol: ReactNode;
 }>) {
 	return (
-		<div className="bg-background/60 rounded-2xl border p-4">
+		<div className="bg-background/60 rounded-xl border p-3">
 			<div className="flex items-start gap-3">
 				<Icon className="text-primary mt-0.5 size-4 shrink-0" aria-hidden="true" />
 				<div className="min-w-0 flex-1">
 					<p className="text-sm font-semibold">{baslik}</p>
-					<p className="text-muted-foreground mt-1 text-xs leading-relaxed">{aciklama}</p>
+					<p className="text-muted-foreground mt-0.5 text-xs leading-snug">{aciklama}</p>
 				</div>
 				{kontrol}
 			</div>
-			<details className="group mt-3">
+			<details className="group/ayrinti mt-2">
 				<summary className="text-primary flex cursor-pointer list-none items-center gap-1 text-xs font-semibold [&::-webkit-details-marker]:hidden">
 					<ChevronDown
-						className="size-3.5 transition-transform duration-300 group-open:rotate-180"
+						className="size-3.5 transition-transform duration-300 group-open/ayrinti:rotate-180"
 						aria-hidden="true"
 					/>
-					Kayıtları göster ({kayitlar.length})
+					Ayrıntılar
 				</summary>
+				<p className="text-muted-foreground mt-2 text-xs leading-relaxed">{ayrinti}</p>
 				<ul className="mt-3 flex flex-col gap-2">
 					{kayitlar.map((kayit) => (
 						<li key={kayit.ad} className="bg-card rounded-xl border px-3 py-2.5 text-xs">

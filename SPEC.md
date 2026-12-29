@@ -198,7 +198,7 @@ form data after the retention period.
 - Vercel Web Analytics and Speed Insights (both cookieless), behind the same analytics choice.
   They never see `/rapor`, `/auth` or `/admin` addresses, nor query parameters other than `utm_*`.
   Dashboard: Vercel > Analytics and Speed Insights.
-- Cookie banner (`CookieConsent`): Reddet / Tercihler / Kabul et with equal weight; the
+- Cookie notice (`CookieConsent`), a small card in the bottom left corner: Reddet / Tercihler / Kabul et with equal weight; the
   preferences list every key the site stores. The choice is kept in localStorage
   (`keta-cerez-tercihi`, text version `CEREZ_METNI_SURUMU`) and asked again after 12 months or a
   new version. The footer's "Çerez tercihleri" reopens it; withdrawing deletes the `_ga*` cookies

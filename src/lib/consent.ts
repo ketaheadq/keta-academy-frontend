@@ -20,7 +20,7 @@ import { META_PIXEL_ID } from "./meta-pixel";
  */
 // Turning the Meta Pixel on adds the marketing category to the notice: a new text, so everyone
 // is asked again.
-const CEREZ_METNI_SURUMU = META_PIXEL_ID ? "2026-12-29-pazarlama" : "2026-12-29";
+const CEREZ_METNI_SURUMU = META_PIXEL_ID ? "2026-12-29-2-pazarlama" : "2026-12-29-2";
 /** Whether the notice offers the marketing (Meta Pixel) category at all. */
 export const PAZARLAMA_CEREZLERI_VAR = Boolean(META_PIXEL_ID);
 export const HESAP_METNI_SURUMU = "2026-12-15";
