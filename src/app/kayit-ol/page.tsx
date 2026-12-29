@@ -11,12 +11,14 @@ import { GoogleIcon } from "@/components/ui/brand-icons";
 import { Button } from "@/components/ui/button";
 import { type AuthResponse, type Hedef, userFromApi } from "@/lib/auth";
 import { HESAP_METNI_SURUMU } from "@/lib/consent";
+import { clearDavet, readDavet } from "@/lib/davet";
 import {
 	clearPendingProfile,
 	hedefTitle,
 	savePendingProfile,
 	suggestedHedef,
 } from "@/lib/onboarding";
+import { PUAN } from "@/lib/puan";
 import { authHref, safeRedirect } from "@/lib/redirect";
 import { useAuthError, useAuthLoading, useAuthStore } from "@/stores/auth-store";
 
@@ -60,6 +62,9 @@ export default function SignUpPage() {
 	const [confirmEmail, setConfirmEmail] = useState<string | null>(null);
 	// A new account always asks; the device memory is only for the login page.
 	const consent = useAccountConsent();
+	// Read after hydration: the invitation is only known in the browser.
+	const [davetli, setDavetli] = useState(false);
+	useEffect(() => setDavetli(readDavet() !== null), []);
 
 	useEffect(() => {
 		clearError();
@@ -110,7 +115,7 @@ export default function SignUpPage() {
 				fetch("/api/auth/local/register", {
 					method: "POST",
 					headers: { "Content-Type": "application/json" },
-					body: JSON.stringify({ ...fields, ...extra }),
+					body: JSON.stringify({ ...fields, ...extra, davet: readDavet() }),
 				});
 			type RegisterBody = Partial<AuthResponse> & { error?: { message?: string } };
 			const read = (res: Response) => res.json().catch(() => ({})) as Promise<RegisterBody>;
@@ -123,6 +128,7 @@ export default function SignUpPage() {
 				return;
 			}
 			clearPendingProfile();
+			clearDavet();
 			if (!body.jwt || !body.user) {
 				// Email confirmation is on: the account exists but can't sign in yet.
 				setConfirmEmail(formText(form, "email"));
@@ -169,6 +175,11 @@ export default function SignUpPage() {
 				<h2 id="signup-title" className="sr-only">
 					Kayıt ol
 				</h2>
+				{davetli && (
+					<p className="bg-accent/15 mb-6 rounded-xl px-4 py-3 text-sm font-semibold">
+						Davetle geldin: ilk quizini ya da denemeni bitirince {PUAN.davet} puan kazanırsın.
+					</p>
+				)}
 				<StepProgress step={step} total={3} />
 
 				<div className="mt-7">

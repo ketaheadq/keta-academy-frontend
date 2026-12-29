@@ -4,6 +4,7 @@ import Link from "next/link";
 import { BlogLinks } from "@/components/features/blog/blog-links";
 import BlogRichTextRenderer, { Caption } from "@/components/features/blog/blog-rich-text-renderer";
 import { BlogShare } from "@/components/features/blog/blog-share";
+import { BlogSurpriz } from "@/components/features/blog/blog-surpriz";
 import { BlogToc } from "@/components/features/blog/blog-toc";
 import { CardReveal } from "@/components/motion/card-reveal";
 import { Reveal } from "@/components/motion/reveal";
@@ -146,6 +147,7 @@ export default function BlogPage({ blog, page, more, links }: Readonly<BlogPageP
 						<BlogRichTextRenderer blocks={article.blocks} className="max-w-[46rem]" />
 
 						<footer className="mt-14 max-w-[46rem]">
+							<BlogSurpriz documentId={blog.documentId} />
 							<BlogLinks links={links} />
 							<div className="flex flex-wrap items-center justify-between gap-4 border-y py-5">
 								<p className="font-display text-lg font-bold tracking-[-0.02em]">

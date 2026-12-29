@@ -48,6 +48,8 @@ export type SonucOzeti = {
 	bos: number;
 	net: number;
 	soruSayisi: number;
+	/** Points the sitting earned a signed-in member; null for a guest. */
+	puan?: number | null;
 	konular: string[];
 	/** Each question's given and right answer. Missing in a result kept from before 2026-12-29. */
 	cevaplar?: { no: number; verilen: string | null; dogru: string }[];

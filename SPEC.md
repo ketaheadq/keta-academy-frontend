@@ -78,7 +78,7 @@ sign out). Detail pages show a breadcrumb. The footer links the CMS pages and le
 | `/kurslar`                                 | dynamic                   | Course catalog, filter by grade and subject; also the target of site search                                                                                                                             |
 | `/kurslar/[slug]`                          | dynamic                   | Course player: lesson list, YouTube lesson (`?video=`), quizzes, progress, "mini deneme" link when an exam covers the lesson's topic. Unknown course → redirect `/` with `error_message=courseNotFound` |
 | `/konular/[slug]`                          | dynamic                   | Subject page: courses and quizzes of one subject. There is no `/konular` index                                                                                                                          |
-| `/derslerim`                               | static shell, client data | Signed-in user's started courses with progress; sign-in prompt otherwise                                                                                                                                |
+| `/derslerim`                               | static shell, client data | Signed-in user's week, points and invitation link; started courses with progress; sign-in prompt otherwise                                                                                              |
 | `/ayarlar`                                 | static shell, client data | Signed-in member's settings: username, e-mail, grade and goal, password, theme, cookie preferences, a download of their data, sign-out and deleting the account; sign-in prompt otherwise               |
 | `/deneme-sinavlari`                        | static, 1 min             | Exam list, filters by exam type (LGS, TYT, …) and grade; saved reports and the member's results                                                                                                         |
 | `/deneme-sinavlari/[slug]`                 | dynamic                   | The exam runner (see §5.2)                                                                                                                                                                              |
@@ -92,6 +92,7 @@ sign out). Detail pages show a breadcrumb. The footer links the CMS pages and le
 | `/sayfalar/[slug]/[subSlug]`               | SSG + ISR, 5 min          | A blog post, video or admission-score table under its page. Also served as Markdown at `<address>.md`                                                                                                   |
 | `/giris`                                   | dynamic (client form)     | Sign in: e-mail or username + password (`/api/auth/local`), Google (account texts asked first, once per browser), optional demo account                                                                 |
 | `/kayit-ol`                                | static, client form       | Sign up (e-mail register or Google, after the account texts); grade and goal are kept through Google                                                                                                    |
+| `/davet/[kod]`                             | static shell, dynamic     | Where an invitation link lands: keeps the code in the browser until sign-up; `noindex`, and does not say who sent it                                                                                    |
 | `/auth/callback`                           | static, client            | Google OAuth return: stores the JWT, sends the user on                                                                                                                                                  |
 | `/hosgeldin`                               | static, client            | Welcome step for accounts without a grade: grade, then goal                                                                                                                                             |
 | `/iletisim`                                | static, 5 min             | Contact info from the panel and the contact form (see §5.7)                                                                                                                                             |
@@ -121,6 +122,15 @@ roadmap before changing caching.
   updates the percentage. Shown on course cards, `/derslerim` and the home "continue"
   section.
 - **Quizzes**: multiple-choice questions, optional figures; submitted to the API with the JWT.
+
+- **Points** (signed-in only, seen only by the member; values and rules in `src/lib/puan.ts`,
+  table `puanlar`): the first attempt at a quiz pays per right answer and a later perfect one a
+  little, once; finishing an exam pays once, whatever the net, if 80% is answered; the
+  question that appears at the end of a blog post pays once, for two posts a day. An invited
+  friend's first quiz or exam pays both sides, for five friends a month. **Watching a video
+  never pays**: YouTube forbids rewarding views. No rankings, no prizes.
+- **Week**: three days with a quiz or an exam complete it, and full weeks in a row make the
+  streak. Missing a day never breaks it.
 
 ### 5.2 Mock exams (deneme sınavları)
 

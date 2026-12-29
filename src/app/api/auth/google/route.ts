@@ -1,10 +1,12 @@
 import { NextResponse } from "next/server";
+import { davetKodu } from "@/lib/davet";
 import { siteUrl } from "@/server/http";
 import { onaySurumu } from "@/server/members";
 
 /**
  * Starts Google sign-in. `redirect` + `mobile` send the app back to its custom scheme;
- * `onay` is the account-text version the visitor agreed to. They travel in `state`.
+ * `onay` is the account-text version the visitor agreed to, `davet` the code of the invitation
+ * they came with. They travel in `state`.
  */
 export function GET(request: Request) {
 	const params = new URL(request.url).searchParams;
@@ -19,6 +21,7 @@ export function GET(request: Request) {
 			mobile: params.get("mobile") === "true",
 			redirect: params.get("redirect"),
 			onay: onaySurumu(params.get("onay")),
+			davet: davetKodu(params.get("davet")),
 		}),
 	).toString("base64url");
 	const url = new URL("https://accounts.google.com/o/oauth2/v2/auth");

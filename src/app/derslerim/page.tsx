@@ -4,6 +4,7 @@ import { ArrowRight, BookOpen, LibraryBig } from "lucide-react";
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { MyDenemeResults } from "@/components/features/deneme/my-results";
+import { Puanlarim } from "@/components/features/puan/puan-karti";
 import { BreadcrumbNav } from "@/components/layout/breadcrum-nav";
 import { CardReveal } from "@/components/motion/card-reveal";
 import { ProfileSummary } from "@/components/onboarding/grade-shortcuts";
@@ -84,6 +85,7 @@ export default function DerslerimPage() {
 				}
 			/>
 			<ProfileSummary />
+			<Puanlarim />
 
 			{isLoading && (
 				<LoadingRegion label="Dersleriniz yükleniyor">

@@ -131,6 +131,7 @@ export const FIELD_LABELS: Record<string, string> = {
 	thumbnail: "Kapak görseli",
 	videoURL: "YouTube adresi",
 	questions: "Sorular",
+	surprizSoru: "Sürpriz soru (yazının sonunda, üyelere puan kazandırır)",
 	sorular: "Sorular",
 	options: "Şıklar",
 	secenekler: "Şıklar",

@@ -15,6 +15,7 @@ import {
 } from "lucide-react";
 import Image from "next/image";
 import { useCallback, useEffect, useRef, useState } from "react";
+import { Kazanc } from "@/components/features/puan/kazanc";
 import { CountUp } from "@/components/motion/count-up";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -117,11 +118,12 @@ function QuizResults({
 				</CardDescription>
 			</CardHeader>
 			<CardContent className="space-y-6">
+				<Kazanc puan={result.puan} />
 				{/* Score Summary */}
 				<div className="grid grid-cols-2 gap-3 sm:gap-4 md:grid-cols-4">
 					<div className="bg-primary/10 rounded-lg p-4 text-center">
 						<div className="text-primary text-2xl font-bold">{result.percentage.toFixed(1)}%</div>
-						<div className="text-muted-foreground text-sm">Final Puan</div>
+						<div className="text-muted-foreground text-sm">Başarı</div>
 					</div>
 					<div className="bg-primary/10 rounded-lg p-4 text-center">
 						<div className="text-primary text-2xl font-bold">
@@ -139,7 +141,7 @@ function QuizResults({
 						<div className="text-primary text-2xl font-bold">
 							{result.earnedPoints}/{result.totalPoints}
 						</div>
-						<div className="text-muted-foreground text-sm">Puan</div>
+						<div className="text-muted-foreground text-sm">Doğru / soru</div>
 					</div>
 				</div>
 

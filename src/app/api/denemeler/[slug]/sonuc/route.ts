@@ -12,6 +12,7 @@ import {
 } from "@/server/deneme/service";
 import { videoSolutions } from "@/server/deneme/video";
 import { body, currentMember, error, json } from "@/server/http";
+import { denemePuani } from "@/server/puan";
 
 /**
  * Scores a finished exam. No sign-up needed: the result is tied to an anonymous session id,
@@ -53,9 +54,12 @@ export async function POST(request: Request, { params }: { params: Promise<{ slu
 		// The report opens at /rapor/<sonucAnahtari>, with nothing to fill in.
 		after(() => prepareReportSafely(saved.id));
 	}
+	const puan = member ? await denemePuani(member.id, sonucAnahtari) : null;
 	return json({
 		data: {
 			sonucAnahtari,
+			// The points a member earned; null for a guest.
+			puan,
 			dogru: score.dogru,
 			yanlis: score.yanlis,
 			bos: score.bos,

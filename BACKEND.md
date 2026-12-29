@@ -76,7 +76,9 @@ Send the token as `Authorization: Bearer <jwt>`. It lasts 30 days and is signed 
 | `POST /api/learning/courses/:documentId/start`           | Starts a course                                                        |
 | `GET /api/learning/course-progress/:documentId`          | Completed lessons, status, last quiz score                             |
 | `GET /api/learning/lesson-progress`, `PUT …/:documentId` | Finished lessons; `{ isCompleted }`                                    |
-| `POST /api/learning/quizzes/:documentId/attempts`        | `{ answers, submissionId }` → the scored result                        |
+| `POST /api/learning/quizzes/:documentId/attempts`        | `{ answers, submissionId }` → the scored result, with `puan`           |
+| `GET /api/puan`                                          | Points, this week, streak and invitation code                          |
+| `GET, POST /api/blog-sorusu/:documentId`                 | A post's surprise question; `{ secenek }` answers it, once             |
 | `GET` / `PUT` / `DELETE /api/tutor-reviews/:id[/mine]`   | Reviews are closed: GET is empty, PUT answers 409; members can delete their own |
 | `GET /api/denemeler/benim`                               | The member's exam results                                              |
 

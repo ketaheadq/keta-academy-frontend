@@ -4,7 +4,7 @@ import { body, error, json } from "@/server/http";
 import { createMember, session } from "@/server/members";
 
 /**
- * POST /api/auth/local/register { username, email, password, sinif?, hedef?, onaySurumu? }
+ * POST /api/auth/local/register { username, email, password, sinif?, hedef?, onaySurumu?, davet? }
  * → { jwt, user }. Accounts are active right away (no e-mail confirmation step).
  */
 export async function POST(request: Request) {
@@ -35,6 +35,7 @@ export async function POST(request: Request) {
 		sinif,
 		hedef,
 		onaySurumu: input.onaySurumu as string | null,
+		davet: input.davet,
 	});
 	return json(await session(member));
 }

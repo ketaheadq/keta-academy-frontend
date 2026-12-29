@@ -16,6 +16,8 @@ create table users (
   hedef text,
   onay_surumu text,
   onay_tarihi timestamptz,
+  davet_kodu text unique,
+  davet_eden_id integer references users(id) on delete set null deferrable initially deferred,
   created_at timestamptz not null default now(),
   updated_at timestamptz not null default now()
 );
@@ -63,6 +65,7 @@ create table blogs (
   seo jsonb,
   image jsonb,
   category text,
+  surpriz_soru jsonb,
   created_at timestamptz not null default now(),
   updated_at timestamptz not null default now(),
   published_at timestamptz
@@ -622,6 +625,20 @@ create table if not exists sinav_raporlari (
   created_at timestamptz not null default now()
 );
 create index if not exists sinav_raporlari_created_at_idx on sinav_raporlari (created_at);
+
+-- Members' points: one row per thing that earned them (`tur` and `kaynak`), so nothing pays twice.
+-- `olay` is the sitting that earned the row; a repeated request gets the same answer.
+create table if not exists puanlar (
+  id serial primary key,
+  kullanici_id integer not null references users(id) on delete cascade deferrable initially deferred,
+  tur text not null,
+  kaynak text not null,
+  puan integer not null,
+  olay text,
+  created_at timestamptz not null default now(),
+  unique (kullanici_id, tur, kaynak)
+);
+create index if not exists users_davet_eden_id_idx on users (davet_eden_id);
 
 -- Keep this last, so that it covers every table above.
 -- Closes Supabase's automatic web API (the anon and authenticated roles) to every table. Nothing

@@ -1,6 +1,7 @@
 import { db } from "@/server/db";
 import { videoSolutions } from "@/server/deneme/video";
 import { body, error, json, requireMember } from "@/server/http";
+import { quizPuani } from "@/server/puan";
 
 type Option = { id: number; text: string; isCorrect?: boolean };
 type Question = { id: number; options?: Option[]; explanation?: unknown; videoCozum?: unknown };
@@ -100,5 +101,5 @@ export async function POST(
 		return { result };
 	});
 	if ("status" in outcome) return error(outcome.status as number, outcome.message as string);
-	return json({ data: outcome.result });
+	return json({ data: { ...outcome.result, puan: await quizPuani(member.id, key) } });
 }

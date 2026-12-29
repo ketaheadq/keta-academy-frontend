@@ -413,6 +413,8 @@ export interface QuizResult {
 	earnedPoints: number;
 	percentage: number;
 	passed: boolean;
+	/** Points this attempt earned; null when they could not be counted. */
+	puan?: number | null;
 	/** One video solution for the whole quiz; absent in attempts saved before videos existed. */
 	videoCozum?: string | null;
 	attempts: {

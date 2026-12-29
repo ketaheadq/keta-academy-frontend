@@ -14,6 +14,7 @@ import { AnimatePresence, m } from "motion/react";
 import Image from "next/image";
 import Link from "next/link";
 import { useCallback, useEffect, useRef, useState } from "react";
+import { Kazanc, MisafirKazanci } from "@/components/features/puan/kazanc";
 import { CountUp } from "@/components/motion/count-up";
 import RichTextRenderer from "@/components/shared/content/rich-text-renderer";
 import { WhatsAppIcon } from "@/components/ui/brand-icons";
@@ -27,6 +28,7 @@ import {
 } from "@/lib/deneme";
 import { getSessionId, getTrafficSource, trackDeneme } from "@/lib/deneme-tracking";
 import { DURATION, EASE_OUT, QUESTION_DURATION, slideQuestion } from "@/lib/motion";
+import { denemeSayilir, PUAN } from "@/lib/puan";
 import { saveReport } from "@/lib/saved-reports";
 import { cn } from "@/lib/utils";
 import { useJWT } from "@/stores/auth-store";
@@ -706,6 +708,14 @@ function SampleReport() {
 	);
 }
 
+/** The points of the sitting; a guest sees what an account would have earned. */
+function DenemeKazanci({ result }: Readonly<{ result: SonucOzeti }>) {
+	const jwt = useJWT();
+	if (jwt) return <Kazanc puan={result.puan} />;
+	if (!denemeSayilir(result.dogru + result.yanlis, result.soruSayisi)) return null;
+	return <MisafirKazanci>Bu deneme üyelere {PUAN.deneme} puan kazandırıyor.</MisafirKazanci>;
+}
+
 function Result({
 	deneme,
 	result,
@@ -747,6 +757,9 @@ function Result({
 					<SayiKarti tur="yanlis" value={result.yanlis} total={result.soruSayisi} />
 					<SayiKarti tur="bos" value={result.bos} total={result.soruSayisi} />
 				</m.div>
+				<div className="mt-4 empty:hidden">
+					<DenemeKazanci result={result} />
+				</div>
 			</section>
 
 			{result.konuSonuclari && <KonuAnalizi konular={result.konuSonuclari} />}

@@ -1,5 +1,7 @@
 // Sign-in helpers for the browser: the Google flow, the session token and the member it names.
 
+import { readDavet } from "@/lib/davet";
+
 function isValidApiUser(obj: unknown): obj is ApiUser {
 	return (
 		typeof obj === "object" &&
@@ -61,6 +63,8 @@ export function getGoogleAuthUrl(
 	if (redirect) params.set("redirect", redirect);
 	if (mobile) params.set("mobile", "true");
 	if (onay) params.set("onay", onay);
+	const davet = mobile ? null : readDavet();
+	if (davet) params.set("davet", davet);
 	const query = params.toString();
 	const search = query ? `?${query}` : "";
 	return `/api/auth/google${search}`;

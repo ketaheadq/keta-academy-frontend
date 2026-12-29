@@ -12,7 +12,8 @@ content/blogs klasörünü siteyle karşılaştırır ve eksikleri tamamlar. Her
 
 --gunluk kimse bakmadan çalışsın diye yazıldı: bugün bir yazı yayınlandıysa durur; yoksa sitede olmayan
 yazıları en eski dosyadan başlayarak yayın kapısından (blog_seo.py) geçirir, geçen ilkini yayınlar ve
-sayfasının açıldığını doğrular. Kapıdan geçmeyen yazı siteye hiç yüklenmez. Son satır hep "SONUÇ: …"
+sayfasının açıldığını doğrular. Kapıdan geçmeyen yazı siteye hiç yüklenmez. Yazının content/blog-sorulari.json
+içinde sürpriz sorusu varsa onu da ekler (blog-sorulari.py). Son satır hep "SONUÇ: …"
 ile başlar; yapılanlar content/blogs/.gunluk.log dosyasına da yazılır. Çıkış kodu: 0 yayınlandı ya da
 yapacak iş yok, 2 bekleyen yazı var ama hiçbiri kapıdan geçmedi, 1 hata.
 
@@ -37,6 +38,9 @@ SCRIPTS = Path(__file__).resolve().parent
 _spec = importlib.util.spec_from_file_location("create_blog", SCRIPTS / "create-blog.py")
 create_blog = importlib.util.module_from_spec(_spec)
 _spec.loader.exec_module(create_blog)
+_spec = importlib.util.spec_from_file_location("blog_sorulari", SCRIPTS / "blog-sorulari.py")
+blog_sorulari = importlib.util.module_from_spec(_spec)
+_spec.loader.exec_module(blog_sorulari)
 
 BLOG_DIR = create_blog.CONTENT_ROOT / "content" / "blogs"
 DAILY_LOG = ".gunluk.log"
@@ -136,6 +140,17 @@ def finish_daily(api_url: str, code: int, message: str) -> None:
     sys.exit(code)
 
 
+def add_question(site: Any, slug: str) -> str:
+    """Yeni yazının sürpriz sorusunu ekler. Eklenemezse yazı yine yayında kalır; nedeni döner."""
+    entry = blog_sorulari.read_questions().get(slug)
+    if not entry:
+        return "yok (content/blog-sorulari.json içinde bu yazı bulunmuyor)"
+    try:
+        return blog_sorulari.upload(site, site.find_one("blogs", "slug", slug), entry)
+    except (RuntimeError, KeyError, TypeError) as err:
+        return f"ATLANDI: {err}"
+
+
 def daily(site: Any, api_url: str, local: Dict[str, Dict[str, Any]], remote: Dict[str, Dict[str, Any]], new: List[str]) -> None:
     """Günde en çok bir yazı: kapıdan geçen en eski yeni yazıyı yayınlar."""
     already = published_today(remote)
@@ -162,6 +177,7 @@ def daily(site: Any, api_url: str, local: Dict[str, Dict[str, Any]], remote: Dic
         url = f"{api_url}/sayfalar/{page}/{slug}"
         if not page_opens(url):
             finish_daily(api_url, 1, f"HATA: {slug} yayınlandı ama sayfası açılmıyor: {url}")
+        print(f"Sürpriz soru: {add_question(site, slug)}")
         skipped = f"; kapıdan geçmeyenler: {', '.join(blocked)}" if blocked else ""
         finish_daily(api_url, 0, f"yayınlandı {slug} → {url}{skipped}")
     finish_daily(api_url, 2, f"bekleyen yazıların hiçbiri yayın kapısından geçmedi: {', '.join(blocked)}")

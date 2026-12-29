@@ -275,6 +275,16 @@ export const CONTENT_TYPES = {
 				enum: ["Lise", "Üniversite", "Mezun", "Doktora", "Üniversite Hazırlık"],
 				column: "category",
 			},
+			{
+				// Asked at the end of the post, for points. Private: the page would give the answer away,
+				// so members get it from /api/blog-sorusu.
+				name: "surprizSoru",
+				type: "component",
+				repeatable: false,
+				private: true,
+				component: "shared.question",
+				column: "surpriz_soru",
+			},
 		],
 	},
 	"api::contact-page.contact-page": {

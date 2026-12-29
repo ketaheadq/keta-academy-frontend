@@ -3,7 +3,7 @@ import { db } from "@/server/db";
 import { issueJwt, publicMember, siteUrl, toMember } from "@/server/http";
 import { createMember, freeUsername, onaySurumu, updateConsent } from "@/server/members";
 
-type State = { mobile?: boolean; redirect?: string | null; onay?: string | null };
+type State = { mobile?: boolean; redirect?: string | null; onay?: string | null; davet?: unknown };
 
 function readState(raw: string | null): State {
 	try {
@@ -62,6 +62,7 @@ export async function GET(request: Request) {
 				email: google.email,
 				provider: "google",
 				onaySurumu: onay,
+				davet: state.davet,
 			});
 		} else if (onay && member.onaySurumu !== onay) {
 			member = (await updateConsent(member.id, onay)) ?? member;

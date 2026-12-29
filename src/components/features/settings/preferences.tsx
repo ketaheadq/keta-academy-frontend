@@ -78,8 +78,8 @@ export function PrivacyAndData({ jwt }: Readonly<{ jwt: string }>) {
 					<div className="max-w-prose">
 						<h3 className="font-semibold">Verilerimi indir</h3>
 						<p className="text-muted-foreground mt-0.5 text-sm leading-relaxed">
-							Hesap bilgilerin, ders ilerlemen, deneme sonuçların ve formlarda bıraktığın bilgiler
-							tek bir JSON dosyasında.
+							Hesap bilgilerin, ders ilerlemen, puanların, deneme sonuçların ve formlarda bıraktığın
+							bilgiler tek bir JSON dosyasında.
 						</p>
 						{problem && (
 							<p role="alert" className="text-destructive mt-2 text-sm">

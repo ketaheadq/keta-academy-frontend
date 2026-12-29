@@ -6,6 +6,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { type KeyboardEvent, useEffect, useRef, useState } from "react";
+import { PuanRozeti } from "@/components/features/puan/puan-rozeti";
 import { Button } from "@/components/ui/button";
 import { dropdownDown } from "@/lib/motion";
 import { authHref } from "@/lib/redirect";
@@ -70,6 +71,7 @@ export default function AuthSection({ mobile = false, onNavigate }: Readonly<Aut
 						<p className="text-foreground text-sm font-semibold">{user.name}</p>
 						<p className="text-muted-foreground text-xs">{user.email}</p>
 					</div>
+					<PuanRozeti className="ml-auto shrink-0" onNavigate={handleLinkClick} />
 				</div>
 				<div className="border-border mt-3 space-y-1 border-t pt-2">
 					<Link

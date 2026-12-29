@@ -8,6 +8,7 @@ import {
 	handleTokenCallback,
 	userFromApi,
 } from "@/lib/auth";
+import { clearDavet } from "@/lib/davet";
 import { safeRedirect } from "@/lib/redirect";
 
 interface User {
@@ -94,6 +95,7 @@ export const useAuthStore = create<AuthStore>()(
 					// Redirect to dashboard or previous page
 					const redirectUrl = safeRedirect(sessionStorage.getItem("auth_redirect"));
 					sessionStorage.removeItem("auth_redirect");
+					clearDavet();
 					globalThis.window.location.href = redirectUrl;
 				} catch (error) {
 					console.error("Authentication redirect failed:", error);

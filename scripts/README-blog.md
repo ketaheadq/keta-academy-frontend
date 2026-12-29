@@ -104,6 +104,10 @@ Kapının bakamadığı şey **doğruluktur**: bir tarihin doğru olup olmadığ
 
 Bütün yazılarda tekrar eden kalıpları sayar ("X değil, Y", "Sonuç" kapanışı, tekdüze cümle boyu, çok "-ebilir", uydurma deneyim, başka yazıyla aynı cümle) ve geçtikleri cümleyi gösterir. Parametresiz çalışınca bütün yazıların özetini verir. Sınırlar `PATTERNS` içindedir. Nasıl düzeltileceği `blog-yazari` becerisinin "İnsanlaştır" bölümündedir.
 
+### `blog-sorulari.py`: yazı sonundaki sürpriz soru
+
+`../content/blog-sorulari.json` dosyasındaki soruları denetler (kanıt cümlesi yazıda aynen geçiyor mu, doğru şık uzunluğuyla belli oluyor mu) ve `--yukle` ile siteye ekler. Dosya cevapları içerdiği için git dışındadır. Günlük yayın, yazısının sorusunu kendisi ekler.
+
 ### `blog_images.py`: ücretsiz fotoğraf arama
 
 | İşlev                               | Ne yapar                                                                                       |

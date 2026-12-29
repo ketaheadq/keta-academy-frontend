@@ -4,6 +4,7 @@ import { after } from "next/server";
 import { db } from "@/server/db";
 import { notifyTeam } from "@/server/deneme/notify";
 import { issueJwt, type Member, publicMember, toMember } from "@/server/http";
+import { davetEden } from "@/server/puan";
 
 /**
  * Member accounts. Passwords are bcrypt hashes.
@@ -42,11 +43,14 @@ export type NewMember = {
 	sinif?: number | null;
 	hedef?: string | null;
 	onaySurumu?: string | null;
+	/** The code of the invitation they came with (/davet/<kod>); an unknown one is ignored. */
+	davet?: unknown;
 };
 
 export async function createMember(input: NewMember) {
 	const sql = db();
 	const onay = onaySurumu(input.onaySurumu);
+	const inviter = await davetEden(input.davet);
 	const [row] = await sql`insert into users ${sql({
 		username: input.username,
 		email: input.email.toLowerCase(),
@@ -58,6 +62,7 @@ export async function createMember(input: NewMember) {
 		hedef: input.hedef ?? null,
 		onay_surumu: onay,
 		onay_tarihi: onay ? new Date() : null,
+		davet_eden_id: inviter,
 	})} returning *`;
 	const member = toMember(row);
 	notifyNewMember(member);
@@ -85,7 +90,7 @@ export function isDemoMember(member: Member) {
 
 /**
  * Deletes the member and what is stored under the account: lesson, course and quiz progress,
- * tutor reviews, exam results with their reports, and contact-form messages. The foreign keys
+ * points, tutor reviews, exam results with their reports, and contact-form messages. The foreign keys
  * alone would only unlink the results and the messages (`on delete set null`) and leave the
  * answers and the name in them; older progress rows carry the member only in their key
  * ("<user>_<lesson>"), so those go by key.
@@ -107,6 +112,7 @@ export async function deleteMember(memberId: number) {
 			where learner_id = ${memberId} or starts_with(user_plus_course_id, ${key})`;
 		await tx`delete from tutor_reviews
 			where author_id = ${memberId} or starts_with(user_plus_tutor_id, ${key})`;
+		await tx`delete from puanlar where kullanici_id = ${memberId}`;
 		await tx`delete from users where id = ${memberId}`;
 	});
 }
@@ -121,30 +127,44 @@ const iso = (value: unknown) => (value ? new Date(value as string).toISOString()
 export async function exportMember(member: Member) {
 	const sql = db();
 	const key = `${member.id}_`;
-	const [dersler, konular, quizler, denemeler, raporTalepleri, mesajlar, degerlendirmeler] =
-		await Promise.all([
-			sql`select c.title, p.course_status, p.completed_at, p.created_at
+	const [
+		dersler,
+		konular,
+		quizler,
+		denemeler,
+		raporTalepleri,
+		mesajlar,
+		degerlendirmeler,
+		puanlar,
+		davetler,
+	] = await Promise.all([
+		sql`select c.title, p.course_status, p.completed_at, p.created_at
 				from user_course_progresses p left join courses c on c.id = p.course_id
 				where p.learner_id = ${member.id} order by p.created_at`,
-			sql`select l.title, p.is_completed, p.completed_at, p.created_at
+		sql`select l.title, p.is_completed, p.completed_at, p.created_at
 				from lesson_progresses p left join lessons l on l.id = p.lesson_id
 				where p.learner_id = ${member.id} or starts_with(p.user_plus_lesson_id, ${key})
 				order by p.created_at`,
-			sql`select q.title, p.quiz_status, p.score, p.result, p.completed_at, p.created_at
+		sql`select q.title, p.quiz_status, p.score, p.result, p.completed_at, p.created_at
 				from quiz_progresses p left join quizzes q on q.id = p.quiz_id
 				where p.learner_id = ${member.id} order by p.created_at`,
-			sql`select deneme_baslik, dogru, yanlis, bos, net, sure_saniye, cevaplar, created_at
+		sql`select deneme_baslik, dogru, yanlis, bos, net, sure_saniye, cevaplar, created_at
 				from sinav_sonuclari where kullanici_id = ${member.id} order by created_at`,
-			sql`select ad_soyad, telefon, yakinlik, deneme_baslik, rapor_izni, arama_izni,
+		sql`select ad_soyad, telefon, yakinlik, deneme_baslik, rapor_izni, arama_izni,
 					pazarlama_izni, onay_surumu, created_at
 				from rapor_talepleri where kullanici_id = ${member.id}
 					or sinav_sonucu_id in (select id from sinav_sonuclari where kullanici_id = ${member.id})
 				order by created_at`,
-			sql`select kategori, ad_soyad, eposta, telefon, konu, mesaj, created_at
+		sql`select kategori, ad_soyad, eposta, telefon, konu, mesaj, created_at
 				from iletisim_mesajlari where kullanici_id = ${member.id} order by created_at`,
-			sql`select rating, comment, created_at from tutor_reviews
+		sql`select rating, comment, created_at from tutor_reviews
 				where author_id = ${member.id} order by created_at`,
-		]);
+		sql`select tur, puan, created_at from puanlar
+				where kullanici_id = ${member.id} order by id`,
+		sql`select u.davet_kodu, u.davet_eden_id is not null as davetle_geldi,
+					(select count(*)::int from users f where f.davet_eden_id = u.id) as davet_ettigi
+				from users u where u.id = ${member.id}`,
+	]);
 	return {
 		hazirlanma: new Date().toISOString(),
 		hesap: {
@@ -210,6 +230,12 @@ export async function exportMember(member: Member) {
 			yorum: r.comment,
 			tarih: iso(r.created_at),
 		})),
+		puanlar: puanlar.map((r) => ({ neden: r.tur, puan: r.puan, tarih: iso(r.created_at) })),
+		davet: {
+			kod: davetler[0]?.davet_kodu ?? null,
+			davetleGeldi: Boolean(davetler[0]?.davetle_geldi),
+			davetEttigiKisiSayisi: davetler[0]?.davet_ettigi ?? 0,
+		},
 	};
 }
 

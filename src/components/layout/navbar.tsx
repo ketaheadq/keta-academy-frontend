@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { PuanRozeti } from "@/components/features/puan/puan-rozeti";
 import { ThemeToggle } from "@/components/theme/theme-toggle";
 import { BrandMark } from "@/components/ui/brand-mark";
 import { getPageCategories, getSettings } from "@/lib/content";
@@ -43,6 +44,7 @@ export default async function Navbar() {
 						className="hidden md:block md:w-64 lg:w-10 xl:w-64 2xl:w-72"
 					/>
 					<span aria-hidden="true" className="bg-border mx-1 hidden h-6 w-px lg:block" />
+					<PuanRozeti className="hidden sm:inline-flex lg:hidden xl:inline-flex" />
 					<div className="hidden lg:block">
 						<AuthSection />
 					</div>

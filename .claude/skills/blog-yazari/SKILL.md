@@ -84,6 +84,17 @@ Taslak bitince **ayrı bir geçişte** yeniden yaz; ilk yazışta "doğal ol" de
 4. **Deneyim uydurma.** Yazıları bir öğretmen yazmıyor ve kimse okuyup onaylamıyor (kullanıcının kararı, 29 Aralık 2026). "Öğrencilerimde gördüm", "yıllardır", öğretmen adı ya da uydurma öğrenci hikâyesi yazma. Örnek kişi gerekiyorsa örnek olduğu belli olsun: "16.00'da eve gelen bir 8. sınıf öğrencisi düşün."
 5. **Siteye özgü bir şey koy.** Her yazıda başka sitede olmayan en az bir parça olsun: baştan sona çözülmüş özgün bir soru ya da sayılarla yapılmış bir hesap. Çözümü iki kez kontrol et; yanlış çözüm, çözümsüz yazıdan kötüdür. Sitedeki denemelerden "en çok yanlış yapılan konu" gibi bir sayı ancak gerçek veriden okunduysa yazılır; şu an böyle bir kaynak yok, uydurma.
 
+## 3c. Sürpriz soruyu yaz
+
+Yazının sonuna gelen üyeye puan kazandıran tek bir soru çıkar; yazıda bundan söz edilmez. Soruyu `../content/blog-sorulari.json` dosyasına yazının slug'ıyla ekle (biçim: `scripts/blog-sorulari.py` başı; dosya cevapları içerdiği için git dışındadır). Doğru şıkkı başa koy, betik karıştırır.
+
+- Yazıyı okuyan bilsin, okumayan genel bilgiyle bulamasın. Tarih, ücret, kontenjan sorma; yazıdaki yöntemi küçük bir duruma uygulat.
+- Tek savunulabilir cevap olsun. "Hepsi", "hiçbiri" ve olumsuz soru kökü yok; doğru şık en uzunu olmasın.
+- `kaynak`: cevabı kanıtlayan cümle, yazıdan aynen. Hesap varsa iki kez yap.
+- `py scripts/blog-sorulari.py --sadece <slug>` temiz çıkana kadar düzelt.
+
+Yayındaki yazıya soruyu `py scripts/blog-sorulari.py --yukle --sadece <slug>` ekler (canlıya yazar, onay gerekir). Günlük yayın kendi yazısının sorusunu kendisi ekler.
+
 ## 4. Denetle
 
 ```
@@ -136,6 +147,7 @@ Adımlar:
    - 900–1400 kelime; ilk paragraf soruyu cevaplar; en az bir tablo yerine geçen liste ya da adım adım örnek; plandaki "Bağlanacak sayfa"lara ve en az bir ilgili yazıya bağlantı.
    - Somut ol: sayı, örnek, ne zaman ne yapılacağı. Her yazıya uyan genel öğütleri ve boş girişleri yazma.
    - Sonra 3b bölümündeki "İnsanlaştır" geçişini yap; atlanamaz, çünkü yazıyı yayından önce kimse okumuyor.
+   - 3c bölümündeki sürpriz soruyu yaz. Emin olmadığın soruyu ekleme; yazı sorusuz da yayınlanır.
    - `py scripts/blog_seo.py --kapi` hem denetimi hem kapıyı gösterir; ikisi de temiz olana kadar düzelt.
 4. `py scripts/publish-blogs.py --gunluk`. Son satır `SONUÇ: …` ile başlar; onu aynen bildir. Çıkış kodu 2 ise yazıyı düzeltip bir kez daha dene.
 5. Yayınlandıysa adresi aç, başlığın ve kapağın göründüğünü kontrol et.
