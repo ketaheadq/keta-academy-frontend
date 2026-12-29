@@ -3,8 +3,9 @@ import PDFDocument from "pdfkit";
 import { siteUrl } from "@/server/deneme/config";
 
 /**
- * Printable question sheets (quizzes and mock exams): questions and options only. Callers
- * pass in just what is printed, so the answer key and solutions cannot leak into the file.
+ * Printable question sheets (quizzes and mock exams). Callers pass in just what is printed, so
+ * nothing else can leak into the file: an exam's answer key goes on a page of its own at the
+ * back, and only when `answers` is given.
  */
 
 // Bundled with the app (assets/fonts); see outputFileTracingIncludes in next.config.ts.
@@ -46,6 +47,8 @@ export type PrintableInput = {
 	/** Line under the title, e.g. "20 soru · 40 dakika". */
 	meta: string;
 	questions: PrintableQuestion[];
+	/** The right option of each question, in order; left out, the file has no answer key. */
+	answers?: string[];
 	/** Where the questions are solved on the site, linked from the PDF. */
 	pageUrl: string | null;
 	ctaTitle: string;
@@ -102,6 +105,53 @@ async function fetchImage(url: string): Promise<Buffer | null> {
 			.toBuffer();
 	} catch {
 		return null;
+	}
+}
+
+const KEY_COLUMNS = 5;
+const KEY_ROW_HEIGHT = 26;
+
+/**
+ * The answer key on a page of its own, so it can be kept apart, numbered down the columns. One
+ * page holds about 125 answers; a longer exam goes on to the next.
+ */
+function drawAnswerKey(doc: PDFKit.PDFDocument, title: string, answers: string[]) {
+	const width = doc.page.width - MARGIN * 2;
+	const columnWidth = width / KEY_COLUMNS;
+	let start = 0;
+	while (start < answers.length) {
+		doc.addPage();
+		doc
+			.font("bold")
+			.fontSize(18)
+			.fillColor(C.ink)
+			.text("Cevap anahtarı", MARGIN, MARGIN, { width });
+		doc
+			.font("regular")
+			.fontSize(10.5)
+			.fillColor(C.muted)
+			.text(title, MARGIN, doc.y + 4, { width });
+		const top = doc.y + 18;
+		const fits = Math.floor((doc.page.height - doc.page.margins.bottom - top) / KEY_ROW_HEIGHT);
+		const rows = Math.min(fits, Math.ceil((answers.length - start) / KEY_COLUMNS));
+		const onPage = answers.slice(start, start + rows * KEY_COLUMNS);
+		for (const [index, answer] of onPage.entries()) {
+			const row = index % rows;
+			const x = MARGIN + Math.floor(index / rows) * columnWidth;
+			const y = top + row * KEY_ROW_HEIGHT;
+			if (row % 2 === 0) doc.rect(x, y, columnWidth - 8, KEY_ROW_HEIGHT).fill(C.soft);
+			doc
+				.font("regular")
+				.fontSize(11)
+				.fillColor(C.muted)
+				.text(`${start + index + 1}.`, x + 10, y + 7, { width: 30, lineBreak: false });
+			doc
+				.font("bold")
+				.fontSize(11)
+				.fillColor(C.ink)
+				.text(answer, x + 44, y + 7, { width: 30, lineBreak: false });
+		}
+		start += onPage.length;
 	}
 }
 
@@ -261,6 +311,8 @@ export async function renderPrintablePdf(input: PrintableInput): Promise<Buffer>
 			underline: true,
 		});
 	doc.y = ctaY + 80;
+
+	if (input.answers) drawAnswerKey(doc, input.title, input.answers);
 
 	// ── Footer on every page ──────────────────────────────────────────────────
 	const range = doc.bufferedPageRange();

@@ -480,10 +480,11 @@ export function submitQuiz(
 }
 
 /**
- * Downloads a members-only printable PDF (quiz or mock exam: questions only, no answer key).
- * The server keeps a stored copy and rebuilds it when the content changes, so this is usually instant.
+ * Downloads a quiz's members-only printable PDF (questions only, no answer key). The server
+ * keeps a stored copy and rebuilds it when the content changes, so this is usually instant.
  */
-export async function downloadPrintablePdf(path: string, fileName: string, token: string) {
+export async function downloadQuizPdf(documentId: string, fileName: string, token: string) {
+	const path = `learning/quizzes/${encodeURIComponent(documentId)}/pdf`;
 	const response = await fetch(`${API}/${path}`, {
 		headers: { Authorization: `Bearer ${token}` },
 	});
@@ -503,14 +504,6 @@ export async function fetchQuiz(documentId: string): Promise<CmsQuiz> {
 	const response = await fetch(`${API}/mobile/quizzes/${encodeURIComponent(documentId)}`);
 	if (!response.ok) throw new Error(`Quiz request failed: ${response.status}`);
 	return (await response.json()).data;
-}
-
-export function downloadQuizPdf(documentId: string, fileName: string, token: string) {
-	return downloadPrintablePdf(
-		`learning/quizzes/${encodeURIComponent(documentId)}/pdf`,
-		fileName,
-		token,
-	);
 }
 
 // Tutoring Profile Types

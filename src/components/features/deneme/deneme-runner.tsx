@@ -14,13 +14,11 @@ import {
 import { AnimatePresence, m } from "motion/react";
 import Image from "next/image";
 import Link from "next/link";
-import { usePathname, useRouter } from "next/navigation";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { CountUp } from "@/components/motion/count-up";
 import RichTextRenderer from "@/components/shared/content/rich-text-renderer";
 import { WhatsAppIcon } from "@/components/ui/brand-icons";
 import { Button } from "@/components/ui/button";
-import { downloadPrintablePdf } from "@/lib/cms";
 import {
 	ARAMA_IZNI_METNI,
 	DenemeApiError,
@@ -35,7 +33,6 @@ import {
 } from "@/lib/deneme";
 import { getSessionId, getTrafficSource, trackDeneme } from "@/lib/deneme-tracking";
 import { DURATION, EASE_OUT, QUESTION_DURATION, slideQuestion } from "@/lib/motion";
-import { authHref } from "@/lib/redirect";
 import { saveReport } from "@/lib/saved-reports";
 import { cn } from "@/lib/utils";
 import { useJWT } from "@/stores/auth-store";
@@ -590,11 +587,11 @@ function Intro({
 						>
 							{startable ? startLabel : "Sorular hazırlanıyor"}
 						</Button>
-						<PdfDownloadButton deneme={deneme} />
+						{startable && <PdfDownloadLink deneme={deneme} />}
 					</div>
 					<p className="text-muted-foreground mt-2 text-sm">
 						{startable
-							? "Süre başla dediğinde başlar. Bitirince netin hemen görünür."
+							? "Süre başla dediğinde başlar. Bitirince netin hemen görünür. Kâğıtta çözmek için PDF'i yazdır: cevap anahtarı son sayfada, üyelik gerekmez."
 							: "Bu denemenin soruları henüz eklenmedi. Kısa süre sonra yeniden bak."}
 					</p>
 					{startable && (
@@ -611,51 +608,20 @@ function Intro({
 }
 
 /**
- * Printable copy of the exam (questions only, no answer key), for members: signed-out
- * visitors are sent to sign in first, so the file is always taken from the site.
+ * Printable copy of the exam, the answer key on its last page. A plain link, so it also works
+ * in the browsers inside WhatsApp and Instagram, which cannot save a file made by a script.
  */
-function PdfDownloadButton({ deneme }: Readonly<{ deneme: DenemeDetail }>) {
-	const jwt = useJWT();
-	const router = useRouter();
-	const pathname = usePathname();
-	const [state, setState] = useState<"idle" | "loading" | "error">("idle");
-
-	const download = async () => {
-		if (!jwt) {
-			router.push(authHref("/giris", pathname));
-			return;
-		}
-		setState("loading");
-		try {
-			await downloadPrintablePdf(
-				`denemeler/${encodeURIComponent(deneme.slug)}/pdf`,
-				`ketalearn-${deneme.slug}.pdf`,
-				jwt,
-			);
-			trackDeneme("pdf_indir", deneme.baslik);
-			setState("idle");
-		} catch (error) {
-			console.error("Deneme PDF could not be downloaded", error);
-			setState("error");
-			setTimeout(() => setState("idle"), 3000);
-		}
-	};
-
-	let label = jwt ? "PDF olarak indir" : "Giriş yap, PDF indir";
-	if (state === "loading") label = "PDF hazırlanıyor...";
-	else if (state === "error") label = "PDF indirilemedi";
-
+function PdfDownloadLink({ deneme }: Readonly<{ deneme: DenemeDetail }>) {
 	return (
-		<Button
-			size="lg"
-			variant="outline"
-			onClick={download}
-			disabled={state === "loading"}
-			className="w-full sm:w-auto"
-			title="Soruları yazdırmak için PDF olarak indir (cevap anahtarı yok)"
-		>
-			<FileDown className="h-4 w-4" />
-			{label}
+		<Button asChild size="lg" variant="outline" className="w-full sm:w-auto">
+			<a
+				href={`/api/denemeler/${encodeURIComponent(deneme.slug)}/pdf`}
+				download={`ketalearn-${deneme.slug}.pdf`}
+				onClick={() => trackDeneme("pdf_indir", deneme.baslik)}
+			>
+				<FileDown className="h-4 w-4" />
+				Cevap anahtarlı PDF indir
+			</a>
 		</Button>
 	);
 }

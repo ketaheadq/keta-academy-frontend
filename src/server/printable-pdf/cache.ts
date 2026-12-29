@@ -48,6 +48,7 @@ type DenemeQuestion = {
 	metin?: Block[] | null;
 	gorsel?: StoredImage;
 	secenekler?: { metin?: string | null; gorsel?: StoredImage }[] | null;
+	dogruSecenek?: string | null;
 };
 
 /** The lesson page that uses the quiz, linked from the PDF. */
@@ -62,7 +63,10 @@ async function quizPageUrl(quizId: number) {
 		: null;
 }
 
-/** Questions and options only: isCorrect, explanation, dogruSecenek and cozum are never read. */
+/**
+ * What is printed. An exam brings its answer key; a quiz has none (isCorrect is never read), and
+ * neither brings its explanations: those are on the site.
+ */
 async function load(kind: Kind, documentId: string): Promise<PrintableInput | null> {
 	const sql = db();
 	if (kind === "quiz") {
@@ -113,6 +117,11 @@ async function load(kind: Kind, documentId: string): Promise<PrintableInput | nu
 				imageUrl: secenek.gorsel?.url ?? null,
 			})),
 		})),
+		answers: sorular.map((soru) =>
+			(LETTERS as readonly string[]).includes(soru.dogruSecenek ?? "")
+				? (soru.dogruSecenek as string)
+				: "–",
+		),
 		pageUrl: `${siteUrl()}/deneme-sinavlari/${deneme.slug}`,
 		ctaTitle: "Netini ve konu analizini öğren",
 		ctaText:
@@ -160,12 +169,13 @@ export function getPdf(kind: Kind, documentId: string): Promise<Buffer | null> {
 	return job;
 }
 
-export function pdfResponse(pdf: Buffer, fileName: string) {
+/** `isPublic`: anyone may have the file, so the hosting can hand out one copy for an hour. */
+export function pdfResponse(pdf: Buffer, fileName: string, isPublic = false) {
 	return new Response(new Uint8Array(pdf), {
 		headers: {
 			"Content-Type": "application/pdf",
 			"Content-Disposition": `attachment; filename="${fileName}"`,
-			"Cache-Control": "private, no-store",
+			"Cache-Control": isPublic ? "public, max-age=0, s-maxage=3600" : "private, no-store",
 			"X-Robots-Tag": "noindex",
 		},
 	});
