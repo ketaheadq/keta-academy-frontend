@@ -1,5 +1,7 @@
 import type { NextRequest } from "next/server";
 import { GET as reportPdf } from "@/app/api/raporlar/[key]/pdf/route";
+import { getRaporOzeti } from "@/lib/deneme-server";
+import { SITE_ORIGIN } from "@/lib/seo";
 
 /**
  * The report link (`/rapor/<key>`, shown after the form) opens the PDF report straight away.
@@ -8,9 +10,20 @@ import { GET as reportPdf } from "@/app/api/raporlar/[key]/pdf/route";
 
 export const dynamic = "force-dynamic";
 
+/**
+ * Apps that fetch a shared link to draw its preview. A PDF has no preview, so they get a small
+ * page with share tags instead, which also keeps their visit out of the report's open count.
+ * WhatsApp's own name must come first: its in-app browser would name it later in the line.
+ */
+const PREVIEW_BOTS =
+	/(?:^WhatsApp\/)|facebookexternalhit|Facebot|Twitterbot|TelegramBot|Slackbot|Discordbot|LinkedInBot|SkypeUriPreview|Viber/i;
+
 export async function GET(request: NextRequest, { params }: { params: Promise<{ key: string }> }) {
 	const { key } = await params;
 	const onizleme = request.nextUrl.searchParams.get("onizleme") === "1";
+	// `?pdf=1`: the preview page's own link, for a person whose browser looks like one of them.
+	const pdf = request.nextUrl.searchParams.get("pdf") === "1";
+	if (!pdf && PREVIEW_BOTS.test(request.headers.get("user-agent") ?? "")) return preview(key);
 	let response: Response;
 	try {
 		response = await reportPdf(
@@ -57,6 +70,47 @@ const escapeHtml = (text: string) =>
 		/[&<>"]/g,
 		(c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c] ?? c,
 	);
+
+/**
+ * What a shared report link shows in a chat: the exam, the site and where to solve it. Never the
+ * student's name or score, since a link can be passed on to a group.
+ */
+async function preview(key: string) {
+	const rapor = await getRaporOzeti(key).catch(() => null);
+	const title = escapeHtml(
+		rapor ? `${rapor.denemeBaslik}: deneme raporu` : "KetaLearn deneme raporu",
+	);
+	const description = `Konu konu sonuç ve çözümler. Bu denemeyi KetaLearn'de ücretsiz çözün: ${SITE_ORIGIN.replace(/^https?:\/\//, "")}/deneme-sinavlari`;
+	const url = `${SITE_ORIGIN}/rapor/${encodeURIComponent(key)}`;
+	const html = `<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>${title} | KetaLearn</title>
+<meta name="description" content="${escapeHtml(description)}">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="tr_TR">
+<meta property="og:site_name" content="KetaLearn">
+<meta property="og:title" content="${title}">
+<meta property="og:description" content="${escapeHtml(description)}">
+<meta property="og:url" content="${escapeHtml(url)}">
+<meta property="og:image" content="${SITE_ORIGIN}/opengraph-image">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+</head>
+<body><p><a href="${escapeHtml(url)}?pdf=1">Raporu aç (PDF)</a></p></body>
+</html>`;
+	return new Response(html, {
+		headers: {
+			"Content-Type": "text/html; charset=utf-8",
+			"Cache-Control": "private, no-store",
+			"X-Robots-Tag": "noindex, nofollow",
+		},
+	});
+}
 
 /** Small standalone page for the cases where there's no PDF to show. */
 function message(status: number, title: string, text: string, refreshSeconds?: number) {

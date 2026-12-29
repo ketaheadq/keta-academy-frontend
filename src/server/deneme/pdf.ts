@@ -468,9 +468,16 @@ function drawCallToAction({ doc, left, width, ensureSpace }: Sheet, input: PdfIn
 	doc.y = ctaY + 150;
 }
 
-/** Page numbers, written on every page once the whole report is laid out. */
-function drawFooter({ doc, width }: Sheet) {
+/**
+ * The site's name, where the exam can be solved and the page number, written on every page once
+ * the whole report is laid out: the report is what families pass on. The address is short to
+ * read; the link opens this exam.
+ */
+function drawFooter({ doc, width }: Sheet, slug: string | null | undefined) {
 	const range = doc.bufferedPageRange();
+	const host = siteUrl().replace(/^https?:\/\//, "");
+	const examPath = slug ? `/deneme-sinavlari/${slug}` : "/deneme-sinavlari";
+	const link = `${siteUrl()}${examPath}?utm_source=rapor&utm_medium=pdf&utm_campaign=alt-satir`;
 	for (let i = 0; i < range.count; i++) {
 		doc.switchToPage(range.start + i);
 		const bottom = doc.page.margins.bottom;
@@ -480,13 +487,14 @@ function drawFooter({ doc, width }: Sheet) {
 			.fontSize(8)
 			.fillColor(C.muted)
 			.text(
-				`KetaLearn · ${siteUrl().replace(/^https?:\/\//, "")} · Sayfa ${i + 1}/${range.count}`,
+				`KetaLearn · Denemeyi ücretsiz çözün: ${host}/deneme-sinavlari · Sayfa ${i + 1}/${range.count}`,
 				MARGIN,
 				doc.page.height - 35,
 				{
 					width,
 					align: "center",
 					lineBreak: false,
+					link,
 				},
 			);
 		doc.page.margins.bottom = bottom;
@@ -520,7 +528,7 @@ export async function renderReportPdf(input: PdfInput): Promise<Buffer> {
 	drawQuestions(sheet, data, yorum);
 	drawClosing(sheet, yorum);
 	drawCallToAction(sheet, input);
-	drawFooter(sheet);
+	drawFooter(sheet, data.deneme.slug);
 
 	doc.end();
 	return done;
