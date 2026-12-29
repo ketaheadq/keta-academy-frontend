@@ -243,6 +243,13 @@ export function DenemeRunner({
 		setDir(next >= saved.current ? 1 : -1);
 		setSaved({ ...saved, current: next });
 	};
+	/** "Sonraki": the next blank question, else the first blank one before it, else simply the next. */
+	const goNext = () => {
+		const blank = deneme.sorular
+			.map((_, index) => index)
+			.filter((index) => index !== saved.current && !saved.answers[index]);
+		go(blank.find((index) => index > saved.current) ?? blank[0] ?? saved.current + 1);
+	};
 
 	return (
 		<m.div
@@ -345,10 +352,7 @@ export function DenemeRunner({
 							<ChevronLeft className="h-4 w-4" /> Önceki
 						</Button>
 						{saved.current < total - 1 ? (
-							<Button
-								onClick={() => go(saved.current + 1)}
-								className="transition-transform active:scale-[0.97]"
-							>
+							<Button onClick={goNext} className="transition-transform active:scale-[0.97]">
 								Sonraki <ChevronRight className="h-4 w-4" />
 							</Button>
 						) : (
