@@ -436,7 +436,10 @@ export function DenemeRunner({
 				</div>
 				<nav
 					aria-label="Sorular"
-					className="flex flex-wrap gap-2 lg:grid lg:flex-1 lg:auto-rows-[minmax(2.5rem,3.5rem)] lg:grid-cols-5"
+					className={cn(
+						"flex flex-wrap gap-2 lg:grid lg:flex-1 lg:auto-rows-[minmax(2.75rem,1fr)] lg:items-center",
+						total > 20 ? "lg:grid-cols-5" : "lg:grid-cols-4",
+					)}
 				>
 					{deneme.sorular.map((soru, index) => (
 						<button
@@ -446,7 +449,7 @@ export function DenemeRunner({
 							aria-current={index === saved.current ? "step" : undefined}
 							aria-label={`${soru.no}. soru${saved.answers[index] ? ", cevaplandı" : ""}`}
 							className={cn(
-								"h-9 w-9 rounded-lg border text-sm font-medium transition-all duration-(--sure) ease-(--egri) hover:-translate-y-0.5 active:translate-y-0 lg:h-full lg:w-full lg:rounded-xl lg:text-base",
+								"h-9 w-9 rounded-lg border text-sm font-medium transition-[translate,scale,box-shadow,color,background-color,border-color] duration-200 ease-out hover:-translate-y-0.5 active:translate-y-0 lg:h-full lg:max-h-16 lg:w-full lg:rounded-xl lg:text-base",
 								index === saved.current && "ring-primary scale-105 ring-2",
 								saved.answers[index]
 									? "border-primary bg-primary text-primary-foreground"

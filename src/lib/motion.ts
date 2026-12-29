@@ -28,18 +28,18 @@ export const dropdownDown: Variants = {
 };
 
 /** Seconds a question takes to slide in; the panel beside it resizes at the same pace. */
-export const QUESTION_DURATION = 0.34;
+export const QUESTION_DURATION = 0.5;
 
 /**
  * Question cards swap horizontally, so direction has to follow navigation
- * direction or the reader loses their place. Snappier than the section tokens:
- * a 20-question exam is navigated quickly, and a 0.45s hand-off per question
- * would feel like the page is lagging behind the student.
+ * direction or the reader loses their place. The
+ * curve covers most of the way in the first tenths of a second, so the question
+ * is readable early and only the settling is slow.
  */
 export function slideQuestion(direction: number): Variants {
 	return {
 		initial: { opacity: 0, x: direction * 24 },
 		animate: { opacity: 1, x: 0, transition: { duration: QUESTION_DURATION, ease: EASE_OUT } },
-		exit: { opacity: 0, x: direction * -24, transition: { duration: 0.16, ease: EASE_IN } },
+		exit: { opacity: 0, x: direction * -24, transition: { duration: 0.18, ease: EASE_IN } },
 	};
 }
