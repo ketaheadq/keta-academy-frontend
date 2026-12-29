@@ -3,6 +3,7 @@ import { isAdmin } from "@/server/admin/session";
 import { db } from "@/server/db";
 import { renderReportPdf } from "@/server/deneme/pdf";
 import { type ReportData, retryStuckReport } from "@/server/deneme/service";
+import { reportError } from "@/server/error-report";
 import { error } from "@/server/http";
 
 export const runtime = "nodejs";
@@ -21,9 +22,10 @@ export async function GET(request: Request, { params }: { params: Promise<{ key:
 	if (!data) {
 		// Still nothing after two minutes means the preparation died: start it again.
 		after(() =>
-			retryStuckReport(talep.id).catch((e) =>
-				console.error(`[deneme] Report retry failed for request #${talep.id}: ${e.message}`),
-			),
+			retryStuckReport(talep.id).catch((e) => {
+				console.error(`[deneme] Report retry failed for request #${talep.id}: ${e.message}`);
+				return reportError({ source: "sunucu", error: e, where: "Rapor hazırlama" });
+			}),
 		);
 		return error(409, "Rapor hazırlanıyor", "NotReady");
 	}

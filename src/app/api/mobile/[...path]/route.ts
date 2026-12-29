@@ -1,4 +1,5 @@
 import { decodeSlug } from "@/lib/utils";
+import { reportError } from "@/server/error-report";
 import { error, json } from "@/server/http";
 import { mobileContent } from "@/server/mobile-api";
 
@@ -19,6 +20,7 @@ export async function GET(request: Request, { params }: Params) {
 		);
 	} catch (e) {
 		console.error("[mobile]", path.join("/"), e);
+		await reportError({ source: "sunucu", error: e, where: `GET /api/mobile/${path[0]}` });
 		return error(500, "Internal Server Error");
 	}
 }

@@ -2,6 +2,7 @@ import "server-only";
 import { randomBytes } from "node:crypto";
 import { after } from "next/server";
 import { db } from "@/server/db";
+import { reportError } from "@/server/error-report";
 import { type CommentInput, type ReportComment, writeComment } from "./ai";
 import {
 	MAX_REQUESTS_PER_PHONE_PER_DAY,
@@ -663,11 +664,12 @@ async function createRequest(sonuc: Row, input: NewRequest) {
 		kullanici_id: input.kullanici ?? null,
 	})} returning id`;
 	after(() =>
-		prepareReport(talep.id).catch((error) =>
+		prepareReport(talep.id).catch((error) => {
 			console.error(
 				`[deneme] Report preparation failed for request #${talep.id}: ${error.message}`,
-			),
-		),
+			);
+			return reportError({ source: "sunucu", error, where: "Rapor hazırlama" });
+		}),
 	);
 	return { telefon: maskMobile(input.telefon), raporAnahtari };
 }

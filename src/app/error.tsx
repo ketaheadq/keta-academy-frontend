@@ -9,6 +9,7 @@ import { BrandMark } from "@/components/ui/brand-mark";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardFooter, CardHeader, CardTitle } from "@/components/ui/card";
 import { DURATION, EASE_OUT } from "@/lib/motion";
+import { reportClientError } from "@/lib/report-client-error";
 
 export default function ErrorPage({
 	error,
@@ -20,8 +21,8 @@ export default function ErrorPage({
 	const router = useRouter();
 
 	useEffect(() => {
-		// Log the error to an error reporting service
 		console.error(error);
+		reportClientError(error);
 	}, [error]);
 
 	// reset() alone only re-renders on the client; a page whose server render failed (e.g. the database
