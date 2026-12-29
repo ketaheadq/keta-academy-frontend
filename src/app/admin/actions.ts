@@ -262,6 +262,16 @@ export async function setReportRequestStatus(id: number, durum: string) {
 	revalidatePath("/admin", "layout");
 }
 
+const REPORT_STATUSES = new Set(["Yeni", "Duzeltildi", "Hata_yok"]);
+
+/** A question report's status: the only thing about it that changes. */
+export async function setQuestionReportStatus(id: number, durum: string) {
+	await requireAdmin();
+	if (!Number.isInteger(id) || !REPORT_STATUSES.has(durum)) return;
+	await update("api::soru-bildirimi.soru-bildirimi", id, { durum });
+	revalidatePath("/admin", "layout");
+}
+
 /** One cell of the AI visibility log (Marketing): the result and the source that came first. */
 export async function saveAiVisibility(entry: AiEntry) {
 	await requireAdmin();

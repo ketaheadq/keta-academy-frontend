@@ -61,11 +61,13 @@ export default async function AdminList({
 						{list.total} kayıt{q ? ` · "${q}" araması` : ""}
 					</p>
 				</div>
-				<Button asChild>
-					<Link href={`/admin/${type.key}/yeni`}>
-						<Plus /> Yeni ekle
-					</Link>
-				</Button>
+				{type.key !== "soru-bildirimi" && (
+					<Button asChild>
+						<Link href={`/admin/${type.key}/yeni`}>
+							<Plus /> Yeni ekle
+						</Link>
+					</Button>
+				)}
 			</div>
 			<ListFilters
 				key={type.key}

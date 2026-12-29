@@ -4,6 +4,8 @@ import type { DenemeDetail, Media, SonucOzeti } from "@/lib/deneme";
 import { cn } from "@/lib/utils";
 
 type Cevap = NonNullable<SonucOzeti["cevaplar"]>[number];
+/** Without `verilen` (the panel) only the right answer is marked. */
+type GosterilenCevap = Omit<Cevap, "verilen"> & Partial<Pick<Cevap, "verilen">>;
 
 export const cevapDurumu = ({ verilen, dogru }: Cevap) => {
 	if (!verilen) return "bos";
@@ -44,13 +46,16 @@ function MediaImage({ media, className }: Readonly<{ media: Media; className?: s
 export function SoruOnizleme({
 	sorular,
 	cevaplar,
-}: Readonly<{ sorular: DenemeDetail["sorular"]; cevaplar?: Cevap[] }>) {
+}: Readonly<{ sorular: DenemeDetail["sorular"]; cevaplar?: GosterilenCevap[] }>) {
 	const cevapOf = new Map(cevaplar?.map((cevap) => [cevap.no, cevap]));
 	return (
 		<ol className="space-y-4">
 			{sorular.map((soru) => {
 				const cevap = cevapOf.get(soru.no);
-				const durum = cevap && CEVAP_DURUMU[cevapDurumu(cevap)];
+				const durum =
+					cevap?.verilen === undefined
+						? null
+						: CEVAP_DURUMU[cevapDurumu({ ...cevap, verilen: cevap.verilen })];
 				return (
 					<li
 						key={soru.no}

@@ -155,6 +155,20 @@ export async function listDenemeler() {
 		);
 }
 
+/** Questions as the exam page shows them: no answer key, no solutions. */
+export function examQuestions(sorular: Soru[]) {
+	return sorular.map((soru, index) => ({
+		no: index + 1,
+		metin: soru.metin,
+		gorsel: media(soru.gorsel),
+		secenekler: (soru.secenekler ?? []).slice(0, LETTERS.length).map((s, i) => ({
+			harf: LETTERS[i],
+			metin: s.metin ?? "",
+			gorsel: media(s.gorsel),
+		})),
+	}));
+}
+
 /** The exam with its questions, without the answer key and solutions. */
 export async function denemeDetail(slug: string) {
 	const [row] = await publishedDenemeRows({ slug });
@@ -164,16 +178,7 @@ export async function denemeDetail(slug: string) {
 		duzeltmeler: ((row.duzeltmeler ?? []) as Row[])
 			.map((d) => ({ tarih: d.tarih, soruNo: d.soruNo ?? null, aciklama: d.aciklama ?? "" }))
 			.sort((a, b) => String(b.tarih).localeCompare(String(a.tarih))),
-		sorular: ((row.sorular ?? []) as Soru[]).map((soru, index) => ({
-			no: index + 1,
-			metin: soru.metin,
-			gorsel: media(soru.gorsel),
-			secenekler: (soru.secenekler ?? []).slice(0, LETTERS.length).map((s, i) => ({
-				harf: LETTERS[i],
-				metin: s.metin ?? "",
-				gorsel: media(s.gorsel),
-			})),
-		})),
+		sorular: examQuestions((row.sorular ?? []) as Soru[]),
 	};
 }
 

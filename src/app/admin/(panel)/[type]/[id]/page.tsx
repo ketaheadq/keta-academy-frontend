@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { DocumentForm, type FieldSpec } from "@/components/admin/document-form";
+import { QuestionReport } from "@/components/admin/question-report";
 import { adminType, COMPONENT_DEFS, FIELD_LABELS } from "@/server/admin/catalog";
 import { loadForEdit, relationOptions } from "@/server/admin/data";
 import { requireAdmin } from "@/server/admin/session";
@@ -26,6 +27,11 @@ export default async function AdminEdit({
 	const isNew = rawId === "yeni";
 	const id = isNew ? null : Number(rawId);
 	if (!isNew && !Number.isInteger(id)) notFound();
+	// Written by a student: shown, never edited.
+	if (type.key === "soru-bildirimi") {
+		if (!id) notFound();
+		return <QuestionReport id={id} />;
+	}
 	const loaded = id ? await loadForEdit(type, id) : null;
 	if (id && !loaded) notFound();
 	// "yeni?course=12" pre-fills a relation (e.g. a new lesson link from a course page).
