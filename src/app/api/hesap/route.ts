@@ -1,6 +1,7 @@
 import { usernameProblem } from "@/lib/account";
+import { isEmail } from "@/lib/email";
 import { db } from "@/server/db";
-import { body, error, json, requireMember } from "@/server/http";
+import { body, error, json, type Member, requireMember } from "@/server/http";
 import { checkPassword, deleteMember, isDemoMember } from "@/server/members";
 
 /** 409, not 403: the app takes 403 as an expired session and signs the member out. */
@@ -25,13 +26,26 @@ export async function GET(request: Request) {
 	});
 }
 
-/** PUT /api/hesap { username } → { username }. */
+/**
+ * PUT /api/hesap { username } → { username }, or { email, password } → { email }.
+ *
+ * The new address is not confirmed by a message: the site sends members no e-mail (see
+ * server/mail.ts), and sign-up takes an address the same way. The current password is asked
+ * instead, so an open session alone cannot move the account to another address.
+ */
 export async function PUT(request: Request) {
 	const { member, response } = await requireMember(request);
 	if (!member) return response ?? error(401, "Unauthorized");
 	if (isDemoMember(member)) return demoRefusal();
-	const input = await body<{ username?: unknown }>(request);
-	const username = typeof input.username === "string" ? input.username.trim() : "";
+	const input = await body<{ username?: unknown; email?: unknown; password?: unknown }>(request);
+	return "email" in input ? changeEmail(member, input) : rename(member, input.username);
+}
+
+/** 23505: someone took the value between the check and the update (both columns are unique). */
+const isDuplicate = (cause: unknown) => (cause as { code?: string }).code === "23505";
+
+async function rename(member: Member, value: unknown) {
+	const username = typeof value === "string" ? value.trim() : "";
 	const problem = usernameProblem(username);
 	if (problem) return error(400, problem);
 	const sql = db();
@@ -44,8 +58,35 @@ export async function PUT(request: Request) {
 			await sql`update users set username = ${username}, updated_at = now() where id = ${member.id} returning username`;
 		return json({ username: row.username });
 	} catch (cause) {
-		// Someone took the name between the check and the update (the column is unique).
-		if ((cause as { code?: string }).code === "23505") return taken();
+		if (isDuplicate(cause)) return taken();
+		throw cause;
+	}
+}
+
+async function changeEmail(member: Member, input: { email?: unknown; password?: unknown }) {
+	const email = typeof input.email === "string" ? input.email.trim().toLowerCase() : "";
+	if (!isEmail(email)) return error(400, "Geçerli bir e-posta adresi yaz.");
+	const sql = db();
+	const [row] = await sql`select password from users where id = ${member.id}`;
+	// Google sign-in finds the account by its Google address: a different one here would make
+	// the next sign-in open a new, empty account.
+	if (!row?.password)
+		return error(409, "Google ile giriş yapılan hesabın e-posta adresi değiştirilemez.");
+	const password = typeof input.password === "string" ? input.password : "";
+	if (!(await checkPassword(password, row.password))) return error(400, "Şifre hatalı.");
+	if (email === member.email.toLowerCase()) return json({ email: member.email });
+	const taken = () => error(409, "Bu e-posta adresiyle başka bir hesap var.");
+	// Sign-in looks a member up by e-mail or username, so an older username shaped like this
+	// address counts as taken too.
+	const [other] =
+		await sql`select 1 from users where (lower(email) = ${email} or lower(username) = ${email}) and id <> ${member.id}`;
+	if (other) return taken();
+	try {
+		const [saved] =
+			await sql`update users set email = ${email}, updated_at = now() where id = ${member.id} returning email`;
+		return json({ email: saved.email });
+	} catch (cause) {
+		if (isDuplicate(cause)) return taken();
 		throw cause;
 	}
 }

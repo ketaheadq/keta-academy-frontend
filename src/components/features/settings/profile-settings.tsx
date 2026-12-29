@@ -1,7 +1,6 @@
 "use client";
 
 import { Loader2 } from "lucide-react";
-import Link from "next/link";
 import { type SubmitEvent, useState } from "react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
@@ -14,8 +13,15 @@ import {
 	SelectTrigger,
 	SelectValue,
 } from "@/components/ui/select";
-import { type AccountSummary, renameAccount, USERNAME_MAX, usernameProblem } from "@/lib/account";
+import {
+	type AccountSummary,
+	changeEmail,
+	renameAccount,
+	USERNAME_MAX,
+	usernameProblem,
+} from "@/lib/account";
 import { type Hedef, updateProfile } from "@/lib/auth";
+import { isEmail } from "@/lib/email";
 import { GRADES, HEDEFLER } from "@/lib/onboarding";
 import { useAuthStore } from "@/stores/auth-store";
 import { problemText, SettingsSection } from "./settings-section";
@@ -28,7 +34,7 @@ type Props = Readonly<{
 	onChange: (changes: Partial<AccountSummary>) => void;
 }>;
 
-/** Username, and the facts about the account that cannot be changed here. */
+/** Username and e-mail address, with the sign-in method and the day the account was opened. */
 export function AccountDetails({ account, jwt, onChange }: Props) {
 	const [username, setUsername] = useState(account.username);
 	const [busy, setBusy] = useState(false);
@@ -105,13 +111,109 @@ export function AccountDetails({ account, jwt, onChange }: Props) {
 					<dd className="mt-0.5 font-semibold">{joined.format(new Date(account.createdAt))}</dd>
 				</div>
 			</dl>
-			<p className="text-muted-foreground mt-4 text-sm">
-				E-posta adresi buradan değiştirilemiyor.{" "}
-				<Link href="/iletisim" className="text-primary font-semibold hover:underline">
-					Bize yaz
-				</Link>
-			</p>
+			<EmailChange account={account} jwt={jwt} onChange={onChange} />
 		</SettingsSection>
+	);
+}
+
+/**
+ * Moves the account to another e-mail address, with the current password as the proof. A Google
+ * account keeps the address Google gives it: sign-in finds the account by that address.
+ */
+function EmailChange({ account, jwt, onChange }: Props) {
+	const [open, setOpen] = useState(false);
+	const [email, setEmail] = useState("");
+	const [password, setPassword] = useState("");
+	const [busy, setBusy] = useState(false);
+	const [problem, setProblem] = useState<string | null>(null);
+
+	if (!account.sifreVar) {
+		return (
+			<p className="text-muted-foreground mt-4 text-sm">
+				E-posta adresin Google hesabından geliyor, bu yüzden buradan değiştirilemez.
+			</p>
+		);
+	}
+	if (account.demo) return null;
+
+	const close = () => {
+		setOpen(false);
+		setEmail("");
+		setPassword("");
+		setProblem(null);
+	};
+
+	const save = async (event: SubmitEvent<HTMLFormElement>) => {
+		event.preventDefault();
+		if (!isEmail(email.trim())) return setProblem("Geçerli bir e-posta adresi yaz.");
+		setBusy(true);
+		setProblem(null);
+		try {
+			const saved = await changeEmail(jwt, email.trim(), password);
+			onChange({ email: saved });
+			useAuthStore.setState((state) => ({
+				user: state.user ? { ...state.user, email: saved } : state.user,
+			}));
+			toast.success("E-posta adresin güncellendi.");
+			close();
+		} catch (error) {
+			setProblem(problemText(error));
+		} finally {
+			setBusy(false);
+		}
+	};
+
+	if (!open) {
+		return (
+			<Button type="button" variant="outline" onClick={() => setOpen(true)} className="mt-5">
+				E-postayı değiştir
+			</Button>
+		);
+	}
+
+	return (
+		<form onSubmit={save} className="mt-5 flex max-w-sm flex-col gap-4">
+			<div className="flex flex-col gap-2">
+				<Label htmlFor="ayar-yeni-eposta">Yeni e-posta adresi</Label>
+				<Input
+					id="ayar-yeni-eposta"
+					type="email"
+					autoComplete="email"
+					required
+					value={email}
+					onChange={(event) => setEmail(event.target.value)}
+				/>
+				<p className="text-muted-foreground text-sm">
+					Bundan sonra bu adresle giriş yaparsın. Doğrulama e-postası gönderilmez; adresi doğru
+					yazdığından emin ol.
+				</p>
+			</div>
+			<div className="flex flex-col gap-2">
+				<Label htmlFor="ayar-eposta-sifre">Şifren</Label>
+				<Input
+					id="ayar-eposta-sifre"
+					type="password"
+					autoComplete="current-password"
+					required
+					value={password}
+					onChange={(event) => setPassword(event.target.value)}
+				/>
+			</div>
+			{problem && (
+				<p role="alert" className="text-destructive text-sm">
+					{problem}
+				</p>
+			)}
+			<div className="flex flex-wrap gap-3">
+				<Button type="submit" disabled={busy} aria-busy={busy}>
+					{busy ? <Loader2 className="animate-spin" aria-hidden="true" /> : null}
+					E-postayı kaydet
+				</Button>
+				<Button type="button" variant="ghost" onClick={close} disabled={busy}>
+					Vazgeç
+				</Button>
+			</div>
+		</form>
 	);
 }
 

@@ -72,6 +72,15 @@ export async function renameAccount(jwt: string, username: string): Promise<stri
 	return ((await response.json()) as { username: string }).username;
 }
 
+/** Moves the account to another e-mail address; the current password is the proof. */
+export async function changeEmail(jwt: string, email: string, password: string): Promise<string> {
+	const response = await call(jwt, "/api/hesap", {
+		method: "PUT",
+		body: JSON.stringify({ email, password }),
+	});
+	return ((await response.json()) as { email: string }).email;
+}
+
 /** Changes the password; the answer carries a new session token. */
 export async function changePassword(
 	jwt: string,

@@ -73,7 +73,7 @@ const nextConfig: NextConfig = {
 				// another origin. These take a Bearer token, never a cookie; the admin panel and the
 				// content and question-writer APIs are left out on purpose.
 				source:
-					"/api/:area(mobile|learning|denemeler|raporlar|tutor-reviews|users|iletisim-mesajlari)/:path*",
+					"/api/:area(mobile|learning|denemeler|raporlar|tutor-reviews|users|iletisim-mesajlari|hesap)/:path*",
 				headers: [
 					{ key: "Access-Control-Allow-Origin", value: "*" },
 					{ key: "Access-Control-Allow-Methods", value: "GET, POST, PUT, DELETE, OPTIONS" },
