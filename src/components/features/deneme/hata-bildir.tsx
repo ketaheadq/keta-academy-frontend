@@ -121,12 +121,8 @@ export function HataBildir({
 							value={aciklama}
 							maxLength={HATA_ACIKLAMA_SINIRI}
 							onChange={(e) => setAciklama(e.target.value)}
-							aria-describedby={`${id}-not`}
 							className="min-h-20"
 						/>
-						<p id={`${id}-not`} className="text-muted-foreground mt-1 text-xs">
-							Adını ya da telefonunu yazma; bildirimin isimsiz ulaşır.
-						</p>
 					</div>
 					{error && (
 						<p role="alert" className="text-destructive text-sm">

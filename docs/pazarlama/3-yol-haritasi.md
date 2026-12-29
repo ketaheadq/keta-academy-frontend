@@ -8,7 +8,7 @@
 
 - Yazılı açılış sayfaları (`/yazili-sorulari`, sitemap'te 113 adres) ve kurs sayfalarından bağlantı.
 - Taşınmış blog yazıları için 308; `.md` kopyalar, `feed.xml`, `/giris`, `/kayit-ol` dizin dışı.
-- Deneme sayfasında tüm sorular cevapsız, görünür HTML olarak ("Bu sınavdaki N soru"). Cevap ve çözümler sunucuda kalır. Karar: amaç görünürlük; botlar (arama ve AI) açık kalır, sorular kopyalanabilir, bu kabul edildi.
+- _(29 Aralık 2026'da site sahibinin kararıyla kaldırıldı; yazılı sayfalarındaki ilk 3 soru duruyor.)_ Deneme sayfasında tüm sorular cevapsız, görünür HTML olarak ("Bu sınavdaki N soru"). Cevap ve çözümler sunucuda kalır. Karar: amaç görünürlük; botlar (arama ve AI) açık kalır, sorular kopyalanabilir, bu kabul edildi.
 - IndexNow: `/api/cron/indexnow` her gece 01:15 UTC'de son 26 saatte değişen adresleri Bing ve Yandex'e gönderir (`?tumu=1` hepsini). Anahtar: `/indexnow-key.txt`.
 - Arama motorları: Google Search Console, Bing Webmaster (GSC'den içe aktarıldı, site haritası ekli), Yandex Webmaster (doğrulandı; site haritası `robots.txt` üzerinden, Yandex'in site haritası aracı salt okunur).
 
