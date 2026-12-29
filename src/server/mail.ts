@@ -1,10 +1,14 @@
 import nodemailer, { type Transporter } from "nodemailer";
 
 /**
- * Sends an e-mail to the team (SMTP, NOTIFY_EMAIL).
+ * The site's two kinds of e-mail, each through its own SMTP account.
  *
- * It must carry no personal data: the mail provider may keep it abroad, and a transfer abroad
- * needs more than the visitor's consent (KVKK m. 9).
+ * To the team (SMTP_*, NOTIFY_EMAIL): it must carry no personal data, because the mail provider
+ * may keep it abroad, and a transfer abroad needs more than the visitor's consent (KVKK m. 9).
+ *
+ * To a member (UYE_SMTP_*, UYE_MAIL_FROM): only what the member asked for, such as the code that
+ * verifies their address. Plain text and no links, so the provider has nothing to track; no
+ * promotion either, which would make it a commercial message (6563 sayılı Kanun).
  *
  * Missing settings throw a readable error.
  */
@@ -32,4 +36,34 @@ export async function mailTeam(subject: string, lines: string[]): Promise<void> 
 		auth: { user, pass },
 	});
 	await transporter.sendMail({ from: user, to, subject, text: lines.join("\n") });
+}
+
+const MEMBER_SETTINGS = [
+	"UYE_SMTP_HOST",
+	"UYE_SMTP_PORT",
+	"UYE_SMTP_USER",
+	"UYE_SMTP_PASS",
+	"UYE_MAIL_FROM",
+] as const;
+
+let memberTransporter: Transporter | null = null;
+
+/**
+ * Sends a plain-text e-mail to a member. While developing, without the settings, the message is
+ * printed in the server's console instead, so a code can be read there.
+ */
+export async function mailMember(to: string, subject: string, lines: string[]): Promise<void> {
+	const text = lines.join("\n");
+	if (process.env.NODE_ENV !== "production" && MEMBER_SETTINGS.some((name) => !process.env[name])) {
+		console.info(`[mail] Not sent (UYE_SMTP_* is not set). To ${to}: ${subject}\n${text}`);
+		return;
+	}
+	const [host, port, user, pass, from] = requireEnv(...MEMBER_SETTINGS);
+	memberTransporter ??= nodemailer.createTransport({
+		host,
+		port: Number(port),
+		secure: Number(port) === 465,
+		auth: { user, pass },
+	});
+	await memberTransporter.sendMail({ from, to, subject, text });
 }

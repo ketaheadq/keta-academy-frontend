@@ -57,6 +57,8 @@ export async function createMember(input: NewMember) {
 		password: input.password ? await hashPassword(input.password) : null,
 		provider: input.provider,
 		confirmed: true,
+		// Google has already shown who owns the address; a password account shows it with a code.
+		eposta_dogrulandi_at: input.provider === "google" ? new Date() : null,
 		blocked: false,
 		sinif: input.sinif ?? null,
 		hedef: input.hedef ?? null,
@@ -69,6 +71,26 @@ export async function createMember(input: NewMember) {
 	return member;
 }
 
+/**
+ * A Google sign-in has just shown who owns this account's address, which no code had verified.
+ * The account may have been opened by someone else with that address and a password of their
+ * own, so the password goes and every open session is closed: from here on the account is
+ * entered with Google only. Returns the member, or null when the address was already verified.
+ */
+export async function provenByGoogle(memberId: number) {
+	const sql = db();
+	// Every right-hand side reads the row as it was before this statement.
+	const [row] = await sql`update users set
+			eposta_dogrulandi_at = now(),
+			oturum_baslangici = case when password is null then oturum_baslangici
+				else date_trunc('second', now()) end,
+			provider = case when password is null then provider else 'google' end,
+			password = null,
+			updated_at = now()
+		where id = ${memberId} and eposta_dogrulandi_at is null returning *`;
+	return row ? toMember(row) : null;
+}
+
 /** Stores a newer account-text version the member agreed to (the time is always set here). */
 export async function updateConsent(memberId: number, version: string | null) {
 	const sql = db();
@@ -78,15 +100,7 @@ export async function updateConsent(memberId: number, version: string | null) {
 	return row ? toMember(row) : null;
 }
 
-/**
- * The shared demo learner (DEMO_LOGIN_EMAIL, see giris/actions.ts). Every visitor signs in to
- * the same account, so none of them may rename it, change its password or delete it.
- */
-export function isDemoMember(member: Member) {
-	const demo = process.env.DEMO_LOGIN_EMAIL?.trim().toLowerCase();
-	if (!demo) return false;
-	return member.email.toLowerCase() === demo || member.username.toLowerCase() === demo;
-}
+export { isDemoMember } from "@/server/http";
 
 /**
  * Deletes the member and what is stored under the account: lesson, course and quiz progress,
@@ -170,6 +184,7 @@ export async function exportMember(member: Member) {
 		hesap: {
 			kullaniciAdi: member.username,
 			eposta: member.email,
+			epostaDogrulandi: member.epostaDogrulandi,
 			girisYontemi: member.provider,
 			sinif: member.sinif,
 			hedef: member.hedef,

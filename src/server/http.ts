@@ -65,6 +65,8 @@ export type Member = {
 	email: string;
 	provider: string;
 	confirmed: boolean;
+	/** The member showed the address is theirs: a code sent to it, or a Google sign-in. */
+	epostaDogrulandi: boolean;
 	blocked: boolean;
 	sinif: number | null;
 	hedef: string | null;
@@ -74,8 +76,24 @@ export type Member = {
 	updatedAt: string;
 };
 
-/** The member as the browser may see it: without the record of which terms were accepted, and when. */
-export const publicMember = (member: Member) => omit(member, "onaySurumu", "onayTarihi");
+/**
+ * The shared demo learner (DEMO_LOGIN_EMAIL, see giris/actions.ts). Every visitor signs in to
+ * the same account, so none of them may rename it, change its password or delete it.
+ */
+export function isDemoMember(member: Member) {
+	const demo = process.env.DEMO_LOGIN_EMAIL?.trim().toLowerCase();
+	if (!demo) return false;
+	return member.email.toLowerCase() === demo || member.username.toLowerCase() === demo;
+}
+
+/**
+ * The member as the browser may see it: without the record of which terms were accepted, and
+ * when. The demo account has no address of its own to verify, so the browser is not asked to.
+ */
+export const publicMember = (member: Member) => ({
+	...omit(member, "onaySurumu", "onayTarihi"),
+	epostaDogrulandi: member.epostaDogrulandi || isDemoMember(member),
+});
 
 // biome-ignore lint/suspicious/noExplicitAny: database row
 export function toMember(row: any): Member {
@@ -86,6 +104,7 @@ export function toMember(row: any): Member {
 		email: row.email,
 		provider: row.provider ?? "local",
 		confirmed: Boolean(row.confirmed),
+		epostaDogrulandi: Boolean(row.eposta_dogrulandi_at),
 		blocked: Boolean(row.blocked),
 		sinif: row.sinif ?? null,
 		hedef: row.hedef ?? null,
@@ -108,6 +127,9 @@ export async function currentMember(request: Request): Promise<Member | null> {
 		const sql = db();
 		const [row] = await sql`select * from users where id = ${id}`;
 		if (!row || row.blocked) return null;
+		// Sessions opened before this moment were closed (closeSessions in server/members.ts).
+		const from = row.oturum_baslangici ? new Date(row.oturum_baslangici).getTime() : 0;
+		if (Number(payload.iat) * 1000 < from) return null;
 		return toMember(row);
 	} catch {
 		return null;

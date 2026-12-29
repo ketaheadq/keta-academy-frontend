@@ -17,6 +17,8 @@ interface User {
 	name: string;
 	picture?: string;
 	verified: boolean;
+	/** False until the address is verified; undefined for a session saved before this field existed. */
+	epostaDogrulandi?: boolean;
 	/** Grade 5–12; null when not chosen yet, undefined for a session saved before this field existed. */
 	sinif?: number | null;
 	hedef?: Hedef | null;

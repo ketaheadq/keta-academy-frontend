@@ -25,6 +25,8 @@ interface ApiUser {
 	email: string;
 	provider: string;
 	confirmed: boolean;
+	/** The address was verified with a code or by Google; missing from an older API answer. */
+	epostaDogrulandi?: boolean;
 	blocked: boolean;
 	createdAt: string;
 	updatedAt: string;
@@ -249,6 +251,7 @@ export function userFromApi(apiUser: ApiUser): {
 	name: string;
 	picture?: string;
 	verified: boolean;
+	epostaDogrulandi?: boolean;
 	sinif: number | null;
 	hedef: Hedef | null;
 } {
@@ -256,6 +259,7 @@ export function userFromApi(apiUser: ApiUser): {
 		email: apiUser.email,
 		name: apiUser.username,
 		verified: apiUser.confirmed,
+		epostaDogrulandi: apiUser.epostaDogrulandi,
 		id: apiUser.id.toString(),
 		// Your custom implementation might include profile picture from Google
 		picture: undefined,

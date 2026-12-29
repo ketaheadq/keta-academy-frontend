@@ -1,7 +1,13 @@
 import { NextResponse } from "next/server";
 import { db } from "@/server/db";
 import { issueJwt, publicMember, siteUrl, toMember } from "@/server/http";
-import { createMember, freeUsername, onaySurumu, updateConsent } from "@/server/members";
+import {
+	createMember,
+	freeUsername,
+	onaySurumu,
+	provenByGoogle,
+	updateConsent,
+} from "@/server/members";
 
 type State = { mobile?: boolean; redirect?: string | null; onay?: string | null; davet?: unknown };
 
@@ -64,8 +70,10 @@ export async function GET(request: Request) {
 				onaySurumu: onay,
 				davet: state.davet,
 			});
-		} else if (onay && member.onaySurumu !== onay) {
-			member = (await updateConsent(member.id, onay)) ?? member;
+		} else {
+			if (!member.epostaDogrulandi) member = (await provenByGoogle(member.id)) ?? member;
+			if (onay && member.onaySurumu !== onay)
+				member = (await updateConsent(member.id, onay)) ?? member;
 		}
 		if (member.blocked) throw new Error("Your account has been blocked by an administrator");
 

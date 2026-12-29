@@ -12,3 +12,11 @@ export function isEmail(value: string): boolean {
 	const dot = domain.lastIndexOf(".");
 	return dot > 0 && domain.length - dot > 2;
 }
+
+/**
+ * Whether the address is a Gmail one. Its owner signs up with Google instead of a password: one
+ * step, and nobody else can open an account on their address first.
+ */
+export function isGmail(value: string): boolean {
+	return /@(gmail|googlemail)\.com$/i.test(value.trim());
+}

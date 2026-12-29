@@ -18,6 +18,10 @@ create table users (
   onay_tarihi timestamptz,
   davet_kodu text unique,
   davet_eden_id integer references users(id) on delete set null deferrable initially deferred,
+  -- When the member showed the address is theirs (a code sent to it, or Google); null until then.
+  eposta_dogrulandi_at timestamptz,
+  -- Sessions opened before this moment are refused (see closeSessions in server/members.ts).
+  oturum_baslangici timestamptz,
   created_at timestamptz not null default now(),
   updated_at timestamptz not null default now()
 );
@@ -639,6 +643,22 @@ create table if not exists puanlar (
   unique (kullanici_id, tur, kaynak)
 );
 create index if not exists users_davet_eden_id_idx on users (davet_eden_id);
+
+-- Codes e-mailed to a member to verify an address: the account's own, or the one it is moving to
+-- (`eposta`). Only a keyed hash of the code is kept, and of the sender's IP address (to limit how
+-- many one place can ask for). Rows live a day (api/cron/temizlik).
+create table if not exists eposta_kodlari (
+  id serial primary key,
+  kullanici_id integer not null references users(id) on delete cascade deferrable initially deferred,
+  eposta text not null,
+  kod_ozeti text not null,
+  ip_ozeti text,
+  deneme integer not null default 0,
+  gecerlilik timestamptz not null,
+  created_at timestamptz not null default now()
+);
+create index if not exists eposta_kodlari_kullanici_id_idx on eposta_kodlari (kullanici_id);
+create index if not exists eposta_kodlari_created_at_idx on eposta_kodlari (created_at);
 
 -- Keep this last, so that it covers every table above.
 -- Closes Supabase's automatic web API (the anon and authenticated roles) to every table. Nothing

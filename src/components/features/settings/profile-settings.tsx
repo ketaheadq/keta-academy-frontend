@@ -1,7 +1,7 @@
 "use client";
 
-import { Loader2 } from "lucide-react";
-import { type SubmitEvent, useState } from "react";
+import { BadgeCheck, Loader2 } from "lucide-react";
+import { type SubmitEvent, useEffect, useRef, useState } from "react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -15,8 +15,9 @@ import {
 } from "@/components/ui/select";
 import {
 	type AccountSummary,
-	changeEmail,
 	renameAccount,
+	requestEmailChange,
+	sendEmailCode,
 	USERNAME_MAX,
 	usernameProblem,
 } from "@/lib/account";
@@ -24,6 +25,7 @@ import { type Hedef, updateProfile } from "@/lib/auth";
 import { isEmail } from "@/lib/email";
 import { GRADES, HEDEFLER } from "@/lib/onboarding";
 import { useAuthStore } from "@/stores/auth-store";
+import { EmailCode } from "./email-code";
 import { problemText, SettingsSection } from "./settings-section";
 
 const joined = new Intl.DateTimeFormat("tr-TR", { dateStyle: "long" });
@@ -99,6 +101,16 @@ export function AccountDetails({ account, jwt, onChange }: Props) {
 				<div className="min-w-0">
 					<dt className="text-muted-foreground">E-posta</dt>
 					<dd className="mt-0.5 font-semibold wrap-anywhere">{account.email}</dd>
+					<dd className="mt-1">
+						{account.epostaDogrulandi ? (
+							<span className="text-primary inline-flex items-center gap-1 font-semibold">
+								<BadgeCheck className="size-4" aria-hidden="true" />
+								Doğrulandı
+							</span>
+						) : (
+							<span className="text-muted-foreground">Doğrulanmadı</span>
+						)}
+					</dd>
 				</div>
 				<div>
 					<dt className="text-muted-foreground">Giriş yöntemi</dt>
@@ -111,14 +123,82 @@ export function AccountDetails({ account, jwt, onChange }: Props) {
 					<dd className="mt-0.5 font-semibold">{joined.format(new Date(account.createdAt))}</dd>
 				</div>
 			</dl>
+			<EmailVerify account={account} jwt={jwt} onChange={onChange} />
 			<EmailChange account={account} jwt={jwt} onChange={onChange} />
 		</SettingsSection>
 	);
 }
 
+/** Verifies the account's own address with a code e-mailed to it. */
+function EmailVerify({ account, jwt, onChange }: Props) {
+	const [sent, setSent] = useState(false);
+	const [busy, setBusy] = useState(false);
+	const [problem, setProblem] = useState<string | null>(null);
+	const block = useRef<HTMLDivElement>(null);
+
+	// The reminder card links here, but the block only exists once the account has loaded, after
+	// the browser has given up looking for the anchor.
+	useEffect(() => {
+		if (globalThis.location.hash === "#ayar-eposta-dogrulama")
+			block.current?.scrollIntoView({ block: "center" });
+	}, []);
+
+	if (account.epostaDogrulandi || account.demo) return null;
+
+	const send = async () => {
+		setBusy(true);
+		setProblem(null);
+		try {
+			await sendEmailCode(jwt);
+			setSent(true);
+		} catch (error) {
+			setProblem(problemText(error));
+		} finally {
+			setBusy(false);
+		}
+	};
+
+	return (
+		<div ref={block} id="ayar-eposta-dogrulama" className="mt-5 border-t pt-5">
+			<p className="font-semibold">E-posta adresini doğrula</p>
+			{sent ? (
+				<div className="mt-3">
+					<EmailCode
+						jwt={jwt}
+						email={account.email}
+						resend={() => sendEmailCode(jwt)}
+						onConfirmed={(email) => {
+							onChange({ email, epostaDogrulandi: true });
+							toast.success("E-posta adresin doğrulandı.");
+						}}
+						onCancel={() => setSent(false)}
+					/>
+				</div>
+			) : (
+				<>
+					<p className="text-muted-foreground mt-1 max-w-prose text-sm leading-relaxed">
+						Adresine bir kod gönderelim; kodu girince hesabın bu adresin sahibine, yani sana ait
+						olduğu kesinleşir.
+					</p>
+					{problem && (
+						<p role="alert" className="text-destructive mt-2 text-sm">
+							{problem}
+						</p>
+					)}
+					<Button type="button" onClick={send} disabled={busy} aria-busy={busy} className="mt-3">
+						{busy ? <Loader2 className="animate-spin" aria-hidden="true" /> : null}
+						Doğrulama kodu gönder
+					</Button>
+				</>
+			)}
+		</div>
+	);
+}
+
 /**
- * Moves the account to another e-mail address, with the current password as the proof. A Google
- * account keeps the address Google gives it: sign-in finds the account by that address.
+ * Moves the account to another e-mail address: the current password first, then the code sent
+ * to the new address. A Google account keeps the address Google gives it: sign-in finds the
+ * account by that address.
  */
 function EmailChange({ account, jwt, onChange }: Props) {
 	const [open, setOpen] = useState(false);
@@ -126,6 +206,8 @@ function EmailChange({ account, jwt, onChange }: Props) {
 	const [password, setPassword] = useState("");
 	const [busy, setBusy] = useState(false);
 	const [problem, setProblem] = useState<string | null>(null);
+	/** The new address a code has gone to; the account moves once the code is confirmed. */
+	const [pending, setPending] = useState<string | null>(null);
 
 	if (!account.sifreVar) {
 		return (
@@ -141,6 +223,7 @@ function EmailChange({ account, jwt, onChange }: Props) {
 		setEmail("");
 		setPassword("");
 		setProblem(null);
+		setPending(null);
 	};
 
 	const save = async (event: SubmitEvent<HTMLFormElement>) => {
@@ -149,13 +232,7 @@ function EmailChange({ account, jwt, onChange }: Props) {
 		setBusy(true);
 		setProblem(null);
 		try {
-			const saved = await changeEmail(jwt, email.trim(), password);
-			onChange({ email: saved });
-			useAuthStore.setState((state) => ({
-				user: state.user ? { ...state.user, email: saved } : state.user,
-			}));
-			toast.success("E-posta adresin güncellendi.");
-			close();
+			setPending(await requestEmailChange(jwt, email.trim(), password));
 		} catch (error) {
 			setProblem(problemText(error));
 		} finally {
@@ -168,6 +245,24 @@ function EmailChange({ account, jwt, onChange }: Props) {
 			<Button type="button" variant="outline" onClick={() => setOpen(true)} className="mt-5">
 				E-postayı değiştir
 			</Button>
+		);
+	}
+
+	if (pending) {
+		return (
+			<div className="mt-5">
+				<EmailCode
+					jwt={jwt}
+					email={pending}
+					resend={() => requestEmailChange(jwt, pending, password)}
+					onConfirmed={(saved) => {
+						onChange({ email: saved, epostaDogrulandi: true });
+						toast.success("E-posta adresin güncellendi.");
+						close();
+					}}
+					onCancel={close}
+				/>
+			</div>
 		);
 	}
 
@@ -184,8 +279,8 @@ function EmailChange({ account, jwt, onChange }: Props) {
 					onChange={(event) => setEmail(event.target.value)}
 				/>
 				<p className="text-muted-foreground text-sm">
-					Bundan sonra bu adresle giriş yaparsın. Doğrulama e-postası gönderilmez; adresi doğru
-					yazdığından emin ol.
+					Bu adrese bir doğrulama kodu göndeririz. Kodu girince hesabın bu adrese taşınır ve bundan
+					sonra onunla giriş yaparsın.
 				</p>
 			</div>
 			<div className="flex flex-col gap-2">
@@ -207,7 +302,7 @@ function EmailChange({ account, jwt, onChange }: Props) {
 			<div className="flex flex-wrap gap-3">
 				<Button type="submit" disabled={busy} aria-busy={busy}>
 					{busy ? <Loader2 className="animate-spin" aria-hidden="true" /> : null}
-					E-postayı kaydet
+					Kod gönder
 				</Button>
 				<Button type="button" variant="ghost" onClick={close} disabled={busy}>
 					Vazgeç

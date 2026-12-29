@@ -55,18 +55,26 @@ Answers are `{ "data": … }`; errors are `{ "data": null, "error": { status, na
 | Endpoint                               | What it does                                                                           |
 | -------------------------------------- | -------------------------------------------------------------------------------------- |
 | `POST /api/auth/local`                 | `{ identifier, password }` → `{ jwt, user }`                                           |
-| `POST /api/auth/local/register`        | `{ username, email, password, … }` → `{ jwt, user }`; no e-mail confirmation           |
+| `POST /api/auth/local/register`        | `{ username, email, password, … }` → `{ jwt, user }`; the address is verified later    |
 | `GET /api/auth/google`                 | Starts Google sign-in. The app adds `mobile=true&redirect=ketaakademi://…`             |
 | `GET /api/auth/google/callback`        | Google returns here; the site continues to `/auth/callback`, the app to its `redirect` |
 | `POST /api/auth/change-password`       | `{ currentPassword, password, passwordConfirmation }` → `{ jwt, user }`                |
 | `GET /api/users/me`, `PUT /api/profil` | The signed-in member; their grade and goal                                             |
-| `GET /api/hesap`, `PUT /api/hesap`     | The account as `/ayarlar` shows it; `{ username }` or `{ email, password }` changes it |
+| `GET /api/hesap`, `PUT /api/hesap`     | The account as `/ayarlar` shows it; `{ username }` or `{ email, password }` (a code)   |
+| `POST`, `PUT /api/hesap/eposta-kodu`   | E-mails a code to the account's address; `{ kod }` verifies it or moves the account    |
 | `DELETE /api/hesap`                    | `{ password }`, or `{ onay: "<e-mail>" }` for a Google account: deletes the account    |
 | `GET /api/hesap/veri`                  | Everything stored about the member, as a JSON file                                     |
 
 Send the token as `Authorization: Bearer <jwt>`. It lasts 30 days and is signed with `JWT_SECRET`
 (changing that signs everyone out). Google's console must list
 `https://ketalearn.cloud/api/auth/google/callback` as a redirect address.
+
+An address is verified by a six-digit code e-mailed to it (`server/eposta-kodu.ts`: 15 minutes,
+five tries, limits per member, per IP address and per day), or by signing in with Google. A first
+Google sign-in to a password account whose address was never verified removes the password and
+closes its open sessions: someone else may have opened it on that address. These are the only
+e-mails members get; they go through their own SMTP account (`UYE_SMTP_*`, `UYE_MAIL_FROM`),
+and while developing without those settings the code is printed in the server's console.
 
 ### Members (token needed)
 

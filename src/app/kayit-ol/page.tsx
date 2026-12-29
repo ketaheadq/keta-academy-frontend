@@ -4,14 +4,17 @@ import { ArrowLeft, ArrowRight, BarChart3, BookOpen, ClipboardCheck, Loader2 } f
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { type SubmitEvent, useEffect, useState } from "react";
+import { EmailCode } from "@/components/features/settings/email-code";
 import { AccountConsentFields, useAccountConsent } from "@/components/onboarding/account-consent";
 import { GoalStep, GradeStep, StepProgress } from "@/components/onboarding/profile-steps";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { GoogleIcon } from "@/components/ui/brand-icons";
 import { Button } from "@/components/ui/button";
+import { sendEmailCode } from "@/lib/account";
 import { type AuthResponse, type Hedef, userFromApi } from "@/lib/auth";
 import { HESAP_METNI_SURUMU } from "@/lib/consent";
 import { clearDavet, readDavet } from "@/lib/davet";
+import { isGmail } from "@/lib/email";
 import {
 	clearPendingProfile,
 	hedefTitle,
@@ -60,6 +63,8 @@ export default function SignUpPage() {
 	const [busy, setBusy] = useState(false);
 	const [formError, setFormError] = useState<string | null>(null);
 	const [confirmEmail, setConfirmEmail] = useState<string | null>(null);
+	/** The new account's session and address, while the page asks for the code e-mailed to it. */
+	const [verify, setVerify] = useState<{ jwt: string; email: string } | null>(null);
 	// A new account always asks; the device memory is only for the login page.
 	const consent = useAccountConsent();
 	// Read after hydration: the invitation is only known in the browser.
@@ -101,6 +106,12 @@ export default function SignUpPage() {
 		event.preventDefault();
 		if (!sinif || !hedef || !consent.require()) return;
 		const form = new FormData(event.currentTarget);
+		if (isGmail(formText(form, "email"))) {
+			setFormError(
+				"Gmail adresinle kayıt için yukarıdaki “Google ile devam et” düğmesini kullan; şifre gerekmez.",
+			);
+			return;
+		}
 		setBusy(true);
 		setFormError(null);
 		try {
@@ -139,7 +150,11 @@ export default function SignUpPage() {
 				user: userFromApi(body.user),
 				isAuthenticated: true,
 			});
-			router.push(afterSignUp());
+			// The account is open either way; a code that could not be sent can be asked for again.
+			await sendEmailCode(body.jwt).catch(() => undefined);
+			setVerify({ jwt: body.jwt, email: body.user.email });
+			// The code step is much shorter than the form it replaces.
+			globalThis.scrollTo({ top: 0 });
 		} catch {
 			setFormError("Sunucuya ulaşılamadı. İnternet bağlantınızı kontrol edip tekrar deneyin.");
 		} finally {
@@ -185,7 +200,27 @@ export default function SignUpPage() {
 				<div className="mt-7">
 					{step === 1 && <GradeStep value={sinif} onChange={pickGrade} />}
 					{step === 2 && <GoalStep value={hedef} onChange={setHedef} />}
-					{step === 3 && !confirmEmail && (
+					{step === 3 && verify && (
+						<div className="flex flex-col gap-5">
+							<div>
+								<p className="font-display text-xl font-bold tracking-[-0.02em]">
+									Hesabın açıldı. E-postanı doğrula
+								</p>
+								<p className="text-muted-foreground mt-1 text-sm">
+									Şimdi geçersen sonra Ayarlar'dan doğrulayabilirsin.
+								</p>
+							</div>
+							<EmailCode
+								jwt={verify.jwt}
+								email={verify.email}
+								resend={() => sendEmailCode(verify.jwt)}
+								onConfirmed={() => router.push(afterSignUp())}
+								onCancel={() => router.push(afterSignUp())}
+								cancelLabel="Şimdilik geç"
+							/>
+						</div>
+					)}
+					{step === 3 && !confirmEmail && !verify && (
 						<div className="flex flex-col gap-5">
 							<div>
 								<p className="font-display text-xl font-bold tracking-[-0.02em]">
@@ -301,7 +336,7 @@ export default function SignUpPage() {
 					)}
 				</div>
 
-				{!confirmEmail && (
+				{!confirmEmail && !verify && (
 					<div className="mt-8 flex items-center justify-between gap-3">
 						{step > 1 ? (
 							<Button
@@ -328,19 +363,21 @@ export default function SignUpPage() {
 					</div>
 				)}
 
-				<p className="text-muted-foreground mt-6 border-t pt-5 text-center text-sm">
-					Zaten hesabın var mı?{" "}
-					<Link
-						href="/giris"
-						onNavigate={(event) => {
-							event.preventDefault();
-							router.push(authHref("/giris", returnTo()));
-						}}
-						className="text-primary font-semibold hover:underline"
-					>
-						Giriş yap
-					</Link>
-				</p>
+				{!verify && (
+					<p className="text-muted-foreground mt-6 border-t pt-5 text-center text-sm">
+						Zaten hesabın var mı?{" "}
+						<Link
+							href="/giris"
+							onNavigate={(event) => {
+								event.preventDefault();
+								router.push(authHref("/giris", returnTo()));
+							}}
+							className="text-primary font-semibold hover:underline"
+						>
+							Giriş yap
+						</Link>
+					</p>
+				)}
 			</section>
 		</div>
 	);

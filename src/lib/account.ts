@@ -20,10 +20,15 @@ export function usernameProblem(value: string): string | null {
 
 export const PASSWORD_MIN = 6;
 
+/** How long an e-mailed verification code can be used. */
+export const EPOSTA_KODU_DAKIKA = 15;
+
 /** GET /api/hesap. */
 export type AccountSummary = {
 	username: string;
 	email: string;
+	/** The member showed the address is theirs: a code sent to it, or a Google sign-in. */
+	epostaDogrulandi: boolean;
 	provider: string;
 	/** False for accounts made with Google: there is no password to ask for or change. */
 	sifreVar: boolean;
@@ -72,11 +77,32 @@ export async function renameAccount(jwt: string, username: string): Promise<stri
 	return ((await response.json()) as { username: string }).username;
 }
 
-/** Moves the account to another e-mail address; the current password is the proof. */
-export async function changeEmail(jwt: string, email: string, password: string): Promise<string> {
+/**
+ * First step of moving the account to another e-mail address: the current password is checked
+ * and a code goes to the new address. Returns that address; `confirmEmailCode` finishes the move.
+ */
+export async function requestEmailChange(
+	jwt: string,
+	email: string,
+	password: string,
+): Promise<string> {
 	const response = await call(jwt, "/api/hesap", {
 		method: "PUT",
 		body: JSON.stringify({ email, password }),
+	});
+	return ((await response.json()) as { bekleyen: string }).bekleyen;
+}
+
+/** E-mails a code to the account's own address, to verify it. */
+export async function sendEmailCode(jwt: string): Promise<void> {
+	await call(jwt, "/api/hesap/eposta-kodu", { method: "POST" });
+}
+
+/** Confirms the newest code. Returns the account's (now verified) address. */
+export async function confirmEmailCode(jwt: string, kod: string): Promise<string> {
+	const response = await call(jwt, "/api/hesap/eposta-kodu", {
+		method: "PUT",
+		body: JSON.stringify({ kod }),
 	});
 	return ((await response.json()) as { email: string }).email;
 }

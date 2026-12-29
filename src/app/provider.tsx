@@ -4,6 +4,7 @@ import { useSearchParams } from "next/navigation";
 import { Suspense, useEffect } from "react";
 import { toast } from "sonner";
 import MotionProvider from "@/components/motion/motion-provider";
+import { EmailVerifyPrompt } from "@/components/onboarding/email-verify-prompt";
 import { ProfileSync } from "@/components/onboarding/profile-sync";
 import { CourseProgressProvider } from "@/components/shared/course-progress-provider";
 import { ThemeProvider } from "@/components/theme/theme-provider";
@@ -65,6 +66,7 @@ export function Providers({ children }: Readonly<{ children: React.ReactNode }>)
 				</Suspense>
 				<CourseProgressProvider>{children}</CourseProgressProvider>
 				<ProfileSync />
+				<EmailVerifyPrompt />
 				<TrafficSourceCapture />
 			</MotionProvider>
 		</ThemeProvider>
