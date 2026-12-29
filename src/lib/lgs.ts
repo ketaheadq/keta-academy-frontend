@@ -1,6 +1,6 @@
 import type { DenemeSummary } from "@/lib/deneme";
 
-/** The one sentence for LGS families, on the first screen of the home and exam pages. */
+/** The one sentence for LGS families, on the first screen of the exam page. */
 export const LGS_MESAJI = {
 	soru: "Çocuğunuz LGS'ye mi hazırlanıyor?",
 	cevap:

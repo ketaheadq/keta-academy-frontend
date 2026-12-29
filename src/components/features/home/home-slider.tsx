@@ -15,7 +15,6 @@ import Link from "next/link";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { SiteSearch } from "@/components/layout/site-search";
 import { Button } from "@/components/ui/button";
-import { LGS_MESAJI } from "@/lib/lgs";
 import { GRADE_CHOICES } from "@/lib/subject-style";
 import { cn } from "@/lib/utils";
 
@@ -121,15 +120,12 @@ function SlideCard({ slide, index }: Readonly<{ slide: Slide; index: number }>) 
 }
 
 /**
- * Home hero: the sentence for LGS families with its exam, then the search box and grades for
+ * Home hero: what sets KetaLearn apart and the exams, then the search box and grades for
  * everyone else, then the slides from the panel
  * ("Anasayfa Slaytı") as cards in a row that scrolls sideways: swipe on touch,
  * arrows on desktop. Adding a slide in the panel adds a card here.
  */
-export function HomeSlider({
-	slides,
-	lgs,
-}: Readonly<{ slides: Slide[]; lgs: { href: string; etiket: string } }>) {
+export function HomeSlider({ slides }: Readonly<{ slides: Slide[] }>) {
 	const track = useRef<HTMLUListElement>(null);
 	const [canPrev, setCanPrev] = useState(false);
 	const [canNext, setCanNext] = useState(false);
@@ -200,18 +196,21 @@ export function HomeSlider({
 				className="hero-wash -inset-x-4 -top-6 bottom-0 sm:-inset-x-6 sm:-top-8 lg:-inset-x-10"
 			/>
 			<div className="mx-auto flex max-w-5xl flex-col items-center text-center">
+				{/* What sets KetaLearn apart, each part true today. It does not say the report opens at
+				    once: that still takes the form. */}
 				<h1
 					id="hero-title"
 					className="font-display text-[clamp(2.2rem,6vw,4.25rem)] leading-[1.05] font-extrabold tracking-[-0.04em] text-balance"
 				>
-					{LGS_MESAJI.soru}
+					Sadece net değil, eksik konular da
 				</h1>
 				<p className="text-muted-foreground mt-4 max-w-2xl text-lg leading-relaxed text-balance sm:text-xl">
-					{LGS_MESAJI.cevap}
+					Kayıt olmadan ücretsiz deneme çöz, netin hemen çıksın. Konu raporunu bir öğretmen ailenle
+					ücretsiz değerlendirsin.
 				</p>
 				<Button asChild size="lg" variant="glow" className="mt-6">
-					<Link href={lgs.href}>
-						{lgs.etiket}
+					<Link href="/deneme-sinavlari">
+						Ücretsiz deneme çöz
 						<ArrowRight aria-hidden="true" />
 					</Link>
 				</Button>

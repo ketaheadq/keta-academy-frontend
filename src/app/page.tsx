@@ -13,7 +13,7 @@ import { toBlogSummary } from "@/lib/blog";
 import { getFeaturedBlogs } from "@/lib/content";
 import { getDenemeler } from "@/lib/deneme-server";
 import { getHomeSlides } from "@/lib/home";
-import { lgsBaglantisi, lgsOnce } from "@/lib/lgs";
+import { lgsOnce } from "@/lib/lgs";
 import { canonicalUrl } from "@/lib/seo";
 import { siradakiYazili } from "@/lib/yazili";
 import { getYaziliCatalog } from "@/lib/yazili-server";
@@ -37,7 +37,7 @@ export default async function Home() {
 	);
 	return (
 		<>
-			<HomeSlider slides={slides} lgs={lgsBaglantisi(denemeler)} />
+			<HomeSlider slides={slides} />
 			<ForYourGrade />
 			<SavedReportsSection />
 			<HomeDenemeler denemeler={lgsOnce(denemeler)} />
