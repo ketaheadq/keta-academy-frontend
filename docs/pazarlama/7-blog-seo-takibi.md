@@ -24,5 +24,5 @@ Tıklama ve gösterim, sayfa bazlı raporda dönen satırların toplamıdır.
 
 - [ ] `deneme-sinavindan-sonra-ne-yapmali`: "denemeden önceki gün" bölümü ekle ya da ayrı yazı yaz ve ikisini bağla.
 - [ ] Dizinde olmayan üç yazıya iç bağlantı ve özgün içerik ekle; ocak ortasında yeniden denetle.
-- [ ] Yazılardan ilgili `/hesaplama/…`, `/deneme-sinavlari` ve `/yazili-sorulari/…` sayfalarına bağlantı ver.
+- [x] Her yazının altında ilgili hesaplama, deneme ve yazılı sayfasına bağlantı var (29.12.2026); yazının adresinden ve başlığından kendiliğinden seçilir (`src/lib/blog-links.ts`).
 - [x] Yayındaki 16 kapaksız yazıya kapak eklendi (28.12.2026).

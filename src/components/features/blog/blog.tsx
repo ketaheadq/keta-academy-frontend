@@ -1,6 +1,7 @@
 import { ArrowRight, CalendarDays, Clock, RefreshCw } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
+import { BlogLinks } from "@/components/features/blog/blog-links";
 import BlogRichTextRenderer, { Caption } from "@/components/features/blog/blog-rich-text-renderer";
 import { BlogShare } from "@/components/features/blog/blog-share";
 import { BlogToc } from "@/components/features/blog/blog-toc";
@@ -8,6 +9,7 @@ import { Reveal, RevealGroup, RevealItem } from "@/components/motion/reveal";
 import BlogCard from "@/components/shared/cards/blog-card";
 import { BrandMark } from "@/components/ui/brand-mark";
 import { absoluteUrl, type BlogSummary, blogPath, buildArticle, formatBlogDate } from "@/lib/blog";
+import type { BlogLink } from "@/lib/blog-links";
 import type { CmsBlog, CmsPage } from "@/lib/cms";
 import { cn } from "@/lib/utils";
 
@@ -17,6 +19,8 @@ interface BlogPageProps {
 	page: Pick<CmsPage, "slug" | "title">;
 	/** Other posts to read next, most relevant first. */
 	more: BlogSummary[];
+	/** The calculator, exam and written-exam page on the post's subject. */
+	links: BlogLink[];
 }
 
 const metaItemClass = "inline-flex items-center gap-1.5";
@@ -25,7 +29,7 @@ const metaItemClass = "inline-flex items-center gap-1.5";
  * A blog post: title and summary, cover, the text with its table of contents beside it, then
  * where to go next. Rendered on the server; only the contents rail and share row hydrate.
  */
-export default function BlogPage({ blog, page, more }: Readonly<BlogPageProps>) {
+export default function BlogPage({ blog, page, more, links }: Readonly<BlogPageProps>) {
 	const article = buildArticle(blog);
 	const path = blogPath(blog, page.slug);
 	const url = absoluteUrl(path);
@@ -149,6 +153,7 @@ export default function BlogPage({ blog, page, more }: Readonly<BlogPageProps>) 
 						<BlogRichTextRenderer blocks={article.blocks} className="max-w-[46rem]" />
 
 						<footer className="mt-14 max-w-[46rem]">
+							<BlogLinks links={links} />
 							<div className="flex flex-wrap items-center justify-between gap-4 border-y py-5">
 								<p className="font-display text-lg font-bold tracking-[-0.02em]">
 									Yazıyı faydalı bulduysan paylaş

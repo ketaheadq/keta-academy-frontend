@@ -11,6 +11,7 @@ import { JsonLd } from "@/components/shared/json-ld";
 import { DetailLoadingSkeleton } from "@/components/shared/loading-skeletons";
 import { PageHeader } from "@/components/shared/page-header";
 import { blogPath, lastModified, pickMorePosts } from "@/lib/blog";
+import { blogLinks } from "@/lib/blog-links";
 import {
 	getAdmissionScoreBySlug,
 	getBlogBySlug,
@@ -18,6 +19,7 @@ import {
 	getPageBySlug,
 	getVideoBySlug,
 } from "@/lib/content";
+import { getDenemeler } from "@/lib/deneme-server";
 import { withNotFoundHandler } from "@/lib/errors";
 import { canonicalUrl, generateSEOMetadata, type SEOConfig, type SEOContent } from "@/lib/seo";
 import { blogPostingGraph } from "@/lib/structured-data";
@@ -284,9 +286,10 @@ export default async function SayfaDetayi({ params }: Readonly<PageProps>) {
 		case "Bloglar": {
 			return await withNotFoundHandler(
 				async () => {
-					const [blog, siblings] = await Promise.all([
+					const [blog, siblings, denemeler] = await Promise.all([
 						getBlogBySlug(subSlug),
 						getBlogsByPage(slug),
+						getDenemeler(),
 					]);
 					if (!blog) notFound();
 					// A post has one address, under its own page. Old addresses (the post moved to
@@ -304,7 +307,12 @@ export default async function SayfaDetayi({ params }: Readonly<PageProps>) {
 									{ label: blog.title, href: `/sayfalar/${slug}/${subSlug}` },
 								]}
 							/>
-							<BlogPage blog={blog} page={page} more={pickMorePosts(blog, siblings, slug)} />
+							<BlogPage
+								blog={blog}
+								page={page}
+								more={pickMorePosts(blog, siblings, slug)}
+								links={blogLinks(blog, slug, denemeler)}
+							/>
 						</>
 					);
 				},
