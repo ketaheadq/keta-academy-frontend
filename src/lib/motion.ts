@@ -27,6 +27,9 @@ export const dropdownDown: Variants = {
 	exit: { opacity: 0, y: -8, transition: { duration: 0.12, ease: EASE_IN } },
 };
 
+/** Seconds a question takes to slide in; the panel beside it resizes at the same pace. */
+export const QUESTION_DURATION = 0.34;
+
 /**
  * Question cards swap horizontally, so direction has to follow navigation
  * direction or the reader loses their place. Snappier than the section tokens:
@@ -36,7 +39,7 @@ export const dropdownDown: Variants = {
 export function slideQuestion(direction: number): Variants {
 	return {
 		initial: { opacity: 0, x: direction * 24 },
-		animate: { opacity: 1, x: 0, transition: { duration: 0.24, ease: EASE_OUT } },
-		exit: { opacity: 0, x: direction * -24, transition: { duration: 0.12, ease: EASE_IN } },
+		animate: { opacity: 1, x: 0, transition: { duration: QUESTION_DURATION, ease: EASE_OUT } },
+		exit: { opacity: 0, x: direction * -24, transition: { duration: 0.16, ease: EASE_IN } },
 	};
 }

@@ -34,7 +34,7 @@ import {
 	type Yakinlik,
 } from "@/lib/deneme";
 import { getSessionId, getTrafficSource, trackDeneme } from "@/lib/deneme-tracking";
-import { DURATION, EASE_OUT, slideQuestion } from "@/lib/motion";
+import { DURATION, EASE_OUT, QUESTION_DURATION, slideQuestion } from "@/lib/motion";
 import { authHref } from "@/lib/redirect";
 import { saveReport } from "@/lib/saved-reports";
 import { cn } from "@/lib/utils";
@@ -124,6 +124,23 @@ export function DenemeRunner({
 	const [submitting, setSubmitting] = useState(false);
 	const [submitError, setSubmitError] = useState<string | null>(null);
 	const submittedRef = useRef(false);
+	/**
+	 * Height the question needs, which the side panel follows on wide screens. The card itself
+	 * fills the row, so the empty stretch above its buttons is left out of the measurement.
+	 */
+	const [kartBoyu, setKartBoyu] = useState(0);
+	const soruRef = useCallback((govde: HTMLDivElement | null) => {
+		const kart = govde?.parentElement;
+		const dugmeler = govde?.nextElementSibling;
+		if (!govde || !kart || !(dugmeler instanceof HTMLElement)) return;
+		const observer = new ResizeObserver(() => {
+			const bosluk = dugmeler.offsetTop - govde.offsetTop - govde.offsetHeight;
+			setKartBoyu(kart.offsetHeight - bosluk);
+		});
+		observer.observe(govde);
+		observer.observe(kart);
+		return () => observer.disconnect();
+	}, []);
 	const karalama = useKaralama(deneme.slug);
 	const { sifirla: karalamayiSil } = karalama;
 	// Signed-in members get the result saved to their account.
@@ -298,110 +315,129 @@ export function DenemeRunner({
 				{timer}
 			</div>
 
-			<AnimatePresence mode="wait" initial={false}>
-				<m.section
-					key={saved.current}
-					aria-labelledby="soru-baslik"
-					variants={slideQuestion(dir)}
-					initial="initial"
-					animate="animate"
-					exit="exit"
-					className="bg-card relative rounded-2xl border p-4 shadow-sm sm:p-6"
-				>
-					<div className="mb-3 flex items-center justify-between gap-3">
-						<h2 id="soru-baslik" className="text-muted-foreground text-sm font-semibold">
-							{question.no}. soru
-						</h2>
-						<KaralamaDugmesi karalama={karalama} />
-					</div>
-					<div className="text-foreground text-lg">
-						<RichTextRenderer content={question.metin} />
-					</div>
-					<MediaImage media={question.gorsel} className="mt-3" />
+			<div className="lg:flex lg:flex-col lg:self-stretch">
+				<AnimatePresence mode="wait" initial={false}>
+					<m.section
+						key={saved.current}
+						aria-labelledby="soru-baslik"
+						variants={slideQuestion(dir)}
+						initial="initial"
+						animate="animate"
+						exit="exit"
+						className="bg-card relative rounded-2xl border p-4 shadow-sm sm:p-6 lg:flex lg:flex-1 lg:flex-col"
+					>
+						<div ref={soruRef}>
+							<div className="mb-3 flex items-center justify-between gap-3">
+								<h2 id="soru-baslik" className="text-muted-foreground text-sm font-semibold">
+									{question.no}. soru
+								</h2>
+								<KaralamaDugmesi karalama={karalama} />
+							</div>
+							<div className="text-foreground text-lg">
+								<RichTextRenderer content={question.metin} />
+							</div>
+							<MediaImage media={question.gorsel} className="mt-3" />
 
-					{/* Room to work in; it stays while there is a drawing, so the lines keep their place. */}
-					{karalamali && <div className="h-40" />}
+							{/* Room to work in; it stays while there is a drawing, so the lines keep their place. */}
+							{karalamali && <div className="h-40" />}
 
-					<fieldset className={cn("mt-5 grid gap-2", columns)}>
-						<legend className="sr-only">Cevabınız</legend>
-						{question.secenekler.map((secenek) => {
-							const selected = saved.answers[saved.current] === secenek.harf;
-							return (
-								<button
-									key={secenek.harf}
-									type="button"
-									aria-pressed={selected}
-									onClick={() => choose(secenek.harf)}
-									className={cn(
-										"flex w-full items-start gap-3 rounded-xl border-2 p-3 text-left transition-colors",
-										selected ? "border-primary bg-accent/25" : "border-border hover:bg-secondary",
-									)}
-								>
-									<span
-										className={cn(
-											"flex h-7 w-7 shrink-0 items-center justify-center rounded-full text-sm font-bold",
-											selected
-												? "bg-primary text-primary-foreground"
-												: "bg-secondary text-foreground",
-										)}
-									>
-										{secenek.harf}
-									</span>
-									<span className="min-w-0 pt-0.5">
-										{secenek.metin}
-										<MediaImage
-											media={secenek.gorsel}
+							<fieldset className={cn("mt-5 grid gap-2", columns)}>
+								<legend className="sr-only">Cevabınız</legend>
+								{question.secenekler.map((secenek) => {
+									const selected = saved.answers[saved.current] === secenek.harf;
+									return (
+										<button
+											key={secenek.harf}
+											type="button"
+											aria-pressed={selected}
+											onClick={() => choose(secenek.harf)}
 											className={cn(
-												"max-h-28 w-auto max-w-[min(100%,14rem)] object-contain sm:max-h-32",
-												secenek.metin && "mt-2",
+												"flex w-full items-start gap-3 rounded-xl border-2 p-3 text-left transition-colors",
+												selected
+													? "border-primary bg-accent/25"
+													: "border-border hover:bg-secondary",
 											)}
-										/>
-									</span>
-								</button>
-							);
-						})}
-					</fieldset>
-					<p className="text-muted-foreground mt-2 text-xs">
-						Seçili şıkka tekrar dokunursan soru boş kalır.
-					</p>
+										>
+											<span
+												className={cn(
+													"flex h-7 w-7 shrink-0 items-center justify-center rounded-full text-sm font-bold",
+													selected
+														? "bg-primary text-primary-foreground"
+														: "bg-secondary text-foreground",
+												)}
+											>
+												{secenek.harf}
+											</span>
+											<span className="min-w-0 pt-0.5">
+												{secenek.metin}
+												<MediaImage
+													media={secenek.gorsel}
+													className={cn(
+														"max-h-28 w-auto max-w-[min(100%,14rem)] object-contain sm:max-h-32",
+														secenek.metin && "mt-2",
+													)}
+												/>
+											</span>
+										</button>
+									);
+								})}
+							</fieldset>
+							<p className="text-muted-foreground mt-2 text-xs">
+								Seçili şıkka tekrar dokunursan soru boş kalır.
+							</p>
+						</div>
 
-					<div className="relative z-20 mt-6 flex items-center justify-between gap-2">
-						<Button
-							variant="outline"
-							onClick={() => go(saved.current - 1)}
-							disabled={saved.current === 0}
-							className="transition-transform active:scale-[0.97]"
-						>
-							<ChevronLeft className="h-4 w-4" /> Önceki
-						</Button>
-						{saved.current < total - 1 ? (
-							<Button onClick={goNext} className="transition-transform active:scale-[0.97]">
-								Sonraki <ChevronRight className="h-4 w-4" />
-							</Button>
-						) : (
+						<div className="relative z-20 mt-auto flex items-center justify-between gap-2 pt-6">
 							<Button
-								onClick={finish}
-								disabled={submitting}
+								variant="outline"
+								onClick={() => go(saved.current - 1)}
+								disabled={saved.current === 0}
 								className="transition-transform active:scale-[0.97]"
 							>
-								{submitting ? "Gönderiliyor..." : "Sınavı bitir"}
+								<ChevronLeft className="h-4 w-4" /> Önceki
 							</Button>
-						)}
-					</div>
-					<KaralamaKatmani karalama={karalama} soru={saved.current} />
-					<KaralamaAraclari karalama={karalama} soru={saved.current} />
-				</m.section>
-			</AnimatePresence>
+							{saved.current < total - 1 ? (
+								<Button onClick={goNext} className="transition-transform active:scale-[0.97]">
+									Sonraki <ChevronRight className="h-4 w-4" />
+								</Button>
+							) : (
+								<Button
+									onClick={finish}
+									disabled={submitting}
+									className="transition-transform active:scale-[0.97]"
+								>
+									{submitting ? "Gönderiliyor..." : "Sınavı bitir"}
+								</Button>
+							)}
+						</div>
+						<KaralamaKatmani karalama={karalama} soru={saved.current} />
+						<KaralamaAraclari karalama={karalama} soru={saved.current} />
+					</m.section>
+				</AnimatePresence>
+			</div>
 
-			{/* Side panel: time, question numbers, finish. Under the question on phones. */}
-			<aside className="bg-card rounded-2xl border p-4 shadow-sm lg:sticky lg:top-[92px]">
+			{/* Side panel: time, question numbers, finish. Under the question on phones. On wide
+			    screens it is as tall as the question, up to what fits on the screen. */}
+			<aside
+				style={
+					{
+						"--kart": `${kartBoyu}px`,
+						"--sure": `${QUESTION_DURATION}s`,
+						"--egri": `cubic-bezier(${EASE_OUT.join(",")})`,
+					} as React.CSSProperties
+				}
+				className="bg-card rounded-2xl border p-4 shadow-sm lg:sticky lg:top-[92px] lg:flex lg:min-h-[min(var(--kart),calc(100svh-108px))] lg:flex-col lg:p-5 lg:transition-[min-height] lg:duration-(--sure) lg:ease-(--egri)"
+			>
 				<div className="mb-4 hidden items-center justify-between gap-2 lg:flex">
 					{timer}
 					<span className="text-muted-foreground text-sm">
 						{answered}/{total} cevaplandı
 					</span>
 				</div>
-				<nav aria-label="Sorular" className="flex flex-wrap gap-2 lg:grid lg:grid-cols-5">
+				<nav
+					aria-label="Sorular"
+					className="flex flex-wrap gap-2 lg:grid lg:flex-1 lg:auto-rows-[minmax(2.5rem,3.5rem)] lg:grid-cols-5"
+				>
 					{deneme.sorular.map((soru, index) => (
 						<button
 							key={soru.no}
@@ -410,7 +446,7 @@ export function DenemeRunner({
 							aria-current={index === saved.current ? "step" : undefined}
 							aria-label={`${soru.no}. soru${saved.answers[index] ? ", cevaplandı" : ""}`}
 							className={cn(
-								"h-9 w-9 rounded-lg border text-sm font-medium transition-all duration-200 ease-out hover:-translate-y-0.5 active:translate-y-0",
+								"h-9 w-9 rounded-lg border text-sm font-medium transition-all duration-(--sure) ease-(--egri) hover:-translate-y-0.5 active:translate-y-0 lg:h-full lg:w-full lg:rounded-xl lg:text-base",
 								index === saved.current && "ring-primary scale-105 ring-2",
 								saved.answers[index]
 									? "border-primary bg-primary text-primary-foreground"
