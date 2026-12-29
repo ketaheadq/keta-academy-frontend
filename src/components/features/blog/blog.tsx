@@ -2,6 +2,7 @@ import { ArrowRight, CalendarDays, Clock, RefreshCw } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
 import { BlogLinks } from "@/components/features/blog/blog-links";
+import { BlogRailCta } from "@/components/features/blog/blog-rail-cta";
 import BlogRichTextRenderer, { Caption } from "@/components/features/blog/blog-rich-text-renderer";
 import { BlogShare } from "@/components/features/blog/blog-share";
 import { BlogSurpriz } from "@/components/features/blog/blog-surpriz";
@@ -29,7 +30,7 @@ const metaItemClass = "inline-flex items-center gap-1.5";
 
 /**
  * A blog post: title and summary, cover, the text with its table of contents beside it, then
- * where to go next. Rendered on the server; only the contents rail and share row hydrate.
+ * where to go next. Rendered on the server; only the rail and the share row hydrate.
  */
 export default function BlogPage({ blog, page, more, links }: Readonly<BlogPageProps>) {
 	const article = buildArticle(blog);
@@ -121,25 +122,7 @@ export default function BlogPage({ blog, page, more, links }: Readonly<BlogPageP
 					<aside className={cn("lg:order-2", article.outline.length < 2 && "hidden lg:block")}>
 						<div className="space-y-4 lg:sticky lg:top-24">
 							<BlogToc headings={article.outline} />
-							<Link
-								href="/deneme-sinavlari"
-								className="console holo-edge group relative hidden rounded-3xl p-6 lg:block"
-							>
-								<p className="text-xs font-semibold tracking-[0.08em] text-[#8FA8FF] uppercase">
-									Sıra sende
-								</p>
-								<p className="font-display mt-2 text-xl leading-tight font-bold tracking-[-0.03em]">
-									Bir deneme çöz, eksiğini gör.
-								</p>
-								<p className="mt-2 text-sm text-white/65">Ücretsiz, kayıt gerekmez.</p>
-								<span className="mt-5 inline-flex items-center gap-1.5 text-sm font-semibold text-[#FBBF24]">
-									Denemeye başla
-									<ArrowRight
-										className="size-4 transition-transform duration-300 group-hover:translate-x-1"
-										aria-hidden="true"
-									/>
-								</span>
-							</Link>
+							<BlogRailCta />
 						</div>
 					</aside>
 
