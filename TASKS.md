@@ -19,20 +19,19 @@ The goal until the summer: LGS students take the free exam, and their parents ge
 | 7 | See errors on the live site | 💻 | days | ✅ done 2026-12-29 |
 | 8 | Small fixes: FAQ data, large photos, funnel | 💻 | a day | ✅ done 2026-12-29 |
 | 9 | Printed exam with its answer key | 💻 | days | ✅ done 2026-12-29 |
-| 10 | Practice exam for the bursluluk sınavı | ✍️ 👤 | weeks | **by 28 February** |
-| 11 | LGS dates page with a countdown | ✍️ 💻 | days | March |
-| 12 | Third and fourth LGS maths exams, then one a month | ✍️ 👤 | weeks each | March onwards |
-| 13 | Solve your wrong answers again | 💻 | weeks | after 12 has started |
-| 14 | 12-question short test | ✍️ 💻 | weeks | after 13 |
-| 15 | Regular summary for the parent | 💻 | weeks | after 2, 5 and 12 |
+| 10 | LGS dates page with a countdown | ✍️ 💻 | days | March |
+| 11 | Third and fourth LGS maths exams, then one a month | ✍️ 👤 | weeks each | March onwards |
+| 12 | Solve your wrong answers again | 💻 | weeks | after 11 has started |
+| 13 | 12-question short test | ✍️ 💻 | weeks | after 12 |
+| 14 | Regular summary for the parent | 💻 | weeks | after 2, 5 and 11 |
 
-If time runs short, 6 and 10 go first: their dates do not move.
+If time runs short, 6 goes first: its date does not move.
 
 ## 🟢 Now (January)
 
 - [ ] **1. Check and publish the second LGS maths exam.** It is a draft in the panel (factors and multiples, exponents, square roots). The teacher solves it once, corrects it and publishes it.
   - _Why first:_ the work is done except for the check, and LGS students have only two exams on the site today.
-- [x] **2. Send the legal questions to the lawyer** (2026-12-29). They are [below](#️-legal-questions); write each answer there. Tasks 10 and 15 and any phone call depend on the answers.
+- [x] **2. Send the legal questions to the lawyer** (2026-12-29). They are [below](#️-legal-questions); write each answer there. Task 14 and any phone call depend on the answers.
 - [ ] **3. Watch five people take the exam:** 8th-grade students, two or three of them with a parent.
   - Say nothing while they use it. Count who stops at the phone form.
   - Ask each what they think the site is for, to test the sentence in `src/lib/lgs.ts`.
@@ -51,25 +50,22 @@ If time runs short, 6 and 10 go first: their dates do not move.
 ## 🟡 Next (February to April)
 
 - [x] **9. Printed exam with its answer key.** Anyone can download it without an account, and the key is on its own page at the back (2026-12-29). The app still asks for a sign-in before the download.
-- [ ] **10. Practice exam for the bursluluk sınavı,** live **by 28 February** (the exam is on 25 April 2027; check the official page again before starting).
-  - On the same page, answer what parents ask: how to apply, when and where, whether wrong answers cost points.
-  - Say nothing about the chance of winning.
-- [ ] **11. LGS dates page with a countdown.** One page for parents:
+- [ ] **10. LGS dates page with a countdown.** One page for parents:
   - days left until LGS, and the year's official dates;
   - the nationwide mock exams: organiser, date, how to take part, link;
   - how the LGS score is worked out and how to read a net;
   - links to the Ministry's own past booklets (links only, never the questions).
   - Every date comes from an official page and shows the day it was checked. Add one image of the dates that a parent can forward to the class group.
-- [ ] **12. Third and fourth LGS maths exams, then a new LGS exam every month.** Always open, never tied to one date. Own questions; the `deneme-yazari` skill drafts them and the teacher checks them.
-  - _Why:_ a student comes back only if there is a new exam. Tasks 13 and 15 are worth little without them.
+- [ ] **11. Third and fourth LGS maths exams, then a new LGS exam every month.** Always open, never tied to one date. Own questions; the `deneme-yazari` skill drafts them and the teacher checks them.
+  - _Why:_ a student comes back only if there is a new exam. Tasks 12 and 14 are worth little without them.
 
 ## 🔵 Then (when the exams are there)
 
-- [ ] **13. Solve your wrong answers again.** At the end of the report, offer the questions the student missed once more. Kept on the device unless signed in.
-- [ ] **14. 12-question short test** before the long exam: about 10 minutes, no form. It says which topics to start with, then offers the full exam. No promised score.
-- [ ] **15. Regular summary for the parent:** exams solved, nets, and topics to work on.
+- [ ] **12. Solve your wrong answers again.** At the end of the report, offer the questions the student missed once more. Kept on the device unless signed in.
+- [ ] **13. 12-question short test** before the long exam: about 10 minutes, no form. It says which topics to start with, then offers the full exam. No promised score.
+- [ ] **14. Regular summary for the parent:** exams solved, nets, and topics to work on.
   - Only for a parent who asks: a separate, unticked box, and a way to stop in every message. A number given for a report is never used for it. No promotion inside.
-  - Needs first: the lawyer's answer (2), the open report (5), at least four LGS exams (12), and a decision on the channel.
+  - Needs first: the lawyer's answer (2), the open report (5), at least four LGS exams (11), and a decision on the channel.
 
 ## ⚖️ Legal questions
 
@@ -87,7 +83,7 @@ For task 2. Not technical, and not legal advice.
 - No student rankings, public results, chat, forums or duels: the users are minors.
 - No payment, price page or paid package while the permit question is open.
 - Tutor ratings stay off until each one can be tied to a bought lesson.
-- No pop-ups, and no phone or e-mail box outside the report form and the summary in task 15.
+- No pop-ups, and no phone or e-mail box outside the report form and the summary in task 14.
 
 ## ⏸️ Not now
 
@@ -95,14 +91,14 @@ Left out on purpose. Each line says what would bring it back.
 
 | Idea | Why not now | Bring it back when |
 | --- | --- | --- |
-| Photo of a question, solution back | Weeks of work, a cost per question, and photos sent by children | tasks 1 to 12 are done and the cost and privacy are worked out |
+| Photo of a question, solution back | Weeks of work, a cost per question, and photos sent by children | tasks 1 to 11 are done and the cost and privacy are worked out |
 | Exams offline, in the app | Months of work, and the app is in no store | most visitors come by phone |
 | Weekly coach, teacher's note, asking about a wrong answer | Paid extras, or they take the teacher's hours | the permit question is settled |
 | Progress across exams | Means nothing with two exams | a student can solve four LGS exams |
 | Distance to a target school | The school tool at `/hesaplama/lgs-lise-tahmini` covers the basic need | users ask for it in the report |
 | Average of everyone who solved the exam | Too few people so far; the number would mislead | an exam has enough results |
 | Teacher's class view | Months of work, and no school has asked | a school asks |
-| Time per question in the report | Useful, but exams come first | task 13 is done |
+| Time per question in the report | Useful, but exams come first | task 12 is done |
 | A page for every question's solution | The report already gives the solutions | the exam pages bring visitors from search |
 | Topic tests, build your own test | Need a large bank of own questions | the bank exists |
 | Reading a photographed answer sheet | Months of work, little demand seen | the printed exam (9) is used a lot |
