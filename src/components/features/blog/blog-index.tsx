@@ -5,12 +5,12 @@ import { AnimatePresence, m } from "motion/react";
 import Link from "next/link";
 import { useMemo, useState } from "react";
 import { BlogCover } from "@/components/features/blog/blog-cover";
+import { CardReveal } from "@/components/motion/card-reveal";
 import BlogCard from "@/components/shared/cards/blog-card";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import type { BlogSummary } from "@/lib/blog";
-import { DURATION, EASE_OUT } from "@/lib/motion";
 import { cn, normalizeTurkish } from "@/lib/utils";
 
 const PAGE_SIZE = 9;
@@ -167,16 +167,11 @@ export function BlogIndex({ posts }: Readonly<{ posts: BlogSummary[] }>) {
 					)}
 				>
 					<AnimatePresence initial={false} mode="popLayout">
-						{shown.map((post) => (
-							<m.div
-								key={post.id}
-								initial={{ opacity: 0, y: 14 }}
-								animate={{ opacity: 1, y: 0 }}
-								exit={{ opacity: 0, transition: { duration: 0.1 } }}
-								transition={{ duration: DURATION.slow, ease: EASE_OUT }}
-								className="*:h-full"
-							>
-								<BlogCard post={post} priority={!featured && shown.indexOf(post) < 3} />
+						{shown.map((post, index) => (
+							<m.div key={post.id} exit={{ opacity: 0, transition: { duration: 0.1 } }}>
+								<CardReveal kind="curtain" index={index}>
+									<BlogCard post={post} priority={!featured && index < 3} />
+								</CardReveal>
 							</m.div>
 						))}
 					</AnimatePresence>

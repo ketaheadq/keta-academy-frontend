@@ -2,8 +2,9 @@
 
 import { AnimatePresence, m } from "motion/react";
 import { useState } from "react";
+import { CardReveal } from "@/components/motion/card-reveal";
 import { type DenemeSummary, SINAV_TURU_LABEL } from "@/lib/deneme";
-import { DURATION, EASE_OUT } from "@/lib/motion";
+import { EASE_OUT } from "@/lib/motion";
 import { cn } from "@/lib/utils";
 import { DenemeCard } from "./deneme-card";
 
@@ -112,47 +113,24 @@ export function DenemeList({ denemeler }: Readonly<{ denemeler: DenemeSummary[] 
 			</p>
 			{/*
 				Keyed on the filters so a new result set replaces the old one as a whole:
-				the cards that were already there fade out, the survivors settle back in.
+				the cards that were already there fade out, the survivors get their pen line again.
 				Per-card layout animation would be smoother but needs the `layout` feature,
 				which measures and reflows — not worth it for a grid this size.
 			*/}
 			<AnimatePresence mode="wait" initial={false}>
 				<m.div
 					key={JSON.stringify(filters)}
-					initial={{ opacity: 0, y: 10 }}
-					animate={{
-						opacity: 1,
-						y: 0,
-						transition: {
-							duration: DURATION.base,
-							ease: EASE_OUT,
-							staggerChildren: 0.045,
-							delayChildren: 0.04,
-						},
-					}}
 					exit={{ opacity: 0, y: -6, transition: { duration: 0.12, ease: EASE_OUT } }}
-					className="card-stagger grid gap-5 sm:grid-cols-2 lg:grid-cols-3"
+					className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3"
 				>
 					{visible.length ? (
-						visible.map((deneme) => (
-							<m.div
-								key={deneme.documentId}
-								variants={{
-									initial: { opacity: 0, y: 12 },
-									animate: { opacity: 1, y: 0 },
-								}}
-							>
+						visible.map((deneme, index) => (
+							<CardReveal key={deneme.documentId} kind="pen" index={index}>
 								<DenemeCard deneme={deneme} />
-							</m.div>
+							</CardReveal>
 						))
 					) : (
-						<m.div
-							variants={{
-								initial: { opacity: 0, y: 12 },
-								animate: { opacity: 1, y: 0 },
-							}}
-							className="text-muted-foreground bg-card col-span-full rounded-xl border p-8 text-center"
-						>
+						<div className="text-muted-foreground bg-card col-span-full rounded-xl border p-8 text-center">
 							<p>Bu seçime uyan deneme henüz yok.</p>
 							<button
 								type="button"
@@ -161,7 +139,7 @@ export function DenemeList({ denemeler }: Readonly<{ denemeler: DenemeSummary[] 
 							>
 								Tüm denemeleri göster
 							</button>
-						</m.div>
+						</div>
 					)}
 				</m.div>
 			</AnimatePresence>

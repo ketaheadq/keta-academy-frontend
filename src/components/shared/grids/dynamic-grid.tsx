@@ -3,6 +3,7 @@
 import { Calculator, Filter, Search } from "lucide-react";
 import { AnimatePresence, m } from "motion/react";
 import { useCallback, useId, useMemo, useState } from "react";
+import { CardReveal } from "@/components/motion/card-reveal";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import Pagination from "@/components/ui/pagination";
@@ -279,27 +280,13 @@ export default function DynamicGrid<T extends FilterableItem>({
 				<AnimatePresence mode="wait" initial={false}>
 					<m.div
 						key={resultKey}
-						variants={{
-							hidden: {},
-							shown: { transition: { staggerChildren: 0.04, delayChildren: 0.03 } },
-						}}
-						initial="hidden"
-						animate="shown"
 						exit={{ opacity: 0, transition: { duration: 0.1 } }}
-						className="card-stagger grid gap-5 md:grid-cols-2 lg:grid-cols-3"
+						className="grid gap-5 md:grid-cols-2 lg:grid-cols-3"
 					>
 						{paginatedItems.map((item, index) => (
-							<m.div
-								key={String(item.id)}
-								variants={{
-									hidden: { opacity: 0, y: 12 },
-									shown: { opacity: 1, y: 0 },
-								}}
-								/* The wrapper is the grid item now, so the card has to be told to fill the row. */
-								className="[&>*]:h-full"
-							>
+							<CardReveal key={String(item.id)} kind="curtain" index={index}>
 								{renderItem(item, startIndex + index)}
-							</m.div>
+							</CardReveal>
 						))}
 					</m.div>
 				</AnimatePresence>

@@ -2,6 +2,7 @@ import { ArrowUpRight } from "lucide-react";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { BreadcrumbNav } from "@/components/layout/breadcrum-nav";
+import { CardReveal } from "@/components/motion/card-reveal";
 import { JsonLd } from "@/components/shared/json-ld";
 import { PageHeader } from "@/components/shared/page-header";
 import { Badge } from "@/components/ui/badge";
@@ -48,26 +49,27 @@ export default function HesaplamaPage() {
 			{GRUPLAR.map(({ grup, baslik }) => (
 				<section key={grup} className="mt-10">
 					<h2 className="font-display mb-4 text-2xl font-bold tracking-[-0.03em]">{baslik}</h2>
-					<div className="card-stagger grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-						{ARACLAR.filter((arac) => arac.grup === grup).map((arac) => (
-							<article
-								key={arac.slug}
-								className="interactive-card glass group relative flex h-full flex-col rounded-3xl p-5 transition-[translate,border-color,box-shadow] duration-500 hover:-translate-y-1 sm:p-6"
-							>
-								<div className="mb-4 flex items-start justify-between gap-3">
-									<Badge variant="secondary">{arac.grup}</Badge>
-									<ArrowUpRight
-										className="text-muted-foreground size-4 transition-transform group-hover:rotate-45"
-										aria-hidden="true"
-									/>
-								</div>
-								<h3 className="font-display text-lg leading-[1.25] font-bold tracking-[-0.02em]">
-									<Link href={aracPath(arac.slug)} className="after:absolute after:inset-0">
-										{arac.baslik}
-									</Link>
-								</h3>
-								<p className="text-muted-foreground mt-2 text-sm leading-relaxed">{arac.ozet}</p>
-							</article>
+					<div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+						{ARACLAR.filter((arac) => arac.grup === grup).map((arac, index) => (
+							<CardReveal key={arac.slug} kind="pop" index={index}>
+								<article className="interactive-card glass group relative flex h-full flex-col rounded-3xl p-5 transition-[translate,border-color,box-shadow] duration-500 hover:-translate-y-1 sm:p-6">
+									<div className="mb-4 flex items-start justify-between gap-3">
+										<Badge variant="secondary" className="card-pop-part">
+											{arac.grup}
+										</Badge>
+										<ArrowUpRight
+											className="card-pop-part text-muted-foreground size-4 transition-transform group-hover:rotate-45"
+											aria-hidden="true"
+										/>
+									</div>
+									<h3 className="font-display text-lg leading-[1.25] font-bold tracking-[-0.02em]">
+										<Link href={aracPath(arac.slug)} className="after:absolute after:inset-0">
+											{arac.baslik}
+										</Link>
+									</h3>
+									<p className="text-muted-foreground mt-2 text-sm leading-relaxed">{arac.ozet}</p>
+								</article>
+							</CardReveal>
 						))}
 					</div>
 				</section>

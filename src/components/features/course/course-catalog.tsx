@@ -1,6 +1,7 @@
 import { ChevronRight, Search, X } from "lucide-react";
 import Link from "next/link";
 import CoursesError from "@/components/features/home/courses-error";
+import { CardReveal } from "@/components/motion/card-reveal";
 import CourseCard from "@/components/shared/cards/course-card";
 import { getPublishedCourses } from "@/lib/content";
 import { type CourseCardData, toCourseCardData } from "@/lib/course-card";
@@ -313,14 +314,15 @@ export default async function CourseCatalog({ filters }: Readonly<{ filters: Cat
 								{gradeRange(section.grades) ? ` · ${gradeRange(section.grades)}` : ""}
 							</span>
 						</div>
-						<div className="card-stagger grid gap-5 sm:grid-cols-2 xl:grid-cols-3">
+						<div className="grid gap-5 sm:grid-cols-2 xl:grid-cols-3">
 							{section.courses.map((course, index) => (
-								<CourseCard
-									key={course.documentId}
-									course={course}
-									// Only the first group is above the fold: its covers load first, the rest lazily.
-									index={sectionIndex === 0 ? index : undefined}
-								/>
+								<CardReveal key={course.documentId} kind="curtain" index={index}>
+									<CourseCard
+										course={course}
+										// Only the first group is above the fold: its covers load first, the rest lazily.
+										index={sectionIndex === 0 ? index : undefined}
+									/>
+								</CardReveal>
 							))}
 						</div>
 					</section>

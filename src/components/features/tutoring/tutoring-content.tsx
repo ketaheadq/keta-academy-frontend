@@ -5,6 +5,7 @@ import { AnimatePresence, m } from "motion/react";
 import Image from "next/image";
 import Link from "next/link";
 import { useState } from "react";
+import { CardReveal } from "@/components/motion/card-reveal";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -226,26 +227,17 @@ export default function TutoringContent({
 			<AnimatePresence mode="wait" initial={false}>
 				<m.div
 					key={`${selectedSubject}|${sortBy}`}
-					variants={{
-						hidden: {},
-						shown: { transition: { staggerChildren: 0.05, delayChildren: 0.03 } },
-					}}
-					initial="hidden"
-					animate="shown"
 					exit={{ opacity: 0, transition: { duration: 0.1 } }}
-					className="card-stagger grid gap-5 lg:grid-cols-2"
+					className="grid gap-5 lg:grid-cols-2"
 				>
-					{filteredTutors.map((tutor) => (
-						<m.div
-							key={tutor.id}
-							variants={{ hidden: { opacity: 0, y: 12 }, shown: { opacity: 1, y: 0 } }}
-						>
+					{filteredTutors.map((tutor, index) => (
+						<CardReveal key={tutor.id} kind="curtain" index={index}>
 							<TutorCard
 								tutor={tutor}
 								rating={ratingOf(tutor)}
 								phone={tutor.phone || fallbackPhone}
 							/>
-						</m.div>
+						</CardReveal>
 					))}
 				</m.div>
 			</AnimatePresence>

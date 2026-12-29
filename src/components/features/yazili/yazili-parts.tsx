@@ -1,6 +1,7 @@
 import { ArrowUpRight, ChevronDown } from "lucide-react";
 import Link from "next/link";
-import type { ReactNode } from "react";
+import { Children, type ReactNode } from "react";
+import { CardReveal } from "@/components/motion/card-reveal";
 import { Badge } from "@/components/ui/badge";
 import { yaziliDonemi, yaziliLabel, yaziliPath } from "@/lib/yazili";
 import type { YaziliGroup, YaziliKonu } from "@/lib/yazili-server";
@@ -35,13 +36,19 @@ export function YaziliCard({ group, title }: Readonly<{ group: YaziliGroup; titl
 	);
 }
 
-/** `heading` names the grid for screen readers when it follows the page title directly. */
+/** Exam cards, each with a pen line around it as it appears. `heading` names the grid for screen readers when it follows the page title directly. */
 export function CardGrid({
 	children,
 	heading,
 }: Readonly<{ children: ReactNode; heading?: string }>) {
 	const grid = (
-		<div className="card-stagger grid gap-4 sm:grid-cols-2 lg:grid-cols-3">{children}</div>
+		<div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+			{Children.map(children, (card, index) => (
+				<CardReveal kind="pen" index={index}>
+					{card}
+				</CardReveal>
+			))}
+		</div>
 	);
 	if (!heading) return grid;
 	return (

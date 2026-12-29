@@ -5,7 +5,8 @@ import { BlogLinks } from "@/components/features/blog/blog-links";
 import BlogRichTextRenderer, { Caption } from "@/components/features/blog/blog-rich-text-renderer";
 import { BlogShare } from "@/components/features/blog/blog-share";
 import { BlogToc } from "@/components/features/blog/blog-toc";
-import { Reveal, RevealGroup, RevealItem } from "@/components/motion/reveal";
+import { CardReveal } from "@/components/motion/card-reveal";
+import { Reveal } from "@/components/motion/reveal";
 import BlogCard from "@/components/shared/cards/blog-card";
 import { BrandMark } from "@/components/ui/brand-mark";
 import { absoluteUrl, type BlogSummary, blogPath, buildArticle, formatBlogDate } from "@/lib/blog";
@@ -108,7 +109,7 @@ export default function BlogPage({ blog, page, more, links }: Readonly<BlogPageP
 									src={blog.image.url}
 									alt={blog.image.alternativeText || blog.title}
 									fill
-									priority
+									preload
 									sizes="(min-width: 1280px) 1152px, 100vw"
 									className="blog-hero-image object-cover"
 								/>
@@ -205,13 +206,13 @@ export default function BlogPage({ blog, page, more, links }: Readonly<BlogPageP
 							<ArrowRight className="size-4" aria-hidden="true" />
 						</Link>
 					</Reveal>
-					<RevealGroup className="grid gap-5 md:grid-cols-2 lg:grid-cols-3">
-						{more.map((post) => (
-							<RevealItem key={post.id} className="*:h-full">
+					<div className="grid gap-5 md:grid-cols-2 lg:grid-cols-3">
+						{more.map((post, index) => (
+							<CardReveal key={post.id} kind="curtain" index={index}>
 								<BlogCard post={post} />
-							</RevealItem>
+							</CardReveal>
 						))}
-					</RevealGroup>
+					</div>
 				</section>
 			)}
 		</>
