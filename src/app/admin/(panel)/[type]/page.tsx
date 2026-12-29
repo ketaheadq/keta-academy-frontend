@@ -1,8 +1,8 @@
 import { Plus } from "lucide-react";
 import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
-import { DeleteRowButton } from "@/components/admin/delete-row-button";
 import { ListFilters } from "@/components/admin/list-filters";
+import { QuestionReportBoard } from "@/components/admin/question-report-board";
 import { ReportRequestCheck } from "@/components/admin/report-request-check";
 import { PENDING_STATUS, StatusPill } from "@/components/admin/status-pill";
 import { Button } from "@/components/ui/button";
@@ -30,6 +30,7 @@ export default async function AdminList({
 		redirect(`/admin/${type.key}/${row?.id ?? "yeni"}`);
 	}
 	const search = await searchParams;
+	if (type.key === "soru-bildirimi") return <QuestionReportBoard search={search} />;
 	const q = typeof search.q === "string" ? search.q : "";
 	const page = Math.max(1, Math.trunc(Number(search.sayfa)) || 1);
 	const pendingStatus = PENDING_STATUS[type.key];
@@ -43,7 +44,6 @@ export default async function AdminList({
 	const link = (p: number) => query({ ...values, sayfa: String(p) });
 	const hasStatus = type.fields.some((f) => f.name === "durum");
 	const withCheck = type.key === "rapor-talebi";
-	const withDelete = type.key === "soru-bildirimi";
 	let emptyText = "Henüz kayıt yok.";
 	if (filtered) emptyText = "Bu filtrelere uyan kayıt yok.";
 	else if (q) emptyText = "Aramayla eşleşen kayıt yok.";
@@ -63,13 +63,11 @@ export default async function AdminList({
 						{list.total} kayıt{q ? ` · "${q}" araması` : ""}
 					</p>
 				</div>
-				{type.key !== "soru-bildirimi" && (
-					<Button asChild>
-						<Link href={`/admin/${type.key}/yeni`}>
-							<Plus /> Yeni ekle
-						</Link>
-					</Button>
-				)}
+				<Button asChild>
+					<Link href={`/admin/${type.key}/yeni`}>
+						<Plus /> Yeni ekle
+					</Link>
+				</Button>
 			</div>
 			<ListFilters
 				key={type.key}
@@ -110,11 +108,6 @@ export default async function AdminList({
 							{hasStatus && <th className="px-5 py-3 font-semibold">Durum</th>}
 							{type.draftAndPublish && <th className="px-5 py-3 font-semibold">Durum</th>}
 							<th className="px-5 py-3 font-semibold">Güncellendi</th>
-							{withDelete && (
-								<th className="w-0 py-3 pr-3 font-semibold">
-									<span className="sr-only">Sil</span>
-								</th>
-							)}
 						</tr>
 					</thead>
 					<tbody className="divide-y">
@@ -163,11 +156,6 @@ export default async function AdminList({
 										timeStyle: "short",
 									})}
 								</td>
-								{withDelete && (
-									<td className="relative z-10 pr-3">
-										<DeleteRowButton typeKey={type.key} id={row.id} title={row.title} />
-									</td>
-								)}
 							</tr>
 						))}
 					</tbody>

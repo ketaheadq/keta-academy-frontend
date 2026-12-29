@@ -5,7 +5,6 @@ import type { FieldDef } from "@/server/content/types";
 import { containsPattern, db } from "@/server/db";
 import { type AdminType, adminTypeByUid, COMPONENT_DEFS } from "./catalog";
 import type { Fragment } from "./filters";
-import { reasonLabel } from "./question-reports";
 import { requireAdmin } from "./session";
 
 export type Option = { value: string; label: string };
@@ -78,8 +77,6 @@ function requestDetail(row: Record<string, unknown>) {
 /** The second line of a list row, for the types that have one. */
 function rowDetail(type: AdminType, row: Record<string, unknown>) {
 	if (type.key === "rapor-talebi") return requestDetail(row);
-	if (type.key === "soru-bildirimi")
-		return [reasonLabel(row.neden as string | null), row.aciklama].filter(Boolean).join(" · ");
 	return undefined;
 }
 
