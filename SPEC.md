@@ -94,7 +94,7 @@ sign out). Detail pages show a breadcrumb. The footer links the CMS pages and le
 | `/auth/callback`                           | static, client            | Google OAuth return: stores the JWT, sends the user on                                                                                                                                                  |
 | `/hosgeldin`                               | static, client            | Welcome step for accounts without a grade: grade, then goal                                                                                                                                             |
 | `/iletisim`                                | static, 5 min             | Contact info from the panel and the contact form (see §5.7)                                                                                                                                             |
-| `/sikca-sorulan-sorular`                   | static, client            | FAQ accordion (questions are in the page file)                                                                                                                                                          |
+| `/sikca-sorulan-sorular`                   | static                    | FAQ accordion with `FAQPage` data (questions are in `src/lib/sss.ts`)                                                                                                                                   |
 | `/gizlilik-politikasi`, `/hizmet-sartlari` | static, 5 min             | Legal texts from the panel's single types                                                                                                                                                               |
 | `/api/mobile-auth`                         | dynamic route             | 302 to the Google sign-in start with `mobile=true` and the app's `redirect`, for the Expo app                                                                                                           |
 | `/sitemap.xml`, `/robots.txt`              | static (sitemap 1 min)    | Courses, subjects, tutors, exams, programs, CMS pages                                                                                                                                                   |
@@ -220,14 +220,13 @@ form data after the retention period.
 | Accessibility  | WCAG AA contrast, keyboard reachable, visible focus, skip link, reduced motion                                                                                                        |
 | Security       | HSTS, `nosniff`, `frame-ancestors 'self'`, restrictive Permissions-Policy; secrets server-only; every slug in a query filter is `encodeURIComponent`-ed                               |
 | Privacy (KVKK) | Explicit consent on every phone form, separate marketing-call consent, consent version stored; reports, unconfirmed ön kayıts and contact messages deleted after a year (nightly job) |
-| Resilience     | Backend down → empty lists and friendly errors, not crashes; `error.tsx`, `not-found.tsx`                                                                                             |
+| Resilience     | Backend down → empty lists and friendly errors, not crashes; `error.tsx`, `global-error.tsx`, `not-found.tsx`; errors are e-mailed to the team without personal data                  |
 | Performance    | Server-rendered content, optimised images, no WebGL; motion uses transform/opacity                                                                                                    |
 | Quality gate   | `pnpm lint:check`, `pnpm typecheck`, `pnpm build` must pass before deploy                                                                                                             |
 
 ## 9. Known gaps
 
 - No automated tests.
-- No `global-error.tsx`; production errors only reach Docker logs.
 - The single types `setting`, `contact-page`, `privacy-policy`, `term-and-condition` must be
   published or their pages fall back to defaults/empty.
 

@@ -83,12 +83,23 @@ Send the token as `Authorization: Bearer <jwt>`. It lasts 30 days and is signed 
 | -------------------------------------------------- | ------------------------------------------- |
 | `GET /api/mobile/…`                                | Content for the mobile app, below           |
 | `GET /api/denemeler`, `GET /api/denemeler/:slug`   | Mock exams, without the answer key          |
+| `GET /api/denemeler/:slug/pdf`                     | Printable exam, its answer key on the last page |
 | `POST /api/denemeler/:slug/sonuc`                  | Scores an exam                              |
 | `POST /api/denemeler/:slug/hata-bildirimi`         | Anonymous report of a faulty question       |
 | `POST /api/denemeler/rapor-talebi`                 | Name, phone and consent open the report     |
 | `GET /api/raporlar/:key[/pdf]`, `POST …/:key/veli` | The report, its PDF; adds a parent's number |
 | `GET /api/tutor-reviews/summary`                   | Every tutor's rating (empty while reviews are closed) |
 | `POST /api/iletisim-mesajlari`                     | The contact form                            |
+| `POST /api/hata`                                   | A page crashed in the browser: e-mails the team, stores nothing |
+
+**Errors.** On the live site every server error and browser crash is e-mailed to `NOTIFY_EMAIL`
+(`src/server/error-report.ts`): the route, the error's name and a masked message, never what a
+visitor typed. The same error comes at most once an hour, and at most 10 server and 5 browser
+errors an hour per server instance.
+
+**Trial runs.** An exam solved in a browser signed in to `/admin`, or opened with
+`?utm_source=test`, is stored with the source `test`. The conversion funnel and the comparison
+in the report leave it out.
 
 #### Mobile content: `GET /api/mobile/<path>`
 

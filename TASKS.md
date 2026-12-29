@@ -11,14 +11,14 @@ The goal until the summer: LGS students take the free exam, and their parents ge
 | # | Task | Who | Effort | When |
 | --- | --- | --- | --- | --- |
 | 1 | Check and publish the second LGS maths exam | 👤 | hours | this week |
-| 2 | Send the legal questions to the lawyer | 👤 | hours | this week |
+| 2 | Send the legal questions to the lawyer | 👤 | hours | ✅ done 2026-12-29 |
 | 3 | Watch five people take the exam | 👤 | days | early January |
 | 4 | Give shared exam links a picture | 💻 | hours | ✅ done 2026-12-29 |
 | 5 | Open the topic report without a form | 💻 | days | January |
 | 6 | Bring back the 2nd-term written exams | 👤 | hours | **by 31 January** |
-| 7 | See errors on the live site | 💻 | days | January |
-| 8 | Small fixes: FAQ data, large photos, funnel | 💻 | a day | January |
-| 9 | Printed exam with its answer key | 💻 | days | early February |
+| 7 | See errors on the live site | 💻 | days | ✅ done 2026-12-29 |
+| 8 | Small fixes: FAQ data, large photos, funnel | 💻 | a day | ✅ done 2026-12-29 |
+| 9 | Printed exam with its answer key | 💻 | days | ✅ done 2026-12-29 |
 | 10 | Practice exam for the bursluluk sınavı | ✍️ 👤 | weeks | **by 28 February** |
 | 11 | LGS dates page with a countdown | ✍️ 💻 | days | March |
 | 12 | Third and fourth LGS maths exams, then one a month | ✍️ 👤 | weeks each | March onwards |
@@ -32,7 +32,7 @@ If time runs short, 6 and 10 go first: their dates do not move.
 
 - [ ] **1. Check and publish the second LGS maths exam.** It is a draft in the panel (factors and multiples, exponents, square roots). The teacher solves it once, corrects it and publishes it.
   - _Why first:_ the work is done except for the check, and LGS students have only two exams on the site today.
-- [ ] **2. Send the legal questions to the lawyer,** all in one message; they are [below](#️-legal-questions). Tasks 10 and 15 and any phone call depend on the answers, and answers take time.
+- [x] **2. Send the legal questions to the lawyer** (2026-12-29). They are [below](#️-legal-questions); write each answer there. Tasks 10 and 15 and any phone call depend on the answers.
 - [ ] **3. Watch five people take the exam:** 8th-grade students, two or three of them with a parent.
   - Say nothing while they use it. Count who stops at the phone form.
   - Ask each what they think the site is for, to test the sentence in `src/lib/lgs.ts`.
@@ -45,19 +45,12 @@ If time runs short, 6 and 10 go first: their dates do not move.
   - Write the first automated tests with it: the net calculation, and exam → report without a phone number.
   - Then change the texts that promise only the net, on the site and in the app, and check the privacy text.
 - [ ] **6. Bring back the 2nd-term written exams.** They are hidden on purpose until the term starts. The 1st written exam of the 2nd term must be back **by 31 January** so Google finds it before the exams in March; the 2nd **by early May**. The teacher checks them first. Nine advert landing pages depend on them.
-- [ ] **7. See errors on the live site.** Failures are only written to the server log, so nobody notices when an exam or a report breaks.
-  - Add `global-error.tsx`; `error.tsx` cannot catch an error in the root layout.
-  - Send errors to a tracking service or by e-mail, without names, phone numbers or answers in them.
-- [ ] **8. Small fixes,** together in about a day:
-  - add `FAQPage` data to `/sikca-sorulan-sorular`, which has none;
-  - let photos in exam questions be resized instead of loading at full size (SVG figures stay as they are);
-  - tell a trial run apart from a real visitor in the panel's conversion funnel.
+- [x] **7. See errors on the live site.** Server errors and pages that crash in a visitor's browser are e-mailed to `NOTIFY_EMAIL`, with what a visitor may have typed masked, and `global-error.tsx` covers a broken layout (2026-12-29, `src/server/error-report.ts`).
+- [x] **8. Small fixes:** `FAQPage` data on `/sikca-sorulan-sorular`, question photos sent in the size the screen needs, and trial runs left out of the funnel (2026-12-29). A run counts as a trial in a browser signed in to the panel, or through a link ending in `?utm_source=test`.
 
 ## 🟡 Next (February to April)
 
-- [ ] **9. Printed exam with its answer key.** The PDF exists, but only members can download it and it has no key.
-  - Add the key on its own page at the back, and let anyone download it without an account.
-  - Say "cevap anahtarlı PDF" on the exam page. Own questions only.
+- [x] **9. Printed exam with its answer key.** Anyone can download it without an account, and the key is on its own page at the back (2026-12-29). The app still asks for a sign-in before the download.
 - [ ] **10. Practice exam for the bursluluk sınavı,** live **by 28 February** (the exam is on 25 April 2027; check the official page again before starting).
   - On the same page, answer what parents ask: how to apply, when and where, whether wrong answers cost points.
   - Say nothing about the chance of winning.
