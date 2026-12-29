@@ -16,6 +16,7 @@ export function QuestionReportActions({
 }: Readonly<{ id: number; status: string; cardTitle?: string }>) {
 	const [pending, startTransition] = useTransition();
 	const set = (durum: string) => startTransition(() => setQuestionReportStatus(id, durum));
+	const what = cardTitle ? `"${cardTitle}" bildirimi` : "Bu bildirim";
 	return (
 		<div className="flex flex-wrap items-center gap-1.5">
 			{status === "Yeni" ? (
@@ -37,9 +38,8 @@ export function QuestionReportActions({
 				disabled={pending}
 				title="Sil"
 				onClick={() =>
-					confirm(
-						`${cardTitle ? `"${cardTitle}" bildirimi` : "Bu bildirim"} silinsin mi? Bu işlem geri alınamaz.`,
-					) && startTransition(() => deleteDocument("soru-bildirimi", id, Boolean(cardTitle)))
+					confirm(`${what} silinsin mi? Bu işlem geri alınamaz.`) &&
+					startTransition(() => deleteDocument("soru-bildirimi", id, Boolean(cardTitle)))
 				}
 				className="text-destructive ml-auto inline-flex min-h-11 min-w-6 items-center justify-end gap-1.5 text-sm font-semibold hover:underline"
 			>

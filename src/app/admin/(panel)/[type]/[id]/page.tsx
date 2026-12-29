@@ -28,10 +28,7 @@ export default async function AdminEdit({
 	const id = isNew ? null : Number(rawId);
 	if (!isNew && !Number.isInteger(id)) notFound();
 	// Written by a student: shown, never edited.
-	if (type.key === "soru-bildirimi") {
-		if (!id) notFound();
-		return <QuestionReport id={id} />;
-	}
+	if (type.key === "soru-bildirimi") return <QuestionReport id={id} />;
 	const loaded = id ? await loadForEdit(type, id) : null;
 	if (id && !loaded) notFound();
 	// "yeni?course=12" pre-fills a relation (e.g. a new lesson link from a course page).

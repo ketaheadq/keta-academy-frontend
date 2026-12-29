@@ -16,8 +16,8 @@ const when = (iso: string) =>
 	});
 
 /** A student's report about a question, read-only: what they said, then the question itself. */
-export async function QuestionReport({ id }: Readonly<{ id: number }>) {
-	const report = await questionReport(id);
+export async function QuestionReport({ id }: Readonly<{ id: number | null }>) {
+	const report = id ? await questionReport(id) : null;
 	if (!report) notFound();
 	const { deneme, soru, dogruSecenek } = report;
 	return (
