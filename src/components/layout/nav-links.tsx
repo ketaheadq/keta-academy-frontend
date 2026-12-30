@@ -2,12 +2,12 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { isActivePage, navItemClass, pages } from "@/lib/navbar-page-links";
+import { isActivePage, menuPages, navItemClass } from "@/lib/navbar-page-links";
 
 /** The fixed desktop menu items; the current page is marked for sighted and screen reader users. */
-export function NavLinks() {
+export function NavLinks({ hasTopics }: Readonly<{ hasTopics: boolean }>) {
 	const pathname = usePathname();
-	return pages.map((page) => (
+	return menuPages(hasTopics).map((page) => (
 		<Link
 			key={page.id}
 			href={page.href}

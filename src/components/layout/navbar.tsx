@@ -30,7 +30,7 @@ export default async function Navbar() {
 				</Link>
 
 				<nav className="hidden shrink-0 items-center gap-0.5 lg:flex" aria-label="Ana menü">
-					<NavLinks />
+					<NavLinks hasTopics={pageCategories.length > 0} />
 					{pageCategories.map((category) => (
 						<DesktopDropdown key={category.id} category={category} />
 					))}

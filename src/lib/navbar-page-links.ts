@@ -6,7 +6,7 @@ interface Ipages {
 	match?: string[];
 }
 
-export const pages: Ipages[] = [
+const pages: Ipages[] = [
 	{
 		displayName: "Dersler",
 		href: "/kurslar",
@@ -29,6 +29,16 @@ export const pages: Ipages[] = [
 		id: "ozel-ders",
 	},
 ];
+
+const blog: Ipages = { displayName: "Blog", href: "/sayfalar", id: "blog" };
+
+/**
+ * The fixed menu items. The blog's own menu is built from its topics in the database; when those
+ * can't be read, a plain link takes its place so the blog never drops out of the menu.
+ */
+export function menuPages(hasTopics: boolean): Ipages[] {
+	return hasTopics ? pages : [...pages, blog];
+}
 
 /** True when `pathname` is `href` itself or a page below it. */
 export function isActivePath(pathname: string | null, href: string): boolean {

@@ -6,7 +6,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useCallback, useEffect, useState } from "react";
 import type { CmsPageCategory } from "@/lib/cms";
-import { isActivePage, isActivePath, pages } from "@/lib/navbar-page-links";
+import { isActivePage, isActivePath, menuPages } from "@/lib/navbar-page-links";
 import AuthSection from "./auth-section";
 import { SiteSearch } from "./site-search";
 
@@ -116,7 +116,7 @@ export default function MobileMenu({ pageCategories }: Readonly<MobileMenuProps>
 								exit="exit"
 								aria-label="Mobil menü"
 							>
-								{pages.map((page) => (
+								{menuPages(pageCategories.length > 0).map((page) => (
 									<m.div key={page.id} variants={linkRow}>
 										<Link
 											href={page.href}
