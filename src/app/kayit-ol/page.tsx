@@ -12,6 +12,7 @@ import { GoogleIcon } from "@/components/ui/brand-icons";
 import { Button } from "@/components/ui/button";
 import { sendEmailCode } from "@/lib/account";
 import { type AuthResponse, type Hedef, userFromApi } from "@/lib/auth";
+import { catalogPath } from "@/lib/catalog";
 import { HESAP_METNI_SURUMU } from "@/lib/consent";
 import { clearDavet, readDavet } from "@/lib/davet";
 import { isGmail } from "@/lib/email";
@@ -81,7 +82,7 @@ export default function SignUpPage() {
 		setHedef(suggestedHedef(grade));
 	};
 
-	const coursesUrl = sinif ? `/dersler?sinif=${sinif}` : "/dersler";
+	const coursesUrl = catalogPath({ sinif });
 	// Back to the page they came from, if any; else to their grade's courses. Read on click, so
 	// the page needs no Suspense boundary for `useSearchParams`.
 	const returnTo = () => new URLSearchParams(globalThis.location.search).get("redirect");

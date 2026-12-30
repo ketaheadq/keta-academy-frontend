@@ -17,6 +17,7 @@ import { SiteSearch } from "@/components/layout/site-search";
 import { Doodles } from "@/components/motion/doodles";
 import { FlyingText } from "@/components/motion/flying-text";
 import { Button } from "@/components/ui/button";
+import { catalogPath } from "@/lib/catalog";
 import { GRADE_CHOICES } from "@/lib/subject-style";
 import { cn } from "@/lib/utils";
 
@@ -242,7 +243,7 @@ export function HomeSlider({ slides }: Readonly<{ slides: Slide[] }>) {
 								style={{ "--sira": index } as React.CSSProperties}
 							>
 								<Link
-									href={`/dersler?sinif=${grade}`}
+									href={catalogPath({ sinif: grade })}
 									className="bg-card/80 hover:border-primary hover:text-primary flex h-10 items-center justify-center rounded-full border px-4 text-sm font-semibold tabular-nums transition-[translate,rotate,scale,color,border-color] duration-200 hover:-translate-y-1 hover:-rotate-3 active:scale-90"
 								>
 									{grade}. sınıf

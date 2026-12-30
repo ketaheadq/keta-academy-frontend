@@ -1,5 +1,6 @@
 import type { MetadataRoute } from "next";
 import { blogPath, lastModified } from "@/lib/blog";
+import { catalogPath } from "@/lib/catalog";
 import { tutorPath } from "@/lib/cms";
 import {
 	getAllBlogs,
@@ -10,6 +11,7 @@ import {
 } from "@/lib/content";
 import { getDenemeler } from "@/lib/deneme-server";
 import { ARACLAR, aracPath, HESAPLAMA_BASE_PATH } from "@/lib/hesaplama/araclar";
+import { courseGradeNumbers } from "@/lib/subject-style";
 import { dersPath, sinifPath, YAZILI_BASE_PATH, yaziliPath } from "@/lib/yazili";
 import { getYaziliCatalog } from "@/lib/yazili-server";
 
@@ -94,6 +96,30 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
 		priority: 0.8,
 	}));
 
+	// A grade's courses, and a grade and subject's when there is more than the one course
+	// (a single course is listed by its own page).
+	const catalogGroups = new Map<string, { count: number; updatedAt: number }>();
+	for (const course of courses) {
+		for (const sinif of courseGradeNumbers(course)) {
+			const paths = [catalogPath({ sinif })];
+			if (course.subject?.slug) paths.push(catalogPath({ sinif, ders: course.subject.slug }));
+			for (const path of paths) {
+				const group = catalogGroups.get(path) ?? { count: 0, updatedAt: 0 };
+				group.count += 1;
+				group.updatedAt = Math.max(group.updatedAt, new Date(course.updatedAt).getTime());
+				catalogGroups.set(path, group);
+			}
+		}
+	}
+	const catalogEntries: MetadataRoute.Sitemap = [...catalogGroups]
+		.filter(([path, group]) => path.split("/").length === 3 || group.count > 1)
+		.map(([path, group]) => ({
+			url: `${baseUrl}${path}`,
+			lastModified: new Date(group.updatedAt),
+			changeFrequency: "weekly",
+			priority: 0.8,
+		}));
+
 	const subjectEntries: MetadataRoute.Sitemap = subjects.map((subject) => ({
 		url: `${baseUrl}/konular/${subject.slug}`,
 		lastModified: new Date(subject.updatedAt),
@@ -156,6 +182,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
 	return [
 		...staticEntries,
 		...courseEntries,
+		...catalogEntries,
 		...subjectEntries,
 		...yaziliEntries,
 		...examEntries,

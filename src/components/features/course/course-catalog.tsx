@@ -4,43 +4,15 @@ import { CatalogResults } from "@/components/features/course/catalog-results";
 import CoursesError from "@/components/features/home/courses-error";
 import { CardReveal } from "@/components/motion/card-reveal";
 import CourseCard from "@/components/shared/cards/course-card";
+import { type CatalogFilters, catalogPath } from "@/lib/catalog";
 import { getPublishedCourses } from "@/lib/content";
 import { type CourseCardData, toCourseCardData } from "@/lib/course-card";
 import { LESSON_HIT_LIMIT, type LessonHit, searchLessons } from "@/lib/lesson-search";
 import { courseGradeNumbers, GRADE_CHOICES, subjectColor } from "@/lib/subject-style";
 import { cn } from "@/lib/utils";
 
-type CatalogFilters = {
-	/** Grade number, 5–12. */
-	sinif: number | null;
-	/** Subject slug. */
-	ders: string | null;
-	/** Free-text search over title and description. */
-	q: string;
-};
-
-/** Reads the catalog's filters from the URL, ignoring anything malformed. */
-export function parseCatalogFilters(
-	params: Record<string, string | string[] | undefined>,
-): CatalogFilters {
-	const first = (value: string | string[] | undefined) => (Array.isArray(value) ? value[0] : value);
-	const grade = Number(first(params.sinif));
-	return {
-		sinif: (GRADE_CHOICES as readonly number[]).includes(grade) ? grade : null,
-		ders: first(params.ders)?.trim() || null,
-		q: (first(params.q) ?? "").trim().slice(0, 80),
-	};
-}
-
-function catalogHref(filters: CatalogFilters, change: Partial<CatalogFilters>) {
-	const next = { ...filters, ...change };
-	const query = new URLSearchParams();
-	if (next.sinif) query.set("sinif", String(next.sinif));
-	if (next.ders) query.set("ders", next.ders);
-	if (next.q) query.set("q", next.q);
-	const text = query.toString();
-	return text ? `/dersler?${text}` : "/dersler";
-}
+const catalogHref = (filters: CatalogFilters, change: Partial<CatalogFilters>) =>
+	catalogPath({ ...filters, ...change });
 
 const normalize = (text: string) => text.toLocaleLowerCase("tr");
 

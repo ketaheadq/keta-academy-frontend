@@ -8,6 +8,7 @@ import { GoalStep, GradeStep, StepProgress } from "@/components/onboarding/profi
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import { type Hedef, updateProfile } from "@/lib/auth";
+import { catalogPath } from "@/lib/catalog";
 import { suggestedHedef } from "@/lib/onboarding";
 import { useAuthStore } from "@/stores/auth-store";
 
@@ -56,7 +57,7 @@ export default function WelcomePage() {
 			useAuthStore.setState((state) => ({
 				user: state.user ? { ...state.user, ...saved } : state.user,
 			}));
-			router.push(`/dersler?sinif=${saved.sinif}`);
+			router.push(catalogPath({ sinif: saved.sinif }));
 		} catch {
 			setError("Kaydedilemedi. Lütfen tekrar deneyin.");
 		} finally {

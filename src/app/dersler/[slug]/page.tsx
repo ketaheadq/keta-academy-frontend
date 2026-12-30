@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import { CatalogPage, gradeCatalogMetadata } from "@/components/features/course/catalog-page";
 import CoursePage from "@/components/features/course/course";
 import { CardGrid, Section, YaziliCard } from "@/components/features/yazili/yazili-parts";
 import { JsonLd } from "@/components/shared/json-ld";
@@ -10,7 +11,7 @@ import { generateSEOMetadata } from "@/lib/seo";
 import { courseGraph } from "@/lib/structured-data";
 import { decodeSlug } from "@/lib/utils";
 import { getVideoChannel } from "@/lib/video-channel";
-import { dersPath, sinifLabel } from "@/lib/yazili";
+import { dersPath, parseSinifSegment, sinifLabel } from "@/lib/yazili";
 import { yaziliForCourse } from "@/lib/yazili-server";
 
 const FRONTEND_URL = process.env.NEXT_PUBLIC_FRONTEND_URL || "https://ketalearn.cloud";
@@ -23,6 +24,9 @@ export async function generateMetadata({
 	searchParams: Promise<{ ders_ismi?: string }>;
 }>): Promise<Metadata> {
 	const slug = decodeSlug((await params).slug);
+	// `/dersler/9-sinif` is a grade's page; every other address here is a course.
+	const sinif = parseSinifSegment(slug);
+	if (sinif) return gradeCatalogMetadata(sinif, null);
 	const { ders_ismi } = await searchParams;
 	const course = await getCourse(slug);
 	if (!course) return { title: "Ders bulunamadı | KetaLearn" };
@@ -68,6 +72,8 @@ export default async function DerslerPage({
 	searchParams: Promise<{ ders_ismi?: string }>;
 }>) {
 	const slug = decodeSlug((await params).slug);
+	const sinif = parseSinifSegment(slug);
+	if (sinif) return <CatalogPage filters={{ sinif, ders: null, q: "" }} />;
 	const { ders_ismi } = await searchParams;
 
 	const course = await getCourse(slug);
