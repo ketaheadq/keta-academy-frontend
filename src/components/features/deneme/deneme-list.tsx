@@ -125,7 +125,7 @@ export function DenemeList({ denemeler }: Readonly<{ denemeler: DenemeSummary[] 
 				>
 					{visible.length ? (
 						visible.map((deneme, index) => (
-							<CardReveal key={deneme.documentId} kind="pen" index={index}>
+							<CardReveal key={deneme.documentId} kind="glow" index={index}>
 								<DenemeCard deneme={deneme} />
 							</CardReveal>
 						))

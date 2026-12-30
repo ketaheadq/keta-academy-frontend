@@ -36,7 +36,7 @@ export function YaziliCard({ group, title }: Readonly<{ group: YaziliGroup; titl
 	);
 }
 
-/** Exam cards, each with a pen line around it as it appears. `heading` names the grid for screen readers when it follows the page title directly. */
+/** Exam cards, each with a soft glow around it as it appears. `heading` names the grid for screen readers when it follows the page title directly. */
 export function CardGrid({
 	children,
 	heading,
@@ -44,7 +44,7 @@ export function CardGrid({
 	const grid = (
 		<div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
 			{Children.map(children, (card, index) => (
-				<CardReveal kind="pen" index={index}>
+				<CardReveal kind="glow" index={index}>
 					{card}
 				</CardReveal>
 			))}

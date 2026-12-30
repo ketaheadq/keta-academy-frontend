@@ -6,8 +6,8 @@ import { cn } from "@/lib/utils";
 const STYLE = {
 	/** Unrolls from top to bottom: cards led by a picture (posts, courses, tutors). */
 	curtain: "card-curtain",
-	/** A pen line runs around the card: exam cards. Expects a `rounded-3xl` card. */
-	pen: "card-pen",
+	/** The border softly lights up and fades: exam cards. Expects a `rounded-3xl` card. */
+	glow: "card-glow",
 	/** Only the parts marked `card-pop-part` jump in: calculators. */
 	pop: "card-pop",
 };
@@ -17,6 +17,8 @@ const STYLE = {
  * card itself: browsers draw the text as a scaled picture during that, and it looks blurred.
  *
  * It plays once, when the card appears; a card further down waits until it is scrolled to.
+ * The glow plays again each time the card comes back on screen, from above or below; the others
+ * hide what they bring in, so replaying them would take away content already seen.
  * The waiting is set from here, so without JavaScript every card is simply there.
  */
 export function CardReveal({
@@ -35,22 +37,30 @@ export function CardReveal({
 
 	useLayoutEffect(() => {
 		const card = ref.current;
-		if (!card || card.getBoundingClientRect().top < globalThis.innerHeight) return;
-		card.dataset.wait = "";
+		if (!card) return;
+		const replays = kind === "glow";
+		const below = card.getBoundingClientRect().top >= globalThis.innerHeight;
+		if (!below && !replays) return;
+		if (below) card.dataset.wait = "";
 		const observer = new IntersectionObserver(
 			([entry]) => {
-				if (!entry.isIntersecting) return;
+				if (!entry.isIntersecting) {
+					// Fully off screen: ready to play again.
+					if (replays) card.dataset.wait = "";
+					return;
+				}
+				if (entry.intersectionRatio < 0.15) return;
 				delete card.dataset.wait;
-				observer.disconnect();
+				if (!replays) observer.disconnect();
 			},
-			{ threshold: 0.15 },
+			{ threshold: [0, 0.15] },
 		);
 		observer.observe(card);
 		return () => {
 			observer.disconnect();
 			delete card.dataset.wait;
 		};
-	}, []);
+	}, [kind]);
 
 	return (
 		<div
