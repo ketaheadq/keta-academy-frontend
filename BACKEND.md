@@ -59,6 +59,7 @@ Answers are `{ "data": … }`; errors are `{ "data": null, "error": { status, na
 | `GET /api/auth/google`                 | Starts Google sign-in. The app adds `mobile=true&redirect=ketaakademi://…`             |
 | `GET /api/auth/google/callback`        | Google returns here; the site continues to `/auth/callback`, the app to its `redirect` |
 | `POST /api/auth/change-password`       | `{ currentPassword, password, passwordConfirmation }` → `{ jwt, user }`                |
+| `POST`, `PUT /api/auth/sifre-sifirla`  | `{ email }` e-mails a code; `{ email, kod, password }` → `{ jwt, user }`               |
 | `GET /api/users/me`, `PUT /api/profil` | The signed-in member; their grade and goal                                             |
 | `GET /api/hesap`, `PUT /api/hesap`     | The account as `/ayarlar` shows it; `{ username }` or `{ email, password }` (a code)   |
 | `POST`, `PUT /api/hesap/eposta-kodu`   | E-mails a code to the account's address; `{ kod }` verifies it or moves the account    |
@@ -75,6 +76,11 @@ Google sign-in to a password account whose address was never verified removes th
 closes its open sessions: someone else may have opened it on that address. These are the only
 e-mails members get; they go through their own SMTP account (`UYE_SMTP_*`, `UYE_MAIL_FROM`),
 and while developing without those settings the code is printed in the server's console.
+
+A forgotten password is replaced the same way (`/sifremi-unuttum`): a code of its own kind goes to
+the account's address, and the right code sets the new password, counts the address as verified
+and closes the sessions opened before. Asking for a code answers the same whether or not the
+address has an account. Run `migrations/2026-12-30-sifre-sifirlama.sql` before deploying.
 
 ### Members (token needed)
 

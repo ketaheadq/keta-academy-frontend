@@ -653,6 +653,8 @@ create table if not exists eposta_kodlari (
   eposta text not null,
   kod_ozeti text not null,
   ip_ozeti text,
+  -- 'dogrulama': verify or move the address, 'sifre': set a new password
+  amac text not null default 'dogrulama',
   deneme integer not null default 0,
   gecerlilik timestamptz not null,
   created_at timestamptz not null default now()

@@ -10,7 +10,7 @@ import { useAuthStore } from "@/stores/auth-store";
 
 const DISMISS_KEY = "keta-grade-prompt-dismissed";
 /** Pages where asking for the grade would be in the way. */
-const QUIET_PATHS = ["/hosgeldin", "/kayit-ol", "/giris", "/auth", "/ayarlar"];
+const QUIET_PATHS = ["/hosgeldin", "/kayit-ol", "/giris", "/sifremi-unuttum", "/auth", "/ayarlar"];
 
 /**
  * Keeps the signed-in student's grade and goal in step with the account:

@@ -42,6 +42,8 @@ type Wording = {
 	label: string;
 	title: [string, string];
 	lead: string;
+	/** Where the code is typed. */
+	where: string;
 	ignore: string;
 };
 
@@ -50,6 +52,7 @@ const VERIFY: Wording = {
 	label: "E-POSTA DOĞRULAMA",
 	title: ["E-posta adresini", "doğrula"],
 	lead: "KetaLearn hesabındaki e-posta adresini doğrulamak için kodun:",
+	where: "Sitede açık olan doğrulama alanına ya da Ayarlar sayfasına yaz.",
 	ignore: "Bu hesabı sen açmadıysan bir şey yapmana gerek yok: kod girilmezse adres doğrulanmaz.",
 };
 
@@ -58,11 +61,25 @@ const MOVE: Wording = {
 	label: "E-POSTA DEĞİŞİKLİĞİ",
 	title: ["Yeni e-posta adresini", "onayla"],
 	lead: "KetaLearn hesabını bu e-posta adresine taşımak için kodun:",
+	where: "Ayarlar sayfasında açık olan doğrulama alanına yaz.",
 	ignore:
 		"Bu isteği sen yapmadıysan bir şey yapmana gerek yok: kod girilmezse hesap bu adrese taşınmaz.",
 };
 
-const valid = `Kod ${EPOSTA_KODU_DAKIKA} dakika geçerli. Sitede açık olan doğrulama alanına ya da Ayarlar sayfasına yaz.`;
+const RESET: Wording = {
+	subject: "KetaLearn şifre yenileme kodun",
+	label: "ŞİFRE YENİLEME",
+	title: ["Şifreni", "yenile"],
+	lead: "KetaLearn hesabına yeni bir şifre belirlemek için kodun:",
+	where: "Sitede açık olan şifre yenileme sayfasına yaz.",
+	ignore: "Bu isteği sen yapmadıysan bir şey yapmana gerek yok: kod girilmezse şifren değişmez.",
+};
+
+/** What a code does: verify the account's address, move the account to it, or set a new password. */
+export type CodeUse = "verify" | "move" | "reset";
+const WORDINGS: Record<CodeUse, Wording> = { verify: VERIFY, move: MOVE, reset: RESET };
+
+const valid = (wording: Wording) => `Kod ${EPOSTA_KODU_DAKIKA} dakika geçerli. ${wording.where}`;
 
 function html(code: string, wording: Wording) {
 	const text = `margin:0;font-family:${FONT};`;
@@ -93,7 +110,7 @@ function html(code: string, wording: Wording) {
 <table role="presentation" align="center" cellpadding="0" cellspacing="0" border="0" style="margin:16px auto 0;"><tr><td width="56" height="0" style="border-top:4px solid ${ACCENT};font-size:0;line-height:0;">&nbsp;</td></tr></table>
 </td>
 </tr></table>
-<p style="${text}margin-top:24px;font-size:14px;line-height:1.6;color:${INK};">${valid}</p>
+<p style="${text}margin-top:24px;font-size:14px;line-height:1.6;color:${INK};">${valid(wording)}</p>
 <p style="${text}margin-top:20px;padding-top:18px;border-top:1px solid ${BORDER};font-size:13px;line-height:1.6;color:${MUTED};">${wording.ignore}</p>
 </td></tr>
 <tr><td align="center" style="padding:18px 12px 0;${text}font-size:12px;line-height:1.6;color:${MUTED};">Bu e-posta, KetaLearn hesabındaki bir işlem için gönderildi.</td></tr>
@@ -104,9 +121,8 @@ function html(code: string, wording: Wording) {
 </html>`;
 }
 
-/** `moving`: the code moves the account to this address, rather than verifying its own. */
-export function codeEmail(code: string, moving: boolean) {
-	const wording = moving ? MOVE : VERIFY;
+export function codeEmail(code: string, use: CodeUse) {
+	const wording = WORDINGS[use];
 	return {
 		subject: wording.subject,
 		text: [
@@ -116,7 +132,7 @@ export function codeEmail(code: string, moving: boolean) {
 			"",
 			code,
 			"",
-			valid,
+			valid(wording),
 			"",
 			wording.ignore,
 			"",

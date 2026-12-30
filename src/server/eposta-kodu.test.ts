@@ -158,4 +158,62 @@ describe.skipIf(!local)("e-mail verification codes", () => {
 		expect(await members.provenByGoogle(member.id)).toBeNull();
 		expect((await row(member.id)).password).not.toBeNull();
 	});
+
+	it("replaces a forgotten password with the code, and closes the open sessions", async () => {
+		const member = await join();
+		const email = member.email.toLowerCase();
+		const old = await new SignJWT({ id: member.id })
+			.setProtectedHeader({ alg: "HS256", typ: "JWT" })
+			.setIssuedAt(Math.floor(Date.now() / 1000) - 60)
+			.setExpirationTime("1d")
+			.sign(new TextEncoder().encode(secret));
+		const signedIn = (jwt: string) =>
+			http.currentMember(
+				new Request("http://localhost/", { headers: { authorization: `Bearer ${jwt}` } }),
+			);
+
+		expect(await codes.sendCode(member, email, null, "sifre")).toBeNull();
+		expect(await codes.resetPassword(email, other(lastCode()), "yeni-parola")).toMatchObject({
+			status: 400,
+		});
+		expect(await members.checkPassword("parola123", (await row(member.id)).password)).toBe(true);
+
+		const saved = await codes.resetPassword(email, lastCode(), "yeni-parola");
+		expect(saved.id).toBe(member.id);
+		const after = await row(member.id);
+		expect(await members.checkPassword("yeni-parola", after.password)).toBe(true);
+		expect(after.eposta_dogrulandi_at).not.toBeNull();
+		expect(await signedIn(old)).toBeNull();
+		expect(await signedIn(await http.issueJwt(member.id))).not.toBeNull();
+		// The code is used up.
+		expect(await codes.resetPassword(email, lastCode(), "baska-parola")).toMatchObject({
+			status: 400,
+		});
+	});
+
+	it("lets a code do only what it was sent for", async () => {
+		const member = await join();
+		const email = member.email.toLowerCase();
+		// A verification code does not set a password.
+		await codes.sendCode(member, email, null);
+		expect(await codes.resetPassword(email, lastCode(), "yeni-parola")).toMatchObject({
+			status: 400,
+		});
+		// A password code does not verify the address.
+		await age(member.id);
+		await codes.sendCode(member, email, null, "sifre");
+		const reset = lastCode();
+		await sql`update eposta_kodlari set gecerlilik = now() - interval '1 minute'
+			where kullanici_id = ${member.id} and amac = 'dogrulama'`;
+		expect(await codes.confirmCode(member, reset)).toMatchObject({ status: 400 });
+		expect((await row(member.id)).eposta_dogrulandi_at).toBeNull();
+		expect(await members.checkPassword("parola123", (await row(member.id)).password)).toBe(true);
+	});
+
+	it("answers an unknown address like a wrong code", async () => {
+		expect(await codes.resetPassword(`${mark}-yok@example.com`, "123456", "yeni-parola")).toEqual({
+			status: 400,
+			message: "Kod hatalı.",
+		});
+	});
 });

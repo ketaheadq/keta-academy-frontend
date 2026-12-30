@@ -107,6 +107,39 @@ export async function confirmEmailCode(jwt: string, kod: string): Promise<string
 	return ((await response.json()) as { email: string }).email;
 }
 
+/** A request without a session; throws the API's refusal like `call`. */
+async function post(path: string, method: "POST" | "PUT", data: unknown): Promise<Response> {
+	const response = await fetch(path, {
+		method,
+		headers: { "Content-Type": "application/json" },
+		body: JSON.stringify(data),
+	});
+	if (!response.ok) {
+		const body = (await response.json().catch(() => null)) as {
+			error?: { message?: string };
+		} | null;
+		throw new AccountError(response.status, body?.error?.message ?? "");
+	}
+	return response;
+}
+
+/**
+ * Forgotten password, first step: a code goes to `email` if an account has that address. It
+ * succeeds either way, so it does not tell whose address has an account.
+ */
+export async function requestPasswordReset(email: string): Promise<void> {
+	await post("/api/auth/sifre-sifirla", "POST", { email });
+}
+
+/** Forgotten password, second step: the code sets the new password and signs the member in. */
+export async function resetPassword(
+	email: string,
+	kod: string,
+	password: string,
+): Promise<AuthResponse> {
+	return (await post("/api/auth/sifre-sifirla", "PUT", { email, kod, password })).json();
+}
+
 /** Changes the password; the answer carries a new session token. */
 export async function changePassword(
 	jwt: string,

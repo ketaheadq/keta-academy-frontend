@@ -2,12 +2,13 @@
 
 import { Eye, EyeOff, Loader2, MailCheck } from "lucide-react";
 import { AnimatePresence, m } from "motion/react";
+import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { type SubmitEvent, useState } from "react";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import { type AuthResponse, userFromApi } from "@/lib/auth";
-import { safeRedirect } from "@/lib/redirect";
+import { authHref, safeRedirect } from "@/lib/redirect";
 import { useAuthStore } from "@/stores/auth-store";
 
 const input =
@@ -142,9 +143,17 @@ export function EmailSignIn({ redirect }: Readonly<{ redirect: string | null }>)
 				/>
 			</div>
 			<div className="flex flex-col gap-1.5">
-				<label htmlFor="password" className="text-sm font-semibold">
-					Şifre
-				</label>
+				<div className="flex items-baseline justify-between gap-3">
+					<label htmlFor="password" className="text-sm font-semibold">
+						Şifre
+					</label>
+					<Link
+						href={authHref("/sifremi-unuttum", redirect)}
+						className="text-primary text-sm font-semibold hover:underline"
+					>
+						Şifremi unuttum
+					</Link>
+				</div>
 				<div className="relative">
 					<input
 						id="password"

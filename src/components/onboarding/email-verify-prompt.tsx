@@ -8,7 +8,7 @@ import { useAuthStore } from "@/stores/auth-store";
 
 const DISMISS_KEY = "keta-eposta-dogrulama-kapatildi";
 /** Pages where the card would be in the way, or that already ask. */
-const QUIET_PATHS = ["/hosgeldin", "/kayit-ol", "/giris", "/auth", "/ayarlar"];
+const QUIET_PATHS = ["/hosgeldin", "/kayit-ol", "/giris", "/sifremi-unuttum", "/auth", "/ayarlar"];
 
 /**
  * A small card for a signed-in member whose e-mail address is not verified yet, linking to the
