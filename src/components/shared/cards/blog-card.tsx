@@ -7,13 +7,20 @@ import { cn } from "@/lib/utils";
 
 interface BlogCardProps {
 	post: BlogSummary;
+	/** The label on the cover; the post's category unless the list groups its posts another way. */
+	badge?: string | null;
 	className?: string;
 	/** Loads the cover eagerly; for cards that are on screen when the page opens. */
 	priority?: boolean;
 }
 
 /** One post in a grid. The whole card is the link; the title carries it for screen readers. */
-export default function BlogCard({ post, className, priority }: Readonly<BlogCardProps>) {
+export default function BlogCard({
+	post,
+	badge = post.category,
+	className,
+	priority,
+}: Readonly<BlogCardProps>) {
 	return (
 		<Card className={cn("group h-full gap-0 overflow-hidden py-0", className)}>
 			<article className="flex h-full flex-col">
@@ -25,9 +32,9 @@ export default function BlogCard({ post, className, priority }: Readonly<BlogCar
 						sizes="(min-width: 1024px) 33vw, (min-width: 768px) 50vw, 100vw"
 						className="transition-transform duration-700 ease-[cubic-bezier(0.16,1,0.3,1)] group-hover:scale-[1.05]"
 					/>
-					{post.category && (
+					{badge && (
 						<span className="glass-dark absolute top-3 left-3 rounded-full px-3 py-1 text-[0.7rem] font-semibold tracking-wide">
-							{post.category}
+							{badge}
 						</span>
 					)}
 				</div>

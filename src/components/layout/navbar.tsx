@@ -2,18 +2,24 @@ import Link from "next/link";
 import { PuanRozeti } from "@/components/features/puan/puan-rozeti";
 import { ThemeToggle } from "@/components/theme/theme-toggle";
 import { BrandMark } from "@/components/ui/brand-mark";
-import { getPageCategories, getSettings } from "@/lib/content";
+import { toBlogSummary } from "@/lib/blog";
+import { getNewestBlogs, getPageCategories, getSettings } from "@/lib/content";
 import AuthSection from "./auth-section";
 import DesktopDropdown from "./desktop-dropdown";
 import MobileMenu from "./mobile-menu";
 import { NavLinks } from "./nav-links";
 import { SiteSearch } from "./site-search";
 
+/** The blog menu shows the newest four; a few more, in case another category has posts too. */
+const MENU_POSTS = 6;
+
 export default async function Navbar() {
-	const [settings, pageCategories] = await Promise.all([
+	const [settings, pageCategories, newest] = await Promise.all([
 		getSettings().catch(() => ({ siteName: "KetaLearn" })),
 		getPageCategories().catch(() => []),
+		getNewestBlogs(MENU_POSTS).catch(() => []),
 	]);
+	const latest = newest.map((blog) => toBlogSummary(blog));
 
 	return (
 		<header className="site-header sticky top-0 z-50">
@@ -32,7 +38,7 @@ export default async function Navbar() {
 				<nav className="hidden shrink-0 items-center gap-0.5 lg:flex" aria-label="Ana menü">
 					<NavLinks hasTopics={pageCategories.length > 0} />
 					{pageCategories.map((category) => (
-						<DesktopDropdown key={category.id} category={category} />
+						<DesktopDropdown key={category.id} category={category} latest={latest} />
 					))}
 				</nav>
 
@@ -49,7 +55,7 @@ export default async function Navbar() {
 						<AuthSection />
 					</div>
 					<ThemeToggle />
-					<MobileMenu pageCategories={pageCategories} />
+					<MobileMenu pageCategories={pageCategories} latest={latest} />
 				</div>
 			</div>
 		</header>

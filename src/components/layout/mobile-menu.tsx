@@ -1,18 +1,32 @@
 "use client";
 
-import { ChevronDown, Menu, X } from "lucide-react";
+import { ArrowRight, ChevronDown, Menu, X } from "lucide-react";
 import { AnimatePresence, m } from "motion/react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useCallback, useEffect, useState } from "react";
+import { PostAge } from "@/components/features/blog/post-age";
+import type { BlogSummary } from "@/lib/blog";
 import type { CmsPageCategory } from "@/lib/cms";
-import { isActivePage, isActivePath, menuPages } from "@/lib/navbar-page-links";
+import {
+	isActivePage,
+	isActivePath,
+	latestPostsOf,
+	menuPages,
+	postTotalOf,
+} from "@/lib/navbar-page-links";
 import AuthSection from "./auth-section";
 import { SiteSearch } from "./site-search";
 
 interface MobileMenuProps {
 	pageCategories: CmsPageCategory[];
+	/** The site's newest posts; each category shows the ones under its topics. */
+	latest: BlogSummary[];
 }
+
+const LATEST_COUNT = 2;
+const groupLabel =
+	"text-muted-foreground pt-2 pb-1 pl-4 text-[0.7rem] font-semibold tracking-[0.08em] uppercase";
 
 const linkRow = {
 	hidden: { opacity: 0, x: -14 },
@@ -20,7 +34,7 @@ const linkRow = {
 	exit: { opacity: 0, transition: { duration: 0.1 } },
 };
 
-export default function MobileMenu({ pageCategories }: Readonly<MobileMenuProps>) {
+export default function MobileMenu({ pageCategories, latest }: Readonly<MobileMenuProps>) {
 	const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
 	const [openCategory, setOpenCategory] = useState<number | null>(null);
 	const pathname = usePathname();
@@ -131,6 +145,8 @@ export default function MobileMenu({ pageCategories }: Readonly<MobileMenuProps>
 
 								{pageCategories.map((category) => {
 									const isOpen = openCategory === category.id;
+									const posts = latestPostsOf(category, latest, LATEST_COUNT);
+									const postTotal = postTotalOf(category);
 									return (
 										<m.div
 											key={category.id}
@@ -159,6 +175,25 @@ export default function MobileMenu({ pageCategories }: Readonly<MobileMenuProps>
 												}`}
 											>
 												<div className="min-h-0 space-y-1 py-1">
+													{posts.length > 0 && <p className={groupLabel}>Son yazılar</p>}
+													{posts.map((post) => (
+														<Link
+															key={post.id}
+															href={post.href}
+															onClick={closeMobileMenu}
+															className="hover:bg-secondary block rounded-lg py-2 pr-3 pl-4"
+														>
+															<span className="line-clamp-2 text-[0.95rem] leading-snug font-semibold">
+																{post.title}
+															</span>
+															<PostAge
+																publishedAt={post.publishedAt}
+																dateLabel={post.dateLabel}
+																className="text-muted-foreground mt-0.5 block text-xs font-medium"
+															/>
+														</Link>
+													))}
+													{posts.length > 0 && <p className={groupLabel}>Konular</p>}
 													{category.pages.map((page) => (
 														<Link
 															key={page.id}
@@ -169,11 +204,30 @@ export default function MobileMenu({ pageCategories }: Readonly<MobileMenuProps>
 																	? "page"
 																	: undefined
 															}
-															className="dropdown-item aria-[current=page]:text-primary block rounded-lg py-2.5 pr-3 pl-4 text-base font-medium"
+															className="dropdown-item aria-[current=page]:text-primary flex items-baseline justify-between gap-3 rounded-lg py-2.5 pr-3 pl-4 text-base font-medium"
 														>
-															{page.title}
+															<span>{page.title}</span>
+															{page.postCount ? (
+																<>
+																	<span
+																		aria-hidden="true"
+																		className="text-muted-foreground text-xs tabular-nums"
+																	>
+																		{page.postCount}
+																	</span>
+																	<span className="sr-only">, {page.postCount} yazı</span>
+																</>
+															) : null}
 														</Link>
 													))}
+													<Link
+														href="/sayfalar"
+														onClick={closeMobileMenu}
+														className="text-primary hover:bg-secondary flex min-h-11 items-center gap-1.5 rounded-lg pr-3 pl-4 text-base font-semibold"
+													>
+														{postTotal > 0 ? `Tüm yazılar (${postTotal})` : "Tümünü gör"}
+														<ArrowRight className="size-4" aria-hidden="true" />
+													</Link>
 												</div>
 											</div>
 										</m.div>

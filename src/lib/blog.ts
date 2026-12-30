@@ -28,6 +28,29 @@ export function formatBlogDate(iso: string): string {
 	return Number.isNaN(date.getTime()) ? "" : DATE_FORMAT.format(date);
 }
 
+const DAY_MS = 86_400_000;
+/** Turkey is three hours ahead of UTC all year. */
+const ISTANBUL_OFFSET_MS = 3 * 3_600_000;
+
+/** The day a moment falls on in Turkey, counted in whole days. */
+export function istanbulDay(time: number): number {
+	return Math.floor((time + ISTANBUL_OFFSET_MS) / DAY_MS);
+}
+
+/**
+ * How long ago a post came out, for a blog with a new post every day: "Bugün", "Dün", then days
+ * for a week, then the date. `today` is `istanbulDay(Date.now())`.
+ */
+export function postAge(iso: string, today: number): string {
+	const time = new Date(iso).getTime();
+	if (Number.isNaN(time)) return "";
+	const days = today - istanbulDay(time);
+	if (days <= 0) return "Bugün";
+	if (days === 1) return "Dün";
+	if (days < 7) return `${days} gün önce`;
+	return formatBlogDate(iso);
+}
+
 // ---------- Text ----------
 
 function inlineText(nodes: readonly InlineNode[] = []): string {
@@ -240,6 +263,8 @@ export interface BlogSummary {
 	href: string;
 	excerpt: string;
 	category: string | null;
+	/** The blog page the post belongs to. */
+	topic: { title: string; href: string } | null;
 	publishedAt: string;
 	dateLabel: string;
 	minutes: number;
@@ -248,6 +273,7 @@ export interface BlogSummary {
 }
 
 export function toBlogSummary(blog: CmsBlog, pageSlug?: string): BlogSummary {
+	const topicSlug = pageSlug ?? blog.page?.slug;
 	return {
 		id: blog.id,
 		slug: blog.slug,
@@ -255,6 +281,10 @@ export function toBlogSummary(blog: CmsBlog, pageSlug?: string): BlogSummary {
 		href: blogPath(blog, pageSlug),
 		excerpt: blogExcerpt(blog, 170),
 		category: blog.category ?? null,
+		topic:
+			blog.page?.title && topicSlug
+				? { title: blog.page.title, href: `/sayfalar/${topicSlug}` }
+				: null,
 		publishedAt: blog.publishedAt,
 		dateLabel: formatBlogDate(blog.publishedAt),
 		minutes: readingMinutes(blog.content, blog.wordCount),

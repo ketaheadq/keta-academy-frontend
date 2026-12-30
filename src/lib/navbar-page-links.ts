@@ -1,3 +1,6 @@
+import type { BlogSummary } from "./blog";
+import type { CmsPageCategory } from "./cms";
+
 interface Ipages {
 	id: string;
 	href: string;
@@ -38,6 +41,21 @@ const blog: Ipages = { displayName: "Blog", href: "/sayfalar", id: "blog" };
  */
 export function menuPages(hasTopics: boolean): Ipages[] {
 	return hasTopics ? pages : [...pages, blog];
+}
+
+/** The newest of `latest` that belong to one of the category's topics. */
+export function latestPostsOf(
+	category: CmsPageCategory,
+	latest: BlogSummary[],
+	count: number,
+): BlogSummary[] {
+	const topics = new Set(category.pages.map((page) => `/sayfalar/${page.slug}`));
+	return latest.filter((post) => post.topic && topics.has(post.topic.href)).slice(0, count);
+}
+
+/** How many posts the category's topics hold together. */
+export function postTotalOf(category: CmsPageCategory): number {
+	return category.pages.reduce((total, page) => total + (page.postCount ?? 0), 0);
 }
 
 /** True when `pathname` is `href` itself or a page below it. */

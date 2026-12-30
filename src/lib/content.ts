@@ -33,7 +33,7 @@ const as = <T>(value: unknown) => value as T;
 // The menu and the footer read these two on every page.
 const readSettings = cachedRead("settings-v1", () => findOne("api::setting.setting"));
 // The topic with the most posts comes first; topics with equally many keep their order.
-const readPageCategories = cachedRead("page-categories-v2", async () => {
+const readPageCategories = cachedRead("page-categories-v3", async () => {
 	const sql = db();
 	const [categories, counts] = await Promise.all([
 		findMany("api::page-category.page-category", { populate: "*" }),
@@ -42,9 +42,9 @@ const readPageCategories = cachedRead("page-categories-v2", async () => {
 	]);
 	const postsOf = new Map(counts.map((row) => [row.page_id as number, row.n as number]));
 	for (const category of categories) {
-		category.pages = (category.pages as Doc[]).toSorted(
-			(a, b) => (postsOf.get(b.id as number) ?? 0) - (postsOf.get(a.id as number) ?? 0),
-		);
+		category.pages = (category.pages as Doc[])
+			.map((page) => ({ ...page, postCount: postsOf.get(page.id as number) ?? 0 }))
+			.toSorted((a, b) => b.postCount - a.postCount);
 	}
 	return categories;
 });
@@ -305,6 +305,18 @@ const inBlogPage = (blog: { page?: { slug?: string; pageType?: string } | null }
 export async function getAllBlogs(): Promise<CmsBlog[]> {
 	const blogs = await blogCards({ orderBy: "publishedAt:desc" });
 	return as(blogs.filter(inBlogPage));
+}
+
+// The menu shows the newest posts on every page. A few more than it shows are read, because a
+// post outside a blog page is left out.
+const readNewestBlogs = cachedRead("newest-blogs-v1", async (count: number) => {
+	const blogs = await blogCards({ orderBy: "publishedAt:desc", limit: count + 6 });
+	return blogs.filter(inBlogPage).slice(0, count);
+});
+
+/** The newest published posts that belong to a blog page. */
+export async function getNewestBlogs(count: number): Promise<CmsBlog[]> {
+	return as(await readNewestBlogs(count));
 }
 
 /** The same posts with their whole text, for /llms-full.txt only. */

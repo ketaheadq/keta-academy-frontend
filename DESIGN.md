@@ -204,6 +204,10 @@ Sizes: `sm` h-9, `default` h-10, `lg` h-12, `icon` 40×40.
   on the right. Menu items are pills; the current page gets `aria-current="page"` and a light
   blue fill (`navItemClass` in `lib/navbar-page-links.ts`, which also lists the paths that
   belong to each item).
+- The Blog menu (`layout/desktop-dropdown.tsx`) is a two-column panel: the four newest posts
+  with cover, age ("Bugün", "Dün", `PostAge`) and topic on the left, the topics with their post
+  counts on the right, "Tüm yazılar" with the total underneath. A category without posts keeps
+  the plain narrow list. On phones the same three groups sit under the Blog row.
 - Search in the header is `SiteSearch size="nav"`. Between `lg` and `xl` it shrinks to its
   icon and opens over the menu while focused. "/" focuses it from anywhere (`SearchHotkey`).
 - Mobile menu: the same items with the current page marked, then sign-in and sign-up side

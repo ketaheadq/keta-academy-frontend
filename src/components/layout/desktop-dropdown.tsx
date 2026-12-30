@@ -1,22 +1,75 @@
 "use client";
 
-import { ChevronDown } from "lucide-react";
+import { ArrowRight, ChevronDown } from "lucide-react";
 import { m } from "motion/react";
+import Image from "next/image";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useId, useRef, useState } from "react";
+import { PostAge } from "@/components/features/blog/post-age";
+import type { BlogSummary } from "@/lib/blog";
 import type { CmsPageCategory } from "@/lib/cms";
-import { isActivePath, navItemClass } from "@/lib/navbar-page-links";
+import { isActivePath, latestPostsOf, navItemClass, postTotalOf } from "@/lib/navbar-page-links";
+import { cn } from "@/lib/utils";
 
 interface DesktopDropdownProps {
 	category: CmsPageCategory;
+	/** The site's newest posts; the menu shows the ones under this category's topics. */
+	latest: BlogSummary[];
 }
 
 /** Closing is delayed so moving the pointer across the gap to the panel does not dismiss it. */
 const CLOSE_DELAY_MS = 140;
+const LATEST_COUNT = 4;
 
-export default function DesktopDropdown({ category }: Readonly<DesktopDropdownProps>) {
+const columnLabel =
+	"text-muted-foreground px-2.5 pt-2 pb-1.5 text-[0.7rem] font-semibold tracking-[0.08em] uppercase";
+
+/** A post in the menu: a small cover, the title, and when it came out under which topic. */
+function LatestPost({ post, onNavigate }: Readonly<{ post: BlogSummary; onNavigate: () => void }>) {
+	return (
+		<Link
+			role="menuitem"
+			href={post.href}
+			onClick={onNavigate}
+			className="group/post hover:bg-secondary focus-visible:bg-secondary flex items-center gap-3 rounded-xl p-2 transition-colors"
+		>
+			<span className="bg-secondary relative aspect-[4/3] w-[4.5rem] shrink-0 overflow-hidden rounded-lg">
+				{post.image ? (
+					// Decorative: the title is right beside it.
+					<Image src={post.image.url} alt="" fill sizes="72px" className="object-cover" />
+				) : (
+					<span
+						aria-hidden="true"
+						className="console font-display absolute inset-0 flex items-center justify-center text-xl font-extrabold text-white/40"
+					>
+						{post.title.trim().charAt(0).toLocaleUpperCase("tr-TR")}
+					</span>
+				)}
+			</span>
+			<span className="min-w-0">
+				<span className="group-hover/post:text-primary line-clamp-2 text-sm leading-snug font-semibold transition-colors">
+					{post.title}
+				</span>
+				<span className="text-muted-foreground mt-1 flex items-center gap-1.5 text-xs font-medium">
+					<PostAge publishedAt={post.publishedAt} dateLabel={post.dateLabel} className="shrink-0" />
+					{post.topic && (
+						<>
+							<span aria-hidden="true" className="bg-border size-1 shrink-0 rounded-full" />
+							<span className="truncate">{post.topic.title}</span>
+						</>
+					)}
+				</span>
+			</span>
+		</Link>
+	);
+}
+
+export default function DesktopDropdown({ category, latest }: Readonly<DesktopDropdownProps>) {
 	const [open, setOpen] = useState(false);
+	const posts = latestPostsOf(category, latest, LATEST_COUNT);
+	const postTotal = postTotalOf(category);
+	const close = () => setOpen(false);
 	const closeTimer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
 	const triggerRef = useRef<HTMLButtonElement>(null);
 	const menuId = useId();
@@ -104,30 +157,65 @@ export default function DesktopDropdown({ category }: Readonly<DesktopDropdownPr
 					else nextIndex = (currentIndex - 1 + items.length) % items.length;
 					items[nextIndex]?.focus();
 				}}
-				className="bg-popover text-popover-foreground invisible absolute top-full left-0 z-50 mt-2 w-64 -translate-y-2 overflow-hidden rounded-2xl border p-1.5 opacity-0 shadow-[var(--shadow-float)] transition-[opacity,translate,visibility] duration-200 ease-[cubic-bezier(0.16,1,0.3,1)] data-[open=true]:visible data-[open=true]:translate-y-0 data-[open=true]:opacity-100 motion-reduce:transition-none"
+				className={cn(
+					"bg-popover text-popover-foreground invisible absolute top-full z-50 mt-2 -translate-y-2 overflow-hidden rounded-2xl border opacity-0 shadow-[var(--shadow-float)] transition-[opacity,translate,visibility] duration-200 ease-[cubic-bezier(0.16,1,0.3,1)] data-[open=true]:visible data-[open=true]:translate-y-0 data-[open=true]:opacity-100 motion-reduce:transition-none",
+					// With posts beside the topics the panel is wide, so it is centred under its trigger
+					// instead of running off the right edge of a small laptop.
+					posts.length > 0
+						? "left-1/2 grid w-[min(41rem,calc(100vw-2rem))] -translate-x-1/2 grid-cols-[minmax(0,1.25fr)_minmax(0,1fr)]"
+						: "left-0 w-64",
+				)}
 			>
-				<div className="py-1">
+				{posts.length > 0 && (
+					<div className="p-1.5">
+						<p className={columnLabel}>Son yazılar</p>
+						{posts.map((post) => (
+							<LatestPost key={post.id} post={post} onNavigate={close} />
+						))}
+					</div>
+				)}
+				<div className={cn("p-1.5", posts.length > 0 && "border-l")}>
+					{posts.length > 0 && <p className={columnLabel}>Konular</p>}
 					{category.pages.map((page) => (
 						<Link
 							key={`page-${page.id}`}
 							role="menuitem"
 							href={`/sayfalar/${page.slug}`}
 							aria-current={isActivePath(pathname, `/sayfalar/${page.slug}`) ? "page" : undefined}
-							onClick={() => setOpen(false)}
-							className="dropdown-item aria-[current=page]:text-primary block rounded-lg px-3 py-2.5 text-[0.95rem] font-medium"
+							onClick={close}
+							className="dropdown-item aria-[current=page]:text-primary flex items-baseline justify-between gap-3 rounded-lg px-3 py-2 text-[0.95rem] leading-snug font-medium"
 						>
-							{page.title}
+							<span>{page.title}</span>
+							{page.postCount ? (
+								<>
+									<span
+										aria-hidden="true"
+										className="text-muted-foreground text-xs font-medium tabular-nums"
+									>
+										{page.postCount}
+									</span>
+									<span className="sr-only">, {page.postCount} yazı</span>
+								</>
+							) : null}
 						</Link>
 					))}
 				</div>
-				<div className="border-t px-1 pt-1.5">
+				<div className="col-span-full border-t p-1.5">
 					<Link
 						role="menuitem"
 						href="/sayfalar"
-						onClick={() => setOpen(false)}
-						className="dropdown-item text-primary block rounded-lg px-2 py-2 text-sm font-semibold"
+						onClick={close}
+						className="dropdown-item text-primary flex items-center justify-between gap-3 rounded-lg px-3 py-2 text-sm font-semibold"
 					>
-						Tümünü gör →
+						<span className="inline-flex items-center gap-1.5">
+							{postTotal > 0 ? "Tüm yazılar" : "Tümünü gör"}
+							<ArrowRight className="size-4" aria-hidden="true" />
+						</span>
+						{postTotal > 0 && (
+							<span className="text-muted-foreground text-xs font-medium tabular-nums">
+								{postTotal} yazı
+							</span>
+						)}
 					</Link>
 				</div>
 			</div>

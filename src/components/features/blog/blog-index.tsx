@@ -24,7 +24,11 @@ const FOLD = {
 } as const;
 
 /** The lead story: a wide card with the cover on one side and the pitch on the other. */
-function FeaturedPost({ post }: Readonly<{ post: BlogSummary }>) {
+function FeaturedPost({
+	post,
+	label,
+	group,
+}: Readonly<{ post: BlogSummary; label: string; group: string | null }>) {
 	return (
 		<Card className="group gap-0 overflow-hidden rounded-[2rem] py-0">
 			<article className="grid lg:grid-cols-[1.2fr_1fr]">
@@ -40,7 +44,7 @@ function FeaturedPost({ post }: Readonly<{ post: BlogSummary }>) {
 				<div className="flex flex-col justify-center p-6 sm:p-10 lg:p-12">
 					<p className="text-electric flex items-center gap-2.5 text-xs font-semibold tracking-[0.08em] uppercase">
 						<span className="signal-dot" aria-hidden="true" />
-						<span>Öne çıkan yazı</span>
+						<span>{label}</span>
 					</p>
 					<h2 className="font-display group-hover:text-electric mt-5 text-[clamp(1.7rem,3.2vw,2.6rem)] leading-[1.08] font-extrabold tracking-[-0.04em] text-balance transition-colors">
 						<Link href={post.href} className="after:absolute after:inset-0 after:z-10">
@@ -51,7 +55,7 @@ function FeaturedPost({ post }: Readonly<{ post: BlogSummary }>) {
 						{post.excerpt}
 					</p>
 					<p className="text-muted-foreground mt-6 flex flex-wrap items-center gap-x-3 gap-y-1 text-sm font-medium">
-						{post.category && <span className="text-foreground">{post.category}</span>}
+						{group && <span className="text-foreground">{group}</span>}
 						<time dateTime={post.publishedAt}>{post.dateLabel}</time>
 						<span className="inline-flex items-center gap-1">
 							<Clock className="size-3.5" aria-hidden="true" />
@@ -71,41 +75,61 @@ function FeaturedPost({ post }: Readonly<{ post: BlogSummary }>) {
 	);
 }
 
+interface BlogIndexProps {
+	posts: BlogSummary[];
+	/** What the filters are: a post's category within one topic, its topic where all posts are listed. */
+	filterBy?: "category" | "topic";
+	/** The story on top: the newest one marked popular, or simply the newest. */
+	lead?: "popular" | "newest";
+}
+
 /**
- * The posts of one blog collection, newest first. A large collection leads with one story and
- * gets search and filters; a handful of posts is simply shown as cards.
+ * A list of posts, newest first. A large one leads with one story and gets search and filters;
+ * a handful of posts is simply shown as cards.
  */
-export function BlogIndex({ posts }: Readonly<{ posts: BlogSummary[] }>) {
+export function BlogIndex({
+	posts,
+	filterBy = "category",
+	lead = "popular",
+}: Readonly<BlogIndexProps>) {
 	const [query, setQuery] = useState("");
 	const [filter, setFilter] = useState(ALL);
 	const [visible, setVisible] = useState(PAGE_SIZE);
+	const groupOf = useMemo(
+		() => (post: BlogSummary) =>
+			filterBy === "topic" ? (post.topic?.title ?? null) : post.category,
+		[filterBy],
+	);
 
 	const filters = useMemo(() => {
-		const categories = [...new Set(posts.flatMap((post) => post.category ?? []))];
+		const categories = [...new Set(posts.flatMap((post) => groupOf(post) ?? []))];
 		const popular = posts.filter((post) => post.isPopular).length;
 		return [
 			// A filter that matches every post, or none, would only add noise.
 			...(popular > 0 && popular < posts.length ? [POPULAR] : []),
 			...(categories.length > 1 ? categories : []),
 		];
-	}, [posts]);
+	}, [posts, groupOf]);
 
 	const browsing = query.trim() !== "" || filter !== ALL;
 	const showTools = posts.length > 4;
-	// With one post, or enough to fill a row beneath it, the newest popular post leads.
-	const featured =
-		posts.length === 1 || posts.length >= 4
-			? (posts.find((post) => post.isPopular) ?? posts[0])
-			: null;
+	// With one post, or enough to fill a row beneath it, one post leads.
+	const popular = lead === "popular" ? posts.find((post) => post.isPopular) : undefined;
+	const featured = posts.length === 1 || posts.length >= 4 ? (popular ?? posts[0]) : null;
 
 	const matches = useMemo(() => {
 		const needle = normalizeTurkish(query.trim());
 		return posts.filter((post) => {
 			if (filter === POPULAR && !post.isPopular) return false;
-			if (filter !== ALL && filter !== POPULAR && post.category !== filter) return false;
-			return !needle || normalizeTurkish(`${post.title} ${post.excerpt}`).includes(needle);
+			if (filter !== ALL && filter !== POPULAR && groupOf(post) !== filter) return false;
+			return (
+				!needle ||
+				normalizeTurkish(`${post.title} ${post.excerpt} ${post.topic?.title ?? ""}`).includes(
+					needle,
+				)
+			);
 		});
-	}, [posts, query, filter]);
+	}, [posts, query, filter, groupOf]);
 
 	const listed = browsing ? matches : matches.filter((post) => post.id !== featured?.id);
 	const shown = listed.slice(0, visible);
@@ -128,54 +152,60 @@ export function BlogIndex({ posts }: Readonly<{ posts: BlogSummary[] }>) {
 						transition={FOLD}
 					>
 						<div className="pb-10 sm:pb-14">
-							<FeaturedPost post={featured} />
+							<FeaturedPost
+								post={featured}
+								label={popular ? "Öne çıkan yazı" : "En yeni yazı"}
+								group={groupOf(featured)}
+							/>
 						</div>
 					</m.div>
 				)}
 			</AnimatePresence>
 
 			{showTools && (
-				<div className="mb-8 flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
-					<div className="flex items-center gap-4">
+				<div className="mb-8 grid gap-4">
+					<div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
 						<h2 className="section-title shrink-0">Tüm yazılar</h2>
-						{filters.length > 0 && (
-							<div className="no-scrollbar -mx-4 flex gap-2 overflow-x-auto px-4 sm:mx-0 sm:px-0">
-								{[ALL, ...filters].map((option) => (
-									<button
-										key={option}
-										type="button"
-										aria-pressed={filter === option}
-										onClick={() => choose(option)}
-										className={cn(
-											"h-9 shrink-0 rounded-full border px-4 text-sm font-semibold transition-colors duration-300",
-											filter === option
-												? "bg-foreground text-background border-transparent"
-												: "bg-card text-muted-foreground hover:text-foreground hover:border-primary/50",
-										)}
-									>
-										{option}
-									</button>
-								))}
-							</div>
-						)}
+						<div className="relative sm:w-72">
+							<Search
+								className="text-muted-foreground absolute top-1/2 left-3.5 size-4 -translate-y-1/2"
+								aria-hidden="true"
+							/>
+							<Input
+								type="search"
+								value={query}
+								onChange={(event) => {
+									setQuery(event.target.value);
+									setVisible(PAGE_SIZE);
+								}}
+								placeholder="Yazılarda ara…"
+								aria-label="Yazılarda ara"
+								className="pl-10"
+							/>
+						</div>
 					</div>
-					<div className="relative lg:w-72">
-						<Search
-							className="text-muted-foreground absolute top-1/2 left-3.5 size-4 -translate-y-1/2"
-							aria-hidden="true"
-						/>
-						<Input
-							type="search"
-							value={query}
-							onChange={(event) => {
-								setQuery(event.target.value);
-								setVisible(PAGE_SIZE);
-							}}
-							placeholder="Yazılarda ara…"
-							aria-label="Yazılarda ara"
-							className="pl-10"
-						/>
-					</div>
+					{/* A row of their own: on a phone they scroll sideways, on a wider screen they wrap,
+					    so every topic is in sight however many there are. */}
+					{filters.length > 0 && (
+						<div className="no-scrollbar -mx-4 flex gap-2 overflow-x-auto px-4 sm:mx-0 sm:flex-wrap sm:overflow-visible sm:px-0">
+							{[ALL, ...filters].map((option) => (
+								<button
+									key={option}
+									type="button"
+									aria-pressed={filter === option}
+									onClick={() => choose(option)}
+									className={cn(
+										"h-9 shrink-0 rounded-full border px-4 text-sm font-semibold transition-colors duration-300",
+										filter === option
+											? "bg-foreground text-background border-transparent"
+											: "bg-card text-muted-foreground hover:text-foreground hover:border-primary/50",
+									)}
+								>
+									{option}
+								</button>
+							))}
+						</div>
+					)}
 				</div>
 			)}
 
@@ -203,7 +233,11 @@ export function BlogIndex({ posts }: Readonly<{ posts: BlogSummary[] }>) {
 								{shown.map((post, index) => (
 									<m.div key={post.id} exit={{ opacity: 0, transition: { duration: 0.1 } }}>
 										<CardReveal kind="curtain" index={index}>
-											<BlogCard post={post} priority={!featured && index < 3} />
+											<BlogCard
+												post={post}
+												badge={groupOf(post)}
+												priority={!featured && index < 3}
+											/>
 										</CardReveal>
 									</m.div>
 								))}

@@ -154,6 +154,8 @@ export interface CmsPage {
 		| "Bloglar"
 		| "Hesaplama Araçları";
 	page_category?: CmsPageCategory;
+	/** Published posts of the page; only on the pages of `getPageCategories`. */
+	postCount?: number;
 	admission_scores?: CmsAdmissionScore[];
 	videos?: CmsVideo[];
 	blogs?: CmsBlog[];
