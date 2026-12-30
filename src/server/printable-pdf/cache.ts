@@ -1,3 +1,4 @@
+import { lessonPath } from "@/lib/catalog";
 import "server-only";
 import { createHash } from "node:crypto";
 import { db } from "@/server/db";
@@ -58,9 +59,7 @@ async function quizPageUrl(quizId: number) {
 		join course_lessons cl on cl.lesson_id = l.id join courses c on c.id = cl.course_id
 		where l.quiz_id = ${quizId} and l.published_at is not null and c.published_at is not null
 		order by cl.id limit 1`;
-	return row
-		? `${siteUrl()}/dersler/${row.course}?ders_ismi=${encodeURIComponent(row.lesson)}`
-		: null;
+	return row ? `${siteUrl()}${lessonPath(row.course, row.lesson)}` : null;
 }
 
 /**

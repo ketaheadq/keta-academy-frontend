@@ -4,7 +4,7 @@ import { CatalogResults } from "@/components/features/course/catalog-results";
 import CoursesError from "@/components/features/home/courses-error";
 import { CardReveal } from "@/components/motion/card-reveal";
 import CourseCard from "@/components/shared/cards/course-card";
-import { type CatalogFilters, catalogPath } from "@/lib/catalog";
+import { type CatalogFilters, catalogPath, lessonPath } from "@/lib/catalog";
 import { getPublishedCourses } from "@/lib/content";
 import { type CourseCardData, toCourseCardData } from "@/lib/course-card";
 import { LESSON_HIT_LIMIT, type LessonHit, searchLessons } from "@/lib/lesson-search";
@@ -86,7 +86,7 @@ function LessonResults({ query, lessons }: Readonly<{ query: string; lessons: Le
 					return (
 						<li key={hit.key}>
 							<Link
-								href={`/dersler/${hit.courseSlug}?ders_ismi=${encodeURIComponent(hit.lessonSlug)}`}
+								href={lessonPath(hit.courseSlug, hit.lessonSlug)}
 								className="hover:bg-secondary/60 flex items-center gap-4 px-4 py-3.5 transition-colors sm:px-5"
 							>
 								<span

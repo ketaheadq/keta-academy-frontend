@@ -368,7 +368,7 @@ function generateDefaultURL(content: SEOContent): string | undefined {
 	if ("href" in content || "tableData" in content || Array.isArray(content.content)) {
 		return underParentPage;
 	}
-	// CmsLesson: shown inside its course, addressed with ?ders_ismi=<lesson slug>.
+	// CmsLesson: shown inside its course, addressed as /dersler/<course>/<lesson slug>.
 	return undefined;
 }
 

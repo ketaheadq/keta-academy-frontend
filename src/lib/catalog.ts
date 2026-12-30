@@ -39,3 +39,14 @@ export function catalogPath(filters: Partial<CatalogFilters>): string {
 	const text = query.toString();
 	return text ? `/dersler?${text}` : "/dersler";
 }
+
+/** A lesson's own address, under its course: `/dersler/9-sinif-fizik/vektorler`. */
+export function lessonPath(courseSlug: string, lessonSlug: string): string {
+	return `/dersler/${courseSlug}/${encodeURIComponent(lessonSlug)}`;
+}
+
+/** Whether two paths are the same course's pages (the course itself, or any of its lessons). */
+export function sameCourse(from: string, to: string): boolean {
+	const course = (path: string) => /^\/dersler\/(?!\d{1,2}-sinif(?:\/|$))([^/]+)/.exec(path)?.[1];
+	return course(from) !== undefined && course(from) === course(to);
+}

@@ -1,7 +1,7 @@
 "use client";
 
 import { AnimatePresence, m } from "motion/react";
-import { usePathname, useSearchParams } from "next/navigation";
+import { usePathname } from "next/navigation";
 import type { ReactNode } from "react";
 import { CatalogResultsSkeleton } from "@/components/shared/loading-skeletons";
 import { usePendingNavigation } from "@/hooks/usePendingNavigation";
@@ -13,8 +13,10 @@ import { DURATION, EASE_OUT } from "@/lib/motion";
  */
 export function CatalogResults({ children }: Readonly<{ children: ReactNode }>) {
 	const pathname = usePathname();
-	const search = useSearchParams().toString();
 	const pending = usePendingNavigation();
+	// Read from the address bar, and only while a navigation is waited for (so only in the
+	// browser): `useSearchParams` would keep a cached grade page's courses out of its HTML.
+	const search = pending ? new URLSearchParams(globalThis.location.search).toString() : "";
 	const waiting =
 		pending?.pathname === pathname && new URLSearchParams(pending.search).toString() !== search;
 

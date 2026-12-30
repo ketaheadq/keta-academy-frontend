@@ -4,7 +4,7 @@ import { cache } from "react";
 
 /**
  * Keeps what a database read returned for an hour, for pages that are rendered on every visit
- * (/dersler and /dersler/[slug] read the address's query): without it each visit, and each click
+ * (/dersler reads the address's query) and for what several cached pages share: without it each visit, and each click
  * on a lesson, reads Supabase again and counts toward its egress quota. Saving in /admin or
  * through the content API empties it right away (revalidatePath("/", "layout")). A failed read
  * throws and is not kept, so catch errors outside.

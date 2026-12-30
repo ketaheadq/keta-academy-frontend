@@ -1,3 +1,4 @@
+import { lessonPath } from "@/lib/catalog";
 import "server-only";
 import { randomBytes } from "node:crypto";
 import { after } from "next/server";
@@ -381,7 +382,7 @@ function titleMatches(topicName: string, title: string) {
 }
 
 /**
- * Course page URL of each published lesson: /dersler/<course>?ders_ismi=<lesson>. Lessons in a course
+ * Course page URL of each published lesson: /dersler/<course>/<lesson>. Lessons in a course
  * of the exam's grade come first: grades share topics such as "Çarpanlar ve Katlar".
  */
 async function lessonUrls(lessonIds: number[], gradeId: number | null) {
@@ -397,7 +398,7 @@ async function lessonUrls(lessonIds: number[], gradeId: number | null) {
 		if (urls.has(r.id)) continue;
 		urls.set(r.id, {
 			baslik: r.title,
-			url: `${siteUrl()}/dersler/${r.course_slug}?ders_ismi=${encodeURIComponent(r.slug)}`,
+			url: `${siteUrl()}${lessonPath(r.course_slug, r.slug)}`,
 			sameGrade: r.same_grade,
 		});
 	}

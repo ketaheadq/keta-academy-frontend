@@ -1,9 +1,10 @@
 import type { MetadataRoute } from "next";
 import { blogPath, lastModified } from "@/lib/blog";
-import { catalogPath } from "@/lib/catalog";
+import { catalogPath, lessonPath } from "@/lib/catalog";
 import { tutorPath } from "@/lib/cms";
 import {
 	getAllBlogs,
+	getCoursePageLessons,
 	getPageCategories,
 	getPublishedCourses,
 	getSubjects,
@@ -96,6 +97,22 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
 		priority: 0.8,
 	}));
 
+	// Each lesson has a page of its own under its course.
+	const lessonEntries: MetadataRoute.Sitemap = (
+		await Promise.all(
+			courses.map(async (course) =>
+				(
+					await settled(getCoursePageLessons(course.id))
+				).map((lesson) => ({
+					url: `${baseUrl}${lessonPath(course.slug, lesson.slug)}`,
+					lastModified: new Date(lesson.updatedAt),
+					changeFrequency: "monthly" as const,
+					priority: 0.6,
+				})),
+			),
+		)
+	).flat();
+
 	// A grade's courses, and a grade and subject's when there is more than the one course
 	// (a single course is listed by its own page).
 	const catalogGroups = new Map<string, { count: number; updatedAt: number }>();
@@ -182,6 +199,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
 	return [
 		...staticEntries,
 		...courseEntries,
+		...lessonEntries,
 		...catalogEntries,
 		...subjectEntries,
 		...yaziliEntries,

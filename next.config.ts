@@ -92,6 +92,14 @@ const nextConfig: NextConfig = {
 				destination: "https://ketalearn.cloud/:path*",
 				permanent: true,
 			},
+			// A lesson was a query on its course's page (`?ders_ismi=`) until December 2026; it has an
+			// address of its own now, which lets the course's pages be cached.
+			{
+				source: "/dersler/:slug",
+				has: [{ type: "query", key: "ders_ismi", value: "(?<lesson>[^/]+)" }],
+				destination: "/dersler/:slug/:lesson",
+				permanent: true,
+			},
 			// Group programs (tek ders, paket, kamp) were taken off the site; old links go to private tutoring.
 			{ source: "/programlar", destination: "/ozel-ders", permanent: true },
 			{ source: "/programlar/:slug*", destination: "/ozel-ders", permanent: true },

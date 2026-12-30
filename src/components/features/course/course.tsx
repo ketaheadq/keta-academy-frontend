@@ -13,8 +13,8 @@ import {
 import { AnimatePresence, m } from "motion/react";
 import Image from "next/image";
 import Link from "next/link";
-import { usePathname, useRouter } from "next/navigation";
-import { useEffect, useMemo, useState } from "react";
+import { useParams, useRouter } from "next/navigation";
+import { type ReactNode, useEffect, useMemo, useState } from "react";
 import { createPortal } from "react-dom";
 import Quiz from "@/components/features/quiz/quiz";
 import RichTextRenderer from "@/components/shared/content/rich-text-renderer";
@@ -26,6 +26,7 @@ import { ScrollArea } from "@/components/ui/scroll-area";
 import { Separator } from "@/components/ui/separator";
 import ShareButton from "@/components/ui/share-button";
 import { useLessonProgress } from "@/hooks/useLessonProgress";
+import { lessonPath } from "@/lib/catalog";
 import type { CmsCourse, CmsGrade, CmsLesson, CmsQuiz } from "@/lib/cms";
 import { downloadQuizPdf, fetchQuiz, startCourse, submitQuiz } from "@/lib/cms";
 import { DURATION, EASE_IN, EASE_OUT } from "@/lib/motion";
@@ -35,6 +36,7 @@ import { extractYouTubeVideoId } from "@/lib/utils";
 import { useAuthStore } from "@/stores/auth-store";
 import LessonAttachments from "./lesson-attachments";
 import LessonVideo from "./lesson-video";
+import { OpenLessonContext } from "./video-credit";
 
 // Extended lesson interface for mock data with additional properties
 interface ExtendedLesson extends CmsLesson {
@@ -46,12 +48,10 @@ interface ExtendedLesson extends CmsLesson {
 interface CoursePageProps {
 	course: CmsCourse;
 	lessons: CmsLesson[];
-	ders_ismi?: string;
-	searchParams?: { ders_ismi?: string };
 	/** Lesson documentId → a mock exam that covers the lesson's topic. */
 	miniDenemeler?: Record<string, { baslik: string; slug: string }>;
-	/** The YouTube channel of the lesson the server opened; another lesson's arrives with its URL. */
-	videoChannel?: { lessonId: string; name: string; url: string } | null;
+	/** The open lesson's page: its video credit (`VideoCredit`), placed under the lesson's title. */
+	children?: ReactNode;
 }
 
 type LessonQuiz = NonNullable<CmsLesson["quiz"]>;
@@ -166,13 +166,13 @@ function CompleteButton({
 export default function CoursePage({
 	course,
 	lessons,
-	ders_ismi,
-	searchParams,
 	miniDenemeler = {},
-	videoChannel,
+	children,
 }: Readonly<CoursePageProps>) {
 	const router = useRouter();
-	const pathname = usePathname();
+	const coursePath = `/dersler/${course.slug}`;
+	// The lesson in the address (`/dersler/<course>/<lesson>`); none on the course's own page.
+	const { ders } = useParams<{ ders?: string }>();
 	const { user, jwt, isAuthenticated } = useAuthStore();
 
 	// Opening a course while signed in counts as starting it (shows up in /derslerim).
@@ -182,6 +182,15 @@ export default function CoursePage({
 			console.error("Could not mark course as started", error),
 		);
 	}, [jwt, course.documentId]);
+
+	// An old link (`?ders_ismi=`) is redirected to the lesson's address with its query still on;
+	// take it off the address bar.
+	useEffect(() => {
+		const url = new URL(globalThis.location.href);
+		if (!url.searchParams.has("ders_ismi")) return;
+		url.searchParams.delete("ders_ismi");
+		globalThis.history.replaceState(globalThis.history.state, "", url);
+	}, []);
 
 	// Computed while rendering, not in effects: the server-rendered page must contain the course
 	// title and lessons (search engines saw only the loading skeleton before).
@@ -204,7 +213,7 @@ export default function CoursePage({
 	} = useLessonProgress(lessons.map((lesson) => lesson.documentId));
 
 	// The open lesson: the one in the URL, or the one just clicked (the URL follows).
-	const urlLesson = searchParams?.ders_ismi || ders_ismi;
+	const urlLesson = ders ? decodeURIComponent(ders) : undefined;
 	const [selectedSlug, setSelectedSlug] = useState(urlLesson);
 	useEffect(() => setSelectedSlug(urlLesson), [urlLesson]);
 	const currentLesson =
@@ -220,19 +229,19 @@ export default function CoursePage({
 
 	const getCurrentLessonUrl = () => {
 		if ("window" in globalThis) {
-			return `${globalThis.window.location.origin}${pathname}?ders_ismi=${currentLesson?.slug}`;
+			return `${globalThis.window.location.origin}${lessonUrl}`;
 		}
 		return "";
 	};
 
 	// Signing in brings them back to this lesson.
-	const lessonPath = currentLesson ? `${pathname}?ders_ismi=${currentLesson.slug}` : pathname;
-	const loginHref = authHref("/giris", lessonPath);
+	const lessonUrl = currentLesson ? lessonPath(course.slug, currentLesson.slug) : coursePath;
+	const loginHref = authHref("/giris", lessonUrl);
 
 	const handleLessonSelect = (lesson: ExtendedLesson) => {
 		setSelectedSlug(lesson.slug);
 		// Update URL with current lesson
-		router.push(`${pathname}?ders_ismi=${lesson.slug}`, { scroll: false });
+		router.push(lessonPath(course.slug, lesson.slug), { scroll: false });
 	};
 
 	const handleNextLesson = () => {
@@ -241,9 +250,7 @@ export default function CoursePage({
 			const nextLesson = extendedLessons[currentIndex + 1];
 			setSelectedSlug(nextLesson.slug);
 			// Update URL with next lesson
-			router.push(`${pathname}?ders_ismi=${nextLesson.slug}`, {
-				scroll: false,
-			});
+			router.push(lessonPath(course.slug, nextLesson.slug), { scroll: false });
 		}
 	};
 
@@ -253,9 +260,7 @@ export default function CoursePage({
 			const prevLesson = extendedLessons[currentIndex - 1];
 			setSelectedSlug(prevLesson.slug);
 			// Update URL with previous lesson
-			router.push(`${pathname}?ders_ismi=${prevLesson.slug}`, {
-				scroll: false,
-			});
+			router.push(lessonPath(course.slug, prevLesson.slug), { scroll: false });
 		}
 	};
 
@@ -400,26 +405,14 @@ export default function CoursePage({
 												</h2>
 												<p className="text-muted-foreground">{currentLesson.description}</p>
 												{/* Most lesson videos belong to other teachers' channels. */}
-												{currentLesson.youtubeVideoId && (
-													<p className="text-muted-foreground mt-2 text-sm">
-														{videoChannel?.lessonId === currentLesson.documentId ? (
-															<>
-																Video:{" "}
-																<a
-																	href={videoChannel.url}
-																	target="_blank"
-																	rel="noopener noreferrer"
-																	className="text-foreground font-semibold underline underline-offset-4"
-																>
-																	{videoChannel.name}
-																</a>{" "}
-																(YouTube). Hakları kanal sahibine aittir.
-															</>
-														) : (
-															"Video, yayınlandığı YouTube kanalından gösterilir; hakları kanal sahibine aittir."
-														)}
-													</p>
-												)}
+												<OpenLessonContext
+													value={{
+														lessonId: currentLesson.documentId,
+														hasVideo: Boolean(currentLesson.youtubeVideoId),
+													}}
+												>
+													{children}
+												</OpenLessonContext>
 											</div>
 
 											{currentLesson.content?.length ? (

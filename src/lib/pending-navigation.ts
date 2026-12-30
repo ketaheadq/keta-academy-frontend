@@ -6,6 +6,8 @@
  * text in a hidden block, which crawlers that run no scripts never read. This lives in the browser
  * only, so the HTML stays as it is. The router reports each start through instrumentation-client.ts.
  */
+import { sameCourse } from "./catalog";
+
 type PendingNavigation = Readonly<{
 	/** Where the visitor is going. */
 	pathname: string;
@@ -43,6 +45,8 @@ export function startNavigation(url: string, type: "push" | "replace" | "travers
 	// Back and forward come from the router's cache, and the browser restores their scroll itself.
 	if (type === "traverse") return endNavigation();
 	const target = new URL(url, globalThis.location.href);
+	// Another lesson of the course on screen: the player swaps it in place, nothing to cover.
+	if (sameCourse(globalThis.location.pathname, target.pathname)) return endNavigation();
 	const next = {
 		pathname: target.pathname,
 		search: target.search,

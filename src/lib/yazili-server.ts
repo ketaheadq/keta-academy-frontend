@@ -1,3 +1,4 @@
+import { lessonPath } from "@/lib/catalog";
 import "server-only";
 import { cache } from "react";
 import { courseLessonTopics, topicCounts } from "@/server/deneme/service";
@@ -98,7 +99,7 @@ export async function yaziliKonulari(
 			...topic,
 			dersler: lessonsForTopic(topic, lessons).map((lesson) => ({
 				title: lesson.title,
-				href: `/dersler/${course?.slug}?ders_ismi=${encodeURIComponent(lesson.slug)}`,
+				href: lessonPath(course?.slug ?? "", lesson.slug),
 			})),
 		}));
 	} catch (error) {

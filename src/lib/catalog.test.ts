@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { catalogPath, parseCatalogFilters } from "./catalog";
+import { catalogPath, lessonPath, parseCatalogFilters, sameCourse } from "./catalog";
 
 describe("catalogPath", () => {
 	it("gives a grade, and a grade with a subject, a page of their own", () => {
@@ -24,5 +24,19 @@ describe("parseCatalogFilters", () => {
 			ders: "kimya",
 			q: "",
 		});
+	});
+});
+
+describe("lessonPath", () => {
+	it("puts a lesson under its course", () => {
+		expect(lessonPath("9-sinif-fizik", "vektörler")).toBe("/dersler/9-sinif-fizik/vekt%C3%B6rler");
+	});
+
+	it("knows a course's pages from a grade's", () => {
+		expect(sameCourse("/dersler/9-sinif-fizik", "/dersler/9-sinif-fizik/vektorler")).toBe(true);
+		expect(sameCourse("/dersler/9-sinif-fizik/a", "/dersler/9-sinif-fizik/b")).toBe(true);
+		expect(sameCourse("/dersler/9-sinif-fizik/a", "/dersler/9-sinif-kimya/a")).toBe(false);
+		expect(sameCourse("/dersler/9-sinif", "/dersler/9-sinif/fizik")).toBe(false);
+		expect(sameCourse("/dersler", "/dersler")).toBe(false);
 	});
 });
