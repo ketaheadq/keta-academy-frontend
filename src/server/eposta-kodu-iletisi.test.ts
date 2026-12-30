@@ -16,6 +16,13 @@ describe("codeEmail", () => {
 		}
 	});
 
+	it("brings a dark theme for the mail apps that ask for one", () => {
+		const { html } = codeEmail("042917", false);
+		expect(html).toContain("@media (prefers-color-scheme:dark)");
+		expect(html).toContain("[data-ogsb] .kl-card{background-color:");
+		expect(html).toContain("[data-ogsc] .kl-ink{color:");
+	});
+
 	it("says which of the two things the code does", () => {
 		expect(codeEmail("042917", false).subject).toContain("doğrulama");
 		expect(codeEmail("042917", true).subject).toContain("değişikliği");
