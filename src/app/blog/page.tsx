@@ -10,7 +10,7 @@ import { canonicalUrl } from "@/lib/seo";
 import { cn } from "@/lib/utils";
 
 export const metadata: Metadata = {
-	title: "Blog | KetaLearn",
+	title: "Blog – Sınav, Tercih ve Ders Çalışma Rehberleri | KetaLearn",
 	description:
 		"Üniversite taban puanları, bölüm tanıtımları, videolar ve blog yazıları — tüm KetaLearn içerikleri.",
 	alternates: { canonical: canonicalUrl("/blog") },

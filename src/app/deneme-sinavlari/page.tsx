@@ -12,7 +12,7 @@ const PAGE_URL = `${process.env.NEXT_PUBLIC_FRONTEND_URL || "https://ketalearn.c
 // The title promises only what the page has: 5–12. sınıf yazılı and LGS style exams.
 // No openGraph here: the root layout's share card and this title and description fill it.
 export const metadata: Metadata = {
-	title: "Ücretsiz Deneme Sınavları – 5–12. Sınıf Yazılı ve LGS, Kayıtsız Çöz | KetaLearn",
+	title: "Ücretsiz Deneme Sınavları – 5–12. Sınıf ve LGS | KetaLearn",
 	description:
 		"Matematik, fen bilimleri, fizik, kimya ve biyoloji deneme sınavları. Kayıt olmadan ücretsiz çöz, netini, çözümleri ve hangi konularda eksik olduğunu hemen gör.",
 	alternates: { canonical: PAGE_URL },

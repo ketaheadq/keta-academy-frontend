@@ -41,7 +41,7 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
 	const dersler = [...new Set(data.groups.map((group) => group.ders))];
 	const label = sinifLabel(data.sinif);
 	return {
-		title: `${label} Yazılı Soruları (${schoolYear()}) – ${dersler.join(", ")} | KetaLearn`,
+		title: `${label} Yazılı Soruları (${schoolYear()}) | KetaLearn`,
 		description: truncate(
 			`${label} ${dersler.join(", ")} 1. ve 2. dönem yazılı soruları. Kayıt olmadan online çöz, netini ve eksik konularını hemen gör.`,
 			160,

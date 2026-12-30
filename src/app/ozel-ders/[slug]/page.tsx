@@ -9,6 +9,7 @@ import { MetaViewContent } from "@/components/shared/meta-pixel";
 import { BrandMark } from "@/components/ui/brand-mark";
 import { tutorPath } from "@/lib/cms";
 import { getContactPage, getTutoringProfile } from "@/lib/content";
+import { brandedTitle } from "@/lib/seo";
 import { SHARE_CARD } from "@/lib/share-card";
 
 const FRONTEND_URL = process.env.NEXT_PUBLIC_FRONTEND_URL || "https://ketalearn.cloud";
@@ -27,7 +28,7 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
 	const tutor = await getTutoringProfile(decodeURIComponent(slug));
 	if (!tutor) return { title: "Öğretmen bulunamadı | KetaLearn" };
 
-	const title = tutor.SEO?.metaTitle || `${tutor.name} – ${tutor.title} | KetaLearn`;
+	const title = brandedTitle(tutor.SEO?.metaTitle || `${tutor.name} – ${tutor.title}`);
 	const description =
 		tutor.SEO?.metaDescription ||
 		`${tutor.name} ile birebir ${tutor.subjects?.map((s) => s.title).join(", ") || "özel ders"}. Ücretsiz deneme dersi için WhatsApp'tan yazın.`;

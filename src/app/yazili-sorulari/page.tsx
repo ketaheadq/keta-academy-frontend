@@ -12,9 +12,9 @@ import { getYaziliCatalog } from "@/lib/yazili-server";
 /** Refreshed in the background at most every hour, like the exam pages. */
 export const revalidate = 3600;
 
-const TITLE = "Yazılı Soruları – 5–12. Sınıf, Online Çöz, Netini Hemen Gör | KetaLearn";
+const TITLE = "Yazılı Soruları – 5–12. Sınıf, Online Çöz | KetaLearn";
 const DESCRIPTION =
-	"5–12. sınıf matematik, fen bilimleri, fizik, kimya ve biyoloji yazılı soruları. 1. ve 2. dönem yazılılarına online hazırlan: kayıt olmadan çöz, netini ve eksik konularını hemen gör.";
+	"5–12. sınıf matematik, fen, fizik, kimya ve biyoloji yazılı soruları. 1. ve 2. dönem yazılılarına hazırlan: kayıt olmadan çöz, netini ve eksik konularını gör.";
 
 export const metadata: Metadata = {
 	title: TITLE,

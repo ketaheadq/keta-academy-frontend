@@ -34,7 +34,8 @@ function Heading({
 	children,
 	level,
 }: Readonly<{ children?: React.ReactNode; level: 1 | 2 | 3 | 4 | 5 | 6 }>) {
-	const Tag = `h${level}` as const;
+	// The page around the text has the one <h1>; a "Heading 1" in the text keeps its look as an <h2>.
+	const Tag = `h${level === 1 ? 2 : level}` as const;
 	return <Tag className={HEADING_CLASSES[level] ?? HEADING_CLASSES[2]}>{children}</Tag>;
 }
 

@@ -5,7 +5,7 @@ import { GradeSuggestion } from "@/components/onboarding/grade-shortcuts";
 import { canonicalUrl } from "@/lib/seo";
 
 export const metadata: Metadata = {
-	title: "Dersler | KetaLearn",
+	title: "Ücretsiz Online Dersler – 5–12. Sınıf Konu Anlatımı | KetaLearn",
 	description: "5–12. sınıf ücretsiz konu anlatımları: sınıfına ve dersine göre seç, izle.",
 	alternates: { canonical: canonicalUrl("/dersler") },
 };

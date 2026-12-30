@@ -43,7 +43,7 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
 	if (!data) return { title: "Sayfa bulunamadı | KetaLearn" };
 	const label = `${sinifLabel(data.sinif)} ${data.ders}`;
 	return {
-		title: `${label} Yazılı Soruları (${schoolYear()}) – 1. ve 2. Dönem | KetaLearn`,
+		title: `${label} Yazılı Soruları (${schoolYear()}) | KetaLearn`,
 		description: truncate(
 			`${label} 1. ve 2. dönem yazılı soruları. Her yazılıya özel seviye tespit sınavını kayıt olmadan online çöz, netini ve eksik konularını hemen gör.`,
 			160,

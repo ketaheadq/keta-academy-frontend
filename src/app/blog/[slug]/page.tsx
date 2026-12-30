@@ -40,7 +40,15 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
 			};
 		}
 
-		return generateSEOMetadata(page, {
+		// A topic whose title is only its name ("Sınavlar") says what the page holds.
+		const named = page.SEO?.metaTitle && page.SEO.metaTitle !== page.title;
+		const title =
+			!named && page.pageType === "Bloglar" ? `${page.title}: Yazılar ve Rehberler` : undefined;
+
+		const topic = title && page.SEO ? { ...page, SEO: { ...page.SEO, metaTitle: title } } : page;
+
+		return generateSEOMetadata(topic, {
+			...(title && { title }),
 			url: `${process.env.NEXT_PUBLIC_FRONTEND_URL || "https://ketalearn.cloud"}/blog/${slug}`,
 			type: "website",
 			...(page.pageType === "Bloglar" && {

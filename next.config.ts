@@ -95,6 +95,27 @@ const nextConfig: NextConfig = {
 			// Group programs (tek ders, paket, kamp) were taken off the site; old links go to private tutoring.
 			{ source: "/programlar", destination: "/ozel-ders", permanent: true },
 			{ source: "/programlar/:slug*", destination: "/ozel-ders", permanent: true },
+			// The subject pages have no list of their own; the course catalog groups by subject.
+			{ source: "/konular", destination: "/dersler", permanent: true },
+			// Maths was first published under a shortened name.
+			{ source: "/konular/mat", destination: "/konular/matematik", permanent: true },
+			{
+				source: "/dersler",
+				has: [{ type: "query", key: "ders", value: "mat" }],
+				destination: "/dersler?ders=matematik",
+				permanent: true,
+			},
+			// This topic's first address had a Turkish "ı" in it, here as browsers send it.
+			{
+				source: "/:section(blog|sayfalar)/ders-kitaplar%C4%B1/:path*",
+				destination: "/blog/ders-kitaplari/:path*",
+				permanent: true,
+			},
+			{
+				source: "/:section(blog|sayfalar)/ders-kitapları/:path*",
+				destination: "/blog/ders-kitaplari/:path*",
+				permanent: true,
+			},
 			// The courses' first address; it is in search results, reports already sent and shared links.
 			{ source: "/kurslar", destination: "/dersler", permanent: true },
 			{ source: "/kurslar/:path*", destination: "/dersler/:path*", permanent: true },

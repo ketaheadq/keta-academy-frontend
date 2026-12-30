@@ -33,7 +33,7 @@ export const ARACLAR: readonly Arac[] = [
 		ad: "LGS puan hesaplama",
 		baslik: "LGS puan hesaplama",
 		ozet: "Doğru ve yanlışlarını gir; netlerini ve 500 üzerinden tahmini LGS puanını hemen gör.",
-		metaTitle: "LGS Puan Hesaplama 2027 – Net ve Tahmini Puan, MEB Yöntemiyle | KetaLearn",
+		metaTitle: "LGS Puan Hesaplama 2027 – Net ve Tahmini Puan | KetaLearn",
 		metaDescription:
 			"LGS puan hesaplama: 6 testteki doğru ve yanlışlarını gir, netlerini ve 500 üzerinden tahmini puanını gör. MEB'in katsayıları ve 2026 sınav verileriyle, ücretsiz.",
 		grup: "LGS",
@@ -53,9 +53,9 @@ export const ARACLAR: readonly Arac[] = [
 		ad: "LGS lise tahmini",
 		baslik: "LGS lise tahmini: yüzdelik dilimine göre liseler",
 		ozet: "Yüzdelik dilimini gir; ilindeki liselerin geçen yılki en düşük yüzdelikleriyle karşılaştır.",
-		metaTitle: "Hangi Liseye Girebilirim? LGS Yüzdelik Dilimine Göre Lise Tahmini | KetaLearn",
+		metaTitle: "Hangi Liseye Girebilirim? LGS Lise Tahmini | KetaLearn",
 		metaDescription:
-			"LGS lise tahmini: yüzdelik dilimini gir, ilindeki fen, Anadolu, sosyal bilimler, imam hatip ve meslek liselerinin 2025 en düşük yüzdelikleriyle karşılaştır. İstanbul ve Kocaeli, İl MEM verisiyle.",
+			"LGS lise tahmini: yüzdelik dilimini gir, İstanbul ve Kocaeli'deki fen, Anadolu, imam hatip ve meslek liselerinin 2025 en düşük yüzdelikleriyle karşılaştır.",
 		grup: "LGS",
 	},
 	{
@@ -63,7 +63,7 @@ export const ARACLAR: readonly Arac[] = [
 		ad: "TYT ve AYT net hesaplama",
 		baslik: "YKS net hesaplama: TYT ve AYT",
 		ozet: "4 yanlış 1 doğruyu götürür: TYT ve AYT testlerinde ders ders netini hesapla.",
-		metaTitle: "YKS Net Hesaplama – TYT ve AYT Net Hesaplama (4 Yanlış 1 Doğru) | KetaLearn",
+		metaTitle: "YKS Net Hesaplama – TYT ve AYT Netleri | KetaLearn",
 		metaDescription:
 			"TYT ve AYT net hesaplama: her dersteki doğru ve yanlışlarını gir, ÖSYM'nin 4 yanlış 1 doğru kuralıyla test ve ders netlerini hemen gör. Ücretsiz, kayıtsız.",
 		grup: "YKS",
@@ -73,9 +73,9 @@ export const ARACLAR: readonly Arac[] = [
 		ad: "YKS puan hesaplama",
 		baslik: "YKS puan hesaplama: TYT, SAY, EA, SÖZ, DİL",
 		ozet: "TYT ve AYT netlerinden tahmini puanlarını ve 2026'ya göre yaklaşık sıralamanı gör.",
-		metaTitle: "YKS Puan Hesaplama 2027 – TYT, SAY, EA, SÖZ Puanı ve Sıralama Tahmini | KetaLearn",
+		metaTitle: "YKS Puan Hesaplama 2027 – Puan ve Sıralama | KetaLearn",
 		metaDescription:
-			"YKS puan hesaplama: TYT, AYT ve YDT doğru-yanlışlarını gir; ÖSYM'nin yöntemi ve 2026 YKS verileriyle tahmini TYT, SAY, EA, SÖZ, DİL puanını ve yaklaşık sıralamanı gör.",
+			"YKS puan hesaplama: TYT, AYT ve YDT doğru-yanlışlarını gir; 2026 YKS verileriyle tahmini TYT, SAY, EA, SÖZ, DİL puanını ve yaklaşık sıralamanı gör.",
 		grup: "YKS",
 	},
 	{
@@ -103,9 +103,9 @@ export const ARACLAR: readonly Arac[] = [
 		ad: "Ders ortalaması hesaplama",
 		baslik: "Ders ortalaması hesaplama",
 		ozet: "Yazılı, performans ve proje notlarından dönem puanını ve yıl sonu puanını bul.",
-		metaTitle: "Ders Ortalaması Hesaplama – Yazılı ve Performans Notu, Yıl Sonu | KetaLearn",
+		metaTitle: "Ders Ortalaması Hesaplama – Dönem ve Yıl Sonu | KetaLearn",
 		metaDescription:
-			"Ders ortalaması hesaplama: yazılı, performans ve proje notlarını gir, ortaokul ve lise kurallarına göre dönem puanını, yıl sonu puanını ve dersi geçip geçmediğini gör.",
+			"Ders ortalaması hesaplama: yazılı, performans ve proje notlarını gir; ortaokul ve lise kurallarına göre dönem ve yıl sonu puanını, dersi geçip geçmediğini gör.",
 		grup: "Okul",
 	},
 ];

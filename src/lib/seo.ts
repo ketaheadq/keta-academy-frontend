@@ -63,6 +63,17 @@ export function canonicalUrl(path: string): string {
 	return `${SITE_ORIGIN}${normalizedPath}`;
 }
 
+/** Texts typed in the panel spell the name "Keta Learn" here and there. */
+function oneBrandSpelling(text: string, siteName: string): string {
+	return text.replace(/Keta\s+Learn/gi, siteName);
+}
+
+/** A title typed in the panel: the name spelled one way, and added when it is missing. */
+export function brandedTitle(title: string, siteName = DEFAULT_SEO.siteName): string {
+	const fixed = oneBrandSpelling(title, siteName).trim();
+	return fixed.includes(siteName) ? fixed : `${fixed} | ${siteName}`;
+}
+
 /**
  * Generate metadata for any content type with SEO support
  */
@@ -77,12 +88,16 @@ export function generateSEOMetadata(
 		"SEO" in content && content.SEO ? content.SEO : undefined;
 
 	// Generate title
-	const title =
-		seoData?.metaTitle || config.title || generateDefaultTitle(content, seoConfig.siteName);
+	const title = brandedTitle(
+		seoData?.metaTitle || config.title || generateDefaultTitle(content, seoConfig.siteName),
+		seoConfig.siteName,
+	);
 
 	// Generate description
-	const description =
-		seoData?.metaDescription || config.description || generateDefaultDescription(content);
+	const description = oneBrandSpelling(
+		seoData?.metaDescription || config.description || generateDefaultDescription(content),
+		seoConfig.siteName,
+	);
 
 	// Generate keywords
 	const keywords =

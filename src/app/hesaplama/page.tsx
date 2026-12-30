@@ -11,10 +11,9 @@ import { canonicalUrl } from "@/lib/seo";
 import { SHARE_CARD } from "@/lib/share-card";
 import { yaziliGraph } from "@/lib/structured-data";
 
-const TITLE =
-	"Hesaplama Araçları – LGS ve YKS Puan Hesaplama, Net, OBP, Takdir Teşekkür | KetaLearn";
+const TITLE = "Hesaplama Araçları – LGS ve YKS Puan, Net, OBP | KetaLearn";
 const DESCRIPTION =
-	"Ücretsiz hesaplama araçları: LGS puan ve net hesaplama, YKS puan ve sıralama tahmini, TYT-AYT net hesaplama, OBP, takdir teşekkür ve ders ortalaması. Kayıt olmadan kullan.";
+	"Ücretsiz hesaplama araçları: LGS ve YKS puanı, sıralama tahmini, TYT-AYT neti, OBP, takdir teşekkür ve ders ortalaması. Kayıt olmadan kullan.";
 
 export const metadata: Metadata = {
 	title: TITLE,
