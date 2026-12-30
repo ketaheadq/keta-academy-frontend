@@ -46,9 +46,9 @@ function groupBySubject(courses: CourseCardData[]): Section[] {
 		.map((section) => ({
 			...section,
 			grades: [...new Set(section.grades)].sort((a, b) => a - b),
-			courses: section.courses.toSorted(
-				(a, b) => firstGrade(a) - firstGrade(b) || a.title.localeCompare(b.title, "tr"),
-			),
+			courses: section.courses
+				.slice()
+				.sort((a, b) => firstGrade(a) - firstGrade(b) || a.title.localeCompare(b.title, "tr")),
 		}))
 		.sort(compareSections);
 }

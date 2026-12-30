@@ -26,7 +26,8 @@ export function KonuAnalizi({
 			</p>
 			<ul className="mt-4 grid gap-x-8 gap-y-4 sm:grid-cols-2">
 				{named
-					.toSorted((a, b) => a.oran - b.oran || b.toplam - a.toplam)
+					.slice()
+					.sort((a, b) => a.oran - b.oran || b.toplam - a.toplam)
 					.map((konu) => (
 						<li key={konu.slug}>
 							<div className="flex items-baseline justify-between gap-3 text-sm">
