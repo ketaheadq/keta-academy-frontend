@@ -169,54 +169,38 @@ function LoginContent() {
 	return (
 		<div className="animate-rise mx-auto w-full max-w-6xl">
 			<div className="grid gap-8 lg:grid-cols-[1.05fr_0.95fr] lg:items-stretch lg:gap-12 xl:gap-16">
-				{/* Compact mobile introduction */}
-				<div className="lg:hidden">
-					<Link
-						href="/"
-						className="inline-flex items-center gap-3"
-						aria-label="KetaLearn ana sayfa"
-					>
-						<BrandMark className="size-10" />
-						<span className="text-xl font-extrabold tracking-[-0.05em]">KetaLearn</span>
-					</Link>
-					<p className="eyebrow mt-8">Üye girişi</p>
-					<h1 className="mt-3 text-[2.5rem] leading-[1.02] font-semibold tracking-[-0.055em] text-balance sm:text-5xl">
-						Tekrar hoş geldin.
-					</h1>
-					<p className="text-muted-foreground mt-4 max-w-md text-sm leading-relaxed sm:text-base">
-						Derslerinize erişin, ilerlemenizi takip edin ve öğrenmeye kaldığınız yerden devam edin.
-					</p>
-				</div>
-
-				{/* Desktop brand panel */}
-				<aside
-					className="bg-card relative hidden overflow-hidden rounded-[2rem] border p-8 shadow-[var(--shadow-float)] lg:flex lg:flex-col lg:justify-between lg:p-10 xl:p-12"
-					aria-label="KetaLearn giriş avantajları"
-				>
+				{/* One introduction: plain text above the form on a phone, a panel beside it on desktop. */}
+				<div className="lg:bg-card relative lg:flex lg:flex-col lg:justify-between lg:overflow-hidden lg:rounded-[2rem] lg:border lg:p-10 lg:shadow-[var(--shadow-float)] xl:p-12">
 					<div>
 						<Link
 							href="/"
 							className="inline-flex items-center gap-3"
 							aria-label="KetaLearn ana sayfa"
 						>
-							<BrandMark className="size-11" />
-							<span className="text-2xl font-extrabold tracking-[-0.05em]">KetaLearn</span>
+							<BrandMark className="size-10 lg:size-11" />
+							<span className="text-xl font-extrabold tracking-[-0.05em] lg:text-2xl">
+								KetaLearn
+							</span>
 						</Link>
-						<div className="mt-14">
-							<p className="text-primary font-mono text-[0.65rem] font-medium tracking-[0.2em] uppercase">
+						<div className="mt-8 lg:mt-14">
+							{/* In a wrapper: `eyebrow` sets its own display, which would win over `lg:hidden`. */}
+							<div className="lg:hidden">
+								<p className="eyebrow">Üye girişi</p>
+							</div>
+							<p className="text-primary hidden font-mono text-[0.65rem] font-medium tracking-[0.2em] uppercase lg:block">
 								KetaLearn / Üye girişi
 							</p>
-							<h1 className="mt-6 max-w-xl text-6xl leading-[0.98] font-semibold tracking-[-0.055em] text-balance xl:text-7xl">
+							<h1 className="mt-3 text-[2.5rem] leading-[1.02] font-semibold tracking-[-0.055em] text-balance sm:text-5xl lg:mt-6 lg:max-w-xl lg:text-6xl lg:leading-[0.98] xl:text-7xl">
 								Tekrar hoş geldin.
 							</h1>
-							<p className="text-muted-foreground mt-6 max-w-md text-base leading-relaxed">
+							<p className="text-muted-foreground mt-4 max-w-md text-sm leading-relaxed sm:text-base lg:mt-6">
 								Derslerinize erişin, ilerlemenizi takip edin ve öğrenmeye kaldığınız yerden devam
 								edin.
 							</p>
 						</div>
 					</div>
 
-					<div className="mt-12">
+					<div className="mt-12 hidden lg:block">
 						<ul className="divide-y border-y">
 							{loginBenefits.map((benefit) => {
 								const Icon = benefit.icon;
@@ -237,7 +221,7 @@ function LoginContent() {
 							<span>Tek hesapla. Her cihazda senkronize.</span>
 						</p>
 					</div>
-				</aside>
+				</div>
 
 				{/* Login card */}
 				<div className="mx-auto flex w-full max-w-md flex-col lg:max-w-none">

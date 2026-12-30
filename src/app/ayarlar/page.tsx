@@ -75,30 +75,14 @@ export default function AyarlarPage() {
 		);
 	}
 
-	if (!hydrated) return <SettingsSkeleton />;
+	const update = (changes: Partial<AccountSummary>) =>
+		setAccount((current) => (current ? { ...current, ...changes } : current));
+	const signedOut = hydrated && !jwt;
 
-	if (!jwt) {
-		return (
-			<>
-				<BreadcrumbNav breadcrumbs={BREADCRUMBS} />
-				<PageHeader
-					title="Ayarlar"
-					description="Hesap ayarlarını görmek için KetaLearn hesabına giriş yap."
-					actions={
-						<Button asChild size="lg">
-							<Link href="/giris?redirect=/ayarlar">Giriş yap</Link>
-						</Button>
-					}
-				/>
-			</>
-		);
-	}
-
-	if (failed) {
-		return (
-			<>
-				<BreadcrumbNav breadcrumbs={BREADCRUMBS} />
-				<PageHeader title="Ayarlar" />
+	const body = () => {
+		if (signedOut) return null;
+		if (failed) {
+			return (
 				<Alert variant="destructive" className="max-w-3xl">
 					<AlertDescription>
 						<p>Ayarların yüklenemedi. Bağlantını kontrol edip tekrar dene.</p>
@@ -107,19 +91,10 @@ export default function AyarlarPage() {
 						</Button>
 					</AlertDescription>
 				</Alert>
-			</>
-		);
-	}
-
-	if (!account) return <SettingsSkeleton />;
-
-	const update = (changes: Partial<AccountSummary>) =>
-		setAccount((current) => (current ? { ...current, ...changes } : current));
-
-	return (
-		<>
-			<BreadcrumbNav breadcrumbs={BREADCRUMBS} />
-			<PageHeader title="Ayarlar" description="Hesabın, tercihlerin ve verilerin tek yerde." />
+			);
+		}
+		if (!jwt || !account) return <SettingsSkeleton />;
+		return (
 			<div className="after-skeleton flex max-w-3xl flex-col gap-5">
 				{account.demo && (
 					<Alert>
@@ -145,16 +120,37 @@ export default function AyarlarPage() {
 				</SettingsSection>
 				<DeleteAccount account={account} jwt={jwt} onDeleted={handleDeleted} />
 			</div>
+		);
+	};
+
+	// The title is on the page from the start; only what is under it waits for the account.
+	return (
+		<>
+			<BreadcrumbNav breadcrumbs={BREADCRUMBS} />
+			<PageHeader
+				title="Ayarlar"
+				description={
+					signedOut
+						? "Hesap ayarlarını görmek için KetaLearn hesabına giriş yap."
+						: "Hesabın, tercihlerin ve verilerin tek yerde."
+				}
+				actions={
+					signedOut && (
+						<Button asChild size="lg">
+							<Link href="/giris?redirect=/ayarlar">Giriş yap</Link>
+						</Button>
+					)
+				}
+			/>
+			{body()}
 		</>
 	);
 }
 
-/** The page's shape while the session and the account load: a title and a few blocks. */
+/** The settings' shape while the session and the account load: a few blocks under the title. */
 function SettingsSkeleton() {
 	return (
 		<LoadingRegion label="Ayarlar yükleniyor">
-			<Skeleton className="mb-3 h-10 w-48" />
-			<Skeleton className="mb-10 h-5 w-72 max-w-full" />
 			<div className="flex max-w-3xl flex-col gap-5">
 				<Skeleton className="h-56 rounded-2xl" />
 				<Skeleton className="h-44 rounded-2xl" />
