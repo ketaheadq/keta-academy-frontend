@@ -3,11 +3,14 @@ import Link from "next/link";
 import type { ReactNode } from "react";
 import { BreadcrumbNav } from "@/components/layout/breadcrum-nav";
 import { JsonLd } from "@/components/shared/json-ld";
+import { type LinkRow, LinkRows } from "@/components/shared/link-rows";
 import { PageHeader } from "@/components/shared/page-header";
 import { Button } from "@/components/ui/button";
+import { catalogPath } from "@/lib/catalog";
 import { ARACLAR, type Arac, aracPath, HESAPLAMA_BASE_PATH } from "@/lib/hesaplama/araclar";
 import { canonicalUrl } from "@/lib/seo";
 import { hesaplamaGraph } from "@/lib/structured-data";
+import { sinifPath, YAZILI_BASE_PATH } from "@/lib/yazili";
 
 export interface Soru {
 	soru: string;
@@ -25,6 +28,34 @@ export function Bolum({ baslik, children }: Readonly<{ baslik: string; children:
 		</section>
 	);
 }
+
+/** Where to study after a result, by the exam the tool is about. */
+const CALIS: Record<Arac["grup"], LinkRow[]> = {
+	LGS: [
+		{
+			href: catalogPath({ sinif: 8 }),
+			title: "8. sınıf dersleri",
+			note: "LGS konularının anlatımı",
+		},
+		{ href: sinifPath(8), title: "8. sınıf yazılı soruları", note: "Konu konu, online çöz" },
+	],
+	YKS: [
+		{
+			href: catalogPath({ sinif: 12 }),
+			title: "12. sınıf dersleri",
+			note: "AYT konularının anlatımı",
+		},
+		{
+			href: catalogPath({ sinif: 11 }),
+			title: "11. sınıf dersleri",
+			note: "AYT konularının anlatımı",
+		},
+	],
+	Okul: [
+		{ href: "/dersler", title: "Dersler", note: "5–12. sınıf konu anlatımları" },
+		{ href: YAZILI_BASE_PATH, title: "Yazılı soruları", note: "Yazılına konu konu hazırlan" },
+	],
+};
 
 /**
  * The frame every calculator page shares: breadcrumb, title, the tool, the page's own text, its
@@ -47,6 +78,7 @@ export function HesaplamaSayfasi({
 }>) {
 	const path = aracPath(arac.slug);
 	const digerleri = ARACLAR.filter((item) => item.slug !== arac.slug);
+	const calis = CALIS[arac.grup];
 
 	return (
 		<>
@@ -96,6 +128,13 @@ export function HesaplamaSayfasi({
 					</div>
 				</section>
 			)}
+
+			<section className="mt-12" aria-labelledby="calis">
+				<h2 id="calis" className="font-display mb-4 text-2xl font-bold tracking-[-0.03em]">
+					Sonucunu yükselt
+				</h2>
+				<LinkRows rows={calis} />
+			</section>
 
 			{cta && (
 				<section className="console text-bone relative mt-12 flex flex-col gap-4 rounded-3xl p-6 sm:flex-row sm:items-center sm:justify-between sm:p-8">

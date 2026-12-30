@@ -17,6 +17,7 @@ import {
 	getBlogBySlug,
 	getBlogsByPage,
 	getPageBySlug,
+	getPublishedCourses,
 	getVideoBySlug,
 } from "@/lib/content";
 import { getDenemeler } from "@/lib/deneme-server";
@@ -286,10 +287,11 @@ export default async function SayfaDetayi({ params }: Readonly<PageProps>) {
 		case "Bloglar": {
 			return await withNotFoundHandler(
 				async () => {
-					const [blog, siblings, denemeler] = await Promise.all([
+					const [blog, siblings, denemeler, courses] = await Promise.all([
 						getBlogBySlug(subSlug),
 						getBlogsByPage(slug),
 						getDenemeler(),
+						getPublishedCourses(undefined, 3600).catch(() => []),
 					]);
 					if (!blog) notFound();
 					// A post has one address, under its own page. Old addresses (the post moved to
@@ -311,7 +313,7 @@ export default async function SayfaDetayi({ params }: Readonly<PageProps>) {
 								blog={blog}
 								page={page}
 								more={pickMorePosts(blog, siblings, slug)}
-								links={blogLinks(blog, slug, denemeler)}
+								links={blogLinks(blog, slug, denemeler, courses)}
 							/>
 						</>
 					);

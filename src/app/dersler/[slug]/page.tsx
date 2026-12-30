@@ -5,10 +5,13 @@ import { CatalogPage, gradeCatalogMetadata } from "@/components/features/course/
 import CoursePage from "@/components/features/course/course";
 import { CardGrid, Section, YaziliCard } from "@/components/features/yazili/yazili-parts";
 import { JsonLd } from "@/components/shared/json-ld";
-import { getCourse, getCoursePageLessons } from "@/lib/content";
+import { LinkRows } from "@/components/shared/link-rows";
+import { catalogPath } from "@/lib/catalog";
+import { getCourse, getCoursePageLessons, getPublishedCourses } from "@/lib/content";
 import { getLessonExams } from "@/lib/deneme-server";
 import { generateSEOMetadata } from "@/lib/seo";
 import { courseGraph } from "@/lib/structured-data";
+import { courseGradeNumbers } from "@/lib/subject-style";
 import { decodeSlug } from "@/lib/utils";
 import { getVideoChannel } from "@/lib/video-channel";
 import { dersPath, parseSinifSegment, sinifLabel } from "@/lib/yazili";
@@ -83,11 +86,19 @@ export default async function DerslerPage({
 	// The lesson the page opens on, chosen as CoursePage does. Picking another one changes the URL,
 	// so the page is asked again and brings that video's channel.
 	const openLesson = lessons.find((lesson) => lesson.slug === ders_ismi) ?? lessons[0];
-	const [miniDenemeler, yazililar, channel] = await Promise.all([
+	const [miniDenemeler, yazililar, channel, allCourses] = await Promise.all([
 		getLessonExams(lessons.map((lesson) => lesson.documentId)),
 		yaziliForCourse(course),
 		getVideoChannel(openLesson?.videoURL),
+		getPublishedCourses(undefined, 3600).catch(() => []),
 	]);
+	// The other courses of this one's grade: what a student of that grade watches next.
+	const grades = courseGradeNumbers(course);
+	const siblings = allCourses.filter(
+		(other) =>
+			other.documentId !== course.documentId &&
+			courseGradeNumbers(other).some((grade) => grades.includes(grade)),
+	);
 
 	return (
 		<>
@@ -124,6 +135,24 @@ export default async function DerslerPage({
 							{sinifLabel(yazililar[0].sinif)} {yazililar[0].ders} yazılılarının hepsi
 						</Link>
 					</p>
+				</Section>
+			)}
+			{siblings.length > 0 && (
+				<Section title={`${grades[0]}. sınıfın diğer dersleri`} id="diger-dersler">
+					<LinkRows
+						rows={[
+							...siblings.slice(0, 5).map((other) => ({
+								href: `/dersler/${other.slug}`,
+								title: other.title,
+								note: "Konu anlatımı videoları",
+							})),
+							{
+								href: catalogPath({ sinif: grades[0] }),
+								title: `${grades[0]}. sınıfın bütün dersleri`,
+								note: "Ücretsiz konu anlatımları",
+							},
+						]}
+					/>
 				</Section>
 			)}
 		</>

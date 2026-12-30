@@ -1,10 +1,10 @@
-import { ArrowRight, Calculator, ClipboardCheck, FileText } from "lucide-react";
+import { ArrowRight, Calculator, ClipboardCheck, FileText, PlayCircle } from "lucide-react";
 import Link from "next/link";
 import type { BlogLink } from "@/lib/blog-links";
 
-const ICONS = { hesaplama: Calculator, deneme: ClipboardCheck, yazili: FileText };
+const ICONS = { hesaplama: Calculator, ders: PlayCircle, deneme: ClipboardCheck, yazili: FileText };
 
-/** Under a post: the site's own calculator, exam and written-exam page on its subject. */
+/** Under a post: the site's own calculator, course, exam and written-exam page on its subject. */
 export function BlogLinks({ links }: Readonly<{ links: BlogLink[] }>) {
 	return (
 		<section aria-labelledby="blog-links" className="mb-10">

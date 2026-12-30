@@ -1,10 +1,12 @@
+import { catalogPath } from "./catalog";
 import type { CmsBlog } from "./cms";
 import type { DenemeSummary } from "./deneme";
 import { type AracSlug, aracPath, getArac, HESAPLAMA_BASE_PATH } from "./hesaplama/araclar";
+import { courseGradeNumbers } from "./subject-style";
 import { dersPath, parseYazili, sinifPath, trSlug, YAZILI_BASE_PATH } from "./yazili";
 
 /**
- * The calculator, exam and written-exam page that fit a blog post, for the block under it.
+ * The calculator, course, exam and written-exam page that fit a blog post, for the block under it.
  *
  * Read from the post's address and title, so every post gets its links, the ones written later
  * included, with no field to fill in. Exams and written-exam pages come from what is published:
@@ -12,7 +14,7 @@ import { dersPath, parseYazili, sinifPath, trSlug, YAZILI_BASE_PATH } from "./ya
  */
 
 export interface BlogLink {
-	tur: "hesaplama" | "deneme" | "yazili";
+	tur: "hesaplama" | "ders" | "deneme" | "yazili";
 	etiket: string;
 	baslik: string;
 	aciklama: string;
@@ -102,6 +104,46 @@ function denemeLink(konu: Konu, ders: string | null, denemeler: DenemeSummary[])
 	};
 }
 
+/** What a course link needs of a course. */
+export type BlogLinkCourse = {
+	slug: string;
+	title: string;
+	subject?: { slug: string } | null;
+	grades?: { title: string }[];
+};
+
+/** The course of the post's grade and subject; without a subject, the grade's courses. */
+function dersLink(konu: Konu, ders: string | null, courses: BlogLinkCourse[]): BlogLink {
+	const link: BlogLink = {
+		tur: "ders",
+		etiket: "Konuyu izle",
+		baslik: "Ücretsiz konu anlatımları",
+		aciklama: "5–12. sınıf dersleri: sınıfını seç, konuları videodan izle.",
+		href: "/dersler",
+	};
+	const sinifin = konu.sinif
+		? courses.filter((course) => courseGradeNumbers(course).includes(konu.sinif as number))
+		: [];
+	const dersin = ders && sinifin.find((course) => course.subject?.slug === ders);
+	if (dersin) {
+		return {
+			...link,
+			baslik: dersin.title,
+			aciklama: "Konu anlatımı videoları, baştan sona ve ücretsiz.",
+			href: `/dersler/${dersin.slug}`,
+		};
+	}
+	if (sinifin.length) {
+		return {
+			...link,
+			baslik: `${konu.sinif}. sınıf dersleri`,
+			aciklama: "Bu sınıfın bütün konu anlatımları, ücretsiz.",
+			href: catalogPath({ sinif: konu.sinif }),
+		};
+	}
+	return link;
+}
+
 function yaziliLink(konu: Konu, ders: string | null, denemeler: DenemeSummary[]): BlogLink {
 	const sinifin = denemeler
 		.flatMap((d) => parseYazili(d) ?? [])
@@ -137,6 +179,7 @@ export function blogLinks(
 	blog: Pick<CmsBlog, "slug" | "title">,
 	sayfa: string,
 	denemeler: DenemeSummary[],
+	courses: BlogLinkCourse[] = [],
 ): BlogLink[] {
 	const metin = `${blog.slug}-${trSlug(blog.title)}`;
 	const konu = konuBul(metin, sayfa);
@@ -144,6 +187,7 @@ export function blogLinks(
 	const ders = bulunan ? (DERS_SLUG[bulunan] ?? bulunan) : null;
 	return [
 		hesaplamaLink(konu.arac),
+		dersLink(konu, ders, courses),
 		denemeLink(konu, ders, denemeler),
 		yaziliLink(konu, ders, denemeler),
 	];

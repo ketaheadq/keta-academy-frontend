@@ -1,6 +1,5 @@
-import { ArrowRight } from "lucide-react";
-import Link from "next/link";
 import { Section } from "@/components/features/yazili/yazili-parts";
+import { type LinkRow, LinkRows } from "@/components/shared/link-rows";
 import { catalogPath } from "@/lib/catalog";
 import { getPublishedCourses } from "@/lib/content";
 import type { DenemeSummary } from "@/lib/deneme";
@@ -8,8 +7,6 @@ import { getDenemeler } from "@/lib/deneme-server";
 import { courseGradeNumbers, gradeNumber } from "@/lib/subject-style";
 
 const MAX_EXAMS = 6;
-
-type Row = { href: string; title: string; note: string };
 
 /** Where to go from an exam: its grade and subject's course, and more exams of the same kind. */
 export async function DenemeRelated({ deneme }: Readonly<{ deneme: DenemeSummary }>) {
@@ -19,7 +16,7 @@ export async function DenemeRelated({ deneme }: Readonly<{ deneme: DenemeSummary
 		getDenemeler(),
 	]);
 
-	const lessons: Row[] = courses
+	const lessons: LinkRow[] = courses
 		.filter(
 			(course) =>
 				sinif !== null &&
@@ -39,7 +36,7 @@ export async function DenemeRelated({ deneme }: Readonly<{ deneme: DenemeSummary
 		});
 	}
 
-	const others: Row[] = exams
+	const others: LinkRow[] = exams
 		.filter(
 			(exam) =>
 				exam.slug !== deneme.slug &&
@@ -63,38 +60,14 @@ export async function DenemeRelated({ deneme }: Readonly<{ deneme: DenemeSummary
 		<>
 			{lessons.length > 0 && (
 				<Section title={`${name} konularını tekrar et`} id="ilgili-dersler">
-					<Rows rows={lessons} />
+					<LinkRows rows={lessons} />
 				</Section>
 			)}
 			{others.length > 0 && (
 				<Section title={`Diğer ${name} denemeleri`} id="diger-denemeler">
-					<Rows rows={others} />
+					<LinkRows rows={others} />
 				</Section>
 			)}
 		</>
-	);
-}
-
-function Rows({ rows }: Readonly<{ rows: Row[] }>) {
-	return (
-		<ul className="grid gap-3 sm:grid-cols-2">
-			{rows.map((row) => (
-				<li key={row.href}>
-					<Link
-						href={row.href}
-						className="bg-card hover:border-primary/60 group flex h-full items-center gap-4 rounded-2xl border p-4 transition-colors"
-					>
-						<span className="flex min-w-0 grow flex-col gap-0.5">
-							<span className="font-semibold text-pretty">{row.title}</span>
-							<span className="text-muted-foreground text-sm">{row.note}</span>
-						</span>
-						<ArrowRight
-							className="text-muted-foreground size-5 shrink-0 transition-transform group-hover:translate-x-1"
-							aria-hidden="true"
-						/>
-					</Link>
-				</li>
-			))}
-		</ul>
 	);
 }
