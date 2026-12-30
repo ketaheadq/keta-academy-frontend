@@ -34,19 +34,28 @@ const OPEN_EVENT = "keta:cerez-tercihlerini-ac";
 type CerezTercihi = { analitik: boolean; pazarlama?: boolean; tarih: string; surum: string };
 type HesapOnayi = { tarih: string; surum: string };
 
+/**
+ * What this page view wrote, read before storage. Where the browser refuses storage (private
+ * mode, storage full, some in-app browsers) a choice then still holds until the page is left,
+ * instead of the notice ignoring every button.
+ */
+const memory = new Map<string, string>();
+
 function readJson<T>(key: string): T | null {
 	try {
-		return JSON.parse(localStorage.getItem(key) ?? "null") as T | null;
+		return JSON.parse(memory.get(key) ?? localStorage.getItem(key) ?? "null") as T | null;
 	} catch {
 		return null;
 	}
 }
 
 function writeJson(key: string, value: unknown) {
+	const json = JSON.stringify(value);
+	memory.set(key, json);
 	try {
-		localStorage.setItem(key, JSON.stringify(value));
+		localStorage.setItem(key, json);
 	} catch {
-		// Private mode or storage full: the choice holds for this page view only.
+		// Private mode or storage full: `memory` keeps the choice for this page view.
 	}
 	cache.clear();
 	window.dispatchEvent(new Event(CHANGE_EVENT));
@@ -79,6 +88,8 @@ function readHesapOnayi(): boolean {
 function subscribe(listener: () => void) {
 	const onStorage = (event: StorageEvent) => {
 		if (event.key !== CEREZ_KEY && event.key !== HESAP_KEY) return;
+		// Another tab chose: its choice is newer than this page's.
+		memory.delete(event.key);
 		cache.clear();
 		listener();
 	};
@@ -95,6 +106,11 @@ function subscribe(listener: () => void) {
  * shows without waiting for the scripts; this hides it (`data-cerez`, see globals.css) for a
  * visitor who has already chosen, by the same rules as `isCurrent`. It also keeps a tap on the
  * notice's buttons made before the page is interactive, for `erkenCerezSecimi`.
+ *
+ * A tap on "Reddet" or "Kabul et" before then also saves the choice and hides the notice at once:
+ * on a slow phone, or in an in-app browser too old for the page's scripts, they may run late or
+ * never, and the notice would otherwise stay over the page with buttons that seem to do nothing.
+ * The record is the one `saveCerezTercihi` writes.
  */
 export const CEREZ_SCRIPT = `(() => {
 	try {
@@ -105,7 +121,20 @@ export const CEREZ_SCRIPT = `(() => {
 	} catch {}
 	const keep = (event) => {
 		const button = event.target.closest?.("[data-cerez-secim]");
-		if (button) window.__cerezSecim = button.dataset.cerezSecim;
+		if (!button) return;
+		const secim = button.dataset.cerezSecim;
+		window.__cerezSecim = secim;
+		if (secim !== "reddet" && secim !== "kabul") return;
+		document.documentElement.dataset.cerez = "secildi";
+		const izin = secim === "kabul";
+		try {
+			localStorage.setItem("${CEREZ_KEY}", JSON.stringify({
+				analitik: izin,
+				pazarlama: ${PAZARLAMA_CEREZLERI_VAR} && izin,
+				tarih: new Date().toISOString(),
+				surum: "${CEREZ_METNI_SURUMU}",
+			}));
+		} catch {}
 	};
 	document.addEventListener("click", keep);
 	window.__cerezHazir = () => {
