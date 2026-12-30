@@ -78,7 +78,8 @@ function ImageCover({
 		<div className="bg-secondary relative aspect-[16/9] w-full overflow-hidden">
 			<Image
 				src={src}
-				alt=""
+				// Named, not left empty: the cover is what image search shows for the course.
+				alt={`${course.title} konu anlatımı`}
 				fill
 				sizes="(min-width: 1280px) 30vw, (min-width: 640px) 45vw, 100vw"
 				loading={index !== undefined && index < 3 ? "eager" : "lazy"}

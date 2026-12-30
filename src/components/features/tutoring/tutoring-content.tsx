@@ -32,7 +32,7 @@ function TutorCard({
 				<div className="relative size-16 shrink-0 sm:size-20">
 					<Image
 						src={tutor.profilePicture?.url || "/placeholder.svg"}
-						alt=""
+						alt={tutor.profilePicture?.url ? tutor.name : ""}
 						fill
 						sizes="(min-width: 640px) 80px, 64px"
 						className="border-card rounded-2xl border-4 object-cover"
