@@ -130,6 +130,9 @@ Code: `src/server/mobile-api.ts`; add a line to `ROUTES` there for anything new 
 | -------------------------------------------------------- | ----------------------------------------------------------- |
 | `courses` (`?limit=3`, `?subject=<slug>`, `?ids=a,b`)    | Course cards                                                |
 | `courses/:slug`, `courses/:slug/lessons`                 | A course; its lessons in order with their quizzes           |
+| `courses/:slug/lessons/:lesson/channel`                  | Name and address of the YouTube channel of a lesson's video |
+| `lesson-search?q=`                                       | Lessons of every course whose title matches, at most 60     |
+| `yazili/:sinif/:ders/:yazili/topics`                     | A yazılı's topics: question count and lessons to watch      |
 | `subjects`, `page-categories`                            | Lists                                                       |
 | `pages/:slug` + `/admission-scores`, `/videos`, `/blogs` | A page; what it lists                                       |
 | `admission-scores/:slug[/table]`, `videos/:slug`         | One document; the score table as CSV                        |

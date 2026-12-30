@@ -7,6 +7,7 @@ import {
 	getBlogBySlug,
 	getContactPage,
 	getCourse,
+	getCoursePageLessons,
 	getCoursesByDocumentIds,
 	getCoursesBySubject,
 	getLessonsByCourseId,
@@ -22,6 +23,10 @@ import {
 	getVideosByPage,
 } from "@/lib/content";
 import { getHomeSlides } from "@/lib/home";
+import { searchLessons } from "@/lib/lesson-search";
+import { getVideoChannel } from "@/lib/video-channel";
+import { parseSinifSegment, parseYaziliSegment } from "@/lib/yazili";
+import { findCourse, findYazili, yaziliKonulari } from "@/lib/yazili-server";
 import { findOne } from "@/server/content/repo";
 
 /**
@@ -51,6 +56,26 @@ const ROUTES: Record<string, Handler> = {
 	"courses/:slug/lessons": async ([slug]) => {
 		const course = await getCourse(slug);
 		return course && getLessonsByCourseId(course.id);
+	},
+	// The channel of a published lesson's video only, so this can't be used to look up any video.
+	"courses/:slug/lessons/:lesson/channel": async ([slug, lessonSlug]) => {
+		const course = await getCourse(slug);
+		if (!course) return null;
+		const lessons = await getCoursePageLessons(course.id);
+		return getVideoChannel(lessons.find((lesson) => lesson.slug === lessonSlug)?.videoURL);
+	},
+	// Lessons of every course by title, as on /kurslar?q=.
+	"lesson-search": (_, query) => searchLessons((query.get("q") ?? "").trim().slice(0, 80)),
+	// The path is the web page's: yazili/9-sinif/matematik/1-donem-2-yazili/topics.
+	"yazili/:sinif/:ders/:yazili/topics": async ([sinifSegment, dersSlug, yaziliSegment]) => {
+		const sinif = parseSinifSegment(sinifSegment);
+		const term = parseYaziliSegment(yaziliSegment);
+		if (!sinif || !term) return null;
+		const [group, course] = await Promise.all([
+			findYazili({ sinif, dersSlug, ...term }),
+			findCourse(sinif, dersSlug),
+		]);
+		return group && yaziliKonulari(group, course);
 	},
 	"quizzes/:documentId": ([documentId]) => getQuiz(documentId), // the site's course page asks for this one too
 	subjects: () => getSubjects(),
