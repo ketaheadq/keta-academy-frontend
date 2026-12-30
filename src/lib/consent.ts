@@ -23,7 +23,7 @@ import { META_PIXEL_ID } from "./meta-pixel";
 const CEREZ_METNI_SURUMU = META_PIXEL_ID ? "2026-12-29-2-pazarlama" : "2026-12-29-2";
 /** Whether the notice offers the marketing (Meta Pixel) category at all. */
 export const PAZARLAMA_CEREZLERI_VAR = Boolean(META_PIXEL_ID);
-export const HESAP_METNI_SURUMU = "2026-12-29";
+export const HESAP_METNI_SURUMU = "2026-12-30";
 
 const CEREZ_KEY = "keta-cerez-tercihi";
 const HESAP_KEY = "keta-hesap-onayi";

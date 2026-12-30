@@ -7,8 +7,8 @@ import nodemailer, { type Transporter } from "nodemailer";
  * may keep it abroad, and a transfer abroad needs more than the visitor's consent (KVKK m. 9).
  *
  * To a member (UYE_SMTP_*, UYE_MAIL_FROM): only what the member asked for, such as the code that
- * verifies their address. Plain text and no links, so the provider has nothing to track; no
- * promotion either, which would make it a commercial message (6563 sayılı Kanun).
+ * verifies their address (server/eposta-kodu-iletisi.ts). No links, and no promotion, which would
+ * make it a commercial message (6563 sayılı Kanun).
  *
  * Missing settings throw a readable error.
  */
@@ -49,13 +49,17 @@ const MEMBER_SETTINGS = [
 let memberTransporter: Transporter | null = null;
 
 /**
- * Sends a plain-text e-mail to a member. While developing, without the settings, the message is
- * printed in the server's console instead, so a code can be read there.
+ * Sends an e-mail to a member, as plain text and as HTML. While developing, without the
+ * settings, the text is printed in the server's console instead, so a code can be read there.
  */
-export async function mailMember(to: string, subject: string, lines: string[]): Promise<void> {
-	const text = lines.join("\n");
+export async function mailMember(
+	to: string,
+	message: { subject: string; text: string; html: string },
+): Promise<void> {
 	if (process.env.NODE_ENV !== "production" && MEMBER_SETTINGS.some((name) => !process.env[name])) {
-		console.info(`[mail] Not sent (UYE_SMTP_* is not set). To ${to}: ${subject}\n${text}`);
+		console.info(
+			`[mail] Not sent (UYE_SMTP_* is not set). To ${to}: ${message.subject}\n${message.text}`,
+		);
 		return;
 	}
 	const [host, port, user, pass, from] = requireEnv(...MEMBER_SETTINGS);
@@ -65,5 +69,5 @@ export async function mailMember(to: string, subject: string, lines: string[]): 
 		secure: Number(port) === 465,
 		auth: { user, pass },
 	});
-	await memberTransporter.sendMail({ from, to, subject, text });
+	await memberTransporter.sendMail({ from, to, ...message });
 }

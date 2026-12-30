@@ -4,9 +4,9 @@ import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
 /** What the mailer was asked to send: the address and the six-digit code in the text. */
 const outbox: { to: string; code: string }[] = [];
 vi.mock("@/server/mail", () => ({
-	mailMember: vi.fn(async (to: string, _subject: string, lines: string[]) => {
-		const code = lines.find((line) => /^\d{6}$/.test(line));
-		if (!code) throw new Error("The message carries no code");
+	mailMember: vi.fn(async (to: string, message: { text: string; html: string }) => {
+		const code = message.text.split("\n").find((line) => /^\d{6}$/.test(line));
+		if (!code || !message.html.includes(`>${code}<`)) throw new Error("A version has no code");
 		outbox.push({ to, code });
 	}),
 }));

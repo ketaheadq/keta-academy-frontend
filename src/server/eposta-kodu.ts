@@ -2,6 +2,7 @@ import "server-only";
 import { createHmac, randomInt, timingSafeEqual } from "node:crypto";
 import { EPOSTA_KODU_DAKIKA } from "@/lib/account";
 import { db } from "@/server/db";
+import { codeEmail } from "@/server/eposta-kodu-iletisi";
 import type { Member } from "@/server/http";
 import { mailMember } from "@/server/mail";
 
@@ -34,26 +35,6 @@ const codeHash = (memberId: number, code: string) => keyed(`eposta-kodu:${member
 /** The caller's IP address as the host (Vercel) reports it, or null: then no limit by place. */
 export function callerIp(request: Request): string | null {
 	return request.headers.get("x-forwarded-for")?.split(",")[0]?.trim() || null;
-}
-
-function message(code: string, moving: boolean) {
-	return [
-		"Merhaba,",
-		"",
-		moving
-			? "KetaLearn hesabını bu e-posta adresine taşımak için kodun:"
-			: "KetaLearn hesabındaki e-posta adresini doğrulamak için kodun:",
-		"",
-		code,
-		"",
-		`Kod ${EPOSTA_KODU_DAKIKA} dakika geçerli. Sitede açık olan doğrulama alanına ya da Ayarlar sayfasına yaz.`,
-		"",
-		moving
-			? "Bu isteği sen yapmadıysan bir şey yapmana gerek yok: kod girilmezse hesap bu adrese taşınmaz."
-			: "Bu hesabı sen açmadıysan bir şey yapmana gerek yok: kod girilmezse adres doğrulanmaz.",
-		"",
-		"KetaLearn",
-	];
 }
 
 /**
@@ -93,11 +74,7 @@ export async function sendCode(
 	})} returning id`;
 	const moving = eposta !== member.email.toLowerCase();
 	try {
-		await mailMember(
-			eposta,
-			moving ? "KetaLearn e-posta değişikliği kodun" : "KetaLearn e-posta doğrulama kodun",
-			message(code, moving),
-		);
+		await mailMember(eposta, codeEmail(code, moving));
 	} catch (cause) {
 		// An unsent code must not count against the member's limits.
 		await sql`delete from eposta_kodlari where id = ${row.id}`;
