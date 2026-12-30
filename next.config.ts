@@ -140,10 +140,21 @@ const nextConfig: NextConfig = {
 		];
 	},
 	rewrites() {
-		return [
-			// A blog post's Markdown copy lives at its own address plus ".md".
-			{ source: "/blog/:slug/:subSlug.md", destination: "/blog/:slug/:subSlug/md" },
-		];
+		return {
+			// `/dersler` is served from cache; only a filtered or searched view is built on the
+			// visit, by app/dersler/filtre, which reads the query. Checked before the pages
+			// themselves, or `/dersler` would always win. The address the visitor sees stays.
+			beforeFiles: ["ders", "q", "sinif"].map((key) => ({
+				source: "/dersler",
+				has: [{ type: "query" as const, key }],
+				destination: "/dersler/filtre",
+			})),
+			afterFiles: [
+				// A blog post's Markdown copy lives at its own address plus ".md".
+				{ source: "/blog/:slug/:subSlug.md", destination: "/blog/:slug/:subSlug/md" },
+			],
+			fallback: [],
+		};
 	},
 	images: {
 		remotePatterns: [

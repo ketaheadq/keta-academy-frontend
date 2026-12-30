@@ -1,7 +1,5 @@
 import type { Metadata } from "next";
-import { permanentRedirect } from "next/navigation";
 import { CatalogPage } from "@/components/features/course/catalog-page";
-import { catalogPath, parseCatalogFilters } from "@/lib/catalog";
 import { canonicalUrl } from "@/lib/seo";
 
 export const metadata: Metadata = {
@@ -10,12 +8,10 @@ export const metadata: Metadata = {
 	alternates: { canonical: canonicalUrl("/dersler") },
 };
 
-export default async function CoursesPage({
-	searchParams,
-}: Readonly<{ searchParams: Promise<Record<string, string | string[] | undefined>> }>) {
-	const filters = parseCatalogFilters(await searchParams);
-	// A grade used to be a filter here (`?sinif=9`); it has a page of its own now.
-	if (filters.sinif && !filters.q) permanentRedirect(catalogPath(filters));
+// Served from cache and refreshed at most every hour. It reads no query: a subject filter or a
+// search (`?ders=`, `?q=`) is rewritten to app/dersler/filtre.
+export const revalidate = 3600;
 
-	return <CatalogPage filters={filters} />;
+export default function CoursesPage() {
+	return <CatalogPage filters={{ sinif: null, ders: null, q: "" }} />;
 }
