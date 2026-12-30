@@ -4,8 +4,10 @@ import { type CSSProperties, type ReactNode, useLayoutEffect, useRef } from "rea
 import { cn } from "@/lib/utils";
 
 const STYLE = {
-	/** Unrolls from top to bottom: cards led by a picture (posts, courses, tutors). */
+	/** Unrolls from top to bottom: cards led by a picture (posts, tutors). */
 	curtain: "card-curtain",
+	/** Flies in tilted, as if dealt onto a table: courses. */
+	deal: "card-deal",
 	/** The border softly lights up and fades: exam cards. Expects a `rounded-3xl` card. */
 	glow: "card-glow",
 	/** Only the parts marked `card-pop-part` jump in: calculators. */
@@ -13,8 +15,8 @@ const STYLE = {
 };
 
 /**
- * One card's entrance in a grid (`.card-*` in globals.css). None of them fades or scales the
- * card itself: browsers draw the text as a scaled picture during that, and it looks blurred.
+ * One card's entrance in a grid (`.card-*` in globals.css). Only `deal` moves and fades the card
+ * itself: browsers draw the text as a picture during that, and it can look blurred until it lands.
  *
  * It plays once, when the card appears; a card further down waits until it is scrolled to.
  * The glow plays again each time the card comes back on screen, from above or below; the others

@@ -317,7 +317,7 @@ export default async function CourseCatalog({ filters }: Readonly<{ filters: Cat
 						</div>
 						<div className="grid gap-5 sm:grid-cols-2 xl:grid-cols-3">
 							{section.courses.map((course, index) => (
-								<CardReveal key={course.documentId} kind="curtain" index={index}>
+								<CardReveal key={course.documentId} kind="deal" index={index}>
 									<CourseCard
 										course={course}
 										// Only the first group is above the fold: its covers load first, the rest lazily.
