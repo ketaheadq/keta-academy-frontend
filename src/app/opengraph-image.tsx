@@ -3,7 +3,7 @@ import { join } from "node:path";
 import { ImageResponse } from "next/og";
 
 /**
- * The share card for every page that has no image of its own (home, /kurslar, /sayfalar…).
+ * The share card for every page that has no image of its own (home, /dersler, /sayfalar…).
  * Child routes inherit it; a page that sets `openGraph` itself names it through
  * lib/share-card.ts, or uses its own image.
  */

@@ -64,7 +64,7 @@ const ROUTES: Record<string, Handler> = {
 		const lessons = await getCoursePageLessons(course.id);
 		return getVideoChannel(lessons.find((lesson) => lesson.slug === lessonSlug)?.videoURL);
 	},
-	// Lessons of every course by title, as on /kurslar?q=.
+	// Lessons of every course by title, as on /dersler?q=.
 	"lesson-search": (_, query) => searchLessons((query.get("q") ?? "").trim().slice(0, 80)),
 	// The path is the web page's: yazili/9-sinif/matematik/1-donem-2-yazili/topics.
 	"yazili/:sinif/:ders/:yazili/topics": async ([sinifSegment, dersSlug, yaziliSegment]) => {

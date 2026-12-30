@@ -48,7 +48,7 @@ export default async function SubjectPage(props: Readonly<{ params: Promise<{ sl
 	if (!courses || !subject) {
 		return (
 			<>
-				<BreadcrumbNav breadcrumbs={[{ label: "Konular", href: "/kurslar" }]} />
+				<BreadcrumbNav breadcrumbs={[{ label: "Konular", href: "/dersler" }]} />
 				<div className="bg-card rounded-2xl border px-6 py-16 text-center">
 					<h1 className="text-3xl font-semibold tracking-[-0.04em]">
 						Bu konu henüz yayında değil.
@@ -57,7 +57,7 @@ export default async function SubjectPage(props: Readonly<{ params: Promise<{ sl
 						Yeni içerikler eklendiğinde burada görünecek.
 					</p>
 					<Button asChild className="mt-6">
-						<Link href="/kurslar">
+						<Link href="/dersler">
 							<ArrowLeft className="size-4" /> Derslere dön
 						</Link>
 					</Button>

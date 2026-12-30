@@ -95,6 +95,9 @@ const nextConfig: NextConfig = {
 			// Group programs (tek ders, paket, kamp) were taken off the site; old links go to private tutoring.
 			{ source: "/programlar", destination: "/ozel-ders", permanent: true },
 			{ source: "/programlar/:slug*", destination: "/ozel-ders", permanent: true },
+			// The courses' first address; it is in search results, reports already sent and shared links.
+			{ source: "/kurslar", destination: "/dersler", permanent: true },
+			{ source: "/kurslar/:path*", destination: "/dersler/:path*", permanent: true },
 			// The panel's marketing pages were first published under an English address.
 			{ source: "/admin/marketing", destination: "/admin/pazarlama", permanent: true },
 			{

@@ -5,7 +5,7 @@ import type { CmsCourse } from "@/lib/cms";
  *
  * Course lists cross into client components, and everything passed there is
  * serialized into the page. A full course document carries every lesson it
- * contains and every generated image format: on /kurslar that was ~130 KB of
+ * contains and every generated image format: on /dersler that was ~130 KB of
  * inline payload the browser had to parse before it could paint, for a card
  * that only needs a lesson count and one image URL.
  */

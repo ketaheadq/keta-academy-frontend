@@ -56,7 +56,7 @@ export default function WelcomePage() {
 			useAuthStore.setState((state) => ({
 				user: state.user ? { ...state.user, ...saved } : state.user,
 			}));
-			router.push(`/kurslar?sinif=${saved.sinif}`);
+			router.push(`/dersler?sinif=${saved.sinif}`);
 		} catch {
 			setError("Kaydedilemedi. Lütfen tekrar deneyin.");
 		} finally {

@@ -32,7 +32,7 @@ export default async function Courses({ preview = false }: Readonly<{ preview?: 
 						title="Merak ettiğin yere başla."
 						description="Konu anlatımlarını izle, quizlerle pekiştir ve kendi öğrenme ritmini oluştur."
 						action={
-							<Link href="/kurslar" className={sectionActionClass}>
+							<Link href="/dersler" className={sectionActionClass}>
 								Tüm dersler
 								<ArrowRight
 									className="size-4 transition-transform group-hover:translate-x-1"

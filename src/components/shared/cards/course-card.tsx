@@ -200,7 +200,7 @@ export default function CourseCard({ course, title, index }: Readonly<CourseCard
 					</div>
 				)}
 				<Link
-					href={`/kurslar/${course.slug}`}
+					href={`/dersler/${course.slug}`}
 					aria-label={`${buttonText}: ${course.title}`}
 					className={buttonVariants({
 						className: "mt-auto w-full rounded-xl",

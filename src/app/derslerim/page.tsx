@@ -80,7 +80,7 @@ export default function DerslerimPage() {
 				description="Başladığın dersler, ilerleme durumun ve çözdüğün denemeler burada."
 				actions={
 					<Button asChild variant="outline">
-						<Link href="/kurslar">Yeni ders keşfet</Link>
+						<Link href="/dersler">Yeni ders keşfet</Link>
 					</Button>
 				}
 			/>
@@ -134,7 +134,7 @@ export default function DerslerimPage() {
 							Henüz ders başlatmadın. İlgilendiğin konuyu seç, ilk dersini aç.
 						</p>
 						<Button asChild className="mt-6">
-							<Link href="/kurslar">
+							<Link href="/dersler">
 								Dersleri keşfet <ArrowRight className="size-4" />
 							</Link>
 						</Button>

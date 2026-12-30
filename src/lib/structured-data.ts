@@ -227,7 +227,7 @@ export function blogCollectionGraph(page: CmsPage, blogs: CmsBlog[], description
  * `offers` and `hasCourseInstance` are what Google's course rich results ask for.
  */
 export function courseGraph(course: CmsCourse, channel?: { name: string; url: string } | null) {
-	const url = absoluteUrl(`/kurslar/${course.slug}`);
+	const url = absoluteUrl(`/dersler/${course.slug}`);
 	const description = truncate(
 		course.SEO?.metaDescription || course.description || `${course.title} ücretsiz konu anlatımı`,
 		300,
@@ -269,7 +269,7 @@ export function courseGraph(course: CmsCourse, channel?: { name: string; url: st
 			},
 			breadcrumbNode(`${url}#breadcrumb`, [
 				{ name: "Ana sayfa", url: SITE_ORIGIN },
-				{ name: "Dersler", url: absoluteUrl("/kurslar") },
+				{ name: "Dersler", url: absoluteUrl("/dersler") },
 				{ name: course.title, url },
 			]),
 		],

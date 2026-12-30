@@ -39,7 +39,7 @@ function catalogHref(filters: CatalogFilters, change: Partial<CatalogFilters>) {
 	if (next.ders) query.set("ders", next.ders);
 	if (next.q) query.set("q", next.q);
 	const text = query.toString();
-	return text ? `/kurslar?${text}` : "/kurslar";
+	return text ? `/dersler?${text}` : "/dersler";
 }
 
 const normalize = (text: string) => text.toLocaleLowerCase("tr");
@@ -114,7 +114,7 @@ function LessonResults({ query, lessons }: Readonly<{ query: string; lessons: Le
 					return (
 						<li key={hit.key}>
 							<Link
-								href={`/kurslar/${hit.courseSlug}?ders_ismi=${encodeURIComponent(hit.lessonSlug)}`}
+								href={`/dersler/${hit.courseSlug}?ders_ismi=${encodeURIComponent(hit.lessonSlug)}`}
 								className="hover:bg-secondary/60 flex items-center gap-4 px-4 py-3.5 transition-colors sm:px-5"
 							>
 								<span
@@ -184,7 +184,7 @@ export default async function CourseCatalog({ filters }: Readonly<{ filters: Cat
 				className="flex flex-col gap-7 lg:sticky lg:top-24 lg:w-64 lg:shrink-0"
 			>
 				<search>
-					<form action="/kurslar" className="relative">
+					<form action="/dersler" className="relative">
 						{filters.sinif ? <input type="hidden" name="sinif" value={filters.sinif} /> : null}
 						{filters.ders ? <input type="hidden" name="ders" value={filters.ders} /> : null}
 						<label htmlFor="catalog-search" className="sr-only">
@@ -268,7 +268,7 @@ export default async function CourseCatalog({ filters }: Readonly<{ filters: Cat
 
 				{hasFilters ? (
 					<Link
-						href="/kurslar"
+						href="/dersler"
 						className="text-primary inline-flex min-h-11 items-center gap-2 self-start text-sm font-semibold hover:underline"
 					>
 						<X className="size-4" aria-hidden="true" />
@@ -286,7 +286,7 @@ export default async function CourseCatalog({ filters }: Readonly<{ filters: Cat
 						<p className="font-display text-lg font-bold">Bu filtrelere uyan ders yok.</p>
 						<p className="text-muted-foreground mt-2">
 							Başka bir sınıf ya da ders seçmeyi dene.{" "}
-							<Link href="/kurslar" className="text-primary font-semibold hover:underline">
+							<Link href="/dersler" className="text-primary font-semibold hover:underline">
 								Tüm derslere dön
 							</Link>
 						</p>

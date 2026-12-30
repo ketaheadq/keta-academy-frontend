@@ -59,7 +59,7 @@ async function quizPageUrl(quizId: number) {
 		where l.quiz_id = ${quizId} and l.published_at is not null and c.published_at is not null
 		order by cl.id limit 1`;
 	return row
-		? `${siteUrl()}/kurslar/${row.course}?ders_ismi=${encodeURIComponent(row.lesson)}`
+		? `${siteUrl()}/dersler/${row.course}?ders_ismi=${encodeURIComponent(row.lesson)}`
 		: null;
 }
 

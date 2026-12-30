@@ -42,7 +42,7 @@ export function SiteSearch({
 	return (
 		<search className={cn(isNav && "relative h-10", className)}>
 			<form
-				action="/kurslar"
+				action="/dersler"
 				className={cn(
 					isNav &&
 						"absolute inset-y-0 right-0 w-full transition-[width] duration-300 ease-[cubic-bezier(0.16,1,0.3,1)] lg:max-xl:focus-within:w-72",

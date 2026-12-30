@@ -30,7 +30,7 @@ const STATIC_PAGES: {
 	priority: number;
 }[] = [
 	{ path: "", changeFrequency: "daily", priority: 1 },
-	{ path: "/kurslar", changeFrequency: "daily", priority: 0.9 },
+	{ path: "/dersler", changeFrequency: "daily", priority: 0.9 },
 	{ path: "/deneme-sinavlari", changeFrequency: "weekly", priority: 0.9 },
 	{ path: "/ozel-ders", changeFrequency: "weekly", priority: 0.8 },
 	{ path: HESAPLAMA_BASE_PATH, changeFrequency: "monthly", priority: 0.8 },
@@ -88,7 +88,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
 	}));
 
 	const courseEntries: MetadataRoute.Sitemap = courses.map((course) => ({
-		url: `${baseUrl}/kurslar/${course.slug}`,
+		url: `${baseUrl}/dersler/${course.slug}`,
 		lastModified: new Date(course.updatedAt),
 		changeFrequency: "weekly",
 		priority: 0.8,

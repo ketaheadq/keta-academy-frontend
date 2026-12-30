@@ -152,7 +152,7 @@ export default function BlogPage({ blog, page, more, links }: Readonly<BlogPageP
 										yazılar hazırlayan eğitim platformu.
 									</p>
 									<p className="mt-3 flex flex-wrap gap-x-5 gap-y-1 text-sm font-semibold">
-										<Link href="/kurslar" className="accent-link text-electric">
+										<Link href="/dersler" className="accent-link text-electric">
 											Dersler
 										</Link>
 										<Link href="/deneme-sinavlari" className="accent-link text-electric">

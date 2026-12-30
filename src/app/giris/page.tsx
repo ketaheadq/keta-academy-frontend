@@ -84,7 +84,7 @@ function LoginContent() {
 			if (!session) throw new Error("Demo login failed");
 			const { jwt, user } = session;
 			useAuthStore.setState({ jwt, user: userFromApi(user), isAuthenticated: true });
-			router.push(redirect ? safeRedirect(redirect) : "/kurslar/demo-kesirler");
+			router.push(redirect ? safeRedirect(redirect) : "/dersler/demo-kesirler");
 		} catch {
 			setDemoError(true);
 		} finally {

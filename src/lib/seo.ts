@@ -57,7 +57,7 @@ export const SITE_ORIGIN = (
 	process.env.NEXT_PUBLIC_FRONTEND_URL || "https://ketalearn.cloud"
 ).replace(/\/$/, "");
 
-/** Canonical URL for an App Router path, e.g. `canonicalUrl("/kurslar")`. */
+/** Canonical URL for an App Router path, e.g. `canonicalUrl("/dersler")`. */
 export function canonicalUrl(path: string): string {
 	const normalizedPath = path.startsWith("/") ? path : `/${path}`;
 	return `${SITE_ORIGIN}${normalizedPath}`;
@@ -344,7 +344,7 @@ function generateDefaultURL(content: SEOContent): string | undefined {
 		return `${baseUrl}/sayfalar/${content.slug}`;
 	}
 	if ("course_lessons" in content) {
-		return `${baseUrl}/kurslar/${content.slug}`;
+		return `${baseUrl}/dersler/${content.slug}`;
 	}
 	// CmsSubject: title/description/slug only, and it is the /konular listing route.
 	if (!("content" in content) && !("href" in content) && !("videoURL" in content)) {

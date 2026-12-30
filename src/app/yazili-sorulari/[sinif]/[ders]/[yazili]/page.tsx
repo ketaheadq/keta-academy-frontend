@@ -280,7 +280,7 @@ export default async function YaziliPage({ params }: PageProps) {
 						<p className="text-muted-foreground mt-4">
 							Eksik konular için{" "}
 							<Link
-								href={`/kurslar/${course.slug}`}
+								href={`/dersler/${course.slug}`}
 								className="text-foreground font-semibold underline"
 							>
 								{course.title} konu anlatımı videoları

@@ -37,7 +37,7 @@ export async function generateMetadata({
 			const metadata = generateSEOMetadata(lesson, {
 				title: `${lesson.title} | ${course.title} | KetaLearn`,
 				description: lesson.description,
-				url: `${FRONTEND_URL}/kurslar/${slug}?ders_ismi=${encodeURIComponent(lesson.slug)}`,
+				url: `${FRONTEND_URL}/dersler/${slug}?ders_ismi=${encodeURIComponent(lesson.slug)}`,
 				type: "article",
 			});
 			// The course's own image, never the video's YouTube thumbnail: that is the channel's.
@@ -49,7 +49,7 @@ export async function generateMetadata({
 	}
 
 	const metadata = generateSEOMetadata(course, {
-		url: `${FRONTEND_URL}/kurslar/${slug}`,
+		url: `${FRONTEND_URL}/dersler/${slug}`,
 		type: "article",
 	});
 	// Fall back to the course image when no SEO image is set.

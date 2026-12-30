@@ -381,7 +381,7 @@ function titleMatches(topicName: string, title: string) {
 }
 
 /**
- * Course page URL of each published lesson: /kurslar/<course>?ders_ismi=<lesson>. Lessons in a course
+ * Course page URL of each published lesson: /dersler/<course>?ders_ismi=<lesson>. Lessons in a course
  * of the exam's grade come first: grades share topics such as "Çarpanlar ve Katlar".
  */
 async function lessonUrls(lessonIds: number[], gradeId: number | null) {
@@ -397,7 +397,7 @@ async function lessonUrls(lessonIds: number[], gradeId: number | null) {
 		if (urls.has(r.id)) continue;
 		urls.set(r.id, {
 			baslik: r.title,
-			url: `${siteUrl()}/kurslar/${r.course_slug}?ders_ismi=${encodeURIComponent(r.slug)}`,
+			url: `${siteUrl()}/dersler/${r.course_slug}?ders_ismi=${encodeURIComponent(r.slug)}`,
 			sameGrade: r.same_grade,
 		});
 	}

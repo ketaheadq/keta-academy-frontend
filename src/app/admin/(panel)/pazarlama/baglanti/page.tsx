@@ -6,7 +6,7 @@ import { siteUrl } from "@/server/http";
 const PAGES = [
 	{ path: "/deneme-sinavlari", label: "Deneme sınavları (liste)" },
 	{ path: "/", label: "Ana sayfa" },
-	{ path: "/kurslar", label: "Kurslar" },
+	{ path: "/dersler", label: "Dersler" },
 	{ path: "/yazili-sorulari", label: "Yazılı soruları" },
 	{ path: "/ozel-ders", label: "Özel ders" },
 ];

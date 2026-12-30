@@ -362,8 +362,8 @@ function Welcome() {
  */
 const ROUTES: [RegExp, () => ReactNode][] = [
 	[/^\/$/, () => <Home />],
-	[/^\/kurslar$/, () => <Catalog />],
-	[/^\/kurslar\/[^/]+$/, () => <Course />],
+	[/^\/dersler$/, () => <Catalog />],
+	[/^\/dersler\/[^/]+$/, () => <Course />],
 	[/^\/konular\/[^/]+$/, () => <Listing kind="cover" />],
 	[/^\/derslerim$/, () => <Listing kind="cover" />],
 	[/^\/deneme-sinavlari$/, () => <Exams />],

@@ -325,7 +325,7 @@ export default function CoursePage({
 		<div>
 			<div>
 				<Link
-					href="/kurslar"
+					href="/dersler"
 					className="text-muted-foreground hover:text-foreground mb-5 inline-flex items-center gap-2 text-sm font-medium"
 				>
 					<ArrowLeft className="size-4" /> Derslere dön

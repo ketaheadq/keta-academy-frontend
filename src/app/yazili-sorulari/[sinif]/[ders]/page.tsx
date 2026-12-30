@@ -110,7 +110,7 @@ export default async function DersYaziliPage({ params }: PageProps) {
 					<p className="text-muted-foreground">
 						Eksik çıktığın konuları{" "}
 						<Link
-							href={`/kurslar/${course.slug}`}
+							href={`/dersler/${course.slug}`}
 							className="text-foreground font-semibold underline"
 						>
 							{course.title} konu anlatımı videolarından

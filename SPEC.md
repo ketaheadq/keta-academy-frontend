@@ -65,7 +65,7 @@ The rest are in `.env.example`.
 
 ## 3. Navigation
 
-Main menu (`src/lib/navbar-page-links.ts`): **Dersler** `/kurslar`, **Denemeler**
+Main menu (`src/lib/navbar-page-links.ts`): **Dersler** `/dersler`, **Denemeler**
 `/deneme-sinavlari`, **Özel Ders** `/ozel-ders`. The navbar
 also has site search, the theme toggle and the account section (sign in / my courses /
 sign out). Detail pages show a breadcrumb. The footer links the CMS pages and legal pages.
@@ -75,8 +75,8 @@ sign out). Detail pages show a breadcrumb. The footer links the CMS pages and le
 | Route                                      | Rendering                 | What it does                                                                                                                                                                                            |
 | ------------------------------------------ | ------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `/`                                        | static, 1 min             | Home: CMS slider, "continue where you left off", this term's exams, courses by subject, parents' section                                                                                                |
-| `/kurslar`                                 | dynamic                   | Course catalog, filter by grade and subject; also the target of site search                                                                                                                             |
-| `/kurslar/[slug]`                          | dynamic                   | Course player: lesson list, YouTube lesson (`?video=`), quizzes, progress, "mini deneme" link when an exam covers the lesson's topic. Unknown course → redirect `/` with `error_message=courseNotFound` |
+| `/dersler`                                 | dynamic                   | Course catalog, filter by grade and subject; also the target of site search                                                                                                                             |
+| `/dersler/[slug]`                          | dynamic                   | Course player: lesson list, YouTube lesson (`?video=`), quizzes, progress, "mini deneme" link when an exam covers the lesson's topic. Unknown course → redirect `/` with `error_message=courseNotFound` |
 | `/konular/[slug]`                          | dynamic                   | Subject page: courses and quizzes of one subject. There is no `/konular` index                                                                                                                          |
 | `/derslerim`                               | static shell, client data | Signed-in user's week, points and invitation link; started courses with progress; sign-in prompt otherwise                                                                                              |
 | `/ayarlar`                                 | static shell, client data | Signed-in member's settings: username, e-mail (verified and changed by an e-mailed code), grade and goal, password, theme, cookies, their data, sign-out, deleting the account; else a sign-in prompt   |
@@ -116,7 +116,7 @@ roadmap before changing caching.
 
 - A **course** belongs to a subject and one or more grades and contains ordered **lessons**
   (YouTube video, description, optional quiz).
-- Site search (`site-search.tsx`) is a plain GET form to `/kurslar`, so it works without
+- Site search (`site-search.tsx`) is a plain GET form to `/dersler`, so it works without
   JavaScript. Lesson search matches title or slug, so "ucgen" finds "Üçgen", and shows the
   same topic in each grade it is taught.
 - **Progress** (signed-in only): starting a course registers it; marking a lesson complete

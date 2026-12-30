@@ -98,7 +98,7 @@ export async function yaziliKonulari(
 			...topic,
 			dersler: lessonsForTopic(topic, lessons).map((lesson) => ({
 				title: lesson.title,
-				href: `/kurslar/${course?.slug}?ders_ismi=${encodeURIComponent(lesson.slug)}`,
+				href: `/dersler/${course?.slug}?ders_ismi=${encodeURIComponent(lesson.slug)}`,
 			})),
 		}));
 	} catch (error) {

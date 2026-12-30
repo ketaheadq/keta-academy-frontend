@@ -12,7 +12,7 @@ interface Ipages {
 const pages: Ipages[] = [
 	{
 		displayName: "Dersler",
-		href: "/kurslar",
+		href: "/dersler",
 		id: "dersler",
 		match: ["/konular"],
 	},

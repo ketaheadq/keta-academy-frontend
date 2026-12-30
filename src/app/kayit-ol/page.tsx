@@ -81,7 +81,7 @@ export default function SignUpPage() {
 		setHedef(suggestedHedef(grade));
 	};
 
-	const coursesUrl = sinif ? `/kurslar?sinif=${sinif}` : "/kurslar";
+	const coursesUrl = sinif ? `/dersler?sinif=${sinif}` : "/dersler";
 	// Back to the page they came from, if any; else to their grade's courses. Read on click, so
 	// the page needs no Suspense boundary for `useSearchParams`.
 	const returnTo = () => new URLSearchParams(globalThis.location.search).get("redirect");

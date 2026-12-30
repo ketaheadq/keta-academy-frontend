@@ -20,7 +20,7 @@ const SUMMARY =
 const SECTIONS: { title: string; path: string; note: string }[] = [
 	{
 		title: "Dersler",
-		path: "/kurslar",
+		path: "/dersler",
 		note: "Sınıf ve konu sırasıyla YouTube konu anlatımı videoları; hakları kanal sahiplerine aittir",
 	},
 	{

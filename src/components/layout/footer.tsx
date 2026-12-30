@@ -30,7 +30,7 @@ const KITLELER: Kitle[] = [
 		rowClass: "border-[#d8deea] hover:text-[#2952e3]",
 		links: [
 			{ name: "Yazılıya hazırlan", href: "/yazili-sorulari" },
-			{ name: "Ders izle", href: "/kurslar" },
+			{ name: "Ders izle", href: "/dersler" },
 			{ name: "Netimi hesapla", href: "/hesaplama" },
 			{ name: "Takdir alıyor muyum?", href: "/hesaplama/takdir-tesekkur-hesaplama" },
 		],

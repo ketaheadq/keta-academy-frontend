@@ -28,7 +28,7 @@ export function ForYourGrade() {
 			</h2>
 			<div className="mt-4 grid gap-3 sm:grid-cols-2">
 				<Link
-					href={`/kurslar?sinif=${profile.sinif}`}
+					href={`/dersler?sinif=${profile.sinif}`}
 					className="bg-card hover:border-primary/60 group flex items-center gap-4 rounded-2xl border p-5 transition-colors"
 				>
 					<span className="bg-primary text-primary-foreground flex size-12 shrink-0 items-center justify-center rounded-xl">
@@ -75,7 +75,7 @@ export function GradeSuggestion({ activeGrade }: Readonly<{ activeGrade: number 
 			<GraduationCap className="text-primary size-5 shrink-0" aria-hidden="true" />
 			<span>{profile.sinif}. sınıftasın.</span>
 			<Link
-				href={`/kurslar?sinif=${profile.sinif}`}
+				href={`/dersler?sinif=${profile.sinif}`}
 				className="text-primary font-semibold hover:underline"
 			>
 				Sadece {profile.sinif}. sınıf derslerini göster
