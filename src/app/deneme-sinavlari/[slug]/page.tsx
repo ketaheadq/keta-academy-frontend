@@ -1,14 +1,17 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import { DenemeRelated } from "@/components/features/deneme/deneme-related";
 import { DenemeRunner } from "@/components/features/deneme/deneme-runner";
 import { BreadcrumbNav } from "@/components/layout/breadcrum-nav";
 import { FlyingText } from "@/components/motion/flying-text";
+import { JsonLd } from "@/components/shared/json-ld";
 import { Badge } from "@/components/ui/badge";
+import { absoluteUrl } from "@/lib/blog";
 import { SINAV_TURU_LABEL } from "@/lib/deneme";
 import { getDeneme } from "@/lib/deneme-server";
 import { aracPath } from "@/lib/hesaplama/araclar";
-import { SHARE_CARD } from "@/lib/share-card";
+import { denemeGraph } from "@/lib/structured-data";
 import { decodeSlug } from "@/lib/utils";
 import { yaziliFullLabel, yaziliPath } from "@/lib/yazili";
 import { yaziliOfDeneme } from "@/lib/yazili-server";
@@ -46,7 +49,8 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
 			type: "website",
 			siteName: "KetaLearn",
 			locale: "tr_TR",
-			images: [deneme.SEO?.metaImage?.url ? { url: deneme.SEO.metaImage.url } : SHARE_CARD],
+			// No image named: the exam's own card (opengraph-image.tsx beside this file) is used.
+			...(deneme.SEO?.metaImage?.url && { images: [{ url: deneme.SEO.metaImage.url }] }),
 		},
 	};
 }
@@ -61,16 +65,22 @@ export default async function DenemePage({ params }: PageProps) {
 		getRaporOgretmeni(),
 	]);
 
+	const breadcrumbs = [
+		yazili
+			? { label: yaziliFullLabel(yazili), href: yaziliPath(yazili) }
+			: { label: "Deneme Sınavları", href: "/deneme-sinavlari" },
+		{ label: deneme.baslik, href: `/deneme-sinavlari/${deneme.slug}` },
+	];
+
 	return (
 		<>
-			<BreadcrumbNav
-				breadcrumbs={[
-					yazili
-						? { label: yaziliFullLabel(yazili), href: yaziliPath(yazili) }
-						: { label: "Deneme Sınavları", href: "/deneme-sinavlari" },
-					{ label: deneme.baslik, href: `/deneme-sinavlari/${deneme.slug}` },
-				]}
+			<JsonLd
+				data={denemeGraph(
+					deneme,
+					breadcrumbs.map((crumb) => ({ name: crumb.label, url: absoluteUrl(crumb.href) })),
+				)}
 			/>
+			<BreadcrumbNav breadcrumbs={breadcrumbs} />
 			<header className="border-border mb-6 border-b pb-6">
 				<div className="flex flex-wrap items-center gap-2">
 					<Badge>{SINAV_TURU_LABEL[deneme.sinavTuru]}</Badge>
@@ -145,6 +155,7 @@ export default async function DenemePage({ params }: PageProps) {
 					aracını kullanabilirsin.
 				</p>
 			)}
+			<DenemeRelated deneme={deneme} />
 		</>
 	);
 }

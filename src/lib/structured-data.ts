@@ -276,6 +276,57 @@ export function courseGraph(course: CmsCourse, channel?: { name: string; url: st
 	};
 }
 
+/**
+ * One exam page: a free quiz of a grade and subject, and where it sits on the site. The questions
+ * themselves are left out: listing them here would hand out the answers.
+ */
+export function denemeGraph(
+	deneme: {
+		slug: string;
+		baslik: string;
+		aciklama: string;
+		sinif: { title: string } | null;
+		ders: { title: string } | null;
+		konular: { ad: string }[];
+		sureDakika: number;
+		soruSayisi: number;
+		publishedAt: string;
+	},
+	crumbs: Crumb[],
+) {
+	const url = absoluteUrl(`/deneme-sinavlari/${deneme.slug}`);
+	const topics = deneme.konular.map((konu) => konu.ad);
+	return {
+		"@context": "https://schema.org",
+		"@graph": [
+			organizationNode(),
+			{
+				"@type": "Quiz",
+				"@id": `${url}#quiz`,
+				url,
+				name: deneme.baslik,
+				description: truncate(
+					deneme.aciklama ||
+						`${deneme.baslik}: ${deneme.soruSayisi} soru, ${deneme.sureDakika} dakika.`,
+					300,
+				),
+				learningResourceType: "Deneme sınavı",
+				provider: { "@id": ORGANIZATION_ID },
+				isPartOf: { "@id": WEBSITE_ID },
+				inLanguage: LANGUAGE,
+				isAccessibleForFree: true,
+				timeRequired: `PT${deneme.sureDakika}M`,
+				...(deneme.sinif && { educationalLevel: deneme.sinif.title }),
+				...((deneme.ders || topics.length > 0) && {
+					about: [deneme.ders?.title, ...topics].filter(Boolean),
+				}),
+				datePublished: deneme.publishedAt,
+			},
+			breadcrumbNode(`${url}#breadcrumb`, [{ name: "Ana sayfa", url: SITE_ORIGIN }, ...crumbs]),
+		],
+	};
+}
+
 /** A page of questions and answers (/sikca-sorulan-sorular). */
 export function faqGraph(input: {
 	path: string;
