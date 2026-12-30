@@ -11,16 +11,22 @@ import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import type { BlogSummary } from "@/lib/blog";
+import { DURATION } from "@/lib/motion";
 import { cn, normalizeTurkish } from "@/lib/utils";
 
 const PAGE_SIZE = 9;
 const ALL = "Tümü";
 const POPULAR = "Popüler";
+/** The lead story folds away slowly, so the filters under it glide up instead of jumping. */
+const FOLD = {
+	height: { duration: 0.6, ease: "easeInOut" },
+	opacity: { duration: 0.4, ease: "easeInOut" },
+} as const;
 
 /** The lead story: a wide card with the cover on one side and the pitch on the other. */
 function FeaturedPost({ post }: Readonly<{ post: BlogSummary }>) {
 	return (
-		<Card className="group mb-10 gap-0 overflow-hidden rounded-[2rem] py-0 sm:mb-14">
+		<Card className="group gap-0 overflow-hidden rounded-[2rem] py-0">
 			<article className="grid lg:grid-cols-[1.2fr_1fr]">
 				<div className="bg-secondary relative aspect-[16/10] overflow-hidden lg:aspect-auto lg:min-h-[27rem]">
 					<BlogCover
@@ -111,7 +117,22 @@ export function BlogIndex({ posts }: Readonly<{ posts: BlogSummary[] }>) {
 
 	return (
 		<>
-			{featured && !browsing && <FeaturedPost post={featured} />}
+			<AnimatePresence initial={false}>
+				{featured && !browsing && (
+					<m.div
+						key="featured"
+						initial={{ height: 0, opacity: 0, overflow: "hidden" }}
+						// Clipped only while it folds: the card's shadow reaches past its edges.
+						animate={{ height: "auto", opacity: 1, transitionEnd: { overflow: "visible" } }}
+						exit={{ height: 0, opacity: 0, overflow: "hidden" }}
+						transition={FOLD}
+					>
+						<div className="pb-10 sm:pb-14">
+							<FeaturedPost post={featured} />
+						</div>
+					</m.div>
+				)}
+			</AnimatePresence>
 
 			{showTools && (
 				<div className="mb-8 flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
@@ -126,7 +147,7 @@ export function BlogIndex({ posts }: Readonly<{ posts: BlogSummary[] }>) {
 										aria-pressed={filter === option}
 										onClick={() => choose(option)}
 										className={cn(
-											"h-9 shrink-0 rounded-full border px-4 text-sm font-semibold transition-colors",
+											"h-9 shrink-0 rounded-full border px-4 text-sm font-semibold transition-colors duration-300",
 											filter === option
 												? "bg-foreground text-background border-transparent"
 												: "bg-card text-muted-foreground hover:text-foreground hover:border-primary/50",
@@ -158,60 +179,76 @@ export function BlogIndex({ posts }: Readonly<{ posts: BlogSummary[] }>) {
 				</div>
 			)}
 
-			{shown.length > 0 && (
-				<div
-					className={cn(
-						"grid gap-5 md:grid-cols-2",
-						// Two posts sit side by side at full size instead of leaving a third column empty.
-						posts.length !== 2 && "lg:grid-cols-3",
-					)}
+			{/*
+				Keyed on the filter, not the search text: a tapped filter fades the old posts out before
+				the new ones unroll, while typing only adds and removes the cards that change.
+			*/}
+			<AnimatePresence mode="wait" initial={false}>
+				<m.div
+					key={filter}
+					// Brings the posts back when their filter is tapped again before they are gone.
+					animate={{ opacity: 1, y: 0 }}
+					exit={{ opacity: 0, y: 12 }}
+					transition={{ duration: DURATION.base, ease: "easeInOut" }}
 				>
-					<AnimatePresence initial={false} mode="popLayout">
-						{shown.map((post, index) => (
-							<m.div key={post.id} exit={{ opacity: 0, transition: { duration: 0.1 } }}>
-								<CardReveal kind="curtain" index={index}>
-									<BlogCard post={post} priority={!featured && index < 3} />
-								</CardReveal>
-							</m.div>
-						))}
-					</AnimatePresence>
-				</div>
-			)}
+					{shown.length > 0 && (
+						<div
+							className={cn(
+								"grid gap-5 md:grid-cols-2",
+								// Two posts sit side by side at full size instead of leaving a third column empty.
+								posts.length !== 2 && "lg:grid-cols-3",
+							)}
+						>
+							<AnimatePresence initial={false} mode="popLayout">
+								{shown.map((post, index) => (
+									<m.div key={post.id} exit={{ opacity: 0, transition: { duration: 0.1 } }}>
+										<CardReveal kind="curtain" index={index}>
+											<BlogCard post={post} priority={!featured && index < 3} />
+										</CardReveal>
+									</m.div>
+								))}
+							</AnimatePresence>
+						</div>
+					)}
 
-			{browsing && matches.length === 0 && (
-				<div className="bg-card rounded-3xl border px-6 py-14 text-center">
-					<SearchX className="text-muted-foreground mx-auto size-10" aria-hidden="true" />
-					<h3 className="font-display mt-4 text-xl font-bold tracking-[-0.02em]">
-						Aradığın yazı bulunamadı
-					</h3>
-					<p className="text-muted-foreground mt-2">Başka bir kelime dene ya da filtreyi kaldır.</p>
-					<Button
-						variant="outline"
-						className="mt-6"
-						onClick={() => {
-							setQuery("");
-							choose(ALL);
-						}}
-					>
-						Tüm yazıları göster
-					</Button>
-				</div>
-			)}
+					{browsing && matches.length === 0 && (
+						<div className="bg-card rounded-3xl border px-6 py-14 text-center">
+							<SearchX className="text-muted-foreground mx-auto size-10" aria-hidden="true" />
+							<h3 className="font-display mt-4 text-xl font-bold tracking-[-0.02em]">
+								Aradığın yazı bulunamadı
+							</h3>
+							<p className="text-muted-foreground mt-2">
+								Başka bir kelime dene ya da filtreyi kaldır.
+							</p>
+							<Button
+								variant="outline"
+								className="mt-6"
+								onClick={() => {
+									setQuery("");
+									choose(ALL);
+								}}
+							>
+								Tüm yazıları göster
+							</Button>
+						</div>
+					)}
 
-			{listed.length > shown.length && (
-				<div className="mt-10 flex flex-col items-center gap-3">
-					<Button
-						variant="outline"
-						size="lg"
-						onClick={() => setVisible((count) => count + PAGE_SIZE)}
-					>
-						Daha fazla yazı göster
-					</Button>
-					<p className="text-muted-foreground text-sm">
-						{shown.length} / {listed.length} yazı
-					</p>
-				</div>
-			)}
+					{listed.length > shown.length && (
+						<div className="mt-10 flex flex-col items-center gap-3">
+							<Button
+								variant="outline"
+								size="lg"
+								onClick={() => setVisible((count) => count + PAGE_SIZE)}
+							>
+								Daha fazla yazı göster
+							</Button>
+							<p className="text-muted-foreground text-sm">
+								{shown.length} / {listed.length} yazı
+							</p>
+						</div>
+					)}
+				</m.div>
+			</AnimatePresence>
 		</>
 	);
 }

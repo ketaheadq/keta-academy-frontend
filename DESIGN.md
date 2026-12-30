@@ -226,7 +226,8 @@ CSS animations: `animate-rise` (0.55s), `animate-signal` (2.4s), `animate-marque
 `.reveal-fade`, `.reveal-scale` inside `@media (prefers-reduced-motion: no-preference)`.
 
 `MotionProvider` wraps the app in `MotionConfig reducedMotion="user"` (and `LazyMotion`); CSS effects are disabled under
-`prefers-reduced-motion: reduce`. Animate `opacity` and `transform` only. No WebGL.
+`prefers-reduced-motion: reduce`. Animate `opacity` and `transform` only; the
+exception is the blog's lead story, which folds its `height` away when a filter is chosen. No WebGL.
 
 ### Loading skeletons
 
