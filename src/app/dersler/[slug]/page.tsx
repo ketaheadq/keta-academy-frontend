@@ -9,6 +9,7 @@ import { LinkRows } from "@/components/shared/link-rows";
 import { catalogPath } from "@/lib/catalog";
 import { getCourse, getCoursePageLessons, getPublishedCourses } from "@/lib/content";
 import { getLessonExams } from "@/lib/deneme-server";
+import { forBrowser } from "@/lib/for-browser";
 import { generateSEOMetadata } from "@/lib/seo";
 import { courseGraph } from "@/lib/structured-data";
 import { courseGradeNumbers } from "@/lib/subject-style";
@@ -104,8 +105,8 @@ export default async function DerslerPage({
 		<>
 			<JsonLd data={courseGraph(course, channel)} />
 			<CoursePage
-				course={course}
-				lessons={lessons}
+				course={forBrowser(course)}
+				lessons={forBrowser(lessons)}
 				ders_ismi={ders_ismi}
 				miniDenemeler={miniDenemeler}
 				videoChannel={channel && { ...channel, lessonId: openLesson.documentId }}

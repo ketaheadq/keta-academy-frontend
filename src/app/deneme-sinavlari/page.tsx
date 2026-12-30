@@ -4,6 +4,7 @@ import { DenemeList } from "@/components/features/deneme/deneme-list";
 import { BreadcrumbNav } from "@/components/layout/breadcrum-nav";
 import { PageHeader } from "@/components/shared/page-header";
 import { Button } from "@/components/ui/button";
+import { toDenemeCard } from "@/lib/deneme";
 import { getDenemeler } from "@/lib/deneme-server";
 import { LGS_MESAJI, lgsBaglantisi, lgsOnce } from "@/lib/lgs";
 
@@ -37,7 +38,7 @@ export default async function DenemeSinavlariPage() {
 				}
 			/>
 			<h2 className="sr-only">Denemeler</h2>
-			<DenemeList denemeler={denemeler} />
+			<DenemeList denemeler={denemeler.map(toDenemeCard)} />
 			<p className="text-muted-foreground mt-10">
 				Okul yazılısına mı hazırlanıyorsun?{" "}
 				<Link href="/yazili-sorulari" className="text-foreground font-semibold underline">

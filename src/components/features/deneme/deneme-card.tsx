@@ -1,9 +1,9 @@
 import { ArrowUpRight, Clock, FileQuestion, Users } from "lucide-react";
 import Link from "next/link";
 import { Badge } from "@/components/ui/badge";
-import { type DenemeSummary, SINAV_TURU_LABEL } from "@/lib/deneme";
+import { type DenemeCardData, SINAV_TURU_LABEL } from "@/lib/deneme";
 
-export function DenemeCard({ deneme }: Readonly<{ deneme: DenemeSummary }>) {
+export function DenemeCard({ deneme }: Readonly<{ deneme: DenemeCardData }>) {
 	return (
 		<article className="interactive-card glass group relative flex h-full flex-col rounded-3xl p-5 transition-[translate,border-color,box-shadow] duration-500 ease-[cubic-bezier(0.16,1,0.3,1)] hover:-translate-y-1 sm:p-6">
 			<div className="mb-5 flex items-start justify-between gap-3">

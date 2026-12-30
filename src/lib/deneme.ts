@@ -29,6 +29,38 @@ export type DenemeSummary = {
 	publishedAt: string;
 };
 
+/** What an exam's card and the list's filters read; the list sends no more than this to the browser. */
+export type DenemeCardData = Pick<
+	DenemeSummary,
+	| "documentId"
+	| "baslik"
+	| "slug"
+	| "aciklama"
+	| "sinavTuru"
+	| "sinif"
+	| "ders"
+	| "sureDakika"
+	| "soruSayisi"
+	| "cozenSayisi"
+>;
+
+export function toDenemeCard(deneme: DenemeSummary): DenemeCardData {
+	const { documentId, baslik, slug, aciklama, sinavTuru, sinif, ders } = deneme;
+	const { sureDakika, soruSayisi, cozenSayisi } = deneme;
+	return {
+		documentId,
+		baslik,
+		slug,
+		aciklama,
+		sinavTuru,
+		sinif,
+		ders,
+		sureDakika,
+		soruSayisi,
+		cozenSayisi,
+	};
+}
+
 type Soru = {
 	no: number;
 	metin: CmsBlock[];
