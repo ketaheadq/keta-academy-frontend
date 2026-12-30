@@ -54,7 +54,7 @@ export default function BlogPage({ blog, page, more, links }: Readonly<BlogPageP
 				>
 					<div>
 						<p className="flex flex-wrap items-center gap-x-3 gap-y-1 text-sm font-semibold">
-							<Link href={`/sayfalar/${page.slug}`} className="accent-link text-electric">
+							<Link href={`/blog/${page.slug}`} className="accent-link text-electric">
 								{page.title}
 							</Link>
 							{blog.category && (
@@ -176,7 +176,7 @@ export default function BlogPage({ blog, page, more, links }: Readonly<BlogPageP
 							</h2>
 						</div>
 						<Link
-							href={`/sayfalar/${page.slug}`}
+							href={`/blog/${page.slug}`}
 							className="accent-link text-electric inline-flex items-center gap-1.5 text-sm font-semibold"
 						>
 							Tüm yazılar

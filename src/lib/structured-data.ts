@@ -101,7 +101,7 @@ type BlogCollection = Pick<CmsPage, "slug" | "title">;
 /** One blog post: the article, the page it is on, its breadcrumb and any questions it answers. */
 export function blogPostingGraph(blog: CmsBlog, page: BlogCollection) {
 	const url = absoluteUrl(blogPath(blog, page.slug));
-	const collectionUrl = absoluteUrl(`/sayfalar/${page.slug}`);
+	const collectionUrl = absoluteUrl(`/blog/${page.slug}`);
 	const article = buildArticle(blog);
 	const description = blogExcerpt(blog, 300);
 	const image = blog.SEO?.metaImage ?? blog.image;
@@ -173,7 +173,7 @@ export function blogPostingGraph(blog: CmsBlog, page: BlogCollection) {
 
 /** A blog collection page: the blog itself and every post in it, newest first. */
 export function blogCollectionGraph(page: CmsPage, blogs: CmsBlog[], description: string) {
-	const url = absoluteUrl(`/sayfalar/${page.slug}`);
+	const url = absoluteUrl(`/blog/${page.slug}`);
 
 	return {
 		"@context": "https://schema.org",

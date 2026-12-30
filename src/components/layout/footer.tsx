@@ -52,7 +52,7 @@ const KITLELER: Kitle[] = [
 ];
 
 const altLinks = [
-	{ name: "Tüm sayfalar", href: "/sayfalar" },
+	{ name: "Tüm sayfalar", href: "/blog" },
 	{ name: "Sıkça Sorulan Sorular", href: "/sikca-sorulan-sorular" },
 	{ name: "Gizlilik Politikası", href: "/gizlilik-politikasi" },
 	{ name: "Hizmet Şartları", href: "/hizmet-sartlari" },

@@ -98,6 +98,9 @@ const nextConfig: NextConfig = {
 			// The courses' first address; it is in search results, reports already sent and shared links.
 			{ source: "/kurslar", destination: "/dersler", permanent: true },
 			{ source: "/kurslar/:path*", destination: "/dersler/:path*", permanent: true },
+			// The blog's first address, with its topics, posts and their Markdown copies.
+			{ source: "/sayfalar", destination: "/blog", permanent: true },
+			{ source: "/sayfalar/:path*", destination: "/blog/:path*", permanent: true },
 			// The panel's marketing pages were first published under an English address.
 			{ source: "/admin/marketing", destination: "/admin/pazarlama", permanent: true },
 			{
@@ -110,7 +113,7 @@ const nextConfig: NextConfig = {
 	rewrites() {
 		return [
 			// A blog post's Markdown copy lives at its own address plus ".md".
-			{ source: "/sayfalar/:slug/:subSlug.md", destination: "/sayfalar/:slug/:subSlug/md" },
+			{ source: "/blog/:slug/:subSlug.md", destination: "/blog/:slug/:subSlug/md" },
 		];
 	},
 	images: {

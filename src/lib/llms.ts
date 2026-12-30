@@ -34,7 +34,7 @@ const SECTIONS: { title: string; path: string; note: string }[] = [
 		note: "5–12. sınıf, sınıf/ders/dönem/yazılıya göre seviye tespit sınavları",
 	},
 	{ title: "Özel ders", path: "/ozel-ders", note: "Birebir özel ders veren öğretmenler" },
-	{ title: "Tüm içerik sayfaları", path: "/sayfalar", note: "Yazılar, videolar ve taban puanları" },
+	{ title: "Tüm içerik sayfaları", path: "/blog", note: "Yazılar, videolar ve taban puanları" },
 	{ title: "Sıkça sorulan sorular", path: "/sikca-sorulan-sorular", note: "Platform hakkında" },
 	{ title: "İletişim", path: "/iletisim", note: "İletişim bilgileri ve form" },
 ];
@@ -91,7 +91,7 @@ export async function buildLlmsIndex(): Promise<string> {
 	if (otherPages.length) {
 		lines.push("", "## Diğer içerik sayfaları", "");
 		for (const page of otherPages) {
-			lines.push(`- [${page.title}](${SITE_ORIGIN}/sayfalar/${page.slug}): ${page.pageType}`);
+			lines.push(`- [${page.title}](${SITE_ORIGIN}/blog/${page.slug}): ${page.pageType}`);
 		}
 	}
 

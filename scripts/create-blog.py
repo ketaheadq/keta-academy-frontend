@@ -72,7 +72,7 @@ Markdown biçimi (ön bilgi bloğu isteğe bağlıdır):
   slug: sinav-kaygisiyla-basa-cikma        # verilmezse title'dan üretilir
   category: Lise                            # Lise | Üniversite | Mezun | Doktora | Üniversite Hazırlık
   isPopular: false
-  page: sinavlar                            # yazının bölümü: adresi /sayfalar/<page>/<slug> olur, sitede olmalı
+  page: sinavlar                            # yazının bölümü: adresi /blog/<page>/<slug> olur, sitede olmalı
   image: ./kapak.png                        # yerel yol veya http(s) URL (verilirse stok arama atlanır)
   imageQuery: exam desk | student notebook  # kısa İngilizce seçenekler, "|" ile ayrılır (2-3 kelime)
   cover: marka                              # fotoğraf arama, markalı kapak çiz

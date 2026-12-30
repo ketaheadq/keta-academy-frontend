@@ -144,6 +144,6 @@ Yazı veritabanına yazıldığı için Vercel'de deploy gerekmez; site yeni yaz
 | `blog_seo.py`         | `SITE`, `SENSITIVE` (söylenmeyecek ifadeler) ve `OFFICIAL` (resmî kaynak alan adları) değiştirilir        |
 | `blog_cover.py`       | `marketing/brand-kit` yolu, renkler ve yazı tipi değiştirilir                                             |
 | `create-blog.py`      | Siteye bağlı kısım `SiteClient` (uç noktalar `/api/icerik/…`, Strapi biçimli sorgular) ve `markdown_to_blocks` çıktısıdır. Başka bir CMS için bu ikisi yeniden yazılır; kapak, SEO ve ön bilgi kısmı aynı kalır |
-| `publish-blogs.py`    | `create-blog.py`'nin üstünde durur; `site_posts` ve yazının adresi (`/sayfalar/<page>/<slug>`) değiştirilir |
+| `publish-blogs.py`    | `create-blog.py`'nin üstünde durur; `site_posts` ve yazının adresi (`/blog/<page>/<slug>`) değiştirilir |
 
 Yapay zekâ kapağını tek başına kullanmak için `create-blog.py` içindeki `generate_cloudflare_image(prompt, account, token)` 20 satırdır ve yalnızca `urllib` kullanır.

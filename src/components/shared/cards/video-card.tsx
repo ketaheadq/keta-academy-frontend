@@ -14,7 +14,7 @@ interface VideoCardProps {
 
 export default function VideoCard({ video }: Readonly<VideoCardProps>) {
 	const href = video.page?.slug
-		? `/sayfalar/${video.page.slug}/${video.slug}`
+		? `/blog/${video.page.slug}/${video.slug}`
 		: `/videolar/${video.slug}`;
 
 	return (

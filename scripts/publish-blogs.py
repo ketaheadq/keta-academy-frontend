@@ -174,7 +174,7 @@ def daily(site: Any, api_url: str, local: Dict[str, Dict[str, Any]], remote: Dic
             continue
         if not run_create_blog(post["path"], api_url):
             finish_daily(api_url, 1, f"HATA: {slug} yüklenemedi (ayrıntı yukarıda)")
-        url = f"{api_url}/sayfalar/{page}/{slug}"
+        url = f"{api_url}/blog/{page}/{slug}"
         if not page_opens(url):
             finish_daily(api_url, 1, f"HATA: {slug} yayınlandı ama sayfası açılmıyor: {url}")
         print(f"Sürpriz soru: {add_question(site, slug)}")

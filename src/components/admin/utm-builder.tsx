@@ -159,7 +159,7 @@ export function UtmBuilder({
 							className={INPUT}
 							value={custom}
 							onChange={(e) => setCustom(e.target.value)}
-							placeholder="/sayfalar/… ya da tam adres"
+							placeholder="/blog/… ya da tam adres"
 							aria-label="Hedef adres"
 						/>
 					)}

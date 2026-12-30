@@ -21,7 +21,7 @@ export default async function BlogCollection({ page }: Readonly<{ page: CmsPage 
 	return (
 		<>
 			<JsonLd data={blogCollectionGraph(page, blogs, description)} />
-			<BreadcrumbNav breadcrumbs={[{ label: page.title, href: `/sayfalar/${page.slug}` }]} />
+			<BreadcrumbNav breadcrumbs={[{ label: page.title, href: `/blog/${page.slug}` }]} />
 
 			<header className="mb-10 flex flex-col gap-6 sm:mb-14 lg:flex-row lg:items-end lg:justify-between">
 				<div className="max-w-3xl">

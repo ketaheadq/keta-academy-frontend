@@ -136,9 +136,9 @@ function slugify(text: string): string {
 	return slug || "bolum";
 }
 
-/** Blog posts have no route of their own: they live under their page at /sayfalar/[page]/[slug]. */
+/** Blog posts have no route of their own: they live under their page at /blog/[page]/[slug]. */
 export function blogPath(blog: Pick<CmsBlog, "slug" | "page">, pageSlug?: string): string {
-	return `/sayfalar/${pageSlug ?? blog.page?.slug}/${blog.slug}`;
+	return `/blog/${pageSlug ?? blog.page?.slug}/${blog.slug}`;
 }
 
 export function absoluteUrl(path: string): string {
@@ -282,9 +282,7 @@ export function toBlogSummary(blog: CmsBlog, pageSlug?: string): BlogSummary {
 		excerpt: blogExcerpt(blog, 170),
 		category: blog.category ?? null,
 		topic:
-			blog.page?.title && topicSlug
-				? { title: blog.page.title, href: `/sayfalar/${topicSlug}` }
-				: null,
+			blog.page?.title && topicSlug ? { title: blog.page.title, href: `/blog/${topicSlug}` } : null,
 		publishedAt: blog.publishedAt,
 		dateLabel: formatBlogDate(blog.publishedAt),
 		minutes: readingMinutes(blog.content, blog.wordCount),

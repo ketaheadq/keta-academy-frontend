@@ -33,7 +33,7 @@ const pages: Ipages[] = [
 	},
 ];
 
-const blog: Ipages = { displayName: "Blog", href: "/sayfalar", id: "blog" };
+const blog: Ipages = { displayName: "Blog", href: "/blog", id: "blog" };
 
 /**
  * The fixed menu items. The blog's own menu is built from its topics in the database; when those
@@ -49,7 +49,7 @@ export function latestPostsOf(
 	latest: BlogSummary[],
 	count: number,
 ): BlogSummary[] {
-	const topics = new Set(category.pages.map((page) => `/sayfalar/${page.slug}`));
+	const topics = new Set(category.pages.map((page) => `/blog/${page.slug}`));
 	return latest.filter((post) => post.topic && topics.has(post.topic.href)).slice(0, count);
 }
 

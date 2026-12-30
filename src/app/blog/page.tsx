@@ -10,19 +10,19 @@ import { canonicalUrl } from "@/lib/seo";
 import { cn } from "@/lib/utils";
 
 export const metadata: Metadata = {
-	title: "Tüm Sayfalar | KetaLearn",
+	title: "Blog | KetaLearn",
 	description:
 		"Üniversite taban puanları, bölüm tanıtımları, videolar ve blog yazıları — tüm KetaLearn içerikleri.",
-	alternates: { canonical: canonicalUrl("/sayfalar") },
+	alternates: { canonical: canonicalUrl("/blog") },
 };
 
-export default async function SayfalarPage() {
+export default async function BlogPage() {
 	const [pageCategories, blogs] = await Promise.all([getPageCategories(), getAllBlogs()]);
 	const posts = blogs.map((blog) => toBlogSummary(blog));
 
 	return (
 		<>
-			<BreadcrumbNav breadcrumbs={[{ label: "Sayfalar", href: "/sayfalar" }]} />
+			<BreadcrumbNav breadcrumbs={[{ label: "Blog", href: "/blog" }]} />
 			<PageHeader
 				eyebrow="İçerik haritası"
 				title={
@@ -71,7 +71,7 @@ export default async function SayfalarPage() {
 							{category.pages.map((page) => (
 								<Link
 									key={page.id}
-									href={`/sayfalar/${page.slug}`}
+									href={`/blog/${page.slug}`}
 									className="group hover:bg-secondary hover:border-border flex items-center justify-between gap-4 rounded-xl border border-transparent px-3 py-3 transition-colors"
 								>
 									<div>

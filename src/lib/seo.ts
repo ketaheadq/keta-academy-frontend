@@ -331,17 +331,17 @@ function generateDefaultURL(content: SEOContent): string | undefined {
 	const baseUrl = process.env.NEXT_PUBLIC_FRONTEND_URL || "https://ketalearn.cloud";
 
 	// Videos, blogs and admission scores have no route of their own: they render
-	// under their parent page at /sayfalar/[page]/[slug]. Without that parent slug
+	// under their parent page at /blog/[page]/[slug]. Without that parent slug
 	// there is no valid URL to point at, and a canonical to a 404 is worse than
 	// none, so return undefined and let the caller omit it.
 	const parentPageSlug =
 		"page" in content ? (content.page as CmsPage | undefined)?.slug : undefined;
 	const underParentPage = parentPageSlug
-		? `${baseUrl}/sayfalar/${parentPageSlug}/${content.slug}`
+		? `${baseUrl}/blog/${parentPageSlug}/${content.slug}`
 		: undefined;
 
 	if ("pageType" in content) {
-		return `${baseUrl}/sayfalar/${content.slug}`;
+		return `${baseUrl}/blog/${content.slug}`;
 	}
 	if ("course_lessons" in content) {
 		return `${baseUrl}/dersler/${content.slug}`;

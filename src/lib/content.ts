@@ -67,7 +67,7 @@ export async function getPageCategories(): Promise<CmsPageCategory[]> {
 }
 
 /**
- * The page, or null when there is no such page. A failed query throws (see sayfalar/[slug]).
+ * The page, or null when there is no such page. A failed query throws (see blog/[slug]).
  * Only its category comes with it: what a page lists is read by the functions below, and
  * `populate: "*"` used to load every admission score (with its whole table), video and post
  * of the page each time one of its sub-pages was rendered. Cached per request, because a

@@ -27,7 +27,7 @@ Mülk: `sc-domain:ketalearn.cloud`. Veri 2-3 gün geriden gelir; bitiş tarihini
 2. Aynı dönem `query` + `page`: hangi sorgu hangi sayfayı getiriyor.
 3. Önceki 28 günle karşılaştır.
 4. `sc_sitemaps`: hata var mı, son okunma ne zaman.
-5. Yeni yazılar ve gösterimi olmayanlar için `sc_inspect_url` (adres: `https://ketalearn.cloud/sayfalar/<page>/<slug>`).
+5. Yeni yazılar ve gösterimi olmayanlar için `sc_inspect_url` (adres: `https://ketalearn.cloud/blog/<page>/<slug>`).
 
 Nasıl yorumlanır:
 

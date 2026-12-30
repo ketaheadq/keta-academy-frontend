@@ -112,7 +112,7 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
 		const seoContent = content || page;
 
 		return generateSEOMetadata(seoContent, {
-			url: `${process.env.NEXT_PUBLIC_FRONTEND_URL || "https://ketalearn.cloud"}/sayfalar/${slug}/${subSlug}`,
+			url: `${process.env.NEXT_PUBLIC_FRONTEND_URL || "https://ketalearn.cloud"}/blog/${slug}/${subSlug}`,
 			type: "article",
 			...blogConfig,
 		});
@@ -135,8 +135,8 @@ export default async function SayfaDetayi({ params }: Readonly<PageProps>) {
 
 	// --- Define shared breadcrumb ---
 	const breadcrumbs = [
-		{ label: page.title, href: `/sayfalar/${slug}` },
-		{ label: "Yükleniyor...", href: `/sayfalar/${slug}/${subSlug}` },
+		{ label: page.title, href: `/blog/${slug}` },
+		{ label: "Yükleniyor...", href: `/blog/${slug}/${subSlug}` },
 	];
 
 	// --- Map pageType to data fetching and rendering ---
@@ -150,7 +150,7 @@ export default async function SayfaDetayi({ params }: Readonly<PageProps>) {
 
 					const relatedData = admissionScore.related_datas?.map((data) => ({
 						title: data.title,
-						href: `/sayfalar/${slug}/${data.slug}`,
+						href: `/blog/${slug}/${data.slug}`,
 					}));
 
 					const getTitle = () => {
@@ -183,7 +183,7 @@ export default async function SayfaDetayi({ params }: Readonly<PageProps>) {
 									...breadcrumbs.slice(0, 1),
 									{
 										label: admissionScore.title,
-										href: `/sayfalar/${slug}/${subSlug}`,
+										href: `/blog/${slug}/${subSlug}`,
 									},
 								]}
 							/>
@@ -239,7 +239,7 @@ export default async function SayfaDetayi({ params }: Readonly<PageProps>) {
 
 					const relatedData = video.related_datas?.map((data) => ({
 						title: data.title,
-						href: `/sayfalar/${slug}/${data.slug}`,
+						href: `/blog/${slug}/${data.slug}`,
 					}));
 
 					return (
@@ -247,7 +247,7 @@ export default async function SayfaDetayi({ params }: Readonly<PageProps>) {
 							<BreadcrumbNav
 								breadcrumbs={[
 									...breadcrumbs.slice(0, 1),
-									{ label: video.title, href: `/sayfalar/${slug}/${subSlug}` },
+									{ label: video.title, href: `/blog/${slug}/${subSlug}` },
 								]}
 							/>
 							{/* The player picks its video from `?video=`, which only the browser knows. */}
@@ -304,7 +304,7 @@ export default async function SayfaDetayi({ params }: Readonly<PageProps>) {
 							<BreadcrumbNav
 								breadcrumbs={[
 									...breadcrumbs.slice(0, 1),
-									{ label: blog.title, href: `/sayfalar/${slug}/${subSlug}` },
+									{ label: blog.title, href: `/blog/${slug}/${subSlug}` },
 								]}
 							/>
 							<BlogPage

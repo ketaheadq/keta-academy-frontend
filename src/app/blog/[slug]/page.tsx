@@ -41,7 +41,7 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
 		}
 
 		return generateSEOMetadata(page, {
-			url: `${process.env.NEXT_PUBLIC_FRONTEND_URL || "https://ketalearn.cloud"}/sayfalar/${slug}`,
+			url: `${process.env.NEXT_PUBLIC_FRONTEND_URL || "https://ketalearn.cloud"}/blog/${slug}`,
 			type: "website",
 			...(page.pageType === "Bloglar" && {
 				alternateTypes: { "application/rss+xml": canonicalUrl("/feed.xml") },
@@ -168,7 +168,7 @@ export default async function Page({ params }: Readonly<PageProps>) {
 
 		// Generate structured data using the utility
 		const structuredData = generateStructuredData(page, {
-			url: `${process.env.NEXT_PUBLIC_FRONTEND_URL || "https://ketalearn.cloud"}/sayfalar/${slug}`,
+			url: `${process.env.NEXT_PUBLIC_FRONTEND_URL || "https://ketalearn.cloud"}/blog/${slug}`,
 		}) as Record<string, unknown>;
 
 		// Add item count to structured data if available
@@ -186,7 +186,7 @@ export default async function Page({ params }: Readonly<PageProps>) {
 				<JsonLd data={structuredData} />
 
 				<div>
-					<BreadcrumbNav breadcrumbs={[{ label: page.title, href: `/sayfalar/${slug}` }]} />
+					<BreadcrumbNav breadcrumbs={[{ label: page.title, href: `/blog/${slug}` }]} />
 					<PageHeader
 						eyebrow={page.pageType}
 						title={page.title}

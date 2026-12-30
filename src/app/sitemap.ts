@@ -39,7 +39,7 @@ const STATIC_PAGES: {
 		changeFrequency: "monthly" as const,
 		priority: 0.8,
 	})),
-	{ path: "/sayfalar", changeFrequency: "weekly", priority: 0.7 },
+	{ path: "/blog", changeFrequency: "weekly", priority: 0.7 },
 	{ path: "/sikca-sorulan-sorular", changeFrequency: "monthly", priority: 0.5 },
 	{ path: "/iletisim", changeFrequency: "monthly", priority: 0.5 },
 	{ path: "/gizlilik-politikasi", changeFrequency: "yearly", priority: 0.3 },
@@ -117,14 +117,14 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
 
 	const pageEntries: MetadataRoute.Sitemap = pageCategories.flatMap((category) =>
 		(category.pages ?? []).map((page) => ({
-			url: `${baseUrl}/sayfalar/${page.slug}`,
+			url: `${baseUrl}/blog/${page.slug}`,
 			lastModified: new Date(page.updatedAt),
 			changeFrequency: "weekly" as const,
 			priority: 0.7,
 		})),
 	);
 
-	// Blog posts live under their page: /sayfalar/[page]/[slug].
+	// Blog posts live under their page: /blog/[page]/[slug].
 	const blogEntries: MetadataRoute.Sitemap = blogs.map((blog) => ({
 		url: `${baseUrl}${blogPath(blog)}`,
 		lastModified: new Date(lastModified(blog)),

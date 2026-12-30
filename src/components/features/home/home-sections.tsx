@@ -259,7 +259,7 @@ export function HomeRehberler({ posts }: Readonly<{ posts: BlogSummary[] }>) {
 				description="LGS, YKS ve okul sınavlarına hazırlanırken en çok okunan yazılar."
 				action={
 					<Button asChild variant="outline" className="group rounded-xl shadow-none">
-						<Link href="/sayfalar">Tüm yazılar {seeAllArrow}</Link>
+						<Link href="/blog">Tüm yazılar {seeAllArrow}</Link>
 					</Button>
 				}
 			/>

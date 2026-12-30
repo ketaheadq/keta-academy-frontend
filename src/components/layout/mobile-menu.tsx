@@ -197,12 +197,10 @@ export default function MobileMenu({ pageCategories, latest }: Readonly<MobileMe
 													{category.pages.map((page) => (
 														<Link
 															key={page.id}
-															href={`/sayfalar/${page.slug}`}
+															href={`/blog/${page.slug}`}
 															onClick={closeMobileMenu}
 															aria-current={
-																isActivePath(pathname, `/sayfalar/${page.slug}`)
-																	? "page"
-																	: undefined
+																isActivePath(pathname, `/blog/${page.slug}`) ? "page" : undefined
 															}
 															className="dropdown-item aria-[current=page]:text-primary flex items-baseline justify-between gap-3 rounded-lg py-2.5 pr-3 pl-4 text-base font-medium"
 														>
@@ -221,7 +219,7 @@ export default function MobileMenu({ pageCategories, latest }: Readonly<MobileMe
 														</Link>
 													))}
 													<Link
-														href="/sayfalar"
+														href="/blog"
 														onClick={closeMobileMenu}
 														className="text-primary hover:bg-secondary flex min-h-11 items-center gap-1.5 rounded-lg pr-3 pl-4 text-base font-semibold"
 													>

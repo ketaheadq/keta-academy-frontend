@@ -75,7 +75,7 @@ export default function DesktopDropdown({ category, latest }: Readonly<DesktopDr
 	const menuId = useId();
 	const pathname = usePathname();
 	const hasCurrentPage = category.pages.some((page) =>
-		isActivePath(pathname, `/sayfalar/${page.slug}`),
+		isActivePath(pathname, `/blog/${page.slug}`),
 	);
 
 	const keepOpen = () => {
@@ -180,8 +180,8 @@ export default function DesktopDropdown({ category, latest }: Readonly<DesktopDr
 						<Link
 							key={`page-${page.id}`}
 							role="menuitem"
-							href={`/sayfalar/${page.slug}`}
-							aria-current={isActivePath(pathname, `/sayfalar/${page.slug}`) ? "page" : undefined}
+							href={`/blog/${page.slug}`}
+							aria-current={isActivePath(pathname, `/blog/${page.slug}`) ? "page" : undefined}
 							onClick={close}
 							className="dropdown-item aria-[current=page]:text-primary flex items-baseline justify-between gap-3 rounded-lg px-3 py-2 text-[0.95rem] leading-snug font-medium"
 						>
@@ -203,7 +203,7 @@ export default function DesktopDropdown({ category, latest }: Readonly<DesktopDr
 				<div className="col-span-full border-t p-1.5">
 					<Link
 						role="menuitem"
-						href="/sayfalar"
+						href="/blog"
 						onClick={close}
 						className="dropdown-item text-primary flex items-center justify-between gap-3 rounded-lg px-3 py-2 text-sm font-semibold"
 					>
