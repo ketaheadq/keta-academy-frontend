@@ -22,6 +22,68 @@ import { useAuthStore } from "@/stores/auth-store";
 const input =
 	"bg-background focus-visible:border-primary focus-visible:ring-primary/20 h-12 w-full rounded-xl border px-4 text-base outline-none focus-visible:ring-[3px]";
 
+/** The new password, with a button that shows what was typed. */
+function PasswordField({
+	value,
+	onChange,
+}: Readonly<{ value: string; onChange: (value: string) => void }>) {
+	const [showPassword, setShowPassword] = useState(false);
+	return (
+		<div className="flex flex-col gap-1.5">
+			<label htmlFor="yeni-sifre" className="text-sm font-semibold">
+				Yeni şifre
+			</label>
+			<div className="relative">
+				<input
+					id="yeni-sifre"
+					name="password"
+					type={showPassword ? "text" : "password"}
+					required
+					minLength={PASSWORD_MIN}
+					autoComplete="new-password"
+					value={value}
+					onChange={(event) => onChange(event.target.value)}
+					aria-describedby="yeni-sifre-aciklama"
+					className={`${input} pr-12`}
+				/>
+				<button
+					type="button"
+					onClick={() => setShowPassword((shown) => !shown)}
+					aria-label={showPassword ? "Şifreyi gizle" : "Şifreyi göster"}
+					aria-pressed={showPassword}
+					className="text-muted-foreground hover:text-foreground focus-visible:ring-ring/40 absolute top-1/2 right-1.5 flex size-9 -translate-y-1/2 cursor-pointer items-center justify-center rounded-lg outline-none focus-visible:ring-[3px]"
+				>
+					{showPassword ? (
+						<EyeOff className="size-4" aria-hidden="true" />
+					) : (
+						<Eye className="size-4" aria-hidden="true" />
+					)}
+				</button>
+			</div>
+			<p id="yeni-sifre-aciklama" className="text-muted-foreground text-xs">
+				En az {PASSWORD_MIN} karakter. Diğer cihazlardaki oturumların kapanır.
+			</p>
+		</div>
+	);
+}
+
+/** What went wrong, and what was done; each is read out when it appears. */
+function Messages({
+	problem,
+	notice,
+}: Readonly<{ problem: string | null; notice?: string | null }>) {
+	return (
+		<>
+			{problem && (
+				<p role="alert" className="text-destructive text-sm">
+					{problem}
+				</p>
+			)}
+			{notice && <output className="text-muted-foreground block text-sm">{notice}</output>}
+		</>
+	);
+}
+
 /** First the account's e-mail address, then the code that was sent there and the new password. */
 function ResetContent() {
 	const router = useRouter();
@@ -31,7 +93,6 @@ function ResetContent() {
 	const [sentTo, setSentTo] = useState<string | null>(null);
 	const [code, setCode] = useState("");
 	const [password, setPassword] = useState("");
-	const [showPassword, setShowPassword] = useState(false);
 	const [busy, setBusy] = useState(false);
 	const [sending, setSending] = useState(false);
 	const [problem, setProblem] = useState<string | null>(null);
@@ -150,51 +211,8 @@ function ResetContent() {
 									className={`${input} font-mono text-lg tracking-[0.3em] tabular-nums`}
 								/>
 							</div>
-							<div className="flex flex-col gap-1.5">
-								<label htmlFor="yeni-sifre" className="text-sm font-semibold">
-									Yeni şifre
-								</label>
-								<div className="relative">
-									<input
-										id="yeni-sifre"
-										name="password"
-										type={showPassword ? "text" : "password"}
-										required
-										minLength={PASSWORD_MIN}
-										autoComplete="new-password"
-										value={password}
-										onChange={(event) => setPassword(event.target.value)}
-										aria-describedby="yeni-sifre-aciklama"
-										className={`${input} pr-12`}
-									/>
-									<button
-										type="button"
-										onClick={() => setShowPassword((shown) => !shown)}
-										aria-label={showPassword ? "Şifreyi gizle" : "Şifreyi göster"}
-										aria-pressed={showPassword}
-										className="text-muted-foreground hover:text-foreground focus-visible:ring-ring/40 absolute top-1/2 right-1.5 flex size-9 -translate-y-1/2 cursor-pointer items-center justify-center rounded-lg outline-none focus-visible:ring-[3px]"
-									>
-										{showPassword ? (
-											<EyeOff className="size-4" aria-hidden="true" />
-										) : (
-											<Eye className="size-4" aria-hidden="true" />
-										)}
-									</button>
-								</div>
-								<p id="yeni-sifre-aciklama" className="text-muted-foreground text-xs">
-									En az {PASSWORD_MIN} karakter. Diğer cihazlardaki oturumların kapanır.
-								</p>
-							</div>
-							{problem && (
-								<p role="alert" className="text-destructive text-sm">
-									{problem}
-								</p>
-							)}
-							{notice && (
-								<p role="status" className="text-muted-foreground text-sm">
-									{notice}
-								</p>
-							)}
+							<PasswordField value={password} onChange={setPassword} />
+							<Messages problem={problem} notice={notice} />
 							<Button
 								type="submit"
 								size="lg"
@@ -239,11 +257,7 @@ function ResetContent() {
 									className={input}
 								/>
 							</div>
-							{problem && (
-								<p role="alert" className="text-destructive text-sm">
-									{problem}
-								</p>
-							)}
+							<Messages problem={problem} />
 							<Button
 								type="submit"
 								size="lg"

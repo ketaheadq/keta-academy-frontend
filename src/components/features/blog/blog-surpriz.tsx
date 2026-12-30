@@ -163,21 +163,23 @@ function Question({
 					);
 				})}
 			</ul>
-			<div role="status">
+			<output className="block">
 				{cevap && (
 					<>
-						<p className="mt-4 font-bold">{resultText(cevap)}</p>
+						<span className="mt-4 block font-bold">{resultText(cevap)}</span>
 						{cevap.aciklama && (
-							<p className="text-muted-foreground mt-1 leading-relaxed whitespace-pre-line">
+							<span className="text-muted-foreground mt-1 block leading-relaxed whitespace-pre-line">
 								{cevap.aciklama}
-							</p>
+							</span>
 						)}
 					</>
 				)}
 				{hata && (
-					<p className="text-destructive mt-4 text-sm">Cevabın gönderilemedi, tekrar dene.</p>
+					<span className="text-destructive mt-4 block text-sm">
+						Cevabın gönderilemedi, tekrar dene.
+					</span>
 				)}
-			</div>
+			</output>
 		</section>
 	);
 }

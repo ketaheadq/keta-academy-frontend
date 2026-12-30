@@ -23,7 +23,7 @@ export function Cevaplarin({
 }: Readonly<{
 	deneme: DenemeDetail;
 	cevaplar: NonNullable<SonucOzeti["cevaplar"]>;
-	cozumler?: SonucOzeti["cozumler"];
+	cozumler?: NonNullable<SonucOzeti["cozumler"]>;
 }>) {
 	const [open, setOpen] = useState(false);
 	const list = useRef<HTMLDivElement>(null);

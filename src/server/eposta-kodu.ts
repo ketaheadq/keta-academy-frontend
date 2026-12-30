@@ -3,7 +3,7 @@ import { createHmac, randomInt, timingSafeEqual } from "node:crypto";
 import { EPOSTA_KODU_DAKIKA } from "@/lib/account";
 import { db } from "@/server/db";
 import { codeEmail } from "@/server/eposta-kodu-iletisi";
-import type { Member } from "@/server/http";
+import { type Member, toMember } from "@/server/http";
 import { mailMember } from "@/server/mail";
 import { hashPassword } from "@/server/members";
 
@@ -82,7 +82,8 @@ export async function sendCode(
 		gecerlilik: new Date(Date.now() + EPOSTA_KODU_DAKIKA * 60 * 1000),
 	})} returning id`;
 	const moving = eposta !== member.email.toLowerCase();
-	const use = amac === "sifre" ? "reset" : moving ? "move" : "verify";
+	const addressUse = moving ? "move" : "verify";
+	const use = amac === "sifre" ? "reset" : addressUse;
 	try {
 		await mailMember(eposta, codeEmail(code, use));
 	} catch (cause) {
@@ -98,18 +99,20 @@ export async function sendCode(
 	return null;
 }
 
+/** What is used of a row of eposta_kodlari. */
+type CodeRow = { id: number; eposta: string; kod_ozeti: string; gecerlilik: Date };
+
 const taken = { status: 409, message: "Bu e-posta adresiyle başka bir hesap var." };
 
 /**
  * Checks what was typed against the member's newest code of that kind, counting the try. Returns
  * that code's row, or why not.
  */
-// biome-ignore lint/suspicious/noExplicitAny: a row of eposta_kodlari
-async function matchCode(memberId: number, value: unknown, amac: Amac): Promise<Refusal | any> {
+async function matchCode(memberId: number, value: unknown, amac: Amac): Promise<Refusal | CodeRow> {
 	const code = typeof value === "string" ? value.replace(/\s/g, "") : "";
 	if (!/^\d{6}$/.test(code)) return { status: 400, message: "Kod 6 rakamdan oluşur." };
 	const sql = db();
-	const [newest] = await sql`select * from eposta_kodlari
+	const [newest] = await sql<CodeRow[]>`select * from eposta_kodlari
 		where kullanici_id = ${memberId} and amac = ${amac} order by id desc limit 1`;
 	if (!newest || new Date(newest.gecerlilik).getTime() < Date.now())
 		return { status: 400, message: "Kodun süresi dolmuş. Yeni bir kod iste." };
@@ -135,7 +138,7 @@ export async function confirmCode(
 	if ("status" in newest) return newest;
 	const sql = db();
 
-	const email: string = newest.eposta;
+	const email = newest.eposta;
 	const moving = email !== member.email.toLowerCase();
 	try {
 		return await sql.begin(async (tx) => {
@@ -166,14 +169,13 @@ export async function confirmCode(
 /**
  * Replaces a forgotten password: `email` is the account's address and the code is the newest one
  * sent there for this. The code also shows the address is the member's, so it counts as verified,
- * and every session opened before now is closed. Returns the member's row, or why not.
+ * and every session opened before now is closed. Returns the member, or why not.
  */
 export async function resetPassword(
 	email: string,
 	value: unknown,
 	password: string,
-	// biome-ignore lint/suspicious/noExplicitAny: a row of users
-): Promise<Refusal | any> {
+): Promise<Refusal | Member> {
 	const sql = db();
 	const [account] = await sql`select id, blocked from users where lower(email) = ${email}`;
 	// The same answer as for a wrong code, so this does not tell whose address has an account.
@@ -189,6 +191,6 @@ export async function resetPassword(
 			where id = ${account.id} returning *`;
 		await tx`update eposta_kodlari set gecerlilik = now() - interval '1 minute'
 			where kullanici_id = ${account.id} and amac = 'sifre'`;
-		return row;
+		return toMember(row);
 	});
 }

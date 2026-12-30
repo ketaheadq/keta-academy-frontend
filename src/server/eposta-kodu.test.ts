@@ -178,8 +178,9 @@ describe.skipIf(!local)("e-mail verification codes", () => {
 		});
 		expect(await members.checkPassword("parola123", (await row(member.id)).password)).toBe(true);
 
-		const saved = await codes.resetPassword(email, lastCode(), "yeni-parola");
-		expect(saved.id).toBe(member.id);
+		expect(await codes.resetPassword(email, lastCode(), "yeni-parola")).toMatchObject({
+			id: member.id,
+		});
 		const after = await row(member.id);
 		expect(await members.checkPassword("yeni-parola", after.password)).toBe(true);
 		expect(after.eposta_dogrulandi_at).not.toBeNull();

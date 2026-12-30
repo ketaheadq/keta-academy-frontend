@@ -33,16 +33,19 @@ const IGNORED = /AbortError|ResponseAborted|ECONNRESET|ChunkLoadError|Failed to 
 
 /** Removes what may come from a person: quoted text, e-mail addresses, long numbers and keys. */
 export function maskPrivate(text: string) {
-	return text
-		.slice(0, 2000)
-		.replace(/"[^"]*"?|`[^`]*`?|“[^”]*”?/g, '"…"')
-		.replace(/(^|[\s(:=])'[^']*'/g, "$1'…'")
-		.replace(/\S+@\S+/g, "[e-posta]")
-		.replace(/\+?\d[\d\s().-]{5,}\d/g, "[sayı]")
-		.replace(/[\w-]{20,}/g, (word) => (/\d/.test(word) ? "[anahtar]" : word))
-		.replace(/\s+/g, " ")
-		.trim()
-		.slice(0, 300);
+	return (
+		text
+			.slice(0, 2000)
+			.replace(/"[^"]*"?|`[^`]*`?|“[^”]*”?/g, '"…"')
+			.replace(/(^|[\s(:=])'[^']*'/g, "$1'…'")
+			// Word by word: a pattern with the @ in its middle gets slow on long text without one.
+			.replace(/\S+/g, (word) => (word.slice(1, -1).includes("@") ? "[e-posta]" : word))
+			.replace(/\+?\d[\d\s().-]{5,}\d/g, "[sayı]")
+			.replace(/[\w-]{20,}/g, (word) => (/\d/.test(word) ? "[anahtar]" : word))
+			.replace(/\s+/g, " ")
+			.trim()
+			.slice(0, 300)
+	);
 }
 
 /** A page address without its query and without a report's key. */
@@ -99,13 +102,14 @@ export async function reportError({ source, error, where }: ErrorReport): Promis
 		const { name, message, code, digest, frames } = describe(error);
 		if (IGNORED.test(`${name} ${code} ${message}`)) return;
 		if (!claim(source, `${where}|${name}|${code}|${message}`)) return;
+		const codeNote = code ? ` (${code})` : "";
 		await mailTeam(`Site hatası: ${where}`, [
 			source === "sunucu"
 				? "Sitede bir hata oluştu."
 				: "Bir ziyaretçinin tarayıcısında sayfa açılamadı.",
 			"",
 			`Nerede: ${where}`,
-			`Hata: ${name}${code ? ` (${code})` : ""}: ${message}`,
+			`Hata: ${name}${codeNote}: ${message}`,
 			...(digest ? [`Kod: ${digest}`] : []),
 			...(frames.length ? ["", ...frames] : []),
 			"",

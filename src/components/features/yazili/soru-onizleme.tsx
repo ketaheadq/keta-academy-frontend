@@ -37,7 +37,7 @@ export function SoruOnizleme({
 }: Readonly<{
 	sorular: DenemeDetail["sorular"];
 	cevaplar?: GosterilenCevap[];
-	cozumler?: SonucOzeti["cozumler"];
+	cozumler?: NonNullable<SonucOzeti["cozumler"]>;
 }>) {
 	const cevapOf = new Map(cevaplar?.map((cevap) => [cevap.no, cevap]));
 	const cozumOf = new Map(cozumler?.map(({ no, cozum }) => [no, cozum]));

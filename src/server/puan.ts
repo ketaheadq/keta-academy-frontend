@@ -27,8 +27,10 @@ import { reportError } from "@/server/error-report";
 type Tx = postgres.TransactionSql;
 
 /** One change at a time per member, so the daily and monthly limits hold. */
-const lock = (tx: Tx, memberId: number) =>
-	tx`select pg_advisory_xact_lock(hashtext(${`puan_${memberId}`}))`;
+const lock = (tx: Tx, memberId: number) => {
+	const key = `puan_${memberId}`;
+	return tx`select pg_advisory_xact_lock(hashtext(${key}))`;
+};
 
 /** Stores the points; returns what this `olay` earned, also when it is sent a second time. */
 async function add(

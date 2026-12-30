@@ -222,11 +222,15 @@ export default function BlogRichTextRenderer({
 	const opening = blocks.find((item) => item !== updated);
 	const lede = opening?.block.type === "paragraph" ? opening : undefined;
 
+	const roleOf = (item: ArticleBlock) => {
+		if (item === lede) return "lede";
+		return item === updated ? "updated" : undefined;
+	};
+
 	let section = "";
 	const rows = blocks.map((item) => {
 		if (item.heading) section = item.heading.text;
-		const role = item === lede ? "lede" : item === updated ? "updated" : undefined;
-		return { ...item, section, role } as const;
+		return { ...item, section, role: roleOf(item) } as const;
 	});
 
 	return (

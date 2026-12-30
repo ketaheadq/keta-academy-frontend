@@ -16,13 +16,13 @@ export function Kazanc({ puan }: Readonly<{ puan: number | null | undefined }>) 
 	useEffect(refreshPuan, []);
 	if (!puan) return null;
 	return (
-		<p role="status" className={box}>
+		<output className={box}>
 			<Sparkles className="text-accent pop-in size-5 shrink-0" aria-hidden="true" />
 			<span>+{puan} puan kazandın</span>
 			<Link href="/derslerim#puanlarim" className="text-primary ml-auto hover:underline">
 				Puanlarım
 			</Link>
-		</p>
+		</output>
 	);
 }
 

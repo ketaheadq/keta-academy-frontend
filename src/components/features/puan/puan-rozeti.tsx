@@ -13,11 +13,12 @@ export function PuanRozeti({
 	const { ozet } = usePuan();
 	if (!ozet) return null;
 	const toplam = ozet.toplam.toLocaleString("tr-TR");
+	const seri = ozet.seri ? `, ${ozet.seri} haftalık seri` : "";
 	return (
 		<Link
 			href="/derslerim#puanlarim"
 			onClick={onNavigate}
-			aria-label={`${toplam} puan${ozet.seri ? `, ${ozet.seri} haftalık seri` : ""}`}
+			aria-label={`${toplam} puan${seri}`}
 			className={cn(
 				"bg-accent/15 text-foreground hover:bg-accent/25 inline-flex h-9 items-center gap-1.5 rounded-full px-3 text-sm font-bold whitespace-nowrap tabular-nums transition-colors",
 				className,

@@ -32,7 +32,7 @@ export async function PUT(request: Request) {
 	if (!isEmail(email)) return error(400, "Geçerli bir e-posta adresi yaz.");
 	if (typeof input.password !== "string" || input.password.length < PASSWORD_MIN)
 		return error(400, `Şifre en az ${PASSWORD_MIN} karakter olmalı.`);
-	const row = await resetPassword(email, input.kod, input.password);
-	if ("status" in row) return error(row.status, row.message);
-	return json(await session(toMember(row)));
+	const member = await resetPassword(email, input.kod, input.password);
+	if ("status" in member) return error(member.status, member.message);
+	return json(await session(member));
 }

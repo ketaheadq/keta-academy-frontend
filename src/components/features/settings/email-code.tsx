@@ -97,11 +97,7 @@ export function EmailCode({
 					{problem}
 				</p>
 			)}
-			{notice && (
-				<p role="status" className="text-muted-foreground text-sm">
-					{notice}
-				</p>
-			)}
+			{notice && <output className="text-muted-foreground block text-sm">{notice}</output>}
 			<div className="flex flex-wrap gap-3">
 				<Button type="submit" disabled={busy || code.length !== 6} aria-busy={busy}>
 					{busy ? <Loader2 className="animate-spin" aria-hidden="true" /> : null}
