@@ -11,16 +11,24 @@ describe("codeEmail", () => {
 	it("has nothing to click or to load from elsewhere", () => {
 		for (const moving of [false, true]) {
 			const { html, text } = codeEmail("042917", moving);
-			expect(html).not.toMatch(/<a\b|<img\b|<link\b|<script\b|url\(|https?:/i);
+			expect(html).not.toMatch(/<a\b|<link\b|<script\b|<style\b|url\(|https?:/i);
 			expect(text).not.toMatch(/https?:/i);
 		}
 	});
 
-	it("brings a dark theme for the mail apps that ask for one", () => {
+	it("carries its only picture, the logo, inside the e-mail", () => {
+		const { html, attachments } = codeEmail("042917", false);
+		const pictures = html.match(/<img\b[^>]*>/g) ?? [];
+		expect(pictures).toHaveLength(1);
+		expect(pictures[0]).toContain(`src="cid:${attachments[0].cid}"`);
+		expect(Buffer.from(attachments[0].content, "base64").subarray(1, 4).toString()).toBe("PNG");
+	});
+
+	it("has no dark areas for a mail app's dark mode to turn grey", () => {
 		const { html } = codeEmail("042917", false);
-		expect(html).toContain("@media (prefers-color-scheme:dark)");
-		expect(html).toContain("[data-ogsb] .kl-card{background-color:");
-		expect(html).toContain("[data-ogsc] .kl-ink{color:");
+		const fills = [...html.matchAll(/background-color:(#[0-9a-f]{6})/g)].map((match) => match[1]);
+		expect(fills.length).toBeGreaterThan(0);
+		for (const fill of fills) expect(Number.parseInt(fill.slice(1, 3), 16)).toBeGreaterThan(0xe0);
 	});
 
 	it("says which of the two things the code does", () => {

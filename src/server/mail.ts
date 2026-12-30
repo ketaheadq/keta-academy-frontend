@@ -1,4 +1,5 @@
 import nodemailer, { type Transporter } from "nodemailer";
+import type Mail from "nodemailer/lib/mailer";
 
 /**
  * The site's two kinds of e-mail, each through its own SMTP account.
@@ -54,7 +55,7 @@ let memberTransporter: Transporter | null = null;
  */
 export async function mailMember(
 	to: string,
-	message: { subject: string; text: string; html: string },
+	message: Pick<Mail.Options, "subject" | "text" | "html" | "attachments">,
 ): Promise<void> {
 	if (process.env.NODE_ENV !== "production" && MEMBER_SETTINGS.some((name) => !process.env[name])) {
 		console.info(
