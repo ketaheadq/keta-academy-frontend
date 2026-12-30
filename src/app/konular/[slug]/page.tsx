@@ -4,12 +4,14 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { BreadcrumbNav } from "@/components/layout/breadcrum-nav";
 import CourseGrid from "@/components/shared/grids/course-grid-wrapper";
+import { JsonLd } from "@/components/shared/json-ld";
 import { PageHeader } from "@/components/shared/page-header";
 import { Button } from "@/components/ui/button";
 import { getCoursesBySubject, getGrades, getSubjectBySlug } from "@/lib/content";
 import { toCourseCardData } from "@/lib/course-card";
 import { getCourseIcon } from "@/lib/icons";
 import { generateSEOMetadata } from "@/lib/seo";
+import { collectionGraph } from "@/lib/structured-data";
 import { decodeSlug } from "@/lib/utils";
 import Continue from "@/sections/continue-wrapper";
 import CourseListing from "@/sections/course-listing-wrapper";
@@ -73,6 +75,23 @@ export default async function SubjectPage(props: Readonly<{ params: Promise<{ sl
 
 	return (
 		<>
+			{subjectCourses.length > 0 && (
+				<JsonLd
+					data={collectionGraph({
+						path: `/konular/${slug}`,
+						name: `${subject.title} dersleri`,
+						description: `${subject.title} konu anlatımı videoları, sınıf sınıf ve ücretsiz.`,
+						crumbs: [
+							{ name: "Dersler", url: `${FRONTEND_URL}/dersler` },
+							{ name: subject.title, url: `${FRONTEND_URL}/konular/${slug}` },
+						],
+						items: subjectCourses.map((course) => ({
+							name: course.title,
+							path: `/dersler/${course.slug}`,
+						})),
+					})}
+				/>
+			)}
 			<BreadcrumbNav breadcrumbs={[{ label: subject.title, href: `/konular/${slug}` }]} />
 			<PageHeader
 				eyebrow={`${subject.title} / Konu`}

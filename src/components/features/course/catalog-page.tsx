@@ -4,9 +4,12 @@ import { notFound } from "next/navigation";
 import CourseCatalog from "@/components/features/course/course-catalog";
 import { FlyingText } from "@/components/motion/flying-text";
 import { GradeSuggestion } from "@/components/onboarding/grade-shortcuts";
+import { JsonLd } from "@/components/shared/json-ld";
+import { absoluteUrl } from "@/lib/blog";
 import { type CatalogFilters, catalogPath } from "@/lib/catalog";
 import { getPublishedCourses, getSubjectBySlug } from "@/lib/content";
 import { canonicalUrl } from "@/lib/seo";
+import { collectionGraph } from "@/lib/structured-data";
 import { courseGradeNumbers } from "@/lib/subject-style";
 import { sinifPath } from "@/lib/yazili";
 
@@ -56,10 +59,46 @@ export async function CatalogPage({ filters }: Readonly<{ filters: CatalogFilter
 		if (courses?.length === 0) notFound();
 	}
 	const grade = filters.sinif ? `${filters.sinif}. Sınıf` : null;
+	// What the page lists, for search engines; a search or a subject filter is not a page of its own.
+	const path = catalogPath({ sinif: filters.sinif, ders: subject ? filters.ders : null });
+	const listed =
+		filters.q || (filters.ders && !subject)
+			? []
+			: await (filters.sinif
+					? coursesOf(filters.sinif, subject ? filters.ders : null)
+					: getPublishedCourses()
+				).catch(() => []);
 	const heading = grade ? `${grade} ${subject ? `${subject.title} ` : ""}dersleri` : "Dersler";
 
 	return (
 		<>
+			{listed.length > 0 && (
+				<JsonLd
+					data={collectionGraph({
+						path,
+						name: heading,
+						description: grade
+							? `${heading}: ücretsiz konu anlatımı videoları.`
+							: "5–12. sınıf dersleri: ücretsiz konu anlatımı videoları.",
+						crumbs: [
+							{ name: "Dersler", url: absoluteUrl("/dersler") },
+							...(filters.sinif
+								? [
+										{
+											name: grade as string,
+											url: absoluteUrl(catalogPath({ sinif: filters.sinif })),
+										},
+									]
+								: []),
+							...(subject ? [{ name: subject.title, url: absoluteUrl(path) }] : []),
+						],
+						items: listed.map((course) => ({
+							name: course.title,
+							path: `/dersler/${course.slug}`,
+						})),
+					})}
+				/>
+			)}
 			<header className="mb-8 flex flex-col gap-2 sm:mb-10">
 				<h1 className="font-display text-4xl font-extrabold tracking-[-0.03em] sm:text-5xl">
 					<FlyingText text={heading} trigger="load" />

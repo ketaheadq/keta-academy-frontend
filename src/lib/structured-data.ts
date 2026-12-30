@@ -8,7 +8,14 @@ import {
 	sortByNewest,
 	truncate,
 } from "./blog";
-import type { CmsBlog, CmsCourse, CmsImage, CmsPage } from "./cms";
+import {
+	type CmsBlog,
+	type CmsCourse,
+	type CmsImage,
+	type CmsPage,
+	type CmsTutoringProfile,
+	tutorPath,
+} from "./cms";
 import { SITE_ORIGIN } from "./seo";
 import { SOCIAL_LINKS } from "./social-links";
 
@@ -413,6 +420,51 @@ export function yaziliGraph(input: {
 			breadcrumbNode(`${url}#breadcrumb`, [
 				{ name: "Ana Sayfa", url: SITE_ORIGIN },
 				...input.crumbs,
+			]),
+		],
+	};
+}
+
+/** Any page that is a list of other pages (courses of a grade, the blog's topics, a subject). */
+export const collectionGraph = yaziliGraph;
+
+/** One tutor's page: the person, what they teach, and where the page sits on the site. */
+export function tutorGraph(tutor: CmsTutoringProfile, description: string) {
+	const url = absoluteUrl(tutorPath(tutor));
+	const image = tutor.SEO?.metaImage?.url || tutor.profilePicture?.url;
+	return {
+		"@context": "https://schema.org",
+		"@graph": [
+			organizationNode(),
+			{
+				"@type": "ProfilePage",
+				"@id": `${url}#webpage`,
+				url,
+				name: tutor.name,
+				description,
+				isPartOf: { "@id": WEBSITE_ID },
+				breadcrumb: { "@id": `${url}#breadcrumb` },
+				mainEntity: { "@id": `${url}#person` },
+				inLanguage: LANGUAGE,
+				dateModified: tutor.updatedAt,
+			},
+			{
+				"@type": "Person",
+				"@id": `${url}#person`,
+				url,
+				name: tutor.name,
+				jobTitle: tutor.title,
+				description,
+				...(image && { image: absoluteUrl(image) }),
+				...(tutor.subjects?.length && {
+					knowsAbout: tutor.subjects.map((subject) => subject.title),
+				}),
+				worksFor: { "@id": ORGANIZATION_ID },
+			},
+			breadcrumbNode(`${url}#breadcrumb`, [
+				{ name: "Ana sayfa", url: SITE_ORIGIN },
+				{ name: "Özel Ders", url: absoluteUrl("/ozel-ders") },
+				{ name: tutor.name, url },
 			]),
 		],
 	};

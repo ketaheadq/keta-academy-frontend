@@ -5,12 +5,14 @@ import { notFound } from "next/navigation";
 import { TutorContactButtons } from "@/components/features/tutoring/tutor-contact-buttons";
 import { BreadcrumbNav } from "@/components/layout/breadcrum-nav";
 import RichTextRenderer from "@/components/shared/content/rich-text-renderer";
+import { JsonLd } from "@/components/shared/json-ld";
 import { MetaViewContent } from "@/components/shared/meta-pixel";
 import { BrandMark } from "@/components/ui/brand-mark";
-import { tutorPath } from "@/lib/cms";
+import { type CmsTutoringProfile, tutorPath } from "@/lib/cms";
 import { getContactPage, getTutoringProfile } from "@/lib/content";
 import { brandedTitle } from "@/lib/seo";
 import { SHARE_CARD } from "@/lib/share-card";
+import { tutorGraph } from "@/lib/structured-data";
 
 const FRONTEND_URL = process.env.NEXT_PUBLIC_FRONTEND_URL || "https://ketalearn.cloud";
 
@@ -23,15 +25,20 @@ export function generateStaticParams() {
 	return [];
 }
 
+function tutorDescription(tutor: CmsTutoringProfile) {
+	return (
+		tutor.SEO?.metaDescription ||
+		`${tutor.name} ile birebir ${tutor.subjects?.map((s) => s.title).join(", ") || "özel ders"}. Ücretsiz deneme dersi için WhatsApp'tan yazın.`
+	);
+}
+
 export async function generateMetadata({ params }: PageProps): Promise<Metadata> {
 	const { slug } = await params;
 	const tutor = await getTutoringProfile(decodeURIComponent(slug));
 	if (!tutor) return { title: "Öğretmen bulunamadı | KetaLearn" };
 
 	const title = brandedTitle(tutor.SEO?.metaTitle || `${tutor.name} – ${tutor.title}`);
-	const description =
-		tutor.SEO?.metaDescription ||
-		`${tutor.name} ile birebir ${tutor.subjects?.map((s) => s.title).join(", ") || "özel ders"}. Ücretsiz deneme dersi için WhatsApp'tan yazın.`;
+	const description = tutorDescription(tutor);
 	const url = `${FRONTEND_URL}${tutorPath(tutor)}`;
 	const image = tutor.SEO?.metaImage?.url || tutor.profilePicture?.url;
 	return {
@@ -73,6 +80,7 @@ export default async function TutorPage({ params }: PageProps) {
 
 	return (
 		<>
+			<JsonLd data={tutorGraph(tutor, tutorDescription(tutor))} />
 			<MetaViewContent name={tutor.name} category="ozel_ders" />
 			<BreadcrumbNav
 				breadcrumbs={[

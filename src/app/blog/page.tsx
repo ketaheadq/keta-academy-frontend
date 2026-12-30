@@ -3,10 +3,12 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { BlogIndex } from "@/components/features/blog/blog-index";
 import { BreadcrumbNav } from "@/components/layout/breadcrum-nav";
+import { JsonLd } from "@/components/shared/json-ld";
 import { PageHeader } from "@/components/shared/page-header";
 import { toBlogSummary } from "@/lib/blog";
 import { getAllBlogs, getPageCategories } from "@/lib/content";
 import { canonicalUrl } from "@/lib/seo";
+import { collectionGraph } from "@/lib/structured-data";
 import { cn } from "@/lib/utils";
 
 export const metadata: Metadata = {
@@ -22,6 +24,17 @@ export default async function BlogPage() {
 
 	return (
 		<>
+			<JsonLd
+				data={collectionGraph({
+					path: "/blog",
+					name: "KetaLearn Blog",
+					description: metadata.description as string,
+					crumbs: [{ name: "Blog", url: canonicalUrl("/blog") }],
+					items: pageCategories.flatMap((category) =>
+						category.pages.map((page) => ({ name: page.title, path: `/blog/${page.slug}` })),
+					),
+				})}
+			/>
 			<BreadcrumbNav breadcrumbs={[{ label: "Blog", href: "/blog" }]} />
 			<PageHeader
 				eyebrow="İçerik haritası"
