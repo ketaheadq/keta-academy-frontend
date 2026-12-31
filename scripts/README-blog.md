@@ -1,6 +1,6 @@
 # Blog betikleri
 
-Bir markdown dosyasını blog yazısına çevirip siteye yükleyen, kapağını bulan ya da üreten, yayınlamadan önce denetleyen ve bunu her gün kendi kendine yapabilen beş betik. Hepsi Python 3 standart kitaplığıyla çalışır; yalnızca kapak işleri için Pillow gerekir (`py -m pip install pillow`).
+Bir markdown dosyasını blog yazısına çevirip siteye yükleyen, kapağını bulan ya da üreten, yayınlamadan önce denetleyen ve bunu düzenli olarak kendi kendine yapabilen beş betik. Hepsi Python 3 standart kitaplığıyla çalışır; yalnızca kapak işleri için Pillow gerekir (`py -m pip install pillow`).
 
 ```
 ../content/blogs/<slug>.md ──► blog_seo.py (denetim + yayın kapısı)
@@ -128,7 +128,7 @@ Arama sonuçları bir hafta önbellekte tutulur (günlük hak boşa gitmesin). D
 
 ## Kendi kendine günlük yayın
 
-Claude masaüstü uygulamasında zamanlanmış görev `ketalearn-blog-gunluk` her gün çalışır: `docs/pazarlama/8-blog-konu-plani.md` sırasındaki konuyu `blog-yazari` becerisiyle yazar, resmî kaynaktan doğrular, `py scripts/publish-blogs.py --gunluk` ile yayınlar. Uygulama açık ve bilgisayar uyanıkken çalışır. Elle aynı şey:
+Claude masaüstü uygulamasında zamanlanmış görev `ketalearn-blog-gunluk` iki günde bir (ayın tek günleri, 29'una kadar) çalışır: `docs/pazarlama/8-blog-konu-plani.md` sırasındaki konuyu `blog-yazari` becerisiyle yazar, resmî kaynaktan doğrular, `py scripts/publish-blogs.py --gunluk` ile yayınlar. Uygulama açık ve bilgisayar uyanıkken çalışır. Elle aynı şey:
 
 ```
 py scripts/publish-blogs.py --gunluk

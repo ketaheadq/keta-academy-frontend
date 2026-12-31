@@ -132,7 +132,7 @@ Sonra sayfayı aç ve gözle kontrol et; kullanıcıya adresi ver.
 
 ## Günlük otomatik yayın
 
-Zamanlanmış görev `ketalearn-blog-gunluk` her gün bu bölümü uygular. Kimse onaylamayacağı için sınırlar dardır:
+Zamanlanmış görev `ketalearn-blog-gunluk` iki günde bir (ayın tek günleri, 29'una kadar) bu bölümü uygular. Kimse onaylamayacağı için sınırlar dardır:
 
 - Canlıya yalnızca `py scripts/publish-blogs.py --gunluk` yazar. `--yeni`, `--degisen`, `--update`, `--kapaklar` ve silme **yok**. Günde en çok bir yazı; betik bunu kendisi sayar.
 - Kapıyı geçmeyen yazıyı kapıyı gevşeterek ya da betiği değiştirerek geçirme; yazıyı düzelt. Düzelemiyorsa yayınlama ve nedenini bildir.

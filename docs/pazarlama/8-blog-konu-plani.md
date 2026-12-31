@@ -1,6 +1,6 @@
 # 8. Blog konu planı
 
-Günlük blog görevinin okuduğu sıra. Görev her gün **sıradaki ilk işaretsiz konuyu** yazar, satırını işaretler (`[x]`, tarih ve slug ile) ve en az 10 konu kalsın diye pazartesi günleri sırayı Search Console ile Keyword Planner'dan tamamlar. Nasıl yazıldığı: `.claude/skills/blog-yazari/SKILL.md`. Betikler: `scripts/README-blog.md`.
+Günlük blog görevinin okuduğu sıra. Görev iki günde bir **sıradaki ilk işaretsiz konuyu** yazar, satırını işaretler (`[x]`, tarih ve slug ile) ve en az 10 konu kalsın diye pazartesi günleri sırayı Search Console ile Keyword Planner'dan tamamlar. Nasıl yazıldığı: `.claude/skills/blog-yazari/SKILL.md`. Betikler: `scripts/README-blog.md`.
 
 ## Kurallar
 
