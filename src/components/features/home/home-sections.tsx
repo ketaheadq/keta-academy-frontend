@@ -143,9 +143,9 @@ export function HomeYazililar({ yazililar }: Readonly<{ yazililar: Yazili[] }>) 
 	);
 }
 
-/** Green-ish for strong topics, amber for middling, red for weak. */
+/** Blue for strong topics, amber for middling, red for weak. */
 function meterColor(rate: number) {
-	if (rate >= 75) return "bg-primary";
+	if (rate >= 75) return "bg-electric";
 	if (rate >= 50) return "bg-accent";
 	return "bg-[#E5484D]";
 }
@@ -177,7 +177,7 @@ export function HomeVeliler() {
 						izlenmesi gereken dersler ve sıradaki adım tek bir raporda buluşur.
 					</p>
 					<div className="mt-9 flex flex-col gap-3 sm:flex-row">
-						<Button asChild size="lg" variant="glow" className="rounded-xl">
+						<Button asChild size="lg" variant="cta" className="rounded-xl">
 							<Link href="/deneme-sinavlari">Ücretsiz deneme çöz</Link>
 						</Button>
 						<Button asChild size="lg" variant="outline" className="rounded-xl shadow-none">

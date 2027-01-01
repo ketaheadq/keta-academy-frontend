@@ -75,7 +75,7 @@ function FunnelBars({ total }: Readonly<{ total: Counts }>) {
 						</span>
 						<span className="order-3 col-span-2 flex items-center gap-2 md:order-none md:col-span-1">
 							<span
-								className="bg-primary h-5 shrink-0 rounded-r-[4px] group-hover:brightness-110"
+								className="bg-electric h-5 shrink-0 rounded-r-[4px] group-hover:brightness-110"
 								style={{
 									width: top ? `calc((100% - 4rem) * ${value / top})` : 0,
 									minWidth: value ? 2 : 0,
@@ -160,7 +160,7 @@ function WeeklyColumns({
 								</span>
 							)}
 							<span
-								className="bg-primary w-3/5 max-w-6 shrink-0 rounded-t-[4px] group-hover:brightness-110"
+								className="bg-electric w-3/5 max-w-6 shrink-0 rounded-t-[4px] group-hover:brightness-110"
 								style={{ height: `${(week.value / top) * 100}%`, minHeight: week.value ? 2 : 0 }}
 							/>
 							<Tip

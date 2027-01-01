@@ -38,13 +38,13 @@ const TONES = [
 		text: "text-muted-foreground",
 	},
 	{
-		card: "bg-primary text-primary-foreground border border-primary",
+		card: "bg-primary text-primary-foreground border border-transparent",
 		icon: "bg-primary-foreground/15 text-primary-foreground",
 		text: "text-primary-foreground/90",
 	},
 	{
 		card: "bg-ink text-[#E2E8F0] border border-ink dark:bg-[#0B1120]",
-		icon: "bg-accent text-accent-foreground",
+		icon: "bg-primary text-primary-foreground",
 		text: "text-[#E2E8F0]/80",
 	},
 ] as const;
@@ -214,7 +214,7 @@ export function HomeSlider({ slides }: Readonly<{ slides: Slide[] }>) {
 					Kayıt olmadan ücretsiz deneme çöz, netin ve konu raporun hemen çıksın. Raporu bir öğretmen
 					ailenle ücretsiz değerlendirsin.
 				</p>
-				<Button asChild size="lg" variant="glow" className="mt-6">
+				<Button asChild size="lg" variant="cta" className="mt-6">
 					<Link href="/deneme-sinavlari">
 						Ücretsiz deneme çöz
 						<ArrowRight aria-hidden="true" />
@@ -286,7 +286,7 @@ export function HomeSlider({ slides }: Readonly<{ slides: Slide[] }>) {
 								<span
 									className={cn(
 										"block h-1.5 rounded-full transition-all duration-300",
-										active === index ? "bg-primary w-6" : "bg-foreground/20 w-1.5",
+										active === index ? "bg-electric w-6" : "bg-foreground/20 w-1.5",
 									)}
 								/>
 							</button>

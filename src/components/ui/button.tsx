@@ -11,7 +11,9 @@ const buttonVariants = cva(
 			variant: {
 				default:
 					"bg-primary text-primary-foreground hover:bg-primary/90 shadow-[0_10px_24px_-14px_var(--glow-electric)]",
-				/** The main call to action. Same green as default, a little more lift. */
+				/** The free exam, the one thing the home page asks for. Amber, so no other button there may be. */
+				cta: "bg-accent text-accent-foreground hover:bg-accent/90 shadow-[0_12px_30px_-14px_var(--glow-lime)]",
+				/** A main action. Same blue as default, a little more lift. */
 				glow: "bg-primary text-primary-foreground hover:bg-primary/90 shadow-[0_12px_30px_-14px_rgb(41_82_227/0.55)]",
 				destructive:
 					"bg-destructive text-destructive-foreground hover:bg-destructive/90 focus-visible:ring-destructive/20",

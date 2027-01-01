@@ -197,7 +197,7 @@ export default function CourseCard({ course, title, index }: Readonly<CourseCard
 							<span>{isComplete ? "Tamamlandı" : "Devam ediyorsun"}</span>
 							<span>%{progress}</span>
 						</div>
-						<MeterBar value={progress} className="bg-primary" />
+						<MeterBar value={progress} className="bg-electric" />
 					</div>
 				)}
 				<Link

@@ -11,6 +11,10 @@
 
 	--color-primary: #2952e3;
 	--color-primary-foreground: #ffffff;
+	/* What bg-primary paints: the logo blue in both themes, with white text on it. Dark mode lightens
+	   only --color-primary, for text, borders and rings, where the logo blue is too dark to read.
+	   Bars and dots that carry no text use bg-electric. */
+	--background-color-primary: #2952e3;
 	--color-accent: #f5a524;
 	--color-accent-foreground: #0f172a;
 	/* Historical name: "electric" is the link and label color, now blue. */
@@ -88,7 +92,6 @@
 
 .dark {
 	--color-primary: #6b8cff;
-	--color-primary-foreground: #0b1120;
 	--color-accent: #fbbf24;
 	--color-accent-foreground: #0f172a;
 	--color-electric: #8fa8ff;

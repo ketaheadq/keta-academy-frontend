@@ -95,7 +95,7 @@ export function StepProgress({ step, total }: Readonly<{ step: number; total: nu
 						key={index}
 						className={cn(
 							"h-1.5 flex-1 rounded-full",
-							index < step ? "bg-primary" : "bg-secondary",
+							index < step ? "bg-electric" : "bg-secondary",
 						)}
 					/>
 				))}
