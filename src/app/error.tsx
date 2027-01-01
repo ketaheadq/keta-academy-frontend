@@ -10,6 +10,7 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardFooter, CardHeader, CardTitle } from "@/components/ui/card";
 import { DURATION, EASE_OUT } from "@/lib/motion";
 import { reportClientError } from "@/lib/report-client-error";
+import { reloadOnceForStaleBuild } from "@/lib/stale-build";
 
 export default function ErrorPage({
 	error,
@@ -21,6 +22,8 @@ export default function ErrorPage({
 	const router = useRouter();
 
 	useEffect(() => {
+		// A page opened before the last deploy: loading it again is the fix (lib/stale-build.ts).
+		if (reloadOnceForStaleBuild(error)) return;
 		console.error(error);
 		reportClientError(error);
 	}, [error]);

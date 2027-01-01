@@ -2,6 +2,7 @@
 
 import { useEffect } from "react";
 import { reportClientError } from "@/lib/report-client-error";
+import { reloadOnceForStaleBuild } from "@/lib/stale-build";
 
 const STYLE = `
 	body { margin: 0; min-height: 100vh; display: flex; align-items: center; justify-content: center;
@@ -28,6 +29,8 @@ export default function GlobalError({
 	retry,
 }: Readonly<{ error: unknown; retry: () => void }>) {
 	useEffect(() => {
+		// A page opened before the last deploy: loading it again is the fix (lib/stale-build.ts).
+		if (reloadOnceForStaleBuild(error)) return;
 		console.error(error);
 		reportClientError(error);
 	}, [error]);

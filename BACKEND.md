@@ -254,6 +254,7 @@ built with. Add to them freely, but don't rename or remove what a released app u
 | What you see                                              | Likely cause                                                                         |
 | --------------------------------------------------------- | ------------------------------------------------------------------------------------ |
 | A push does not show on the site                          | No commit in it has `[deploy]` in its message (see "Deploying")                      |
+| Error mail: "module factory is not available"             | A page opened before the last deploy; it now reloads itself once (lib/stale-build.ts) |
 | An edit made in Supabase does not show on the site        | Pages refresh on a save in the panel: save "Site ayarları" there                     |
 | `DATABASE_URL is not set`                                 | No `.env.local`, or the variable is missing in Vercel                                |
 | App lists say "yüklenemedi", `/api/mobile/courses` is 404 | The site's deployed version is older than `/api/mobile`                              |
