@@ -413,7 +413,8 @@ export default function Quiz({ quiz, onSubmit, onClose }: Readonly<QuizProps>) {
 								className="gap-3"
 							>
 								{currentQuestion.options
-									.toSorted((a, b) => (a.order || 0) - (b.order || 0))
+									.slice()
+									.sort((a, b) => (a.order || 0) - (b.order || 0))
 									.map((option) => (
 										<Label
 											key={option.id}
