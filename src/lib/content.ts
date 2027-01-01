@@ -19,7 +19,7 @@ import type {
 } from "@/lib/cms";
 import { type Doc, findMany, findOne } from "@/server/content/repo";
 import { db } from "@/server/db";
-import { cachedRead } from "./content-cache";
+import { COURSES_TAG, cachedRead, courseTag } from "./content-cache";
 
 export { idOf } from "@/server/content/repo";
 
@@ -49,17 +49,18 @@ const readPageCategories = cachedRead("page-categories-v3", async () => {
 	return categories;
 });
 
-export async function getSettings() {
+type Settings = Doc & {
+	siteName: string;
+	logo: { url: string } | null;
+	favicon: { url: string } | null;
+	defaultSEODescription: string | null;
+	analyticsID: string | null;
+};
+
+/** Null until the site settings are filled in and published. */
+export async function getSettings(): Promise<Settings | null> {
 	const settings = await readSettings();
-	if (!settings?.siteName)
-		throw new Error("Site settings have not been published or are unavailable");
-	return settings as Doc & {
-		siteName: string;
-		logo: { url: string } | null;
-		favicon: { url: string } | null;
-		defaultSEODescription: string | null;
-		analyticsID: string | null;
-	};
+	return settings?.siteName ? (settings as Settings) : null;
 }
 
 export async function getPageCategories(): Promise<CmsPageCategory[]> {
@@ -78,15 +79,20 @@ export const getPageBySlug = cache(
 		as(await findOne("api::page.page", { where: { slug }, populate: { page_category: true } })),
 );
 
-const readCourse = cachedRead("course-v1", (slug: string) =>
-	findOne("api::course.course", {
-		where: { slug },
-		populate: { subject: true, grades: true, course_lessons: true },
-	}),
+const readCourse = cachedRead(
+	"course-v2",
+	(id: number) =>
+		findOne("api::course.course", {
+			where: { id },
+			populate: { subject: true, grades: true, course_lessons: true },
+		}),
+	{ tags: (id) => [courseTag(id)] },
 );
 
+/** The course at an address, looked up in the list of all: a made-up address costs no query. */
 export async function getCourse(slug: string): Promise<CmsCourse | undefined> {
-	return as((await readCourse(slug)) ?? undefined);
+	const link = (await getCourseLinks()).find((course) => course.slug === slug);
+	return as((link && (await readCourse(link.id))) ?? undefined);
 }
 
 /**
@@ -119,7 +125,19 @@ export const getCoursePageLessons = cachedRead(
 		}
 		return as(lessons);
 	},
+	{ tags: (courseId) => [courseTag(courseId)] },
 );
+
+/** The address and last edit of every published lesson in a course, in one query (sitemap). */
+export async function getLessonDates(): Promise<
+	{ courseId: number; slug: string; updatedAt: Date }[]
+> {
+	const sql = db();
+	return await sql`select cl.course_id as "courseId", l.slug, l.updated_at as "updatedAt"
+		from course_lessons cl
+		join lessons l on l.id = cl.lesson_id and l.published_at is not null
+		order by cl."order"`;
+}
 
 /** A published quiz with its questions, without the answer key and explanations. */
 export async function getQuiz(documentId: string): Promise<CmsQuiz | null> {
@@ -175,22 +193,41 @@ export async function getCoursesByDocumentIds(documentIds: string[]): Promise<Cm
 	return as(courses);
 }
 
-const readPublishedCourses = cachedRead("published-courses-v1", (limit: number | null) =>
-	courseCards({ orderBy: "title", limit: limit ?? undefined }),
+const readPublishedCourses = cachedRead(
+	"published-courses-v1",
+	(limit: number | null) => courseCards({ orderBy: "title", limit: limit ?? undefined }),
+	{ tags: () => [COURSES_TAG] },
 );
 
-export async function getPublishedCourses(
-	limit?: number,
-	_revalidate?: number,
-): Promise<CmsCourse[]> {
+export async function getPublishedCourses(limit?: number): Promise<CmsCourse[]> {
 	return as(await readPublishedCourses(limit ?? null));
 }
 
+/** A subject's published courses, oldest first. */
 export async function getCoursesBySubject(subjectSlug: string): Promise<CmsCourse[]> {
-	const subject = await findOne("api::subject.subject", { where: { slug: subjectSlug } });
-	if (!subject) return [];
-	return as(await courseCards({ where: { subject: subject.id } }));
+	return (await getPublishedCourses())
+		.filter((course) => course.subject?.slug === subjectSlug)
+		.sort((a, b) => a.id - b.id);
 }
+
+/**
+ * What a link to a course needs, for every published course. The pages of a course link the others
+ * with this and not with `getPublishedCourses`: a lesson added to one course changes that list,
+ * and would have the lesson pages of all the others built again.
+ */
+export const getCourseLinks = cachedRead("course-links-v1", async () => {
+	const courses = await findMany("api::course.course", {
+		orderBy: "title",
+		populate: { grades: true },
+	});
+	return (courses as unknown as CmsCourse[]).map(({ id, documentId, title, slug, grades }) => ({
+		id,
+		documentId,
+		title,
+		slug,
+		grades: grades.map((grade) => ({ title: grade.title })),
+	}));
+});
 
 export const getSubjectBySlug = cache(
 	async (slug: string): Promise<CmsSubject | undefined> =>

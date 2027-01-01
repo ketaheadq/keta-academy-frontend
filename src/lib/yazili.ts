@@ -140,6 +140,18 @@ export function siradakiYazili(date = new Date()): Pick<Yazili, "donem" | "yazil
 	return { donem: 2, yazili: 2 };
 }
 
+/** When `schoolYear` or `siradakiYazili` next gives another answer. */
+export function sonrakiDegisim(date = new Date()): Date {
+	const year = date.getFullYear();
+	const days = [
+		new Date(year, 0, 16),
+		new Date(year, 3, 16),
+		new Date(year, 8, 1),
+		new Date(year, 10, 16),
+	];
+	return days.find((day) => day > date) ?? new Date(year + 1, 0, 16);
+}
+
 const STOP_WORDS = new Set(["ve", "ile", "için", "veya"]);
 
 /** Word stems of a topic name: "Üçgenler" → "üçgen", so it also finds "Üçgende Alan". */

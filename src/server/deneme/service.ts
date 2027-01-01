@@ -97,12 +97,16 @@ type Row = Record<string, any>;
  * each written-exam page). Every byte read from Supabase counts toward its egress quota.
  */
 async function publishedDenemeRows(
-	where: { slug?: string; documentId?: string } = {},
+	where: { slug?: string; documentId?: string; courseId?: number } = {},
 	{ withQuestions = true } = {},
 ) {
 	const sql = db();
 	const slugFilter = where.slug ? sql`and d.slug = ${where.slug}` : sql``;
 	const documentFilter = where.documentId ? sql`and d.document_id = ${where.documentId}` : sql``;
+	const courseFilter = where.courseId
+		? sql`and exists (select 1 from courses c join courses_grades cg on cg.source_id = c.id
+			where c.id = ${where.courseId} and c.subject_id = d.ders_id and cg.target_id = d.sinif_id)`
+		: sql``;
 	const columns = withQuestions
 		? sql`d.*`
 		: sql`d.id, d.document_id, d.baslik, d.slug, d.aciklama, d.sinav_turu, d.sinif_id, d.ders_id,
@@ -119,7 +123,8 @@ async function publishedDenemeRows(
 		left join subjects s on s.id = d.ders_id
 		where d.published_at is not null
 		${slugFilter}
-		${documentFilter}`;
+		${documentFilter}
+		${courseFilter}`;
 }
 
 function summary(d: Row) {
@@ -150,8 +155,9 @@ function summary(d: Row) {
 	};
 }
 
-export async function listDenemeler() {
-	const rows = await publishedDenemeRows({}, { withQuestions: false });
+/** Every published exam, or those of a course's subject and grades; the featured ones first. */
+export async function listDenemeler(courseId?: number) {
+	const rows = await publishedDenemeRows({ courseId }, { withQuestions: false });
 	return rows
 		.map(summary)
 		.sort(

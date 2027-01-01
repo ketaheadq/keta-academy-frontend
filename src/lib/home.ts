@@ -1,4 +1,5 @@
 import type { Slide } from "@/components/features/home/home-slider";
+import { readOr } from "@/lib/content-cache";
 import { findMany } from "@/server/content/repo";
 
 type CmsSlide = {
@@ -42,22 +43,21 @@ const DEFAULT_SLIDES: Slide[] = [
 ];
 
 export async function getHomeSlides(): Promise<Slide[]> {
-	try {
-		const rows = (await findMany("api::anasayfa-slayti.anasayfa-slayti", {
+	const rows = (await readOr(
+		findMany("api::anasayfa-slayti.anasayfa-slayti", {
 			where: { aktif: true },
 			orderBy: "sira",
 			limit: 10,
-		})) as CmsSlide[];
-		const slides = rows.map((s) => ({
-			id: s.id,
-			baslik: s.baslik,
-			altMetin: s.altMetin,
-			butonYazisi: s.butonYazisi,
-			link: s.link,
-			gorselUrl: resolveSlideImageUrl(s.gorsel),
-		}));
-		return slides.length ? slides : DEFAULT_SLIDES;
-	} catch {
-		return DEFAULT_SLIDES;
-	}
+		}),
+		[],
+	)) as CmsSlide[];
+	const slides = rows.map((s) => ({
+		id: s.id,
+		baslik: s.baslik,
+		altMetin: s.altMetin,
+		butonYazisi: s.butonYazisi,
+		link: s.link,
+		gorselUrl: resolveSlideImageUrl(s.gorsel),
+	}));
+	return slides.length ? slides : DEFAULT_SLIDES;
 }

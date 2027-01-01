@@ -2,6 +2,7 @@ import { Section } from "@/components/features/yazili/yazili-parts";
 import { type LinkRow, LinkRows } from "@/components/shared/link-rows";
 import { catalogPath } from "@/lib/catalog";
 import { getPublishedCourses } from "@/lib/content";
+import { readOr } from "@/lib/content-cache";
 import type { DenemeSummary } from "@/lib/deneme";
 import { getDenemeler } from "@/lib/deneme-server";
 import { courseGradeNumbers, gradeNumber } from "@/lib/subject-style";
@@ -12,8 +13,8 @@ const MAX_EXAMS = 6;
 export async function DenemeRelated({ deneme }: Readonly<{ deneme: DenemeSummary }>) {
 	const sinif = deneme.sinif ? gradeNumber(deneme.sinif.title) : null;
 	const [courses, exams] = await Promise.all([
-		getPublishedCourses().catch(() => []),
-		getDenemeler(),
+		readOr(getPublishedCourses(), []),
+		readOr(getDenemeler(), []),
 	]);
 
 	const lessons: LinkRow[] = courses

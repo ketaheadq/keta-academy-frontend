@@ -20,8 +20,7 @@ import {
 } from "@/lib/yazili";
 import { findCourse, getYaziliCatalog } from "@/lib/yazili-server";
 
-export const revalidate = 3600;
-
+// Rendered on the first visit, then served from cache (see app/layout.tsx).
 export function generateStaticParams() {
 	return [];
 }

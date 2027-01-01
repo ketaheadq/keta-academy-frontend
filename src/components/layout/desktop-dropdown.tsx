@@ -11,6 +11,7 @@ import type { BlogSummary } from "@/lib/blog";
 import type { CmsPageCategory } from "@/lib/cms";
 import { isActivePath, latestPostsOf, navItemClass, postTotalOf } from "@/lib/navbar-page-links";
 import { cn } from "@/lib/utils";
+import { useBlogMenu } from "./use-blog-menu";
 
 interface DesktopDropdownProps {
 	category: CmsPageCategory;
@@ -65,9 +66,11 @@ function LatestPost({ post, onNavigate }: Readonly<{ post: BlogSummary; onNaviga
 	);
 }
 
-export default function DesktopDropdown({ category, latest }: Readonly<DesktopDropdownProps>) {
+export default function DesktopDropdown(props: Readonly<DesktopDropdownProps>) {
 	const [open, setOpen] = useState(false);
-	const posts = latestPostsOf(category, latest, LATEST_COUNT);
+	const menu = useBlogMenu(open);
+	const category = menu?.categories.find((item) => item.id === props.category.id) ?? props.category;
+	const posts = latestPostsOf(category, menu?.latest ?? props.latest, LATEST_COUNT);
 	const postTotal = postTotalOf(category);
 	const close = () => setOpen(false);
 	const closeTimer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);

@@ -6,9 +6,7 @@ import { parseSinifSegment } from "@/lib/yazili";
 
 type Props = Readonly<{ params: Promise<{ slug: string }> }>;
 
-// Rendered on the first visit, then served from cache and refreshed at most every hour.
-export const revalidate = 3600;
-
+// Rendered on the first visit, then served from cache (see app/layout.tsx).
 export function generateStaticParams() {
 	return [];
 }

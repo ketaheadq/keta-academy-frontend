@@ -215,6 +215,9 @@ async function populateDocs(type: ContentType, docs: Doc[], rows: Row[], options
 	const ids = rows.map((r) => r.id as number);
 	if (!ids.length) return;
 	const published = (options.status ?? "published") === "published";
+	// Named here, so the fields keep one order whichever query answers first: a page built again
+	// from the same data is then the same to the letter, and Vercel charges no cache write for it.
+	for (const doc of docs) for (const name of Object.keys(wanted)) doc[name] = null;
 	await Promise.all(
 		Object.entries(wanted).map(async ([name, nested]) => {
 			const field = type.fields.find((f) => f.name === name) as FieldDef;

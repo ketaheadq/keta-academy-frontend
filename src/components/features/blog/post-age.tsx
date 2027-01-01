@@ -9,7 +9,7 @@ const unknown = () => null;
 
 /**
  * When a post came out: "Bugün", "Dün", "3 gün önce", then the date. The page is rendered once
- * and served for hours, so the server prints the date and the browser, which knows what day it
+ * and served for weeks, so the server prints the date and the browser, which knows what day it
  * is, replaces it.
  */
 export function PostAge({

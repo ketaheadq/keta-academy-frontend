@@ -4,7 +4,7 @@ import { catalogPath, lessonPath } from "@/lib/catalog";
 import { tutorPath } from "@/lib/cms";
 import {
 	getAllBlogs,
-	getCoursePageLessons,
+	getLessonDates,
 	getPageCategories,
 	getPublishedCourses,
 	getSubjects,
@@ -16,9 +16,8 @@ import { courseGradeNumbers } from "@/lib/subject-style";
 import { dersPath, sinifPath, YAZILI_BASE_PATH, yaziliPath } from "@/lib/yazili";
 import { getYaziliCatalog } from "@/lib/yazili-server";
 
-// The database is read directly, so without this the sitemap would only change on a deploy and
-// posts published through the content API would stay out of it.
-export const revalidate = 3600;
+// As in app/layout.tsx, which does not reach this route; a save that changes it refreshes it.
+export const revalidate = 2592000;
 
 const baseUrl = (process.env.NEXT_PUBLIC_FRONTEND_URL || "https://ketalearn.cloud").replace(
 	/\/$/,
@@ -58,28 +57,23 @@ function encodeUrl(url: string) {
 	}
 }
 
-/** Runs every source independently: one unreachable collection must not empty the sitemap. */
-async function settled<T>(promise: Promise<T[]>): Promise<T[]> {
-	try {
-		return await promise;
-	} catch (error) {
-		console.warn(`Sitemap skipped a source: ${error instanceof Error ? error.message : error}`);
-		return [];
-	}
-}
-
+/**
+ * All or nothing: a read that fails stops the rebuild. The last complete sitemap then stays, or
+ * the search engine gets an error and comes back. Going on without that read would leave its
+ * pages out of the list, and nobody would notice.
+ */
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
-	const [courses, subjects, tutors, exams, pageCategories, blogs, yazililar] = await Promise.all([
-		// A long revalidate keeps /sitemap.xml prerenderable; `revalidate: 0` would
-		// force it dynamic and make the build-time render throw DYNAMIC_SERVER_USAGE.
-		settled(getPublishedCourses(undefined, 3600)),
-		settled(getSubjects()),
-		settled(getTutoringProfiles()),
-		settled(getDenemeler()),
-		settled(getPageCategories()),
-		settled(getAllBlogs()),
-		settled(getYaziliCatalog()),
-	]);
+	const [courses, lessons, subjects, tutors, exams, pageCategories, blogs, yazililar] =
+		await Promise.all([
+			getPublishedCourses(),
+			getLessonDates(),
+			getSubjects(),
+			getTutoringProfiles(),
+			getDenemeler(),
+			getPageCategories(),
+			getAllBlogs(),
+			getYaziliCatalog(),
+		]);
 
 	const now = new Date();
 
@@ -98,20 +92,16 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
 	}));
 
 	// Each lesson has a page of its own under its course.
-	const lessonEntries: MetadataRoute.Sitemap = (
-		await Promise.all(
-			courses.map(async (course) =>
-				(
-					await settled(getCoursePageLessons(course.id))
-				).map((lesson) => ({
-					url: `${baseUrl}${lessonPath(course.slug, lesson.slug)}`,
-					lastModified: new Date(lesson.updatedAt),
-					changeFrequency: "monthly" as const,
-					priority: 0.6,
-				})),
-			),
-		)
-	).flat();
+	const lessonEntries: MetadataRoute.Sitemap = courses.flatMap((course) =>
+		lessons
+			.filter((lesson) => lesson.courseId === course.id)
+			.map((lesson) => ({
+				url: `${baseUrl}${lessonPath(course.slug, lesson.slug)}`,
+				lastModified: lesson.updatedAt,
+				changeFrequency: "monthly" as const,
+				priority: 0.6,
+			})),
+	);
 
 	// A grade's courses, and a grade and subject's when there is more than the one course
 	// (a single course is listed by its own page).

@@ -8,11 +8,11 @@ import { type AdminType, adminType, COMPONENT_DEFS, fieldLabel } from "@/server/
 import { loadForEdit } from "@/server/admin/data";
 import { endSession, passwordMatches, requireAdmin, startSession } from "@/server/admin/session";
 import { withComponentIds } from "@/server/content/components";
+import { afterSave, stateOf } from "@/server/content/refresh";
 import { contentType, create, type Doc, idOf, remove, update } from "@/server/content/repo";
 import type { FieldDef } from "@/server/content/types";
 import { db } from "@/server/db";
 import { hashPassword } from "@/server/members";
-import { forgetPdf } from "@/server/printable-pdf/cache";
 
 /** A form field as text; a file or a missing field counts as empty. */
 function formText(form: FormData, name: string) {
@@ -239,8 +239,10 @@ export async function saveDocument(
 	if (type.draftAndPublish && published !== null)
 		data.publishedAt = published ? await publicationDate(type, id) : null;
 	try {
+		const before = await stateOf(type.uid, id);
 		const savedId = await store(type, id, data);
-		await afterChange(type.key, savedId);
+		await afterSave(type.uid, savedId, before);
+		revalidatePath("/admin", "layout");
 		return { ok: true, id: savedId };
 	} catch (error) {
 		return { ok: false, error: saveError(error) };
@@ -290,21 +292,11 @@ export async function deleteDocument(key: string, id: number, stay = false) {
 	await requireAdmin();
 	const type = adminType(key);
 	if (!type) return;
-	await afterChange(type.key, id);
+	const before = await stateOf(type.uid, id);
 	await remove(type.uid, id);
-	revalidatePath("/", "layout");
+	await afterSave(type.uid, id, before);
+	revalidatePath("/admin", "layout");
 	if (!stay) redirect(`/admin/${key}`);
-}
-
-/** The site shows the change right away; stored PDFs of a changed quiz or exam are rebuilt. */
-async function afterChange(key: string, id: number) {
-	if (key === "quiz" || key === "deneme") {
-		const sql = db();
-		const [row] =
-			await sql`select document_id from ${sql(key === "quiz" ? "quizzes" : "denemeler")} where id = ${id}`;
-		if (row) await forgetPdf(key, row.document_id);
-	}
-	revalidatePath("/", "layout");
 }
 
 export async function documentIdToId(key: string, documentId: string) {

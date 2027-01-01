@@ -17,6 +17,7 @@ import {
 } from "@/lib/navbar-page-links";
 import AuthSection from "./auth-section";
 import { SiteSearch } from "./site-search";
+import { useBlogMenu } from "./use-blog-menu";
 
 interface MobileMenuProps {
 	pageCategories: CmsPageCategory[];
@@ -34,8 +35,11 @@ const linkRow = {
 	exit: { opacity: 0, transition: { duration: 0.1 } },
 };
 
-export default function MobileMenu({ pageCategories, latest }: Readonly<MobileMenuProps>) {
+export default function MobileMenu(props: Readonly<MobileMenuProps>) {
 	const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
+	const menu = useBlogMenu(isMobileMenuOpen);
+	const pageCategories = menu?.categories ?? props.pageCategories;
+	const latest = menu?.latest ?? props.latest;
 	const [openCategory, setOpenCategory] = useState<number | null>(null);
 	const pathname = usePathname();
 

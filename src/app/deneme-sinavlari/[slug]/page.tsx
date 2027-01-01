@@ -8,6 +8,7 @@ import { FlyingText } from "@/components/motion/flying-text";
 import { JsonLd } from "@/components/shared/json-ld";
 import { Badge } from "@/components/ui/badge";
 import { absoluteUrl } from "@/lib/blog";
+import { readOr } from "@/lib/content-cache";
 import { SINAV_TURU_LABEL } from "@/lib/deneme";
 import { getDeneme } from "@/lib/deneme-server";
 import { aracPath } from "@/lib/hesaplama/araclar";
@@ -21,9 +22,7 @@ const FRONTEND_URL = process.env.NEXT_PUBLIC_FRONTEND_URL || "https://ketalearn.
 
 type PageProps = Readonly<{ params: Promise<{ slug: string }> }>;
 
-// Rendered on the first visit, then served from cache and refreshed at most every hour.
-export const revalidate = 3600;
-
+// Rendered on the first visit, then served from cache (see app/layout.tsx).
 export function generateStaticParams() {
 	return [];
 }
@@ -61,7 +60,7 @@ export default async function DenemePage({ params }: PageProps) {
 	if (!deneme) notFound();
 	// An exam for a school yazılı sits under its yazılı page, which links all its siblings.
 	const [yazili, raporOgretmeni] = await Promise.all([
-		yaziliOfDeneme(deneme).catch(() => null),
+		readOr(yaziliOfDeneme(deneme), null),
 		getRaporOgretmeni(),
 	]);
 

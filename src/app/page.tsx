@@ -11,6 +11,7 @@ import { HomeSlider } from "@/components/features/home/home-slider";
 import { ForYourGrade } from "@/components/onboarding/grade-shortcuts";
 import { toBlogSummary } from "@/lib/blog";
 import { getFeaturedBlogs } from "@/lib/content";
+import { readOr } from "@/lib/content-cache";
 import { getDenemeler } from "@/lib/deneme-server";
 import { getHomeSlides } from "@/lib/home";
 import { lgsOnce } from "@/lib/lgs";
@@ -27,9 +28,9 @@ export const metadata: Metadata = {
 export default async function Home() {
 	const [slides, denemeler, guides, yazililar] = await Promise.all([
 		getHomeSlides(),
-		getDenemeler(),
-		getFeaturedBlogs().catch(() => []),
-		getYaziliCatalog(),
+		readOr(getDenemeler(), []),
+		readOr(getFeaturedBlogs(), []),
+		readOr(getYaziliCatalog(), []),
 	]);
 	const siradaki = siradakiYazili();
 	const matematikYazililari = yazililar.filter(

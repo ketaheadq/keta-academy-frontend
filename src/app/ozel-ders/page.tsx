@@ -19,6 +19,7 @@ import { PageHeader } from "@/components/shared/page-header";
 import { Button } from "@/components/ui/button";
 import ScrollToSectionButton from "@/components/ui/scroll-to-section-button";
 import { getContactPage, getTutoringProfiles, getTutorRatingSummaries } from "@/lib/content";
+import { readOr } from "@/lib/content-cache";
 import { generateTutoringStructuredData } from "@/lib/seo";
 
 const PAGE_URL = `${process.env.NEXT_PUBLIC_FRONTEND_URL || "https://ketalearn.cloud"}/ozel-ders`;
@@ -85,14 +86,11 @@ const steps = [
 	},
 ];
 
-/** Saving a member rating refreshes these pages right away; otherwise at most every hour. */
-export const revalidate = 3600;
-
 export default async function TutoringPage() {
 	const [tutoringProfiles, ratings, contactPage] = await Promise.all([
 		getTutoringProfiles(),
 		getTutorRatingSummaries(),
-		getContactPage().catch(() => null),
+		readOr(getContactPage(), null),
 	]);
 
 	const structuredData = generateTutoringStructuredData(tutoringProfiles, PAGE_URL);

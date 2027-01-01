@@ -8,7 +8,7 @@ import { CardGrid, Section, YaziliCard } from "@/components/features/yazili/yazi
 import { JsonLd } from "@/components/shared/json-ld";
 import { LinkRows } from "@/components/shared/link-rows";
 import { catalogPath, lessonPath } from "@/lib/catalog";
-import { getCourse, getCoursePageLessons, getPublishedCourses } from "@/lib/content";
+import { getCourse, getCourseLinks, getCoursePageLessons } from "@/lib/content";
 import { getLessonExams } from "@/lib/deneme-server";
 import { forBrowser } from "@/lib/for-browser";
 import { canonicalUrl, generateSEOMetadata } from "@/lib/seo";
@@ -89,11 +89,14 @@ export async function CourseShell({
 	if (!course) return children;
 	const lessons = await getCoursePageLessons(course.id);
 	const [miniDenemeler, yazililar, channel, allCourses] = await Promise.all([
-		getLessonExams(lessons.map((lesson) => lesson.documentId)),
-		yaziliForCourse(course),
+		getLessonExams(
+			course.id,
+			lessons.map((lesson) => lesson.documentId),
+		),
+		yaziliForCourse(course.id),
 		// The course is described once, with the channel of its first video.
 		getVideoChannel(lessons[0]?.videoURL),
-		getPublishedCourses(undefined, 3600).catch(() => []),
+		getCourseLinks(),
 	]);
 	// The other courses of this one's grade: what a student of that grade watches next.
 	const grades = courseGradeNumbers(course);

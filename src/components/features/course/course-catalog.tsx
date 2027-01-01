@@ -1,7 +1,6 @@
 import { ChevronRight, Search, X } from "lucide-react";
 import Link from "next/link";
 import { CatalogResults } from "@/components/features/course/catalog-results";
-import CoursesError from "@/components/features/home/courses-error";
 import { CardReveal } from "@/components/motion/card-reveal";
 import CourseCard from "@/components/shared/cards/course-card";
 import { type CatalogFilters, catalogPath, lessonPath } from "@/lib/catalog";
@@ -121,13 +120,9 @@ const filterHeading =
 /** The courses page: a filter sidebar (grade, subject, search) and courses grouped by subject. */
 export default async function CourseCatalog({ filters }: Readonly<{ filters: CatalogFilters }>) {
 	const [all, lessonHits] = await Promise.all([
-		getPublishedCourses()
-			.then((list) => list.map(toCourseCardData))
-			.catch(() => null),
+		getPublishedCourses().then((list) => list.map(toCourseCardData)),
 		filters.q ? searchLessons(filters.q).catch(() => []) : Promise.resolve([]),
 	]);
-
-	if (all === null) return <CoursesError />;
 
 	const lessons = lessonHits.filter(
 		(hit) =>

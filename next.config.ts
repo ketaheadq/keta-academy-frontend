@@ -44,6 +44,9 @@ const nextConfig: NextConfig = {
 		"/rapor/**": ["./assets/fonts/**"],
 	},
 	htmlLimitedBots: HTML_LIMITED_BOTS,
+	// New with every build, so nothing an earlier build read from the database is used again
+	// (lib/content-cache.ts): Vercel keeps those reads from one deployment to the next.
+	env: { BUILD_KEY: String(Date.now()) },
 	experimental: {
 		// At most 4 prerender workers × 4 database connections each (see src/server/db), so a
 		// build stays well under the pooler's client limit while the live site keeps serving.

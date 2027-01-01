@@ -1,7 +1,7 @@
 /**
  * What a page hands to a component that runs in the browser is written into the HTML a second
- * time, as data. Content from the database carries a lot nothing on screen reads: each file's
- * storage details, edit dates, the search-engine texts. Leaving those out roughly halves a
+ * time, as data. Content from the database carries a lot nothing in the course player reads: each
+ * file's storage details, dates, the search-engine texts. Leaving those out roughly halves a
  * course page.
  */
 const UNREAD = new Set([
@@ -13,7 +13,9 @@ const UNREAD = new Set([
 	"previewUrl",
 	"createdAt",
 	"updatedAt",
+	"publishedAt",
 	"SEO",
+	"course_lessons", // the lessons themselves are handed over on their own
 ]);
 
 /** A copy of `value` without the fields no browser component reads, at any depth. */

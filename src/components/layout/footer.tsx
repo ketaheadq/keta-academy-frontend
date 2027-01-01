@@ -5,6 +5,7 @@ import { FlyingText } from "@/components/motion/flying-text";
 import { CookiePreferencesButton } from "@/components/shared/feedback/cookie-preferences-button";
 import { InstagramIcon, YoutubeIcon } from "@/components/ui/brand-icons";
 import { getSettings } from "@/lib/content";
+import { readOr } from "@/lib/content-cache";
 import { SOCIAL_LINKS } from "@/lib/social-links";
 import { cn } from "@/lib/utils";
 
@@ -69,7 +70,7 @@ const socialClass =
  * students and one for parents. On the exam pages the call is hidden.
  */
 export default async function Footer() {
-	const settings = await getSettings().catch(() => ({ siteName: "KetaLearn" }));
+	const settings = await readOr(getSettings(), null);
 
 	return (
 		<footer className="mt-6 rounded-t-[2rem] bg-[#2952e3] text-white [--color-ring:#ffffff] sm:rounded-t-[3rem]">
@@ -179,7 +180,7 @@ export default async function Footer() {
 
 				<div className="mt-8 flex flex-col gap-x-8 gap-y-3 border-t border-white/25 px-2 pt-5 lg:flex-row lg:items-center lg:justify-between">
 					<p className="text-sm text-white/85">
-						© {new Date().getFullYear()} {settings.siteName}. Tüm hakları saklıdır.
+						© {new Date().getFullYear()} {settings?.siteName ?? "KetaLearn"}. Tüm hakları saklıdır.
 					</p>
 					<nav aria-label="Site ve yasal bilgiler">
 						<ul className="flex flex-wrap gap-x-5">

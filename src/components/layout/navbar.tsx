@@ -2,24 +2,20 @@ import Link from "next/link";
 import { PuanRozeti } from "@/components/features/puan/puan-rozeti";
 import { ThemeToggle } from "@/components/theme/theme-toggle";
 import { BrandMark } from "@/components/ui/brand-mark";
-import { toBlogSummary } from "@/lib/blog";
-import { getNewestBlogs, getPageCategories, getSettings } from "@/lib/content";
+import { getSettings } from "@/lib/content";
+import { readOr } from "@/lib/content-cache";
+import { getBlogMenu } from "@/lib/menu";
 import AuthSection from "./auth-section";
 import DesktopDropdown from "./desktop-dropdown";
 import MobileMenu from "./mobile-menu";
 import { NavLinks } from "./nav-links";
 import { SiteSearch } from "./site-search";
 
-/** The blog menu shows the newest four; a few more, in case another category has posts too. */
-const MENU_POSTS = 6;
-
 export default async function Navbar() {
-	const [settings, pageCategories, newest] = await Promise.all([
-		getSettings().catch(() => ({ siteName: "KetaLearn" })),
-		getPageCategories().catch(() => []),
-		getNewestBlogs(MENU_POSTS).catch(() => []),
+	const [settings, { categories: pageCategories, latest }] = await Promise.all([
+		readOr(getSettings(), null),
+		readOr(getBlogMenu(), { categories: [], latest: [] }),
 	]);
-	const latest = newest.map((blog) => toBlogSummary(blog));
 
 	return (
 		<header className="site-header sticky top-0 z-50">
@@ -31,7 +27,7 @@ export default async function Navbar() {
 				>
 					<BrandMark className="wiggle" />
 					<span className="font-display text-xl font-extrabold tracking-[-0.03em]">
-						{settings.siteName}
+						{settings?.siteName ?? "KetaLearn"}
 					</span>
 				</Link>
 

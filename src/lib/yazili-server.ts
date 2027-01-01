@@ -1,12 +1,20 @@
 import { lessonPath } from "@/lib/catalog";
 import "server-only";
 import { cache } from "react";
-import { courseLessonTopics, topicCounts } from "@/server/deneme/service";
+import { courseLessonTopics, listDenemeler, topicCounts } from "@/server/deneme/service";
 import type { CmsCourse } from "./cms";
 import { getPublishedCourses } from "./content";
+import { cachedRead, courseTag, readOr, refreshWithin } from "./content-cache";
 import type { DenemeSummary } from "./deneme";
 import { getDenemeler } from "./deneme-server";
-import { compareYazili, lessonsForTopic, parseYazili, trSlug, type Yazili } from "./yazili";
+import {
+	compareYazili,
+	lessonsForTopic,
+	parseYazili,
+	sonrakiDegisim,
+	trSlug,
+	type Yazili,
+} from "./yazili";
 
 /** One yazılı page: the exams that prepare for it and the topics they cover. */
 export type YaziliGroup = Yazili & {
@@ -19,10 +27,10 @@ export type YaziliGroup = Yazili & {
 
 const key = (y: Omit<Yazili, "ders">) => `${y.sinif}/${y.dersSlug}/${y.donem}/${y.yazili}`;
 
-/** Every yazılı that has at least one published exam, by grade, subject, term and exam. */
-export const getYaziliCatalog = cache(async (): Promise<YaziliGroup[]> => {
+/** The yazılı that `denemeler` prepare for, by grade, subject, term and exam. */
+function groupYazili(denemeler: DenemeSummary[]): YaziliGroup[] {
 	const groups = new Map<string, YaziliGroup>();
-	for (const deneme of await getDenemeler()) {
+	for (const deneme of denemeler) {
 		const yazili = parseYazili(deneme);
 		if (!yazili) continue;
 		const group = groups.get(key(yazili)) ?? {
@@ -39,6 +47,13 @@ export const getYaziliCatalog = cache(async (): Promise<YaziliGroup[]> => {
 		groups.set(key(yazili), group);
 	}
 	return [...groups.values()].sort(compareYazili);
+}
+
+/** Every yazılı that has at least one published exam. */
+export const getYaziliCatalog = cache(async (): Promise<YaziliGroup[]> => {
+	// The pages that show these also name the school year or the next yazılı.
+	await refreshWithin((sonrakiDegisim().getTime() - Date.now()) / 1000);
+	return groupYazili(await getDenemeler());
 });
 
 export async function findYazili(y: Omit<Yazili, "ders">): Promise<YaziliGroup | null> {
@@ -62,19 +77,15 @@ const gradeNumber = (title: string | null | undefined) =>
  * the lessons. Null when there is none or the courses can't be read.
  */
 export async function findCourse(sinif: number, dersSlug: string): Promise<CmsCourse | null> {
-	try {
-		const courses = await getPublishedCourses(undefined, 3600);
-		return (
-			courses.find(
-				(course) =>
-					course.subject?.title &&
-					trSlug(course.subject.title) === dersSlug &&
-					(course.grades ?? []).some((grade) => gradeNumber(grade.title) === String(sinif)),
-			) ?? null
-		);
-	} catch {
-		return null;
-	}
+	const courses = await readOr(getPublishedCourses(), []);
+	return (
+		courses.find(
+			(course) =>
+				course.subject?.title &&
+				trSlug(course.subject.title) === dersSlug &&
+				(course.grades ?? []).some((grade) => gradeNumber(grade.title) === String(sinif)),
+		) ?? null
+	);
 }
 
 /** A topic of a yazılı: how many questions its exams ask on it, and the lessons that teach it. */
@@ -90,36 +101,31 @@ export async function yaziliKonulari(
 	group: YaziliGroup,
 	course: Pick<CmsCourse, "id" | "slug"> | null,
 ): Promise<YaziliKonu[]> {
-	try {
-		const [topics, lessons] = await Promise.all([
+	const [topics, lessons] = await readOr(
+		Promise.all([
 			topicCounts(group.denemeler.map((deneme) => deneme.slug)),
 			course ? courseLessonTopics(course.id) : [],
-		]);
-		return topics.map((topic) => ({
-			...topic,
-			dersler: lessonsForTopic(topic, lessons).map((lesson) => ({
-				title: lesson.title,
-				href: lessonPath(course?.slug ?? "", lesson.slug),
-			})),
-		}));
-	} catch (error) {
-		console.error("Error fetching yazılı topics:", error);
-		return [];
-	}
+		]),
+		[[], []],
+	);
+	return topics.map((topic) => ({
+		...topic,
+		dersler: lessonsForTopic(topic, lessons).map((lesson) => ({
+			title: lesson.title,
+			href: lessonPath(course?.slug ?? "", lesson.slug),
+		})),
+	}));
 }
 
+// Kept per course and not taken from the list of all exams, which would have every exam that is
+// added rebuild every lesson page.
+const readCourseYazililar = cachedRead(
+	"course-yazililar-v1",
+	async (courseId: number) => groupYazili((await listDenemeler(courseId)) as DenemeSummary[]),
+	{ tags: (courseId) => [courseTag(courseId)] },
+);
+
 /** The yazılı pages of a course's grade and subject, for the course page. */
-export async function yaziliForCourse(
-	course: Pick<CmsCourse, "subject" | "grades">,
-): Promise<YaziliGroup[]> {
-	if (!course.subject?.title) return [];
-	const dersSlug = trSlug(course.subject.title);
-	const grades = new Set((course.grades ?? []).map((grade) => Number(gradeNumber(grade.title))));
-	try {
-		return (await getYaziliCatalog()).filter(
-			(group) => group.dersSlug === dersSlug && grades.has(group.sinif),
-		);
-	} catch {
-		return [];
-	}
+export function yaziliForCourse(courseId: number): Promise<YaziliGroup[]> {
+	return readOr(readCourseYazililar(courseId), []);
 }

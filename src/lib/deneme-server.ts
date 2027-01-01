@@ -7,22 +7,28 @@ import {
 	lessonExams,
 	listDenemeler,
 } from "@/server/deneme/service";
-import { cachedRead } from "./content-cache";
+import { cachedRead, courseTag, DAY, EXAMS_TAG, readOr } from "./content-cache";
 import type { DenemeDetail, DenemeSummary, RaporOzeti } from "./deneme";
 
 /** Mock exams for server components (read straight from the database). */
 
-const readDenemeler = cachedRead("denemeler-v1", listDenemeler);
-const readLessonExams = cachedRead("lesson-exams-v1", lessonExams);
+// A week, not a month: the cards show how many people have solved an exam.
+const readDenemeler = cachedRead("denemeler-v1", listDenemeler, {
+	tags: () => [EXAMS_TAG],
+	seconds: 7 * DAY,
+});
+const readLessonExams = cachedRead(
+	"lesson-exams-v1",
+	(_courseId: number, lessonDocumentIds: string[]) => lessonExams(lessonDocumentIds),
+	{ tags: (courseId) => [courseTag(courseId)] },
+);
 
-/** Exam list (empty when the database isn't reachable). */
+/**
+ * Every published exam. A failed read throws: an empty list would drop the exams from the
+ * sitemap and turn the yazılı pages into 404s. Where exams are an extra, use `readOr`.
+ */
 export async function getDenemeler(): Promise<DenemeSummary[]> {
-	try {
-		return (await readDenemeler()) as DenemeSummary[];
-	} catch (error) {
-		console.error("Error fetching denemeler:", error);
-		return [];
-	}
+	return (await readDenemeler()) as DenemeSummary[];
 }
 
 /** Cached per request: an exam page's metadata and its body both ask for it. */
@@ -31,15 +37,12 @@ export const getDeneme = cache(
 		(await denemeDetail(slug)) as DenemeDetail | null,
 );
 
-/** Lesson documentId → an exam covering one of its topics ("mini deneme" link). */
-export async function getLessonExams(
+/** A course's lessons (documentId) → an exam covering one of the lesson's topics ("mini deneme" link). */
+export function getLessonExams(
+	courseId: number,
 	lessonDocumentIds: string[],
 ): Promise<Record<string, { baslik: string; slug: string }>> {
-	try {
-		return await readLessonExams(lessonDocumentIds);
-	} catch {
-		return {};
-	}
+	return readOr(readLessonExams(courseId, lessonDocumentIds), {});
 }
 
 export async function getRaporOzeti(key: string): Promise<RaporOzeti | null> {

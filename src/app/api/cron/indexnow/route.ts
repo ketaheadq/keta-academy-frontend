@@ -17,7 +17,8 @@ export async function GET(request: Request) {
 
 	const all = new URL(request.url).searchParams.get("tumu") === "1";
 	const since = Date.now() - WINDOW_MS;
-	const urls = (await sitemap())
+	// A failed read stops the sitemap; tried twice, so a brief one does not cost the night's ping.
+	const urls = (await sitemap().catch(() => sitemap()))
 		.filter(
 			(entry) => all || (entry.lastModified && new Date(entry.lastModified).getTime() >= since),
 		)

@@ -3,7 +3,7 @@ import { getAllBlogs } from "@/lib/content";
 import { SITE_ORIGIN } from "@/lib/seo";
 
 /** /feed.xml: RSS 2.0 feed of the newest blog posts, for feed readers and aggregators. */
-export const revalidate = 3600;
+export const revalidate = 2592000; // as in app/layout.tsx; saving a post refreshes it
 
 const XML_ENTITIES: Record<string, string> = {
 	"&": "&amp;",
@@ -15,7 +15,7 @@ const XML_ENTITIES: Record<string, string> = {
 const escapeXml = (value: string) => value.replace(/[&<>"']/g, (char) => XML_ENTITIES[char]);
 
 export async function GET() {
-	const blogs = (await getAllBlogs().catch(() => [])).slice(0, 50);
+	const blogs = (await getAllBlogs()).slice(0, 50);
 
 	const items = blogs.map((blog) => {
 		const url = escapeXml(absoluteUrl(blogPath(blog)));
@@ -60,7 +60,6 @@ export async function GET() {
 			"Content-Type": "application/rss+xml; charset=utf-8",
 			// Feed readers use it; it is not a page to show in search results.
 			"X-Robots-Tag": "noindex",
-			"Cache-Control": "public, max-age=3600, s-maxage=3600, stale-while-revalidate=86400",
 		},
 	});
 }

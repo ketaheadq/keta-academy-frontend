@@ -8,11 +8,7 @@ import { SITE_ORIGIN } from "./seo";
  * assistants and answer engines, which read text far more reliably than a rendered page.
  */
 
-export const TEXT_HEADERS = {
-	"Content-Type": "text/markdown; charset=utf-8",
-	// Fresh for an hour, like the pages; a shared cache may serve a stale copy meanwhile.
-	"Cache-Control": "public, max-age=3600, s-maxage=3600, stale-while-revalidate=86400",
-};
+export const TEXT_HEADERS = { "Content-Type": "text/markdown; charset=utf-8" };
 
 const SUMMARY =
 	"KetaLearn, 5–12. sınıf öğrencileri ve velileri için YouTube'daki konu anlatımı videolarını sınıf ve konu sırasıyla listeleyen, ücretsiz deneme sınavları ve sınav hazırlığı üzerine rehber yazılar sunan Türkçe eğitim platformudur.";
@@ -39,15 +35,6 @@ const SECTIONS: { title: string; path: string; note: string }[] = [
 	{ title: "İletişim", path: "/iletisim", note: "İletişim bilgileri ve form" },
 ];
 
-/** Runs every source independently: an unreachable collection must not empty the file. */
-async function settled<T>(promise: Promise<T[]>): Promise<T[]> {
-	try {
-		return await promise;
-	} catch {
-		return [];
-	}
-}
-
 function groupByCollection(blogs: CmsBlog[]): Map<string, CmsBlog[]> {
 	const groups = new Map<string, CmsBlog[]>();
 	for (const blog of blogs) {
@@ -58,10 +45,7 @@ function groupByCollection(blogs: CmsBlog[]): Map<string, CmsBlog[]> {
 }
 
 export async function buildLlmsIndex(): Promise<string> {
-	const [blogs, categories] = await Promise.all([
-		settled(getAllBlogs()),
-		settled(getPageCategories()),
-	]);
+	const [blogs, categories] = await Promise.all([getAllBlogs(), getPageCategories()]);
 
 	const lines = [
 		"# KetaLearn",
@@ -109,7 +93,7 @@ export async function buildLlmsIndex(): Promise<string> {
 
 /** Every post in full, newest first. Capped so the file stays a size a model can take in. */
 export async function buildLlmsFull(maxPosts = 200): Promise<string> {
-	const blogs = (await settled(getAllBlogsInFull())).slice(0, maxPosts);
+	const blogs = (await getAllBlogsInFull()).slice(0, maxPosts);
 	return [
 		"# KetaLearn — blog yazıları (tam metin)",
 		`> ${SUMMARY}`,

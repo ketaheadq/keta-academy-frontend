@@ -8,10 +8,8 @@ export const metadata: Metadata = {
 	alternates: { canonical: canonicalUrl("/dersler") },
 };
 
-// Served from cache and refreshed at most every hour. It reads no query: a subject filter or a
-// search (`?ders=`, `?q=`) is rewritten to app/dersler/filtre.
-export const revalidate = 3600;
-
+// Served from cache (see app/layout.tsx), so it reads no query: a subject filter or a search
+// (`?ders=`, `?q=`) is rewritten to app/dersler/filtre.
 export default function CoursesPage() {
 	return <CatalogPage filters={{ sinif: null, ders: null, q: "" }} />;
 }

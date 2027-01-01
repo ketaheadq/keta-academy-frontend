@@ -1,7 +1,7 @@
 import "server-only";
 import { timingSafeEqual } from "node:crypto";
-import { revalidatePath } from "next/cache";
 import { componentFields, withComponentIds } from "@/server/content/components";
+import { afterSave, stateOf } from "@/server/content/refresh";
 import {
 	contentType,
 	create,
@@ -15,7 +15,6 @@ import type { ContentType, FieldDef } from "@/server/content/types";
 import { db } from "@/server/db";
 import { error, json } from "@/server/http";
 import { fileJson } from "@/server/media";
-import { forgetPdf } from "@/server/printable-pdf/cache";
 
 /**
  * Content API for scripts and skills (playlist-aktar, quiz-yazari): /api/icerik/<collection>.
@@ -33,7 +32,7 @@ import { forgetPdf } from "@/server/printable-pdf/cache";
  *
  * Relations take documentIds (or ids), a list of them, or { connect, disconnect, set }.
  * Every request needs `Authorization: Bearer <ICERIK_API_TOKEN>` (at least 32 characters;
- * without it the API is off). Saving refreshes the site and drops stale quiz/exam PDFs.
+ * without it the API is off). Saving refreshes the pages it changes (content/refresh.ts).
  */
 
 /** REST collection names → content types. */
@@ -462,18 +461,12 @@ async function mediaValue(field: FieldDef, value: unknown) {
 	return field.multiple ? resolved : (resolved[0] ?? null);
 }
 
-async function afterWrite(uid: string, documentId: string) {
-	if (uid === "api::quiz.quiz") await forgetPdf("quiz", documentId);
-	if (uid === "api::deneme.deneme") await forgetPdf("deneme", documentId);
-	revalidatePath("/", "layout");
-}
-
 export async function createDoc(uid: string, body: Q, q: Q) {
 	const type = contentType(uid);
 	const data = await toRepoData(type, null, body?.data ?? {});
 	if (type.draftAndPublish) data.publishedAt = q.status === "draft" ? null : new Date();
 	const created = await create(uid, data);
-	await afterWrite(uid, created.documentId);
+	await afterSave(uid, created.id, null);
 	return getOne(uid, created.documentId, { ...q, status: "draft" });
 }
 
@@ -490,8 +483,9 @@ export async function updateDoc(uid: string, documentId: string | null, body: Q,
 	if (type.draftAndPublish && q.status === "published" && !row.published_at)
 		data.publishedAt = new Date();
 	if (type.draftAndPublish && q.status === "draft") data.publishedAt = null;
+	const before = await stateOf(uid, row.id);
 	await update(uid, row.id, data);
-	await afterWrite(uid, row.document_id);
+	await afterSave(uid, row.id, before);
 	return getOne(uid, row.document_id, { ...q, status: "draft" });
 }
 
@@ -500,8 +494,9 @@ export async function deleteDoc(uid: string, documentId: string) {
 	const sql = db();
 	const [row] = await sql`select id from ${sql(type.table)} where document_id = ${documentId}`;
 	if (!row) throw new ApiError(404, "Not Found");
-	await afterWrite(uid, documentId);
+	const before = await stateOf(uid, row.id);
 	await remove(uid, row.id);
+	await afterSave(uid, row.id, before);
 	return { data: { documentId } };
 }
 

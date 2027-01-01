@@ -13,6 +13,7 @@ import ContactForm from "@/components/forms/contact-form";
 import { PageHeader } from "@/components/shared/page-header";
 import { BrandMark } from "@/components/ui/brand-mark";
 import { getContactPage } from "@/lib/content";
+import { readOr } from "@/lib/content-cache";
 import { canonicalUrl } from "@/lib/seo";
 
 export const metadata: Metadata = {
@@ -50,11 +51,7 @@ const contactFaqs = [
 ];
 
 export default async function ContactPage() {
-	const contactData =
-		(await getContactPage().catch((error) => {
-			console.error("Failed to fetch contact data:", error);
-			return null;
-		})) ?? FALLBACK_CONTACT;
+	const contactData = (await readOr(getContactPage(), null)) ?? FALLBACK_CONTACT;
 
 	return (
 		<>

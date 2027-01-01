@@ -19,9 +19,7 @@ interface PageProps {
 	params: Promise<{ slug: string }>;
 }
 
-// Rendered on the first visit, then served from cache and refreshed at most every hour.
-export const revalidate = 3600;
-
+// Rendered on the first visit, then served from cache (see app/layout.tsx).
 export function generateStaticParams() {
 	return [];
 }
@@ -30,38 +28,30 @@ export function generateStaticParams() {
 export async function generateMetadata({ params }: PageProps): Promise<Metadata> {
 	const slug = decodeSlug((await params).slug);
 
-	try {
-		const page = await getPageBySlug(slug);
+	const page = await getPageBySlug(slug);
 
-		if (!page) {
-			return {
-				title: "Sayfa Bulunamadı",
-				description: "Aradığınız sayfa mevcut değil.",
-			};
-		}
-
-		// A topic whose title is only its name ("Sınavlar") says what the page holds.
-		const named = page.SEO?.metaTitle && page.SEO.metaTitle !== page.title;
-		const title =
-			!named && page.pageType === "Bloglar" ? `${page.title}: Yazılar ve Rehberler` : undefined;
-
-		const topic = title && page.SEO ? { ...page, SEO: { ...page.SEO, metaTitle: title } } : page;
-
-		return generateSEOMetadata(topic, {
-			...(title && { title }),
-			url: `${process.env.NEXT_PUBLIC_FRONTEND_URL || "https://ketalearn.cloud"}/blog/${slug}`,
-			type: "website",
-			...(page.pageType === "Bloglar" && {
-				alternateTypes: { "application/rss+xml": canonicalUrl("/feed.xml") },
-			}),
-		});
-	} catch (error) {
-		console.error("Error generating metadata:", error);
+	if (!page) {
 		return {
-			title: "KetaLearn",
-			description: "Eğitim platformu",
+			title: "Sayfa Bulunamadı",
+			description: "Aradığınız sayfa mevcut değil.",
 		};
 	}
+
+	// A topic whose title is only its name ("Sınavlar") says what the page holds.
+	const named = page.SEO?.metaTitle && page.SEO.metaTitle !== page.title;
+	const title =
+		!named && page.pageType === "Bloglar" ? `${page.title}: Yazılar ve Rehberler` : undefined;
+
+	const topic = title && page.SEO ? { ...page, SEO: { ...page.SEO, metaTitle: title } } : page;
+
+	return generateSEOMetadata(topic, {
+		...(title && { title }),
+		url: `${process.env.NEXT_PUBLIC_FRONTEND_URL || "https://ketalearn.cloud"}/blog/${slug}`,
+		type: "website",
+		...(page.pageType === "Bloglar" && {
+			alternateTypes: { "application/rss+xml": canonicalUrl("/feed.xml") },
+		}),
+	});
 }
 
 interface PageContent {

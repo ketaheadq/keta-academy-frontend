@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { LegalPage } from "@/components/features/legal/legal-page";
 import { getContactPage, getTermsAndCondition } from "@/lib/content";
+import { readOr } from "@/lib/content-cache";
 
 export const metadata: Metadata = {
 	title: "Hizmet Şartları | KetaLearn",
@@ -9,8 +10,8 @@ export const metadata: Metadata = {
 
 export default async function TermsOfServicePage() {
 	const [document, contact] = await Promise.all([
-		getTermsAndCondition().catch(() => null),
-		getContactPage().catch(() => null),
+		getTermsAndCondition(),
+		readOr(getContactPage(), null),
 	]);
 	return <LegalPage title="Hizmet Şartları" document={document} email={contact?.email || null} />;
 }

@@ -10,6 +10,7 @@ import { JsonLd } from "@/components/shared/json-ld";
 import { MetaPixel } from "@/components/shared/meta-pixel";
 import { ThemeScript } from "@/components/theme/theme-provider";
 import { getSettings } from "@/lib/content";
+import { readOr } from "@/lib/content-cache";
 import { SITE_ORIGIN } from "@/lib/seo";
 import { siteGraph } from "@/lib/structured-data";
 import "./globals.css";
@@ -89,10 +90,7 @@ export async function generateMetadata(): Promise<Metadata> {
 		},
 	};
 
-	const settings = await getSettings().catch((error: Error) => {
-		console.warn(`Metadata is using built-in defaults: ${error.message}`);
-		return null;
-	});
+	const settings = await readOr(getSettings(), null);
 
 	return {
 		...base,
@@ -102,19 +100,21 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 /**
- * Pages read the database directly, so without this they would be built once and never
- * refreshed. Every page is served from cache and rebuilt in the background at most every hour
- * (each rebuild reads Supabase, which has an egress quota); saving in /admin refreshes the
- * whole site right away (revalidatePath).
+ * How long a page is served from cache when nothing refreshes it sooner: 30 days, written out
+ * because Next.js reads this without running it. Saving in /admin or through the content API
+ * refreshes the pages it changes right away (server/content/refresh.ts), so building them again
+ * on a timer would only cost: each time reads Supabase and writes to Vercel's cache, and both
+ * have a quota. Every page and route below has this lifetime, or a shorter one if what it reads
+ * is kept for less (lib/content-cache.ts).
  */
-export const revalidate = 3600;
+export const revalidate = 2592000;
 
 export default async function RootLayout({
 	children,
 }: Readonly<{
 	children: React.ReactNode;
 }>) {
-	const settings = await getSettings().catch(() => null);
+	const settings = await readOr(getSettings(), null);
 	const analyticsID = settings?.analyticsID || "";
 	return (
 		<html

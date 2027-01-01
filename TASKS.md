@@ -100,4 +100,4 @@ Left out on purpose. Each line says what would bring it back.
 | Score range estimate | The calculators already give an estimate | results show how far off it is |
 | Search Console, Analytics and advert cost in the panel | Their own sites show the same numbers | checking them by hand takes too long |
 
-Already there, so not on the list: the "Bu soruda hata var" button, solving an exam again, the one-week study plan in the report, sending the report to a parent, the calculators, structured data, and hourly page caching.
+Already there, so not on the list: the "Bu soruda hata var" button, solving an exam again, the one-week study plan in the report, sending the report to a parent, the calculators, structured data, and page caching.

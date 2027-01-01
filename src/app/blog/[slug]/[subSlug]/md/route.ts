@@ -30,6 +30,8 @@ export async function GET(
 	return new Response(`${blogToMarkdown(blog, slug)}\n`, {
 		headers: {
 			...TEXT_HEADERS,
+			// Built on each request, so a shared cache keeps it for an hour.
+			"Cache-Control": "public, max-age=3600, s-maxage=3600, stale-while-revalidate=86400",
 			// The HTML page stays the one search engines index; this is a copy of it.
 			// Percent-encoded: a header may only hold Latin-1, and a page slug such as
 			// "ders-kitapları" made the response throw (Search Console: server error 5xx).

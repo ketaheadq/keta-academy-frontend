@@ -134,7 +134,7 @@ Claude masaüstü uygulamasında zamanlanmış görev `ketalearn-blog-gunluk` ik
 py scripts/publish-blogs.py --gunluk
 ```
 
-Yazı veritabanına yazıldığı için Vercel'de deploy gerekmez; site yeni yazıyı kendisi gösterir. Vercel yalnızca kod değişince (`main` dalına push) yeniden kurar.
+Yazı veritabanına yazıldığı için Vercel'de deploy gerekmez; site yeni yazıyı kendisi gösterir. Vercel yalnızca mesajında `[deploy]` geçen bir commit `main` dalına gönderilince yeniden kurar.
 
 ## Başka projede kullanmak
 

@@ -5,13 +5,14 @@ import { Reveal, RevealGroup, RevealItem } from "@/components/motion/reveal";
 import CourseCard from "@/components/shared/cards/course-card";
 import CourseGrid from "@/components/shared/grids/course-grid-wrapper";
 import { SectionHeader, sectionActionClass } from "@/components/shared/page-header";
+import type { CmsCourse } from "@/lib/cms";
 import { getPublishedCourses } from "@/lib/content";
+import { readOr } from "@/lib/content-cache";
 import { toCourseCardData } from "@/lib/course-card";
 
 export default async function Courses({ preview = false }: Readonly<{ preview?: boolean }>) {
-	const courses = await getPublishedCourses(preview ? 3 : undefined)
-		.then((list) => list.map(toCourseCardData))
-		.catch(() => null);
+	const list = await readOr<CmsCourse[] | null>(getPublishedCourses(preview ? 3 : undefined), null);
+	const courses = list?.map(toCourseCardData) ?? null;
 
 	if (!preview && courses?.length) {
 		const grades = [

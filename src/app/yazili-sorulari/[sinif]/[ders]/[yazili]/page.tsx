@@ -16,6 +16,7 @@ import { JsonLd } from "@/components/shared/json-ld";
 import { PageHeader } from "@/components/shared/page-header";
 import { Button } from "@/components/ui/button";
 import { truncate } from "@/lib/blog";
+import { readOr } from "@/lib/content-cache";
 import { getDeneme } from "@/lib/deneme-server";
 import { canonicalUrl } from "@/lib/seo";
 import { SHARE_CARD } from "@/lib/share-card";
@@ -42,11 +43,10 @@ import {
 	yaziliKonulari,
 } from "@/lib/yazili-server";
 
-export const revalidate = 3600;
-
 /** Questions shown on the page before the exam is started. */
 const PREVIEW_COUNT = 3;
 
+// Rendered on the first visit, then served from cache (see app/layout.tsx).
 export function generateStaticParams() {
 	return [];
 }
@@ -135,7 +135,7 @@ export default async function YaziliPage({ params }: PageProps) {
 	const [catalog, course, detail] = await Promise.all([
 		getYaziliCatalog(),
 		findCourse(group.sinif, group.dersSlug),
-		getDeneme(group.denemeler[0].slug).catch(() => null),
+		readOr(getDeneme(group.denemeler[0].slug), null),
 	]);
 	const konular = await yaziliKonulari(group, course);
 	const faq = buildFaq(group);

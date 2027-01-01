@@ -10,6 +10,7 @@ import { MetaViewContent } from "@/components/shared/meta-pixel";
 import { BrandMark } from "@/components/ui/brand-mark";
 import { type CmsTutoringProfile, tutorPath } from "@/lib/cms";
 import { getContactPage, getTutoringProfile } from "@/lib/content";
+import { readOr } from "@/lib/content-cache";
 import { brandedTitle } from "@/lib/seo";
 import { SHARE_CARD } from "@/lib/share-card";
 import { tutorGraph } from "@/lib/structured-data";
@@ -18,9 +19,7 @@ const FRONTEND_URL = process.env.NEXT_PUBLIC_FRONTEND_URL || "https://ketalearn.
 
 type PageProps = Readonly<{ params: Promise<{ slug: string }> }>;
 
-// Rendered on the first visit, then served from cache and refreshed at most every hour.
-export const revalidate = 3600;
-
+// Rendered on the first visit, then served from cache (see app/layout.tsx).
 export function generateStaticParams() {
 	return [];
 }
@@ -62,7 +61,7 @@ export default async function TutorPage({ params }: PageProps) {
 	const { slug } = await params;
 	const [tutor, contactPage] = await Promise.all([
 		getTutoringProfile(decodeURIComponent(slug)),
-		getContactPage().catch(() => null),
+		readOr(getContactPage(), null),
 	]);
 	if (!tutor) notFound();
 
