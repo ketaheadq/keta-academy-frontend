@@ -33,7 +33,11 @@ export function MisafirKazanci({ children }: Readonly<{ children: React.ReactNod
 		<p className={box}>
 			<Sparkles className="text-accent size-5 shrink-0" aria-hidden="true" />
 			<span className="min-w-0 flex-1 basis-56">{children}</span>
-			<Link href={authHref("/kayit-ol", pathname)} className="text-primary hover:underline">
+			<Link
+				href={authHref("/kayit-ol", pathname)}
+				rel="nofollow"
+				className="text-primary hover:underline"
+			>
 				Ücretsiz üye ol
 			</Link>
 		</p>

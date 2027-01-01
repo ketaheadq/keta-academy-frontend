@@ -355,7 +355,7 @@ export default function CoursePage({
 					<div className="border-primary/20 bg-accent/15 mb-6 rounded-xl border p-4">
 						<p className="text-primary text-sm">
 							<strong>Not:</strong> İlerlemenizi kaydetmek için{" "}
-							<Link href={loginHref} className="underline">
+							<Link href={loginHref} rel="nofollow" className="underline">
 								giriş yapın
 							</Link>
 							.

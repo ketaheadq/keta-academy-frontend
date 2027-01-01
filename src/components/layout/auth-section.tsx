@@ -192,7 +192,8 @@ export default function AuthSection({ mobile = false, onNavigate }: Readonly<Aut
 					</div>
 				</div>
 			) : (
-				// User is not logged in - show login/signup buttons
+				// User is not logged in - show login/signup buttons. `nofollow`: each page links to
+				// its own /giris?redirect=… copy, and Google crawled hundreds of them (all noindex).
 				<div className={mobile ? "grid w-full grid-cols-2 gap-2" : "flex items-center gap-1.5"}>
 					<Button
 						asChild
@@ -200,12 +201,12 @@ export default function AuthSection({ mobile = false, onNavigate }: Readonly<Aut
 						size={mobile ? "lg" : "sm"}
 						className="text-foreground font-semibold"
 					>
-						<Link href={authHref("/giris", pathname)} onClick={handleLinkClick}>
+						<Link href={authHref("/giris", pathname)} rel="nofollow" onClick={handleLinkClick}>
 							Giriş Yap
 						</Link>
 					</Button>
 					<Button asChild size={mobile ? "lg" : "sm"} variant="glow">
-						<Link href={authHref("/kayit-ol", pathname)} onClick={handleLinkClick}>
+						<Link href={authHref("/kayit-ol", pathname)} rel="nofollow" onClick={handleLinkClick}>
 							Üye Ol
 						</Link>
 					</Button>

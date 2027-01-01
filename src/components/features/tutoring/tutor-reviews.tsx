@@ -232,12 +232,17 @@ export function TutorReviews({
 			) : (
 				<div className="bg-accent/10 mb-8 rounded-xl border p-4 text-sm">
 					Değerlendirme yapmak için{" "}
-					<Link href={authHref("/giris", pathname)} className="text-primary font-medium underline">
+					<Link
+						href={authHref("/giris", pathname)}
+						rel="nofollow"
+						className="text-primary font-medium underline"
+					>
 						giriş yapın
 					</Link>{" "}
 					veya{" "}
 					<Link
 						href={authHref("/kayit-ol", pathname)}
+						rel="nofollow"
 						className="text-primary font-medium underline"
 					>
 						üye olun
