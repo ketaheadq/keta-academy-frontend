@@ -7,7 +7,7 @@ description: KetaLearn blog yazısı planlar, yazar, kapağını seçer, yayınl
 
 Yazılar `../content/blogs/<slug>.md`, kapaklar `../content/images/<slug>.jpg` altındadır (git dışında). Siteye `scripts/create-blog.py` (tek yazı) ve `scripts/publish-blogs.py` (hepsi) yükler. Windows'ta `py` kullan; `PYTHONIOENCODING=utf-8` ver. Komutlar `frontend/` klasöründen çalışır.
 
-Başlamadan `../../marketing-mastermind/projects/ketalearn/profile.md` dosyasındaki "Positioning and claims rules" bölümünü oku: ne söylenir, ne söylenmez orada yazar.
+Başlamadan `../content/mm-profile.md` dosyasındaki (marketing-mastermind'daki `projects/ketalearn/profile.md` dosyasının kopyası) "Positioning and claims rules" bölümünü oku: ne söylenir, ne söylenmez orada yazar.
 
 ## Güvenlik
 
